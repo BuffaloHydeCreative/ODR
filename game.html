@@ -345,8 +345,36 @@
         helmet: '#141518',
         gloves: '#141518',
         crest: 'V_STRIPE',
-        goaliePads: 'MODERN_WHITE',
+        goaliePads: 'COOPER_BLACK',
+        goalieMask: 'COOPER_SK2000'
+      },
+      COYOTES_96: {
+        id: 'COYOTES_96',
+        label: 'COYOTES 96',
+        base: '#151417',
+        primary: '#8c2633',
+        secondary: '#266b5c',
+        trim: '#d69a3f',
+        pants: '#151417',
+        helmet: '#151417',
+        gloves: '#8c2633',
+        crest: 'KACHINA',
+        goaliePads: 'COYOTES_90S',
         goalieMask: 'HABS_CAGE'
+      },
+      PANTHERS_96: {
+        id: 'PANTHERS_96',
+        label: 'PANTHERS 96',
+        base: '#c8102e',
+        primary: '#041e42',
+        secondary: '#d59f0f',
+        trim: '#ffffff',
+        pants: '#041e42',
+        helmet: '#041e42',
+        gloves: '#041e42',
+        crest: 'PANTHER',
+        goaliePads: 'PANTHERS_90S',
+        goalieMask: 'PANTHER_FACE'
       },
       TEAM_CANADA_72: {
         id: 'TEAM_CANADA_72',
@@ -809,6 +837,41 @@
         g.lineTo(-14, -18);
         g.closePath();
         g.fill();
+      } else if (spec.crest === 'KACHINA') {
+        g.fillStyle = '#8c2633';
+        g.beginPath();
+        g.moveTo(0, -28);
+        g.lineTo(24, -10);
+        g.lineTo(20, 18);
+        g.lineTo(0, 26);
+        g.lineTo(-20, 18);
+        g.lineTo(-24, -10);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#d69a3f';
+        g.lineWidth = 4;
+        g.stroke();
+        g.fillStyle = '#266b5c';
+        g.fillRect(-14, -7, 28, 9);
+      } else if (spec.crest === 'PANTHER') {
+        g.fillStyle = '#041e42';
+        g.beginPath();
+        g.arc(0, 0, 25, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#d59f0f';
+        g.lineWidth = 4;
+        g.stroke();
+        g.fillStyle = '#d59f0f';
+        g.beginPath();
+        g.moveTo(-18, 10);
+        g.lineTo(-6, -12);
+        g.lineTo(14, -14);
+        g.lineTo(20, -4);
+        g.lineTo(6, 6);
+        g.lineTo(14, 15);
+        g.lineTo(-4, 10);
+        g.closePath();
+        g.fill();
       } else {
         // Lumberjack plaid cross-stripe crest
         g.fillStyle = spec.secondary;
@@ -843,6 +906,7 @@
         g.fillRect(0, h * 0.56, w, h * 0.14);
 
         const isBrownPads = spec.goaliePads === 'VINTAGE_BROWN';
+        const isBlackCooper = spec.goaliePads === 'COOPER_BLACK';
         [w * 0.15, w * 0.57].forEach((px) => {
           const pw = w * 0.28;
           if (isBrownPads) {
@@ -864,6 +928,18 @@
             g.fillStyle = '#dfb15b';
             g.fillRect(px + pw * 0.5 - 3, h * 0.745, 6, 5);
             g.fillRect(px + pw * 0.5 - 3, h * 0.875, 6, 5);
+          } else if (isBlackCooper) {
+            // 1990s Black Cooper Pads with Gold & Red Accent Stripes
+            g.fillStyle = '#141518';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.strokeStyle = '#e6a817';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.70, pw, h * 0.29);
+
+            g.fillStyle = '#e6a817';
+            g.fillRect(px + 4, h * 0.75, pw - 8, 11);
+            g.fillStyle = '#c8202f';
+            g.fillRect(px + 4, h * 0.85, pw - 8, 11);
           } else {
             // 1990s White Goalie Leg Pads with Team Color Accent Bars
             g.fillStyle = '#f2f4f7';
@@ -881,10 +957,41 @@
       }, 256, 256);
     }
 
-    // Classic 1970s Molded Fiberglass Face-Hugger Goalie Mask Texture (Adapts Accent Color to Goalie Livery)
+    // Classic 1970s Molded Fiberglass Face-Hugger OR 1996 Panther-Face Goalie Mask Texture
     function makeFiberglassMaskTex(spec) {
       const accentHex = (spec.primary === '#ffffff' || spec.primary === '#f4f7fb') ? spec.base : spec.primary;
       return makeCanvasTex((g, w, h) => {
+        if (spec.goalieMask === 'PANTHER_FACE') {
+          g.fillStyle = '#c8102e';
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = '#d59f0f';
+          g.beginPath();
+          g.ellipse(w * 0.5, h * 0.48, w * 0.42, h * 0.40, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#041e42';
+          g.beginPath();
+          g.moveTo(w * 0.18, h * 0.32);
+          g.lineTo(w * 0.42, h * 0.42);
+          g.lineTo(w * 0.22, h * 0.46);
+          g.closePath();
+          g.moveTo(w * 0.82, h * 0.32);
+          g.lineTo(w * 0.58, h * 0.42);
+          g.lineTo(w * 0.78, h * 0.46);
+          g.closePath();
+          g.fill();
+          g.fillStyle = '#181412';
+          g.fillRect(w * 0.26, h * 0.58, w * 0.48, h * 0.28);
+          g.fillStyle = '#ffffff';
+          [0.32, 0.44, 0.56, 0.68].forEach((fx) => {
+            g.beginPath();
+            g.moveTo(w * fx - 5, h * 0.58);
+            g.lineTo(w * fx + 5, h * 0.58);
+            g.lineTo(w * fx, h * 0.70);
+            g.closePath();
+            g.fill();
+          });
+          return;
+        }
         g.fillStyle = '#efeadd';
         g.fillRect(0, 0, w, h);
 
@@ -1292,7 +1399,8 @@
 
         const sideHex = new THREE.Color(gSpec.base).getHex();
         const isBrownPads = gSpec.goaliePads === 'VINTAGE_BROWN';
-        const padBaseHex = isBrownPads ? 0x7d4620 : 0xf2f4f7;
+        const isBlackCooper = gSpec.goaliePads === 'COOPER_BLACK';
+        const padBaseHex = isBrownPads ? 0x7d4620 : (isBlackCooper ? 0x141518 : 0xf2f4f7);
         const frontGoalieTex = makePlasticGoalieTex(gSpec);
 
         // Molded Blow-Plastic Goalie Torso + Pads Silhouette
@@ -1310,8 +1418,8 @@
         bodyPanel.position.y = 0.52;
 
         // Catcher Glove & Blocker Paddle
-        const gloveColorHex = isBrownPads ? 0x7d4620 : new THREE.Color(gSpec.gloves).getHex();
-        const blockerColorHex = isBrownPads ? 0x8c5027 : 0xf2f4f7;
+        const gloveColorHex = isBrownPads ? 0x7d4620 : (isBlackCooper ? 0x141518 : new THREE.Color(gSpec.gloves).getHex());
+        const blockerColorHex = isBrownPads ? 0x8c5027 : (isBlackCooper ? 0x141518 : 0xf2f4f7);
         const gloveArm = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.34, 0.14),
           new THREE.MeshLambertMaterial({ color: gloveColorHex })
@@ -1335,14 +1443,16 @@
 
         goalieGrp.add(bodyPanel, gloveArm, blockerArm, gStick);
 
-        if (gSpec.goalieMask === 'HABS_CAGE') {
-          // Modern White Mask with Team Accent Stripe & Chrome Cage
+        if (gSpec.goalieMask === 'HABS_CAGE' || gSpec.goalieMask === 'COOPER_SK2000') {
+          // Modern White Mask OR Black Cooper SK2000 Helmet & Chrome Cage
+          const isCooperShell = gSpec.goalieMask === 'COOPER_SK2000';
+          const maskShellHex = isCooperShell ? 0x141518 : 0xf5f7fa;
           const maskStripeHex = new THREE.Color(
             (gSpec.primary === '#ffffff' || gSpec.primary === '#f4f7fb') ? gSpec.base : gSpec.primary
           ).getHex();
           const maskHead = new THREE.Mesh(
             new THREE.BoxGeometry(0.30, 0.32, 0.28),
-            new THREE.MeshLambertMaterial({ color: 0xf5f7fa })
+            new THREE.MeshLambertMaterial({ color: maskShellHex })
           );
           maskHead.position.set(0, 1.18, 0.04);
           const maskStripe = new THREE.Mesh(
@@ -1357,14 +1467,16 @@
           maskCage.position.set(0, 1.15, 0.18);
           goalieGrp.add(maskHead, maskStripe, maskCage);
         } else {
-          // Retro 1970s Molded White Fiberglass Face-Hugger Goalie Mask (No Cage, Brown Back Straps!)
+          // Retro 1970s Molded White Fiberglass OR 1996 Panther-Face Goalie Mask
           const backSkull = new THREE.Mesh(
             new THREE.BoxGeometry(0.27, 0.29, 0.22),
-            new THREE.MeshLambertMaterial({ color: 0x4a2e1b })
+            new THREE.MeshLambertMaterial({ color: gSpec.goalieMask === 'PANTHER_FACE' ? 0xc8102e : 0x4a2e1b })
           );
           backSkull.position.set(0, 1.17, 0.0);
 
-          const maskMatSide = new THREE.MeshLambertMaterial({ color: 0xefeadd });
+          const maskMatSide = new THREE.MeshLambertMaterial({
+            color: gSpec.goalieMask === 'PANTHER_FACE' ? 0xc8102e : 0xefeadd
+          });
           const maskFacePlate = new THREE.Mesh(
             new THREE.BoxGeometry(0.29, 0.32, 0.12),
             [
