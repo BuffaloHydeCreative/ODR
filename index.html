@@ -202,61 +202,73 @@
       color: var(--gold);
     }
 
-    /* Horizontal Vintage Jersey Rack Cards */
-    .jersey-rack-grid {
-      display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-      gap: 6px;
+    .npc-toggle-btn {
+      background: rgba(51, 29, 16, 0.9);
+      border: 1px solid rgba(217, 160, 91, 0.5);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      letter-spacing: 0.6px;
     }
-    @media (max-width: 960px) {
-      .jersey-rack-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-      }
-    }
-    @media (max-width: 560px) {
-      .jersey-rack-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .npc-toggle-btn.on {
+      background: #1e4d38;
+      border-color: var(--gold);
+      color: #ffffff;
     }
 
-    .jersey-card {
-      background: rgba(42, 23, 12, 0.92);
-      border: 2px solid rgba(217, 160, 91, 0.35);
-      border-radius: 6px;
-      padding: 6px 4px;
-      cursor: pointer;
+    /* Compact Color-Palette Pill Buttons */
+    .jersey-rack-grid {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .jersey-rack-grid.hidden {
+      display: none;
+    }
+
+    .jersey-pill {
+      background: rgba(42, 23, 12, 0.94);
+      border: 1.5px solid rgba(217, 160, 91, 0.38);
+      border-radius: 999px;
+      padding: 5px 10px 5px 7px;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      text-align: center;
-      gap: 3px;
+      gap: 6px;
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .jersey-card:hover {
+    .jersey-pill:hover {
       border-color: var(--cabin-trim);
     }
-    .jersey-card.selected {
-      background: rgba(122, 34, 28, 0.48);
+    .jersey-pill.selected {
+      background: rgba(145, 36, 28, 0.62);
       border-color: var(--gold);
       box-shadow: 0 0 0 1px var(--gold) inset;
     }
-    .jersey-swatch {
-      width: 46px;
-      height: 42px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      image-rendering: pixelated;
+    .palette-dots {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      height: 12px;
+    }
+    .palette-dot {
+      width: 8px;
+      height: 12px;
+      display: block;
     }
     .jersey-name {
       font-size: 10px;
       font-weight: bold;
       color: var(--cream);
-      line-height: 1.15;
-    }
-    .jersey-meta {
-      font-size: 8.5px;
-      color: var(--cabin-trim);
-      line-height: 1.2;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
     }
 
     #door-fade {
@@ -298,8 +310,11 @@
             <button class="target-tab active" id="tab-user" data-target="USER">YOUR TEAM &amp; GOALIE</button>
             <button class="target-tab" id="tab-npc" data-target="NPC">OPPOSING NPC &amp; GOALIE</button>
           </div>
-          <div class="matchup-readout" id="matchup-readout">
-            YOU: <span id="readout-user">CLASSIC RED</span> vs NPC: <span id="readout-npc">70S ROYAL BLUE</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="npc-toggle-btn on" id="btn-npc-toggle" type="button">NPC &amp; GOALIE: ON</button>
+            <div class="matchup-readout" id="matchup-readout">
+              YOU: <span id="readout-user">CLASSIC RED</span> vs NPC: <span id="readout-npc">70S ROYAL BLUE</span>
+            </div>
           </div>
         </div>
 
@@ -321,7 +336,6 @@
         key: 'CLASSIC_RED',
         goalieKey: 'CLASSIC_RED',
         title: 'Classic Red',
-        goalieDesc: '90s Red-Stripe Goalie',
         base: '#af1e2d',
         primary: '#192c6b',
         secondary: '#ffffff',
@@ -338,7 +352,6 @@
         key: 'ROYAL_BLUE_70S',
         goalieKey: 'ROYAL_BLUE_70S',
         title: '70s Royal Blue',
-        goalieDesc: '70s Mask & Leather Pads',
         base: '#003876',
         primary: '#ffffff',
         secondary: '#003876',
@@ -355,7 +368,6 @@
         key: 'YELLOW_V_80S',
         goalieKey: 'YELLOW_V_80S',
         title: '80s Gold Deep-V',
-        goalieDesc: 'Black Cooper Pad & Helmet',
         base: '#f2b718',
         primary: '#141518',
         secondary: '#d4481c',
@@ -372,7 +384,6 @@
         key: 'COYOTES_96',
         goalieKey: 'COYOTES_96',
         title: '96 Desert Black',
-        goalieDesc: 'Late-90s Kachina Pads',
         base: '#151417',
         primary: '#8c2633',
         secondary: '#266b5c',
@@ -389,7 +400,6 @@
         key: 'BARBERPOLE_91',
         goalieKey: 'BARBERPOLE_91',
         title: '91 Heritage Stripe',
-        goalieDesc: 'Vintage Leather & Cage',
         base: '#ffffff',
         primary: '#c8102e',
         secondary: '#ffffff',
@@ -406,7 +416,6 @@
         key: 'EGGPLANT_93',
         goalieKey: 'EGGPLANT_93',
         title: '93 Eggplant Jade',
-        goalieDesc: '90s Jade & Eggplant Pads',
         base: '#3b235a',
         primary: '#006a65',
         secondary: '#b8b2a6',
@@ -423,7 +432,6 @@
         key: 'BLACK_GOLD_80S',
         goalieKey: 'BLACK_GOLD_80S',
         title: 'Classic Black & Gold',
-        goalieDesc: '70s Mask & Leather Pads',
         base: '#141518',
         primary: '#f5b818',
         secondary: '#ffffff',
@@ -440,7 +448,6 @@
         key: 'GOAT_HEAD_96',
         goalieKey: 'GOAT_HEAD_96',
         title: '96 Horned Black',
-        goalieDesc: '90s Black & Red Pads',
         base: '#141518',
         primary: '#c8102e',
         secondary: '#b8bcc2',
@@ -457,7 +464,6 @@
         key: 'NORTH_GREEN_88',
         goalieKey: 'NORTH_GREEN_88',
         title: '88 North Green',
-        goalieDesc: '80s Green & Gold Pads',
         base: '#006847',
         primary: '#f5b818',
         secondary: '#ffffff',
@@ -474,7 +480,6 @@
         key: 'FLEUR_BLUE_80S',
         goalieKey: 'FLEUR_BLUE_80S',
         title: '80s Powder Blue',
-        goalieDesc: '70s Mask & White Pads',
         base: '#187bc4',
         primary: '#ffffff',
         secondary: '#c8202f',
@@ -486,6 +491,86 @@
         crest: 'IGLOO',
         goaliePads: 'MODERN_WHITE',
         goalieMask: 'FIBERGLASS_70S'
+      },
+      {
+        key: 'FLYERS_74',
+        goalieKey: 'FLYERS_74',
+        title: '74 Orange & Black',
+        base: '#f74902',
+        primary: '#141518',
+        secondary: '#ffffff',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#f74902',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'WINGED_P',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      {
+        key: 'FISHERMAN_95',
+        goalieKey: 'FISHERMAN_95',
+        title: '95 Wave Teal',
+        base: '#00525e',
+        primary: '#f47b20',
+        secondary: '#003087',
+        trim: '#a2aaad',
+        pants: '#003087',
+        socks: '#00525e',
+        helmet: '#003087',
+        gloves: '#003087',
+        crest: 'CAPTAIN_WAVE',
+        goaliePads: 'WAVE_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      {
+        key: 'JETS_79',
+        goalieKey: 'JETS_79',
+        title: '79 Heritage Jet',
+        base: '#041e42',
+        primary: '#c8102e',
+        secondary: '#ffffff',
+        trim: '#ffffff',
+        pants: '#041e42',
+        socks: '#041e42',
+        helmet: '#041e42',
+        gloves: '#c8102e',
+        crest: 'ROUNDEL_JET',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      {
+        key: 'SHARKS_91',
+        goalieKey: 'SHARKS_91',
+        title: '91 Original Teal',
+        base: '#006d75',
+        primary: '#141518',
+        secondary: '#ea7200',
+        trim: '#a2aaad',
+        pants: '#141518',
+        socks: '#006d75',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'FIN_TRIANGLE',
+        goaliePads: 'TEAL_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      {
+        key: 'STARS_99',
+        goalieKey: 'STARS_99',
+        title: '99 Star Emerald',
+        base: '#006847',
+        primary: '#141518',
+        secondary: '#8f8f8c',
+        trim: '#c59b27',
+        pants: '#141518',
+        socks: '#006847',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'STAR_HEM',
+        goaliePads: 'NORTH_80S',
+        goalieMask: 'MODERN_CAGE'
       }
     ];
 
@@ -499,6 +584,7 @@
       const defaults = {
         playerHand: 'LEFT',
         playerLivery: 'CLASSIC_RED',
+        npcEnabled: true,
         npcLivery: 'ROYAL_BLUE_70S',
         westGoalieLivery: 'CLASSIC_RED',
         eastGoalieLivery: 'ROYAL_BLUE_70S'
@@ -510,6 +596,9 @@
           if (parsed && typeof parsed === 'object') {
             if (parsed.playerHand === 'LEFT' || parsed.playerHand === 'RIGHT') {
               defaults.playerHand = parsed.playerHand;
+            }
+            if (typeof parsed.npcEnabled === 'boolean') {
+              defaults.npcEnabled = parsed.npcEnabled;
             }
             if (COLLECTION_MAP[parsed.playerLivery]) {
               defaults.playerLivery = parsed.playerLivery;
@@ -830,6 +919,88 @@
         g.beginPath();
         g.arc(0, 19, 10, Math.PI, 0);
         g.fill();
+      } else if (spec.crest === 'WINGED_P') {
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(-4, 2, 20, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#141518';
+        g.beginPath();
+        g.arc(-4, 2, 11, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#f74902';
+        g.beginPath();
+        g.arc(-4, 2, 6, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#ffffff';
+        g.fillRect(6, -14, 24, 6);
+        g.fillRect(10, -5, 22, 6);
+        g.fillRect(8, 4, 20, 6);
+      } else if (spec.crest === 'CAPTAIN_WAVE') {
+        g.fillStyle = '#003087';
+        g.beginPath();
+        g.arc(0, -2, 24, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#f47b20';
+        g.lineWidth = 4;
+        g.stroke();
+        g.fillStyle = '#f5d0a9';
+        g.beginPath();
+        g.arc(0, -4, 12, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#f47b20';
+        g.fillRect(-13, -15, 26, 7);
+        g.fillStyle = '#a2aaad';
+        g.fillRect(-10, 4, 20, 8);
+      } else if (spec.crest === 'ROUNDEL_JET') {
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 0, 27, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#c8102e';
+        g.lineWidth = 5;
+        g.stroke();
+        g.fillStyle = '#041e42';
+        g.beginPath();
+        g.moveTo(-14, -4);
+        g.lineTo(18, 0);
+        g.lineTo(-14, 6);
+        g.lineTo(-8, 0);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'FIN_TRIANGLE') {
+        g.fillStyle = '#141518';
+        g.beginPath();
+        g.moveTo(0, -28);
+        g.lineTo(28, 22);
+        g.lineTo(-28, 22);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#ea7200';
+        g.lineWidth = 4;
+        g.stroke();
+        g.fillStyle = '#a2aaad';
+        g.beginPath();
+        g.moveTo(-2, -16);
+        g.quadraticCurveTo(14, -2, 8, 16);
+        g.lineTo(-12, 16);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'STAR_HEM') {
+        g.fillStyle = '#c59b27';
+        g.beginPath();
+        g.moveTo(0, -30);
+        g.lineTo(8, -8);
+        g.lineTo(29, -8);
+        g.lineTo(12, 5);
+        g.lineTo(18, 25);
+        g.lineTo(0, 13);
+        g.lineTo(-18, 25);
+        g.lineTo(-12, 5);
+        g.lineTo(-29, -8);
+        g.lineTo(-8, -8);
+        g.closePath();
+        g.fill();
       }
       g.restore();
     }
@@ -913,6 +1084,57 @@
         g.fillRect(0, h * 0.86, w, h * 0.05);
         g.fillStyle = '#ffffff';
         g.fillRect(0, h * 0.91, w, h * 0.06);
+      } else if (spec.key === 'FLYERS_74') {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h * 0.17);
+        g.fillRect(0, h * 0.84, w, h * 0.08);
+      } else if (spec.key === 'FISHERMAN_95') {
+        g.fillStyle = '#f47b20';
+        g.beginPath();
+        g.moveTo(0, h * 0.74);
+        g.quadraticCurveTo(w * 0.5, h * 0.64, w, h * 0.74);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#003087';
+        g.beginPath();
+        g.moveTo(0, h * 0.82);
+        g.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.82);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+      } else if (spec.key === 'JETS_79') {
+        g.fillStyle = '#c8102e';
+        g.fillRect(0, h * 0.76, w, h * 0.12);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.72, w, h * 0.04);
+        g.fillRect(0, h * 0.88, w, h * 0.04);
+      } else if (spec.key === 'SHARKS_91') {
+        g.fillStyle = '#a2aaad';
+        g.fillRect(0, h * 0.74, w, h * 0.05);
+        g.fillStyle = '#141518';
+        g.fillRect(0, h * 0.79, w, h * 0.12);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.91, w, h * 0.05);
+      } else if (spec.key === 'STARS_99') {
+        g.fillStyle = '#141518';
+        g.beginPath();
+        g.moveTo(0, h * 0.36);
+        g.lineTo(w * 0.5, h * 0.70);
+        g.lineTo(w, h * 0.36);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#c59b27';
+        g.lineWidth = Math.max(3, w * 0.03);
+        g.beginPath();
+        g.moveTo(0, h * 0.36);
+        g.lineTo(w * 0.5, h * 0.70);
+        g.lineTo(w, h * 0.36);
+        g.stroke();
       }
 
       drawVintageCrest(g, w * 0.5, h * 0.45, spec, w / 140);
@@ -995,6 +1217,26 @@
             g.fillStyle = '#006847';
             g.fillRect(px + 4, h * 0.74, pw - 8, 11);
             g.fillStyle = '#f5b818';
+            g.fillRect(px + 4, h * 0.84, pw - 8, 11);
+          } else if (spec.goaliePads === 'WAVE_90S') {
+            g.fillStyle = '#f4f6f9';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.strokeStyle = '#00525e';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#00525e';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillStyle = '#f47b20';
+            g.fillRect(px + 4, h * 0.84, pw - 8, 11);
+          } else if (spec.goaliePads === 'TEAL_90S') {
+            g.fillStyle = '#f4f6f9';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.strokeStyle = '#006d75';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#006d75';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillStyle = '#141518';
             g.fillRect(px + 4, h * 0.84, pw - 8, 11);
           } else {
             g.fillStyle = '#f2f4f7';
@@ -1113,17 +1355,19 @@
     scene.add(hearthStone, firebox, hearthFlame);
 
     // Overhead Cedar Jersey Display Rack & Hanging Vintage Sweaters (Clickable in 3D!)
-    const rackRail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 9.8, 8), darkIronMat);
+    const rackRail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 11.4, 8), darkIronMat);
     rackRail.rotation.z = Math.PI / 2;
     rackRail.position.set(0, 2.78, -2.85);
     scene.add(rackRail);
 
     const hangingJerseyMeshes = [];
+    const rackSpan = 9.8;
+    const rackStep = rackSpan / Math.max(1, JERSEY_COLLECTION.length - 1);
     JERSEY_COLLECTION.forEach((spec, idx) => {
-      const hx = -4.2 + idx * 0.93;
+      const hx = -rackSpan * 0.5 + idx * rackStep;
       const hangerGrp = new THREE.Group();
-      hangerGrp.position.set(hx, 2.32, -2.85);
-      hangerGrp.scale.setScalar(0.76);
+      hangerGrp.position.set(hx, 2.34, -2.85);
+      hangerGrp.scale.setScalar(0.66);
       hangerGrp.userData = { jerseyKey: spec.key };
 
       const hook = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.04), darkIronMat);
@@ -1391,18 +1635,28 @@
       document.getElementById('tab-user').classList.toggle('active', activeTarget === 'USER');
       document.getElementById('tab-npc').classList.toggle('active', activeTarget === 'NPC');
 
+      const npcToggleBtn = document.getElementById('btn-npc-toggle');
+      npcToggleBtn.textContent = builderState.npcEnabled ? 'NPC & GOALIE: ON' : 'NPC & GOALIE: OFF';
+      npcToggleBtn.classList.toggle('on', builderState.npcEnabled);
+
+      npcSkaterRig.root.visible = builderState.npcEnabled;
+      npcGoalieRig.root.visible = builderState.npcEnabled;
+
       readoutUser.textContent = `${userSpec.title.toUpperCase()} (${builderState.playerHand})`;
-      readoutNpc.textContent = npcSpec.title.toUpperCase();
+      readoutNpc.textContent = builderState.npcEnabled ? npcSpec.title.toUpperCase() : 'OFF';
+
+      const hideRackForDisabledNpc = (activeTarget === 'NPC' && !builderState.npcEnabled);
+      rackGrid.classList.toggle('hidden', hideRackForDisabledNpc);
 
       const activeKey = activeTarget === 'USER' ? builderState.playerLivery : builderState.npcLivery;
-      document.querySelectorAll('.jersey-card').forEach((card) => {
-        card.classList.toggle('selected', card.dataset.key === activeKey);
+      document.querySelectorAll('.jersey-pill').forEach((pill) => {
+        pill.classList.toggle('selected', pill.dataset.key === activeKey);
       });
 
       hangingJerseyMeshes.forEach((h) => {
-        const isPicked = h.userData.jerseyKey === activeKey;
-        h.position.z = isPicked ? -2.55 : -2.85;
-        h.scale.setScalar(isPicked ? 0.84 : 0.76);
+        const isPicked = !hideRackForDisabledNpc && h.userData.jerseyKey === activeKey;
+        h.position.z = isPicked ? -2.52 : -2.85;
+        h.scale.setScalar(isPicked ? 0.74 : 0.66);
       });
 
       saveBuilderState();
@@ -1413,44 +1667,46 @@
       if (activeTarget === 'USER') {
         builderState.playerLivery = key;
       } else {
+        if (!builderState.npcEnabled) builderState.npcEnabled = true;
         builderState.npcLivery = key;
       }
       syncAllPreviewsAndUI();
     }
 
-    // Build Bottom Vintage Jersey Rack Cards with Rendered Mini-Sweater Swatches
+    // Build Compact Color-Palette Pill Buttons (No Jersey Thumbnail Previews)
     JERSEY_COLLECTION.forEach((spec) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'jersey-card';
-      card.dataset.key = spec.key;
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'jersey-pill';
+      pill.dataset.key = spec.key;
 
-      const swatchCanvas = makeJerseyCanvas(spec, 64, 60);
-      swatchCanvas.className = 'jersey-swatch';
+      const dotsWrap = document.createElement('span');
+      dotsWrap.className = 'palette-dots';
+      [spec.base, spec.primary, spec.secondary].forEach((hex) => {
+        const dot = document.createElement('span');
+        dot.className = 'palette-dot';
+        dot.style.background = hex;
+        dotsWrap.appendChild(dot);
+      });
 
-      const nameEl = document.createElement('div');
+      const nameEl = document.createElement('span');
       nameEl.className = 'jersey-name';
       nameEl.textContent = spec.title;
 
-      const metaEl = document.createElement('div');
-      metaEl.className = 'jersey-meta';
-      metaEl.textContent = spec.goalieDesc;
+      pill.appendChild(dotsWrap);
+      pill.appendChild(nameEl);
 
-      card.appendChild(swatchCanvas);
-      card.appendChild(nameEl);
-      card.appendChild(metaEl);
-
-      card.addEventListener('pointerdown', (e) => {
+      pill.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         selectJerseyKey(spec.key);
       });
 
-      rackGrid.appendChild(card);
+      rackGrid.appendChild(pill);
     });
 
-    document.getElementById('btn-hand-left').addEventListener('pointerdown', (e) => {
+    document.getElementById('btn-npc-toggle').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      builderState.playerHand = 'LEFT';
+      builderState.npcEnabled = !builderState.npcEnabled;
       syncAllPreviewsAndUI();
     });
     document.getElementById('btn-hand-right').addEventListener('pointerdown', (e) => {
@@ -1495,6 +1751,7 @@
 
       const params = new URLSearchParams({
         hand: builderState.playerHand,
+        npcEnabled: builderState.npcEnabled ? '1' : '0',
         playerLivery: builderState.playerLivery,
         npcLivery: builderState.npcLivery,
         westGoalie: builderState.westGoalieLivery,
