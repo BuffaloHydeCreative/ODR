@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>OutDoor Rink (ODR) — Cabin Jersey Shop & Builder</title>
+  <title>OutDoor Rink (ODR) — Cabin Jersey Shop &amp; Builder</title>
   <style>
     :root {
       --cabin-wood: #331d10;
@@ -152,7 +152,7 @@
     .builder-deck {
       pointer-events: auto;
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
       background: var(--panel);
       border: 2px solid var(--cabin-trim);
       border-radius: 8px;
@@ -205,10 +205,15 @@
     /* Horizontal Vintage Jersey Rack Cards */
     .jersey-rack-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 960px) {
+      .jersey-rack-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
       .jersey-rack-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -218,13 +223,13 @@
       background: rgba(42, 23, 12, 0.92);
       border: 2px solid rgba(217, 160, 91, 0.35);
       border-radius: 6px;
-      padding: 7px 8px;
+      padding: 6px 4px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 4px;
+      gap: 3px;
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
     .jersey-card:hover {
@@ -236,20 +241,20 @@
       box-shadow: 0 0 0 1px var(--gold) inset;
     }
     .jersey-swatch {
-      width: 48px;
-      height: 44px;
+      width: 46px;
+      height: 42px;
       border-radius: 4px;
       border: 1px solid rgba(255, 255, 255, 0.35);
       image-rendering: pixelated;
     }
     .jersey-name {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: bold;
       color: var(--cream);
       line-height: 1.15;
     }
     .jersey-meta {
-      font-size: 9px;
+      font-size: 8.5px;
       color: var(--cabin-trim);
       line-height: 1.2;
     }
@@ -294,7 +299,7 @@
             <button class="target-tab" id="tab-npc" data-target="NPC">OPPOSING NPC &amp; GOALIE</button>
           </div>
           <div class="matchup-readout" id="matchup-readout">
-            YOU: <span id="readout-user">90s HABS WHITE</span> vs NPC: <span id="readout-npc">70s LEAFS BLUE</span>
+            YOU: <span id="readout-user">CLASSIC RED</span> vs NPC: <span id="readout-npc">70S ROYAL BLUE</span>
           </div>
         </div>
 
@@ -309,35 +314,37 @@
   <script>
     /* =========================================================================
        1. VINTAGE HOCKEY JERSEY & PLASTIC GOALIE LIVERY COLLECTION
-          Keys & structure sync seamlessly with outdoor_rink.html (game.html)
+          Keys & structure sync seamlessly with game.html in the repository
        ========================================================================= */
     const JERSEY_COLLECTION = [
       {
-        key: 'HABS_WHITE',
-        goalieKey: 'HABS_RED',
-        title: '90s Habs White',
+        key: 'CLASSIC_RED',
+        goalieKey: 'CLASSIC_RED',
+        title: 'Classic Red',
         goalieDesc: '90s Red-Stripe Goalie',
-        base: '#f4f2ec',
-        primary: '#af1e2d',
-        secondary: '#192c6b',
+        base: '#af1e2d',
+        primary: '#192c6b',
+        secondary: '#ffffff',
         trim: '#ffffff',
         pants: '#192c6b',
-        helmet: '#192c6b',
+        socks: '#af1e2d',
+        helmet: '#af1e2d',
         gloves: '#af1e2d',
         crest: 'OVAL',
         goaliePads: 'MODERN_WHITE',
-        goalieMask: 'HABS_CAGE'
+        goalieMask: 'MODERN_CAGE'
       },
       {
-        key: 'LEAFS_70S',
-        goalieKey: 'LEAFS_70S',
-        title: '70s Leafs Blue',
+        key: 'ROYAL_BLUE_70S',
+        goalieKey: 'ROYAL_BLUE_70S',
+        title: '70s Royal Blue',
         goalieDesc: '70s Mask & Leather Pads',
         base: '#003876',
         primary: '#ffffff',
         secondary: '#003876',
         trim: '#f5f7fb',
         pants: '#002b5c',
+        socks: '#003876',
         helmet: '#003876',
         gloves: '#003876',
         crest: 'LEAF',
@@ -345,52 +352,140 @@
         goalieMask: 'FIBERGLASS_70S'
       },
       {
-        key: 'CANUCKS_SKATE',
-        goalieKey: 'CANUCKS_SKATE',
-        title: '90s Canucks Black',
+        key: 'YELLOW_V_80S',
+        goalieKey: 'YELLOW_V_80S',
+        title: '80s Gold Deep-V',
         goalieDesc: 'Black Cooper Pad & Helmet',
-        base: '#141518',
-        primary: '#e6a817',
-        secondary: '#c8202f',
-        trim: '#e6a817',
+        base: '#f2b718',
+        primary: '#141518',
+        secondary: '#d4481c',
+        trim: '#141518',
         pants: '#141518',
+        socks: '#f2b718',
         helmet: '#141518',
         gloves: '#141518',
-        crest: 'V_STRIPE',
+        crest: 'DEEP_V',
         goaliePads: 'COOPER_BLACK',
         goalieMask: 'COOPER_SK2000'
       },
       {
         key: 'COYOTES_96',
         goalieKey: 'COYOTES_96',
-        title: '96 Coyotes Kachina',
+        title: '96 Desert Black',
         goalieDesc: 'Late-90s Kachina Pads',
         base: '#151417',
         primary: '#8c2633',
         secondary: '#266b5c',
         trim: '#d69a3f',
         pants: '#151417',
+        socks: '#151417',
         helmet: '#151417',
         gloves: '#8c2633',
-        crest: 'KACHINA',
-        goaliePads: 'COYOTES_90S',
-        goalieMask: 'HABS_CAGE'
+        crest: 'DESERT_MASK',
+        goaliePads: 'DESERT_90S',
+        goalieMask: 'MODERN_CAGE'
       },
       {
-        key: 'PANTHERS_96',
-        goalieKey: 'PANTHERS_96',
-        title: '96 Panthers Red',
-        goalieDesc: 'Panther-Face Mask Goalie',
-        base: '#c8102e',
-        primary: '#041e42',
-        secondary: '#d59f0f',
+        key: 'BARBERPOLE_91',
+        goalieKey: 'BARBERPOLE_91',
+        title: '91 Heritage Stripe',
+        goalieDesc: 'Vintage Leather & Cage',
+        base: '#ffffff',
+        primary: '#c8102e',
+        secondary: '#ffffff',
+        trim: '#c8102e',
+        pants: '#c8102e',
+        socks: '#c8102e',
+        helmet: '#c8102e',
+        gloves: '#c8102e',
+        crest: 'WINGED_WHEEL',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'MODERN_CAGE'
+      },
+      {
+        key: 'EGGPLANT_93',
+        goalieKey: 'EGGPLANT_93',
+        title: '93 Eggplant Jade',
+        goalieDesc: '90s Jade & Eggplant Pads',
+        base: '#3b235a',
+        primary: '#006a65',
+        secondary: '#b8b2a6',
         trim: '#ffffff',
-        pants: '#041e42',
-        helmet: '#041e42',
-        gloves: '#041e42',
-        crest: 'PANTHER',
-        goaliePads: 'PANTHERS_90S',
-        goalieMask: 'PANTHER_FACE'
+        pants: '#3b235a',
+        socks: '#3b235a',
+        helmet: '#3b235a',
+        gloves: '#3b235a',
+        crest: 'DUCK_MASK',
+        goaliePads: 'EGGPLANT_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      {
+        key: 'BLACK_GOLD_80S',
+        goalieKey: 'BLACK_GOLD_80S',
+        title: 'Classic Black & Gold',
+        goalieDesc: '70s Mask & Leather Pads',
+        base: '#141518',
+        primary: '#f5b818',
+        secondary: '#ffffff',
+        trim: '#f5b818',
+        pants: '#141518',
+        socks: '#f5b818',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'SPOKED_B',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      {
+        key: 'GOAT_HEAD_96',
+        goalieKey: 'GOAT_HEAD_96',
+        title: '96 Horned Black',
+        goalieDesc: '90s Black & Red Pads',
+        base: '#141518',
+        primary: '#c8102e',
+        secondary: '#b8bcc2',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#141518',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'HORNED_HEAD',
+        goaliePads: 'HORNED_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      {
+        key: 'NORTH_GREEN_88',
+        goalieKey: 'NORTH_GREEN_88',
+        title: '88 North Green',
+        goalieDesc: '80s Green & Gold Pads',
+        base: '#006847',
+        primary: '#f5b818',
+        secondary: '#ffffff',
+        trim: '#f5b818',
+        pants: '#006847',
+        socks: '#006847',
+        helmet: '#006847',
+        gloves: '#006847',
+        crest: 'NORTH_STAR',
+        goaliePads: 'NORTH_80S',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      {
+        key: 'FLEUR_BLUE_80S',
+        goalieKey: 'FLEUR_BLUE_80S',
+        title: '80s Powder Blue',
+        goalieDesc: '70s Mask & White Pads',
+        base: '#187bc4',
+        primary: '#ffffff',
+        secondary: '#c8202f',
+        trim: '#ffffff',
+        pants: '#135a94',
+        socks: '#187bc4',
+        helmet: '#187bc4',
+        gloves: '#187bc4',
+        crest: 'IGLOO',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'FIBERGLASS_70S'
       }
     ];
 
@@ -399,14 +494,14 @@
       COLLECTION_MAP[item.key] = item;
     });
 
-    // Builder State (Defaults match the classic Habs White vs 70s Leafs Blue Left-Handed load-in)
+    // Builder State (Defaults match the iconic Classic Red vs 70s Royal Blue Left-Handed load-in)
     const builderState = (function loadSavedBuilder() {
       const defaults = {
         playerHand: 'LEFT',
-        playerLivery: 'HABS_WHITE',
-        npcLivery: 'LEAFS_70S',
-        westGoalieLivery: 'HABS_RED',
-        eastGoalieLivery: 'LEAFS_70S'
+        playerLivery: 'CLASSIC_RED',
+        npcLivery: 'ROYAL_BLUE_70S',
+        westGoalieLivery: 'CLASSIC_RED',
+        eastGoalieLivery: 'ROYAL_BLUE_70S'
       };
       try {
         const raw = localStorage.getItem('odr_character_builder');
@@ -432,18 +527,18 @@
       return defaults;
     })();
 
-    let activeEditTarget = 'USER'; // 'USER' or 'NPC'
+    let activeTarget = 'USER'; // 'USER' | 'NPC'
 
     function saveBuilderState() {
       try {
         localStorage.setItem('odr_character_builder', JSON.stringify(builderState));
       } catch (err) {
-        // Ignore storage sandbox errors; URL query params also pass state cleanly
+        // Ignore storage errors in restricted iframes
       }
     }
 
     /* =========================================================================
-       2. PROCEDURAL N64 TEXTURES (LOG CABIN, PLAID, VINTAGE JERSEYS & GOALIES)
+       2. PROCEDURAL N64 CABIN & VINTAGE SWEATER TEXTURE GENERATORS
        ========================================================================= */
     function makeCanvasTex(drawFn, w = 256, h = 256, repX = 1, repY = 1) {
       const c = document.createElement('canvas');
@@ -470,9 +565,9 @@
         const y = i * lh;
         const grad = g.createLinearGradient(0, y, 0, y + lh);
         grad.addColorStop(0, '#3a1e0c');
-        grad.addColorStop(0.28, '#7d4824');
-        grad.addColorStop(0.68, '#663718');
-        grad.addColorStop(1, '#291406');
+        grad.addColorStop(0.25, '#7a4622');
+        grad.addColorStop(0.65, '#683919');
+        grad.addColorStop(1, '#2b1507');
         g.fillStyle = grad;
         g.fillRect(0, y, w, lh);
         g.fillStyle = '#cbb799';
@@ -480,14 +575,14 @@
       }
     }, 128, 128, 3, 2);
 
-    const plankFloorTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#472814';
+    const floorPlankTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#4e2c15';
       g.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 24) {
-        g.fillStyle = (y / 24) % 2 === 0 ? '#57331a' : '#4a2a15';
-        g.fillRect(0, y + 1, w, 22);
-        g.fillStyle = '#241207';
-        g.fillRect(0, y, w, 2);
+      for (let y = 0; y < h; y += 32) {
+        g.fillStyle = (y / 32) % 2 === 0 ? '#5c351a' : '#462611';
+        g.fillRect(0, y, w, 30);
+        g.fillStyle = '#261306';
+        g.fillRect(0, y + 30, w, 2);
       }
     }, 128, 128, 4, 4);
 
@@ -515,27 +610,47 @@
       g.fillRect(0, h * 0.45, w, 12);
     }, 64, 256);
 
-    // Draw Iconic 90s Vintage Crest Artwork on Canvas
+    const windowViewTex = makeCanvasTex((g, w, h) => {
+      const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
+      sky.addColorStop(0, '#a6c6de');
+      sky.addColorStop(1, '#dcebf5');
+      g.fillStyle = sky;
+      g.fillRect(0, 0, w, h * 0.62);
+
+      g.fillStyle = '#c4dfee';
+      g.fillRect(0, h * 0.62, w, h * 0.38);
+
+      g.fillStyle = '#1b432c';
+      for (let x = 14; x < w; x += 34) {
+        g.beginPath();
+        g.moveTo(x, h * 0.64);
+        g.lineTo(x + 14, h * 0.28);
+        g.lineTo(x + 28, h * 0.64);
+        g.closePath();
+        g.fill();
+      }
+      g.fillStyle = '#c4963e';
+      g.fillRect(w * 0.25, h * 0.74, w * 0.5, 10);
+    }, 256, 192);
+
     function drawVintageCrest(g, cx, cy, spec, scale = 1.0) {
       g.save();
       g.translate(cx, cy);
       g.scale(scale, scale);
 
       if (spec.crest === 'OVAL') {
-        // Classic Montreal C-H Oval Crest
         g.fillStyle = '#ffffff';
         g.beginPath();
         g.ellipse(0, 0, 34, 21, 0, 0, Math.PI * 2);
         g.fill();
-        g.strokeStyle = '#af1e2d';
+        g.strokeStyle = '#192c6b';
         g.lineWidth = 6;
         g.stroke();
-        g.fillStyle = '#192c6b';
+        g.fillStyle = '#af1e2d';
         g.fillRect(-13, -10, 6, 20);
         g.fillRect(7, -10, 6, 20);
         g.fillRect(-13, -3, 26, 6);
       } else if (spec.crest === 'LEAF') {
-        // 1970s Sharp-Pointed 11-Point Maple Leaf Crest
         g.fillStyle = '#ffffff';
         g.beginPath();
         g.moveTo(0, -33);
@@ -557,28 +672,30 @@
         g.lineTo(-10, -18);
         g.closePath();
         g.fill();
-      } else if (spec.crest === 'V_STRIPE') {
-        // 1990s Black Canucks Downhill "SKATE" V-Crest
-        g.fillStyle = '#e6a817';
+      } else if (spec.crest === 'DEEP_V') {
+        g.fillStyle = '#141518';
         g.beginPath();
-        g.moveTo(-34, -18);
-        g.lineTo(34, -18);
-        g.lineTo(12, 24);
-        g.lineTo(-12, 24);
+        g.moveTo(-48, -32);
+        g.lineTo(-24, -32);
+        g.lineTo(0, 22);
+        g.lineTo(24, -32);
+        g.lineTo(48, -32);
+        g.lineTo(14, 38);
+        g.lineTo(-14, 38);
         g.closePath();
         g.fill();
-        g.fillStyle = '#c8202f';
+        g.fillStyle = '#d4481c';
         g.beginPath();
-        g.moveTo(-26, -12);
-        g.lineTo(26, -12);
-        g.lineTo(8, 17);
-        g.lineTo(-8, 17);
+        g.moveTo(-36, -32);
+        g.lineTo(-28, -32);
+        g.lineTo(0, 30);
+        g.lineTo(28, -32);
+        g.lineTo(36, -32);
+        g.lineTo(6, 38);
+        g.lineTo(-6, 38);
         g.closePath();
         g.fill();
-        g.fillStyle = '#ffffff';
-        g.fillRect(-20, -7, 40, 6);
-      } else if (spec.crest === 'KACHINA') {
-        // 1996 Original Black Coyotes Geometric Kachina Head Crest
+      } else if (spec.crest === 'DESERT_MASK') {
         g.fillStyle = '#8c2633';
         g.beginPath();
         g.moveTo(0, -30);
@@ -592,7 +709,6 @@
         g.strokeStyle = '#d69a3f';
         g.lineWidth = 4;
         g.stroke();
-        // Teal & Sand geometric Kachina mask accents
         g.fillStyle = '#266b5c';
         g.fillRect(-16, -8, 32, 10);
         g.fillStyle = '#f2e6cf';
@@ -605,35 +721,119 @@
         g.lineTo(0, 20);
         g.closePath();
         g.fill();
-      } else if (spec.crest === 'PANTHER') {
-        // 1996 Pavel Bure-Era Leaping Golden Florida Panther Crest
-        g.fillStyle = '#041e42';
+      } else if (spec.crest === 'WINGED_WHEEL') {
+        g.fillStyle = '#c8102e';
         g.beginPath();
-        g.arc(0, 2, 27, 0, Math.PI * 2);
+        g.arc(-6, 6, 17, 0, Math.PI * 2);
         g.fill();
-        g.strokeStyle = '#d59f0f';
-        g.lineWidth = 4;
-        g.stroke();
-        // Golden Panther silhouette & claws
-        g.fillStyle = '#d59f0f';
+        g.fillStyle = '#ffffff';
         g.beginPath();
-        g.moveTo(-22, 12);
-        g.lineTo(-8, -14);
-        g.lineTo(14, -18);
-        g.lineTo(24, -6);
-        g.lineTo(10, 6);
-        g.lineTo(18, 18);
-        g.lineTo(2, 12);
-        g.lineTo(-10, 20);
+        g.arc(-6, 6, 9, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#c8102e';
+        g.beginPath();
+        g.moveTo(-6, -4);
+        g.lineTo(32, -16);
+        g.lineTo(26, -4);
+        g.lineTo(34, 4);
+        g.lineTo(10, 10);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'DUCK_MASK') {
+        g.fillStyle = '#006a65';
+        g.beginPath();
+        g.moveTo(-26, -16);
+        g.lineTo(26, -16);
+        g.lineTo(0, 26);
         g.closePath();
         g.fill();
         g.fillStyle = '#ffffff';
-        g.fillRect(10, -11, 5, 4);
+        g.beginPath();
+        g.ellipse(0, -2, 17, 20, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#f29f05';
+        g.fillRect(-12, 6, 24, 7);
+        g.fillStyle = '#141518';
+        g.fillRect(-10, -8, 7, 5);
+        g.fillRect(3, -8, 7, 5);
+      } else if (spec.crest === 'SPOKED_B') {
+        g.fillStyle = '#f5b818';
+        g.beginPath();
+        g.arc(0, 0, 27, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#141518';
+        g.beginPath();
+        g.arc(0, 0, 19, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#f5b818';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(-26, 0);
+        g.lineTo(26, 0);
+        g.moveTo(0, -26);
+        g.lineTo(0, 26);
+        g.stroke();
+        g.fillStyle = '#f5b818';
+        g.fillRect(-7, -11, 14, 22);
+      } else if (spec.crest === 'HORNED_HEAD') {
+        g.fillStyle = '#c8102e';
+        g.beginPath();
+        g.moveTo(0, -28);
+        g.lineTo(26, -8);
+        g.lineTo(18, 24);
+        g.lineTo(0, 30);
+        g.lineTo(-18, 24);
+        g.lineTo(-26, -8);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(-26, -12);
+        g.lineTo(-12, -26);
+        g.lineTo(-8, -10);
+        g.moveTo(26, -12);
+        g.lineTo(12, -26);
+        g.lineTo(8, -10);
+        g.fill();
+        g.fillStyle = '#141518';
+        g.fillRect(-13, -4, 26, 16);
+        g.fillStyle = '#c8102e';
+        g.fillRect(-10, -1, 7, 4);
+        g.fillRect(3, -1, 7, 4);
+      } else if (spec.crest === 'NORTH_STAR') {
+        g.fillStyle = '#f5b818';
+        g.beginPath();
+        g.moveTo(0, -32);
+        g.lineTo(8, -8);
+        g.lineTo(30, -8);
+        g.lineTo(12, 6);
+        g.lineTo(18, 26);
+        g.lineTo(0, 14);
+        g.lineTo(-18, 26);
+        g.lineTo(-12, 6);
+        g.lineTo(-30, -8);
+        g.lineTo(-8, -8);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 3;
+        g.stroke();
+      } else if (spec.crest === 'IGLOO') {
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 6, 25, Math.PI, 0);
+        g.lineTo(29, 19);
+        g.lineTo(-29, 19);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#c8202f';
+        g.beginPath();
+        g.arc(0, 19, 10, Math.PI, 0);
+        g.fill();
       }
       g.restore();
     }
 
-    // Build Full Sweater Texture (Supports 90s Habs, 70s Leafs, 90s Canucks, 96 Kachina Hem, 96 Panthers)
     function makeJerseyCanvas(spec, w = 160, h = 160) {
       const c = document.createElement('canvas');
       c.width = w;
@@ -643,32 +843,26 @@
       g.fillStyle = spec.base;
       g.fillRect(0, 0, w, h);
 
-      if (spec.key === 'HABS_WHITE') {
-        // Classic Montreal Red & Blue Chest Band + Shoulder Yoke
-        g.fillStyle = '#af1e2d';
-        g.fillRect(0, 0, w, h * 0.14);
-        g.fillRect(0, h * 0.36, w, h * 0.24);
+      if (spec.key === 'CLASSIC_RED') {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.34, w, h * 0.26);
         g.fillStyle = '#192c6b';
-        g.fillRect(0, h * 0.41, w, h * 0.14);
-        g.fillRect(0, h * 0.84, w, h * 0.08);
-        g.fillStyle = '#af1e2d';
-        g.fillRect(0, h * 0.92, w, h * 0.08);
-      } else if (spec.key === 'LEAFS_70S') {
-        // 1970s Toronto White Shoulder Yoke & Double Waist Stripes
+        g.fillRect(0, h * 0.38, w, h * 0.18);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.84, w, h * 0.05);
+        g.fillStyle = '#192c6b';
+        g.fillRect(0, h * 0.89, w, h * 0.07);
+      } else if (spec.key === 'ROYAL_BLUE_70S') {
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, w, h * 0.17);
         g.fillRect(0, h * 0.78, w, h * 0.065);
         g.fillRect(0, h * 0.88, w, h * 0.065);
-      } else if (spec.key === 'CANUCKS_SKATE') {
-        // 1990s Black Canucks Gold-Red-White Triple Stripes
-        g.fillStyle = '#e6a817';
-        g.fillRect(0, h * 0.74, w, h * 0.06);
-        g.fillStyle = '#c8202f';
-        g.fillRect(0, h * 0.81, w, h * 0.06);
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.88, w, h * 0.05);
+      } else if (spec.key === 'YELLOW_V_80S') {
+        g.fillStyle = '#141518';
+        g.fillRect(0, h * 0.84, w, h * 0.07);
+        g.fillStyle = '#d4481c';
+        g.fillRect(0, h * 0.91, w, h * 0.06);
       } else if (spec.key === 'COYOTES_96') {
-        // 1996 Original Kachina Geometric Southwestern Hem Border
         g.fillStyle = '#8c2633';
         g.fillRect(0, h * 0.74, w, h * 0.26);
         g.fillStyle = '#266b5c';
@@ -681,15 +875,44 @@
           g.lineTo(x + 16, h * 0.80);
           g.fill();
         }
-      } else if (spec.key === 'PANTHERS_96') {
-        // 1996 Red Panthers Navy & Gold Waist/Sleeve Trim
-        g.fillStyle = '#041e42';
-        g.fillRect(0, h * 0.76, w, h * 0.14);
-        g.fillStyle = '#d59f0f';
-        g.fillRect(0, h * 0.73, w, h * 0.04);
-        g.fillRect(0, h * 0.90, w, h * 0.04);
+      } else if (spec.key === 'BARBERPOLE_91') {
+        g.fillStyle = '#c8102e';
+        for (let y = 0; y < h; y += 26) {
+          g.fillRect(0, y, w, 13);
+        }
+      } else if (spec.key === 'EGGPLANT_93') {
         g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.94, w, h * 0.04);
+        g.fillRect(0, h * 0.74, w, h * 0.04);
+        g.fillStyle = '#b8b2a6';
+        g.fillRect(0, h * 0.78, w, h * 0.06);
+        g.fillStyle = '#006a65';
+        g.fillRect(0, h * 0.84, w, h * 0.14);
+      } else if (spec.key === 'BLACK_GOLD_80S') {
+        g.fillStyle = '#f5b818';
+        g.fillRect(0, 0, w, h * 0.15);
+        g.fillRect(0, h * 0.80, w, h * 0.07);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.87, w, h * 0.05);
+      } else if (spec.key === 'GOAT_HEAD_96') {
+        g.fillStyle = '#c8102e';
+        g.fillRect(0, h * 0.78, w, h * 0.11);
+        g.fillStyle = '#b8bcc2';
+        g.fillRect(0, h * 0.74, w, h * 0.04);
+        g.fillRect(0, h * 0.89, w, h * 0.04);
+      } else if (spec.key === 'NORTH_GREEN_88') {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.76, w, h * 0.04);
+        g.fillStyle = '#f5b818';
+        g.fillRect(0, h * 0.80, w, h * 0.09);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.89, w, h * 0.04);
+      } else if (spec.key === 'FLEUR_BLUE_80S') {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.78, w, h * 0.08);
+        g.fillStyle = '#c8202f';
+        g.fillRect(0, h * 0.86, w, h * 0.05);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.91, w, h * 0.06);
       }
 
       drawVintageCrest(g, w * 0.5, h * 0.45, spec, w / 140);
@@ -703,20 +926,17 @@
       return tex;
     }
 
-    // Build Plastic Bungee-Cord Goalie Front Texture (90s Habs, 70s Leather Leafs, 90s Black Cooper, 96 Coyotes, 96 Panthers)
     function makePlasticGoalieTex(spec) {
       return makeCanvasTex((g, w, h) => {
         const jerseyC = makeJerseyCanvas(spec, w, Math.round(h * 0.58));
         g.drawImage(jerseyC, 0, 0);
 
-        // Breezers
         g.fillStyle = spec.pants;
         g.fillRect(0, h * 0.57, w, h * 0.13);
 
         [w * 0.15, w * 0.57].forEach((px) => {
           const pw = w * 0.28;
           if (spec.goaliePads === 'VINTAGE_BROWN') {
-            // 1970s Deer-Hair Stuffed Chestnut Leather Pads
             g.fillStyle = '#7d4620';
             g.fillRect(px, h * 0.69, pw, h * 0.30);
             g.strokeStyle = '#3b1e0b';
@@ -727,18 +947,16 @@
             g.fillRect(px + 5, h * 0.78, pw - 10, 11);
             g.fillRect(px + 5, h * 0.84, pw - 10, 11);
           } else if (spec.goaliePads === 'COOPER_BLACK') {
-            // 1990s Black Cooper Synthetic Pads with Gold & Red Stripes
             g.fillStyle = '#141518';
             g.fillRect(px, h * 0.70, pw, h * 0.29);
-            g.strokeStyle = '#e6a817';
+            g.strokeStyle = '#f2b718';
             g.lineWidth = 3;
             g.strokeRect(px, h * 0.70, pw, h * 0.29);
-            g.fillStyle = '#e6a817';
+            g.fillStyle = '#f2b718';
             g.fillRect(px + 4, h * 0.75, pw - 8, 10);
-            g.fillStyle = '#c8202f';
+            g.fillStyle = '#d4481c';
             g.fillRect(px + 4, h * 0.84, pw - 8, 10);
-          } else if (spec.goaliePads === 'COYOTES_90S') {
-            // Late-90s Black/Brick/Teal Coyotes Pads
+          } else if (spec.goaliePads === 'DESERT_90S') {
             g.fillStyle = '#f2f0ea';
             g.fillRect(px, h * 0.70, pw, h * 0.29);
             g.strokeStyle = '#151417';
@@ -748,101 +966,83 @@
             g.fillRect(px + 4, h * 0.74, pw - 8, 11);
             g.fillStyle = '#266b5c';
             g.fillRect(px + 4, h * 0.84, pw - 8, 11);
-          } else if (spec.goaliePads === 'PANTHERS_90S') {
-            // 1996 Panthers White Pads with Navy & Red Stripes
+          } else if (spec.goaliePads === 'EGGPLANT_90S') {
             g.fillStyle = '#f4f6f9';
             g.fillRect(px, h * 0.70, pw, h * 0.29);
-            g.strokeStyle = '#041e42';
+            g.strokeStyle = '#3b235a';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#3b235a';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillStyle = '#006a65';
+            g.fillRect(px + 4, h * 0.84, pw - 8, 11);
+          } else if (spec.goaliePads === 'HORNED_90S') {
+            g.fillStyle = '#f4f6f9';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.strokeStyle = '#141518';
             g.lineWidth = 3;
             g.strokeRect(px, h * 0.70, pw, h * 0.29);
             g.fillStyle = '#c8102e';
             g.fillRect(px + 4, h * 0.74, pw - 8, 11);
-            g.fillStyle = '#041e42';
+            g.fillStyle = '#141518';
+            g.fillRect(px + 4, h * 0.84, pw - 8, 11);
+          } else if (spec.goaliePads === 'NORTH_80S') {
+            g.fillStyle = '#f4f6f9';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.strokeStyle = '#006847';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#006847';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillStyle = '#f5b818';
             g.fillRect(px + 4, h * 0.84, pw - 8, 11);
           } else {
-            // 1990s White Goalie Pads with Red & Blue Stripes
             g.fillStyle = '#f2f4f7';
             g.fillRect(px, h * 0.70, pw, h * 0.29);
             g.strokeStyle = '#1b1d21';
             g.lineWidth = 3;
             g.strokeRect(px, h * 0.70, pw, h * 0.29);
-            g.fillStyle = '#af1e2d';
+            g.fillStyle = spec.primary === '#ffffff' ? spec.base : spec.primary;
             g.fillRect(px + 4, h * 0.75, pw - 8, 12);
-            g.fillStyle = '#192c6b';
+            g.fillStyle = spec.secondary === '#ffffff' ? spec.pants : spec.secondary;
             g.fillRect(px + 4, h * 0.85, pw - 8, 12);
           }
         });
       }, 256, 256);
     }
 
-    // Special Goalie Mask Face Texture (70s Fiberglass Mask OR Famous 1996 Panther-Face Mask!)
     function makeGoalieMaskTex(spec) {
+      const accentHex = (spec.primary === '#ffffff' || spec.primary === '#f4f7fb') ? spec.base : spec.primary;
       return makeCanvasTex((g, w, h) => {
-        if (spec.goalieMask === 'PANTHER_FACE') {
-          // Famous 1996 Florida Panthers Roaring Panther-Face Painted Goalie Mask!
-          g.fillStyle = '#c8102e';
-          g.fillRect(0, 0, w, h);
-          // Golden panther fur cheeks & forehead
-          g.fillStyle = '#d59f0f';
-          g.beginPath();
-          g.ellipse(w * 0.5, h * 0.48, w * 0.42, h * 0.40, 0, 0, Math.PI * 2);
-          g.fill();
-          // Fierce angled eyes
-          g.fillStyle = '#041e42';
-          g.beginPath();
-          g.moveTo(w * 0.18, h * 0.32);
-          g.lineTo(w * 0.42, h * 0.42);
-          g.lineTo(w * 0.22, h * 0.46);
-          g.closePath();
-          g.moveTo(w * 0.82, h * 0.32);
-          g.lineTo(w * 0.58, h * 0.42);
-          g.lineTo(w * 0.78, h * 0.46);
-          g.closePath();
-          g.fill();
-          // Snarling panther muzzle & white fangs around cage chin
-          g.fillStyle = '#181412';
-          g.fillRect(w * 0.26, h * 0.58, w * 0.48, h * 0.28);
-          g.fillStyle = '#ffffff';
-          [0.32, 0.44, 0.56, 0.68].forEach((fx) => {
-            g.beginPath();
-            g.moveTo(w * fx - 5, h * 0.58);
-            g.lineTo(w * fx + 5, h * 0.58);
-            g.lineTo(w * fx, h * 0.70);
-            g.closePath();
-            g.fill();
-          });
-        } else {
-          // 1970s Molded White Fiberglass Face-Hugger Mask
-          g.fillStyle = '#efeadd';
-          g.fillRect(0, 0, w, h);
-          g.fillStyle = '#003876';
-          g.beginPath();
-          g.moveTo(w * 0.5, 6);
-          g.lineTo(w * 0.68, 26);
-          g.lineTo(w * 0.32, 26);
-          g.closePath();
-          g.fill();
-          g.fillRect(w * 0.38, h - 18, w * 0.24, 12);
-          g.fillStyle = '#181412';
-          g.beginPath();
-          g.ellipse(w * 0.31, h * 0.44, 15, 11, -0.1, 0, Math.PI * 2);
-          g.ellipse(w * 0.69, h * 0.44, 15, 11, 0.1, 0, Math.PI * 2);
-          g.fill();
-          g.fillRect(w * 0.38, h * 0.73, w * 0.24, 6);
-        }
+        g.fillStyle = '#efeadd';
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = accentHex;
+        g.beginPath();
+        g.moveTo(w * 0.5, 6);
+        g.lineTo(w * 0.68, 26);
+        g.lineTo(w * 0.32, 26);
+        g.closePath();
+        g.fill();
+        g.fillRect(w * 0.38, h - 18, w * 0.24, 12);
+        g.fillStyle = '#181412';
+        g.beginPath();
+        g.ellipse(w * 0.31, h * 0.44, 15, 11, -0.1, 0, Math.PI * 2);
+        g.ellipse(w * 0.69, h * 0.44, 15, 11, 0.1, 0, Math.PI * 2);
+        g.fill();
+        g.fillRect(w * 0.38, h * 0.73, w * 0.24, 6);
       }, 128, 128);
     }
 
     /* =========================================================================
-       3. THREE.JS CABIN LOCKER ROOM & VINTAGE JERSEY COLLECTION SCENE (N64 LOOK)
+       3. THREE.JS INTERIOR LOG CABIN JERSEY COLLECTION SHOP SCENE
        ========================================================================= */
     const container = document.getElementById('webgl-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x221208);
-    scene.fog = new THREE.Fog(0x221208, 14, 34);
+    scene.background = new THREE.Color(0x21130a);
+    scene.fog = new THREE.Fog(0x21130a, 10, 26);
 
     const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(0, 2.15, 6.4);
+    camera.position.set(0, 1.85, 5.4);
     camera.lookAt(0, 1.35, -0.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -850,117 +1050,104 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     container.appendChild(renderer.domElement);
 
-    // Warm Hearth & Overhead Cabin Lantern Lighting
-    scene.add(new THREE.AmbientLight(0xffdfb8, 0.72));
-
-    const hearthLight = new THREE.PointLight(0xff8c38, 1.85, 22);
-    hearthLight.position.set(-4.2, 2.2, 2.5);
+    scene.add(new THREE.AmbientLight(0xffdfb8, 0.68));
+    const hearthLight = new THREE.PointLight(0xff8c38, 1.65, 18);
+    hearthLight.position.set(-4.2, 2.2, 1.8);
     scene.add(hearthLight);
 
-    const lanternLight = new THREE.PointLight(0xffe6b8, 1.25, 24);
-    lanternLight.position.set(0.4, 4.4, 2.2);
-    scene.add(lanternLight);
+    const overheadLantern = new THREE.PointLight(0xfff0d6, 1.15, 18);
+    overheadLantern.position.set(0, 4.1, 0.8);
+    scene.add(overheadLantern);
 
-    // Cabin Timber Floor, Log Walls & Cedar Framing
-    const cabinFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 20),
-      new THREE.MeshLambertMaterial({ map: plankFloorTex })
-    );
-    cabinFloor.rotation.x = -Math.PI / 2;
-    scene.add(cabinFloor);
+    const cabinWallMat = new THREE.MeshLambertMaterial({ map: logWallTex });
+    const floorMat = new THREE.MeshLambertMaterial({ map: floorPlankTex });
+    const cedarMat = new THREE.MeshLambertMaterial({ color: 0x6e4726 });
+    const darkIronMat = new THREE.MeshLambertMaterial({ color: 0x1c1e22 });
+    const plaidRugMat = new THREE.MeshLambertMaterial({ map: buffaloPlaidTex });
 
-    // Braided Rustic Cabin Rug in Center
-    const cabinRug = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.2, 0.03, 20),
-      new THREE.MeshLambertMaterial({ map: buffaloPlaidTex })
-    );
-    cabinRug.scale.set(1.45, 1, 0.85);
-    cabinRug.position.set(0, 0.015, 0.4);
-    scene.add(cabinRug);
+    // Floor, Back Wall, Side Walls & Rafters
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
 
-    const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 6.5, 0.4),
-      new THREE.MeshLambertMaterial({ map: logWallTex })
-    );
-    backWall.position.set(0, 3.25, -4.4);
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.03, 3.4), plaidRugMat);
+    rug.position.set(0, 0.015, 0.2);
+    scene.add(rug);
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.4, 0.4), cabinWallMat);
+    backWall.position.set(0, 2.7, -3.4);
     scene.add(backWall);
 
-    // Frosted Cabin Window Looking Out at the Pine-Laced Frozen Lake
-    const winFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(2.6, 2.0, 0.25),
-      new THREE.MeshLambertMaterial({ color: 0x3b2314 })
-    );
-    winFrame.position.set(-4.4, 2.7, -4.18);
-    const winGlass = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.25, 1.65),
-      new THREE.MeshBasicMaterial({ color: 0xc9dce8 })
-    );
-    winGlass.position.set(-4.4, 2.7, -4.04);
-    scene.add(winFrame, winGlass);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.4, 12), cabinWallMat);
+    leftWall.position.set(-6.8, 2.7, 1.5);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.4, 12), cabinWallMat);
+    rightWall.position.set(6.8, 2.7, 1.5);
+    scene.add(leftWall, rightWall);
 
-    // Crackling Stone Hearth Fireplace on Left Wall
-    const stoneMat = new THREE.MeshLambertMaterial({ color: 0x69645e });
-    const fireplace = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.4, 1.4), stoneMat);
-    fireplace.position.set(-6.0, 1.7, -1.8);
+    // Frosted Cabin Window Overlooking the Frozen Lake
+    const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.1, 0.18), cedarMat);
+    windowFrame.position.set(0, 3.65, -3.16);
+    const windowPane = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.9, 1.8),
+      new THREE.MeshBasicMaterial({ map: windowViewTex })
+    );
+    windowPane.position.set(0, 3.65, -3.05);
+    scene.add(windowFrame, windowPane);
+
+    // River-Stone Hearth & Crackling Cabin Fireplace on Left
+    const hearthStone = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 3.8, 2.2),
+      new THREE.MeshLambertMaterial({ color: 0x6b6762 })
+    );
+    hearthStone.position.set(-6.0, 1.9, 1.8);
     const firebox = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 1.0, 0.4),
+      new THREE.BoxGeometry(0.4, 1.1, 1.3),
+      new THREE.MeshBasicMaterial({ color: 0x160c06 })
+    );
+    firebox.position.set(-5.3, 0.65, 1.8);
+    const hearthFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.42, 0.95, 5),
       new THREE.MeshBasicMaterial({ color: 0xff7b24 })
     );
-    firebox.position.set(-5.35, 0.65, -1.8);
-    scene.add(fireplace, firebox);
+    hearthFlame.position.set(-5.25, 0.55, 1.8);
+    scene.add(hearthStone, firebox, hearthFlame);
 
-    // Extensive Overhead Cedar & Iron Vintage Hockey Jersey Display Rack Behind the Skaters
-    const rackWoodMat = new THREE.MeshLambertMaterial({ color: 0x5c371c });
-    const rackBarMat = new THREE.MeshLambertMaterial({ color: 0x24262b });
-    const rackPostL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.18), rackWoodMat);
-    rackPostL.position.set(-4.8, 1.55, -2.9);
-    const rackPostR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.18), rackWoodMat);
-    rackPostR.position.set(4.8, 1.55, -2.9);
-    const rackRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 9.8, 8), rackBarMat);
+    // Overhead Cedar Jersey Display Rack & Hanging Vintage Sweaters (Clickable in 3D!)
+    const rackRail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 9.8, 8), darkIronMat);
     rackRail.rotation.z = Math.PI / 2;
-    rackRail.position.set(0, 2.95, -2.9);
-    scene.add(rackPostL, rackPostR, rackRail);
+    rackRail.position.set(0, 2.78, -2.85);
+    scene.add(rackRail);
 
-    // Hang All 5 Vintage Jerseys on the Cabin Rack (Clickable in 3D!)
     const hangingJerseyMeshes = [];
     JERSEY_COLLECTION.forEach((spec, idx) => {
-      const hx = -3.6 + idx * 1.8;
+      const hx = -4.2 + idx * 0.93;
       const hangerGrp = new THREE.Group();
       hangerGrp.position.set(hx, 2.32, -2.85);
+      hangerGrp.scale.setScalar(0.76);
       hangerGrp.userData = { jerseyKey: spec.key };
 
-      const hook = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.05), rackBarMat);
-      hook.position.y = 0.54;
-      const shoulders = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 0.14), rackWoodMat);
-      shoulders.position.y = 0.40;
+      const hook = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.04), darkIronMat);
+      hook.position.y = 0.42;
 
       const jTex = makeJerseyTex(spec);
       const jMat = new THREE.MeshLambertMaterial({ map: jTex });
-      const baseMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(spec.base).getHex() });
+      const sleeveMat = new THREE.MeshLambertMaterial({ color: spec.base });
 
-      const torso = new THREE.Mesh(
-        new THREE.BoxGeometry(0.84, 0.96, 0.14),
-        [baseMat, baseMat, baseMat, baseMat, jMat, jMat]
-      );
-      torso.position.y = -0.10;
-      torso.userData = { jerseyKey: spec.key };
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.74, 0.14), jMat);
+      const slvL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.56, 0.12), sleeveMat);
+      slvL.position.set(-0.42, 0.04, 0);
+      slvL.rotation.z = 0.16;
+      const slvR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.56, 0.12), sleeveMat);
+      slvR.position.set(0.42, 0.04, 0);
+      slvR.rotation.z = -0.16;
 
-      const sleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.13), baseMat);
-      sleeveL.position.set(-0.52, -0.02, 0);
-      sleeveL.rotation.z = 0.18;
-      const sleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.13), baseMat);
-      sleeveR.position.set(0.52, -0.02, 0);
-      sleeveR.rotation.z = -0.18;
-
-      hangerGrp.add(hook, shoulders, torso, sleeveL, sleeveR);
+      hangerGrp.add(hook, torso, slvL, slvR);
       scene.add(hangerGrp);
-      hangingJerseyMeshes.push({ grp: hangerGrp, torso, key: spec.key });
+      hangingJerseyMeshes.push(hangerGrp);
     });
 
     /* =========================================================================
-       4. LIVE 3D LOCKER PREVIEW MODELS:
-          - Left Stage: YOUR SKATER (w/ Left/Right Hand Dominance) + YOUR GOALIE
-          - Right Stage: OPPOSING NPC SKATER + OPPOSING GOALIE
+       4. LIVE 3D LOCKER ROOM MANNEQUINS (USER SKATER, USER GOALIE, NPC SKATER, NPC GOALIE)
        ========================================================================= */
     const skinMat = new THREE.MeshLambertMaterial({ color: 0xe6b898 });
     const skateBootMat = new THREE.MeshLambertMaterial({ color: 0x1b1d22 });
@@ -968,10 +1155,11 @@
     const stickMat = new THREE.MeshLambertMaterial({ map: hockeyStickTex });
     const tapeMat = new THREE.MeshLambertMaterial({ color: 0x181a1d });
 
-    function createPreviewSkater(isUser) {
+    function buildSkaterMannequin(isUser) {
       const root = new THREE.Group();
 
       const pantsMat = new THREE.MeshLambertMaterial({ color: 0x192c6b });
+      const sockMat = new THREE.MeshLambertMaterial({ color: 0xaf1e2d });
       const jerseyMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       const sleeveMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       const helmMat = new THREE.MeshLambertMaterial({ color: 0x192c6b });
@@ -985,30 +1173,29 @@
       root.add(hips);
 
       [-0.14, 0.14].forEach((lx) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.19), pantsMat);
-        leg.position.set(lx, 0.48, 0);
+        const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.34, 0.19), pantsMat);
+        thigh.position.set(lx, 0.64, 0);
+        const sock = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.34, 0.175), sockMat);
+        sock.position.set(lx, 0.32, 0);
         const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.28), skateBootMat);
         boot.position.set(lx, 0.12, 0.03);
         const blade = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.055, 0.32), bladeMat);
         blade.position.set(lx, 0.03, 0.03);
-        root.add(leg, boot, blade);
+        root.add(thigh, sock, boot, blade);
       });
 
-      const torso = new THREE.Mesh(
-        new THREE.BoxGeometry(0.54, 0.62, 0.30),
-        [sleeveMat, sleeveMat, sleeveMat, sleeveMat, jerseyMat, jerseyMat]
-      );
-      torso.position.y = 1.28;
-      root.add(torso);
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.62, 0.30), jerseyMat);
+      chest.position.y = 1.28;
+      root.add(chest);
 
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.30, 0.28), skinMat);
       head.position.y = 1.74;
       const helm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.20, 0.32), helmMat);
-      helm.position.y = 1.84;
+      helm.position.y = 1.85;
       root.add(head, helm);
 
       const armL = new THREE.Group();
-      armL.position.set(-0.34, 1.50, 0);
+      armL.position.set(-0.34, 1.52, 0);
       const slvL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.44, 0.16), sleeveMat);
       slvL.position.y = -0.20;
       const glvL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.18), gloveMat);
@@ -1016,23 +1203,20 @@
       armL.add(slvL, glvL);
 
       const armR = new THREE.Group();
-      armR.position.set(0.34, 1.50, 0);
+      armR.position.set(0.34, 1.52, 0);
       const slvR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.44, 0.16), sleeveMat);
       slvR.position.y = -0.20;
       const glvR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.18), gloveMat);
       glvR.position.y = -0.46;
       armR.add(slvR, glvR);
+
       root.add(armL, armR);
 
-      // Two-Handed Wooden Hockey Stick (Mirrors Left/Right Hand Dominance!)
       const stickPivot = new THREE.Group();
       stickPivot.position.set(0, 1.05, 0.26);
       const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.036, 1.38, 0.036), stickMat);
-      shaft.position.set(0, -0.35, 0.18);
-      shaft.rotation.x = -0.42;
       const blade = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.08, 0.028), tapeMat);
-      blade.position.set(-0.12, -0.96, 0.46);
-      blade.rotation.y = 0.25;
+      blade.position.set(-0.14, -0.68, 0.05);
       stickPivot.add(shaft, blade);
       root.add(stickPivot);
 
@@ -1040,6 +1224,7 @@
       return {
         root,
         pantsMat,
+        sockMat,
         jerseyMat,
         sleeveMat,
         helmMat,
@@ -1052,104 +1237,103 @@
       };
     }
 
-    function createPreviewGoalie() {
+    function buildGoalieMannequin() {
       const root = new THREE.Group();
+
       const sideMat = new THREE.MeshLambertMaterial({ color: 0xaf1e2d });
-      const padBaseMat = new THREE.MeshLambertMaterial({ color: 0xf2f4f7 });
       const frontMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      const padBaseMat = new THREE.MeshLambertMaterial({ color: 0xf2f4f7 });
       const gloveMat = new THREE.MeshLambertMaterial({ color: 0xaf1e2d });
       const blockerMat = new THREE.MeshLambertMaterial({ color: 0xf2f4f7 });
-      const maskBaseMat = new THREE.MeshLambertMaterial({ color: 0xf5f7fa });
-      const maskFrontMat = new THREE.MeshLambertMaterial({ color: 0xf5f7fa });
-      const maskStripeMat = new THREE.MeshLambertMaterial({ color: 0xaf1e2d });
-      const cageMat = new THREE.MeshLambertMaterial({ color: 0xd0d7de });
 
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 1.04, 0.16),
+      const bodyPanel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.92, 1.04, 0.14),
         [sideMat, sideMat, sideMat, padBaseMat, frontMat, sideMat]
       );
-      body.position.y = 0.56;
+      bodyPanel.position.y = 0.56;
 
-      const glove = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.32, 0.14), gloveMat);
-      glove.position.set(-0.55, 0.74, 0.04);
-      glove.rotation.z = 0.22;
+      const gloveArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.14), gloveMat);
+      gloveArm.position.set(-0.56, 0.76, 0.04);
+      gloveArm.rotation.z = 0.22;
 
-      const blocker = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.14), blockerMat);
-      blocker.position.set(0.53, 0.68, 0.04);
+      const blockerArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.14), blockerMat);
+      blockerArm.position.set(0.54, 0.70, 0.04);
 
       const gStick = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 0.06), stickMat);
-      gStick.position.set(0.18, 0.18, 0.11);
+      gStick.position.set(0.18, 0.20, 0.10);
       gStick.rotation.z = -0.18;
 
-      const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.30, 0.32, 0.28),
+      const maskBaseMat = new THREE.MeshLambertMaterial({ color: 0xf5f7fa });
+      const maskFrontMat = new THREE.MeshLambertMaterial({ color: 0xf5f7fa });
+      const maskHead = new THREE.Mesh(
+        new THREE.BoxGeometry(0.30, 0.32, 0.26),
         [maskBaseMat, maskBaseMat, maskBaseMat, maskBaseMat, maskFrontMat, maskBaseMat]
       );
-      head.position.set(0, 1.22, 0.04);
+      maskHead.position.set(0, 1.22, 0.04);
 
-      const maskStripe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.33, 0.29), maskStripeMat);
+      const maskStripeMat = new THREE.MeshLambertMaterial({ color: 0xaf1e2d });
+      const maskStripe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.33, 0.27), maskStripeMat);
       maskStripe.position.set(0, 1.22, 0.04);
 
-      const maskCage = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.06), cageMat);
+      const maskCage = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.18, 0.06),
+        new THREE.MeshLambertMaterial({ color: 0xd0d7de })
+      );
       maskCage.position.set(0, 1.19, 0.18);
 
-      root.add(body, glove, blocker, gStick, head, maskStripe, maskCage);
+      root.add(bodyPanel, gloveArm, blockerArm, gStick, maskHead, maskStripe, maskCage);
       scene.add(root);
-
       return {
         root,
         sideMat,
-        padBaseMat,
         frontMat,
+        padBaseMat,
         gloveMat,
         blockerMat,
         maskBaseMat,
         maskFrontMat,
-        maskStripeMat,
         maskStripe,
+        maskStripeMat,
         maskCage
       };
     }
 
-    const userSkaterPreview = createPreviewSkater(true);
-    userSkaterPreview.root.position.set(-2.35, 0, 0.35);
-    userSkaterPreview.root.rotation.y = 0.32;
+    const userSkaterRig = buildSkaterMannequin(true);
+    userSkaterRig.root.position.set(-1.35, 0, 0.75);
+    userSkaterRig.root.rotation.y = 0.25;
 
-    const userGoaliePreview = createPreviewGoalie();
-    userGoaliePreview.root.position.set(-1.15, 0, -0.45);
-    userGoaliePreview.root.rotation.y = 0.22;
+    const userGoalieRig = buildGoalieMannequin();
+    userGoalieRig.root.position.set(-2.55, 0, -0.35);
+    userGoalieRig.root.rotation.y = 0.38;
 
-    const npcSkaterPreview = createPreviewSkater(false);
-    npcSkaterPreview.root.position.set(1.15, 0, 0.35);
-    npcSkaterPreview.root.rotation.y = -0.32;
+    const npcSkaterRig = buildSkaterMannequin(false);
+    npcSkaterRig.root.position.set(1.35, 0, 0.75);
+    npcSkaterRig.root.rotation.y = -0.25;
 
-    const npcGoaliePreview = createPreviewGoalie();
-    npcGoaliePreview.root.position.set(2.35, 0, -0.45);
-    npcGoaliePreview.root.rotation.y = -0.22;
+    const npcGoalieRig = buildGoalieMannequin();
+    npcGoalieRig.root.position.set(2.55, 0, -0.35);
+    npcGoalieRig.root.rotation.y = -0.38;
 
     function applySkaterLivery(rig, spec, isUser, handDominance = 'LEFT') {
       rig.jerseyMat.map = makeJerseyTex(spec);
       rig.jerseyMat.needsUpdate = true;
       rig.sleeveMat.color.set(spec.base);
       rig.pantsMat.color.set(spec.pants);
+      rig.sockMat.color.set(spec.socks || spec.base);
       rig.helmMat.color.set(spec.helmet);
       if (!isUser) {
         rig.gloveMat.color.set(spec.gloves);
       }
 
-      // Mirror two-handed stick grip for LEFT vs RIGHT shot dominance
       const side = handDominance === 'LEFT' ? -1 : 1;
-      rig.shaft.position.set(side * 0.18, -0.35, 0.18);
-      rig.shaft.rotation.z = side * 0.32;
-      rig.blade.position.set(side * 0.34, -0.96, 0.44);
-      rig.blade.rotation.y = -side * 0.35;
-
-      if (handDominance === 'LEFT') {
-        rig.armL.rotation.set(-0.68, 0.15, -0.24);
-        rig.armR.rotation.set(-0.42, -0.15, -0.18);
+      rig.stickPivot.rotation.z = side * 0.36;
+      rig.blade.position.x = side * 0.14;
+      if (side === -1) {
+        rig.armL.rotation.set(-0.62, 0, 0.18);
+        rig.armR.rotation.set(-0.28, 0, -0.14);
       } else {
-        rig.armR.rotation.set(-0.68, -0.15, 0.24);
-        rig.armL.rotation.set(-0.42, 0.15, 0.18);
+        rig.armR.rotation.set(-0.62, 0, -0.18);
+        rig.armL.rotation.set(-0.28, 0, 0.14);
       }
     }
 
@@ -1158,14 +1342,14 @@
       rig.frontMat.map = makePlasticGoalieTex(spec);
       rig.frontMat.needsUpdate = true;
 
-      const isBrown = spec.goaliePads === 'VINTAGE_BROWN';
+      const isBrownPads = spec.goaliePads === 'VINTAGE_BROWN';
       const isBlackCooper = spec.goaliePads === 'COOPER_BLACK';
-      rig.padBaseMat.color.set(isBrown ? '#7d4620' : (isBlackCooper ? '#141518' : '#f2f4f7'));
-      rig.gloveMat.color.set(isBrown ? '#7d4620' : (isBlackCooper ? '#141518' : spec.gloves));
-      rig.blockerMat.color.set(isBrown ? '#8c5027' : (isBlackCooper ? '#141518' : '#f2f4f7'));
+      rig.padBaseMat.color.set(isBrownPads ? '#7d4620' : (isBlackCooper ? '#141518' : '#f2f4f7'));
+      rig.gloveMat.color.set(isBrownPads ? '#7d4620' : (isBlackCooper ? '#141518' : spec.gloves));
+      rig.blockerMat.color.set(isBrownPads ? '#8c5027' : (isBlackCooper ? '#141518' : '#f2f4f7'));
 
-      if (spec.goalieMask === 'FIBERGLASS_70S' || spec.goalieMask === 'PANTHER_FACE') {
-        rig.maskBaseMat.color.set(spec.goalieMask === 'PANTHER_FACE' ? '#c8102e' : '#efeadd');
+      if (spec.goalieMask === 'FIBERGLASS_70S') {
+        rig.maskBaseMat.color.set('#efeadd');
         rig.maskFrontMat.map = makeGoalieMaskTex(spec);
         rig.maskFrontMat.needsUpdate = true;
         rig.maskStripe.visible = false;
@@ -1183,122 +1367,127 @@
     }
 
     /* =========================================================================
-       5. INTERACTIVE RACK UI & LAUNCH INTO outdoor_rink.html
+       5. INTERACTIVE RACK UI & STEPPING ONTO THE FROZEN LAKE (game.html)
        ========================================================================= */
     const rackGrid = document.getElementById('jersey-rack-grid');
     const readoutUser = document.getElementById('readout-user');
     const readoutNpc = document.getElementById('readout-npc');
 
-    function drawSwatchCanvas(canvas, spec) {
-      const src = makeJerseyCanvas(spec, 96, 88);
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
-    }
-
-    function renderRackCards() {
-      rackGrid.innerHTML = '';
-      const activeKey = activeEditTarget === 'USER'
-        ? builderState.playerLivery
-        : builderState.npcLivery;
-
-      JERSEY_COLLECTION.forEach((spec) => {
-        const card = document.createElement('div');
-        card.className = 'jersey-card' + (spec.key === activeKey ? ' selected' : '');
-
-        const swatch = document.createElement('canvas');
-        swatch.className = 'jersey-swatch';
-        swatch.width = 96;
-        swatch.height = 88;
-        drawSwatchCanvas(swatch, spec);
-
-        const nameEl = document.createElement('div');
-        nameEl.className = 'jersey-name';
-        nameEl.textContent = spec.title;
-
-        const metaEl = document.createElement('div');
-        metaEl.className = 'jersey-meta';
-        metaEl.textContent = spec.goalieDesc;
-
-        card.append(swatch, nameEl, metaEl);
-        card.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          selectJerseyForActiveTarget(spec.key);
-        });
-        rackGrid.appendChild(card);
-      });
-    }
-
-    function selectJerseyForActiveTarget(key) {
-      const spec = COLLECTION_MAP[key];
-      if (!spec) return;
-
-      if (activeEditTarget === 'USER') {
-        builderState.playerLivery = spec.key;
-        builderState.westGoalieLivery = spec.goalieKey;
-      } else {
-        builderState.npcLivery = spec.key;
-        builderState.eastGoalieLivery = spec.goalieKey;
-      }
-      saveBuilderState();
-      refreshAllPreviews();
-    }
-
-    function refreshAllPreviews() {
+    function syncAllPreviewsAndUI() {
       const userSpec = COLLECTION_MAP[builderState.playerLivery] || JERSEY_COLLECTION[0];
       const npcSpec = COLLECTION_MAP[builderState.npcLivery] || JERSEY_COLLECTION[1];
 
-      applySkaterLivery(userSkaterPreview, userSpec, true, builderState.playerHand);
-      applyGoalieLivery(userGoaliePreview, userSpec);
+      builderState.westGoalieLivery = userSpec.goalieKey;
+      builderState.eastGoalieLivery = npcSpec.goalieKey;
 
-      applySkaterLivery(npcSkaterPreview, npcSpec, false, 'LEFT');
-      applyGoalieLivery(npcGoaliePreview, npcSpec);
-
-      readoutUser.textContent = userSpec.title.toUpperCase();
-      readoutNpc.textContent = npcSpec.title.toUpperCase();
+      applySkaterLivery(userSkaterRig, userSpec, true, builderState.playerHand);
+      applyGoalieLivery(userGoalieRig, userSpec);
+      applySkaterLivery(npcSkaterRig, npcSpec, false, 'LEFT');
+      applyGoalieLivery(npcGoalieRig, npcSpec);
 
       document.getElementById('btn-hand-left').classList.toggle('active', builderState.playerHand === 'LEFT');
       document.getElementById('btn-hand-right').classList.toggle('active', builderState.playerHand === 'RIGHT');
 
-      renderRackCards();
+      document.getElementById('tab-user').classList.toggle('active', activeTarget === 'USER');
+      document.getElementById('tab-npc').classList.toggle('active', activeTarget === 'NPC');
+
+      readoutUser.textContent = `${userSpec.title.toUpperCase()} (${builderState.playerHand})`;
+      readoutNpc.textContent = npcSpec.title.toUpperCase();
+
+      const activeKey = activeTarget === 'USER' ? builderState.playerLivery : builderState.npcLivery;
+      document.querySelectorAll('.jersey-card').forEach((card) => {
+        card.classList.toggle('selected', card.dataset.key === activeKey);
+      });
+
+      hangingJerseyMeshes.forEach((h) => {
+        const isPicked = h.userData.jerseyKey === activeKey;
+        h.position.z = isPicked ? -2.55 : -2.85;
+        h.scale.setScalar(isPicked ? 0.84 : 0.76);
+      });
+
+      saveBuilderState();
     }
 
-    // Hand Dominance Toggle Buttons
-    document.querySelectorAll('.hand-btn').forEach((btn) => {
-      btn.addEventListener('pointerdown', (e) => {
+    function selectJerseyKey(key) {
+      if (!COLLECTION_MAP[key]) return;
+      if (activeTarget === 'USER') {
+        builderState.playerLivery = key;
+      } else {
+        builderState.npcLivery = key;
+      }
+      syncAllPreviewsAndUI();
+    }
+
+    // Build Bottom Vintage Jersey Rack Cards with Rendered Mini-Sweater Swatches
+    JERSEY_COLLECTION.forEach((spec) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'jersey-card';
+      card.dataset.key = spec.key;
+
+      const swatchCanvas = makeJerseyCanvas(spec, 64, 60);
+      swatchCanvas.className = 'jersey-swatch';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'jersey-name';
+      nameEl.textContent = spec.title;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'jersey-meta';
+      metaEl.textContent = spec.goalieDesc;
+
+      card.appendChild(swatchCanvas);
+      card.appendChild(nameEl);
+      card.appendChild(metaEl);
+
+      card.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        builderState.playerHand = btn.dataset.hand === 'RIGHT' ? 'RIGHT' : 'LEFT';
-        saveBuilderState();
-        refreshAllPreviews();
+        selectJerseyKey(spec.key);
       });
+
+      rackGrid.appendChild(card);
     });
 
-    // Target Tabs (Your Team vs Opposing NPC)
-    document.querySelectorAll('.target-tab').forEach((tab) => {
-      tab.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        activeEditTarget = tab.dataset.target === 'NPC' ? 'NPC' : 'USER';
-        document.querySelectorAll('.target-tab').forEach((t) => {
-          t.classList.toggle('active', t === tab);
-        });
-        renderRackCards();
-      });
+    document.getElementById('btn-hand-left').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      builderState.playerHand = 'LEFT';
+      syncAllPreviewsAndUI();
+    });
+    document.getElementById('btn-hand-right').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      builderState.playerHand = 'RIGHT';
+      syncAllPreviewsAndUI();
     });
 
-    // Allow clicking the 3D hanging jerseys directly inside the cabin
+    document.getElementById('tab-user').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      activeTarget = 'USER';
+      syncAllPreviewsAndUI();
+    });
+    document.getElementById('tab-npc').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      activeTarget = 'NPC';
+      syncAllPreviewsAndUI();
+    });
+
+    // Raycast Clicking Directly on the 3D Hanging Cabin Jersey Rack
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
     renderer.domElement.addEventListener('pointerdown', (e) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointerNDC, camera);
-      const hits = raycaster.intersectObjects(hangingJerseyMeshes.map((h) => h.torso));
-      if (hits.length > 0 && hits[0].object.userData.jerseyKey) {
-        selectJerseyForActiveTarget(hits[0].object.userData.jerseyKey);
+      const hits = raycaster.intersectObjects(hangingJerseyMeshes, true);
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData.jerseyKey) obj = obj.parent;
+        if (obj && obj.userData.jerseyKey) {
+          selectJerseyKey(obj.userData.jerseyKey);
+        }
       }
     });
 
-    // Step Out of the Cabin onto the Frozen Lake (outdoor_rink.html)
+    // Step Out of the Cabin onto the Frozen Lake (game.html in repository)
     function launchOutdoorRink() {
       saveBuilderState();
       const fade = document.getElementById('door-fade');
@@ -1311,7 +1500,7 @@
         westGoalie: builderState.westGoalieLivery,
         eastGoalie: builderState.eastGoalieLivery
       });
-      const targetUrl = `outdoor_rink.html?${params.toString()}`;
+      const targetUrl = `game.html?${params.toString()}`;
       setTimeout(() => {
         try {
           window.location.assign(targetUrl);
@@ -1330,6 +1519,13 @@
       if (e.code === 'Enter' || e.code === 'NumpadEnter') {
         e.preventDefault();
         launchOutdoorRink();
+      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        const activeKey = activeTarget === 'USER' ? builderState.playerLivery : builderState.npcLivery;
+        const curIdx = JERSEY_COLLECTION.findIndex((j) => j.key === activeKey);
+        const dir = e.code === 'ArrowRight' ? 1 : -1;
+        const nextIdx = (curIdx + dir + JERSEY_COLLECTION.length) % JERSEY_COLLECTION.length;
+        selectJerseyKey(JERSEY_COLLECTION[nextIdx].key);
       }
     });
 
@@ -1339,7 +1535,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    refreshAllPreviews();
+    syncAllPreviewsAndUI();
 
     /* =========================================================================
        6. CABIN LOCKER ROOM RENDER LOOP
@@ -1350,23 +1546,17 @@
       requestAnimationFrame(animate);
       const t = clock.elapsedTime;
 
-      // Subtle warm hearth flicker & gentle idle sway on the 3D locker mannequins
-      hearthLight.intensity = 1.85 + Math.sin(t * 10.5) * 0.25;
+      hearthLight.intensity = 1.65 + Math.sin(t * 10.5) * 0.25;
+      hearthFlame.scale.y = 0.92 + Math.sin(t * 14.0) * 0.14;
 
-      userSkaterPreview.root.position.y = Math.sin(t * 2.1) * 0.015;
-      npcSkaterPreview.root.position.y = Math.sin(t * 2.1 + 1.4) * 0.015;
+      // Subtle living showcase sway on mannequins & hanging sweaters
+      userSkaterRig.root.rotation.y = 0.26 + Math.sin(t * 1.1) * 0.08;
+      npcSkaterRig.root.rotation.y = -0.26 - Math.sin(t * 1.1) * 0.08;
+      userGoalieRig.root.position.x = -2.55 + Math.sin(t * 1.6) * 0.05;
+      npcGoalieRig.root.position.x = 2.55 - Math.sin(t * 1.6) * 0.05;
 
-      userGoaliePreview.root.rotation.z = Math.sin(t * 1.5) * 0.035;
-      npcGoaliePreview.root.rotation.z = Math.sin(t * 1.5 + 1.8) * 0.035;
-
-      // Highlight selected jerseys on the cabin rack with a subtle forward sway
-      const activeKey = activeEditTarget === 'USER'
-        ? builderState.playerLivery
-        : builderState.npcLivery;
-      hangingJerseyMeshes.forEach((item, idx) => {
-        const isSel = item.key === activeKey;
-        item.grp.position.z = THREE.MathUtils.lerp(item.grp.position.z, isSel ? -2.52 : -2.85, 0.14);
-        item.grp.rotation.z = Math.sin(t * 1.8 + idx) * (isSel ? 0.04 : 0.015);
+      hangingJerseyMeshes.forEach((h, idx) => {
+        h.rotation.z = Math.sin(t * 1.4 + idx * 0.6) * 0.025;
       });
 
       renderer.render(scene, camera);
