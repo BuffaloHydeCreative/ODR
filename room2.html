@@ -235,49 +235,91 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     /* =========================================================================
-       1. LODGE CUSTOMIZATION LOADER (SYNCED WITH index.html & game.html)
+       1. SKI RENTAL SHOP OUTFIT LOADER (5 PRESET WINTER SKI OUTFITS FROM index.html)
        ========================================================================= */
-    const LIVERY_SWATCHES = {
-      CLASSIC_RED: { base: '#af1e2d', primary: '#192c6b', secondary: '#ffffff', trim: '#ffffff' },
-      ROYAL_BLUE_70S: { base: '#003876', primary: '#ffffff', secondary: '#003876', trim: '#f5f7fb' },
-      GOLD_BAND_20: { base: '#e0a81e', primary: '#141518', secondary: '#b82523', trim: '#141518' },
-      SERIES_CHEVRON_72: { base: '#f5f6f8', primary: '#c8102e', secondary: '#ffffff', trim: '#c8102e' },
-      WINTER_RED_88: { base: '#c8102e', primary: '#ffffff', secondary: '#141518', trim: '#ffffff' },
-      HERITAGE_LEAF_98: { base: '#b51226', primary: '#141518', secondary: '#ffffff', trim: '#ffffff' },
-      SOLAR_SHADES_95: { base: '#4a2574', primary: '#00838f', secondary: '#f47920', trim: '#fdb913' },
-      ANTLER_FOREST_96: { base: '#154734', primary: '#7c4d2b', secondary: '#dfd1b4', trim: '#141518' },
-      FANG_MAROON_94: { base: '#6e1b42', primary: '#00686d', secondary: '#141518', trim: '#ffffff' },
-      YELLOW_V_80S: { base: '#f2b718', primary: '#141518', secondary: '#d4481c', trim: '#141518' },
-      COYOTES_96: { base: '#151417', primary: '#8c2633', secondary: '#266b5c', trim: '#d69a3f' },
-      BARBERPOLE_91: { base: '#ffffff', primary: '#c8102e', secondary: '#ffffff', trim: '#c8102e' },
-      EGGPLANT_93: { base: '#3b235a', primary: '#006a65', secondary: '#b8b2a6', trim: '#ffffff' },
-      BLACK_GOLD_80S: { base: '#141518', primary: '#f5b818', secondary: '#ffffff', trim: '#f5b818' },
-      GOAT_HEAD_96: { base: '#141518', primary: '#c8102e', secondary: '#b8bcc2', trim: '#ffffff' },
-      NORTH_GREEN_88: { base: '#006847', primary: '#f5b818', secondary: '#ffffff', trim: '#f5b818' },
-      FLEUR_BLUE_80S: { base: '#187bc4', primary: '#ffffff', secondary: '#c8202f', trim: '#ffffff' },
-      FLYERS_74: { base: '#f74902', primary: '#141518', secondary: '#ffffff', trim: '#ffffff' },
-      FISHERMAN_95: { base: '#00525e', primary: '#f47b20', secondary: '#003087', trim: '#a2aaad' },
-      JETS_79: { base: '#041e42', primary: '#c8102e', secondary: '#ffffff', trim: '#ffffff' },
-      SHARKS_91: { base: '#006d75', primary: '#141518', secondary: '#ea7200', trim: '#a2aaad' },
-      STARS_99: { base: '#006847', primary: '#141518', secondary: '#8f8f8c', trim: '#c59b27' }
+    const SKI_RENTAL_OUTFITS = {
+      ALPINE_CRIMSON: {
+        name: 'Canadiana Crimson Parka',
+        shell: '#b82523',
+        yoke: '#f4efe4',
+        stripe: '#192c6b',
+        cuff: '#23272e',
+        glove: '#1c2026',
+        gloveTrim: '#d9a05b',
+        skiTop: 0xb82523
+      },
+      GLACIER_COBALT: {
+        name: 'Rocky Mountain Cobalt Anorak',
+        shell: '#145da0',
+        yoke: '#e8a822',
+        stripe: '#f7fbff',
+        cuff: '#1f2630',
+        glove: '#18202c',
+        gloveTrim: '#e8a822',
+        skiTop: 0x145da0
+      },
+      PINE_TIMBER: {
+        name: 'Boreal Pine & Buckskin Shell',
+        shell: '#1b4d36',
+        yoke: '#c9965b',
+        stripe: '#d95d24',
+        cuff: '#241710',
+        glove: '#3b2314',
+        gloveTrim: '#c9965b',
+        skiTop: 0x1b4d36
+      },
+      NEON_90S_TEAL: {
+        name: '94 Glacier Teal & Violet Suit',
+        shell: '#007f8c',
+        yoke: '#4b2878',
+        stripe: '#f5b818',
+        cuff: '#181a1f',
+        glove: '#181a1f',
+        gloveTrim: '#00a8b5',
+        skiTop: 0x007f8c
+      },
+      SUMMIT_OCHRE: {
+        name: 'Kodiak Ochre Expedition Parka',
+        shell: '#d98a1c',
+        yoke: '#262930',
+        stripe: '#f5f2eb',
+        cuff: '#141518',
+        glove: '#1c1e22',
+        gloveTrim: '#d98a1c',
+        skiTop: 0xd98a1c
+      }
     };
 
-    const skierLivery = (function loadPlayerLivery() {
-      let key = 'CLASSIC_RED';
+    const OUTFIT_PRESET_KEYS = Object.keys(SKI_RENTAL_OUTFITS);
+
+    const skierOutfit = (function loadRentalSkiOutfit() {
+      let key = 'ALPINE_CRIMSON';
       try {
         const raw = localStorage.getItem('odr_character_builder');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && LIVERY_SWATCHES[parsed.playerLivery]) key = parsed.playerLivery;
+          const candidate = parsed && (parsed.skiOutfit || parsed.skiRentalOutfit || parsed.rentalOutfit);
+          if (candidate && SKI_RENTAL_OUTFITS[candidate]) {
+            key = candidate;
+          } else if (parsed && typeof parsed.skiOutfitIndex === 'number') {
+            key = OUTFIT_PRESET_KEYS[Math.abs(parsed.skiOutfitIndex) % OUTFIT_PRESET_KEYS.length];
+          } else if (parsed && parsed.playerLivery) {
+            let hash = 0;
+            for (let i = 0; i < parsed.playerLivery.length; i++) {
+              hash = (hash * 31 + parsed.playerLivery.charCodeAt(i)) | 0;
+            }
+            key = OUTFIT_PRESET_KEYS[Math.abs(hash) % OUTFIT_PRESET_KEYS.length];
+          }
         }
         const params = new URLSearchParams(window.location.search);
-        if (params.get('playerLivery') && LIVERY_SWATCHES[params.get('playerLivery')]) {
-          key = params.get('playerLivery');
+        const paramKey = params.get('skiOutfit') || params.get('rentalOutfit');
+        if (paramKey && SKI_RENTAL_OUTFITS[paramKey]) {
+          key = paramKey;
         }
       } catch (err) {
-        // Safe fallback to Classic Red when storage is unavailable
+        // Fallback to Canadiana Crimson Parka
       }
-      return LIVERY_SWATCHES[key] || LIVERY_SWATCHES.CLASSIC_RED;
+      return SKI_RENTAL_OUTFITS[key] || SKI_RENTAL_OUTFITS.ALPINE_CRIMSON;
     })();
 
     function returnToGrizDenLodge() {
@@ -394,6 +436,43 @@
           osc.start(now + idx * 0.05);
           osc.stop(now + idx * 0.05 + 0.15);
         });
+      },
+
+      playThrowWhoosh(power = 0.7) {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.noiseBuf) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(420, now);
+        filt.frequency.exponentialRampToValueAtTime(1150 + power * 450, now + 0.14);
+        filt.Q.setValueAtTime(2.0, now);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.055 * (0.6 + power * 0.6), now);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.17);
+      },
+
+      playSnowSplat() {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.15);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 0.16);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+        this.playSnowCarve(0.95, 1.15);
       }
     };
 
@@ -483,29 +562,32 @@
       }
     }, 128, 128, 3, 1);
 
-    const buffaloPlaidTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#b82523';
+    const skiJacketSleeveTex = makeCanvasTex((g, w, h) => {
+      // Insulated quilted winter ski jacket sleeve (not a hockey jersey)
+      g.fillStyle = skierOutfit.shell;
       g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(22, 18, 18, 0.55)';
-      for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 16, h);
-      for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 16);
-      g.fillStyle = '#141111';
-      for (let x = 0; x < w; x += 32) {
-        for (let y = 0; y < h; y += 32) {
-          g.fillRect(x, y, 16, 16);
-        }
+      // Quilted baffle stitch lines
+      g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      for (let y = 10; y < h; y += 16) {
+        g.fillRect(0, y, w, 2);
       }
-    }, 64, 64, 2, 2);
+      // Alpine shoulder/forearm color-block panel & storm trim
+      g.fillStyle = skierOutfit.yoke;
+      g.fillRect(0, h * 0.22, w, h * 0.18);
+      g.fillStyle = skierOutfit.stripe;
+      g.fillRect(0, h * 0.40, w, h * 0.07);
+      // Ribbed elastic snow-cuff at wrist
+      g.fillStyle = skierOutfit.cuff;
+      g.fillRect(0, 0, w, h * 0.16);
+    }, 64, 64);
 
-    const playerSleeveTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = skierLivery.base;
+    const skiGloveTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = skierOutfit.glove;
       g.fillRect(0, 0, w, h);
-      g.fillStyle = skierLivery.primary;
-      g.fillRect(0, h * 0.24, w, h * 0.22);
-      g.fillStyle = skierLivery.trim;
-      g.fillRect(0, h * 0.46, w, h * 0.08);
-      g.fillStyle = skierLivery.secondary;
-      g.fillRect(0, h * 0.54, w, h * 0.20);
+      g.fillStyle = skierOutfit.gloveTrim;
+      g.fillRect(0, h * 0.68, w, h * 0.16);
+      g.fillStyle = 'rgba(255,255,255,0.14)';
+      g.fillRect(w * 0.18, h * 0.14, w * 0.64, h * 0.36);
     }, 64, 64);
 
     /* =========================================================================
@@ -1491,16 +1573,16 @@
     }
 
     /* =========================================================================
-       9. FIRST-PERSON SKIS, SKI POLES & PLAYER JERSEY SLEEVE VIEWMODEL
+       9. FIRST-PERSON SKIS, SKI POLES & RENTAL WINTER SKI OUTFIT VIEWMODELS
        ========================================================================= */
     scene.add(camera);
     const skiModeRig = new THREE.Group();
     skiModeRig.visible = false;
     camera.add(skiModeRig);
 
-    const mittenMat = new THREE.MeshLambertMaterial({ map: buffaloPlaidTex });
-    const sleeveMat = new THREE.MeshLambertMaterial({ map: playerSleeveTex });
-    const skiRedMat = new THREE.MeshLambertMaterial({ color: 0xc8102e });
+    const skiGloveMat = new THREE.MeshLambertMaterial({ map: skiGloveTex });
+    const skiSleeveMat = new THREE.MeshLambertMaterial({ map: skiJacketSleeveTex });
+    const skiShellMat = new THREE.MeshLambertMaterial({ color: skierOutfit.skiTop });
     const skiTipMat = new THREE.MeshLambertMaterial({ color: 0xf7f0e2 });
     const poleShaftMat = new THREE.MeshLambertMaterial({ color: 0x262b33 });
     const poleBasketMat = new THREE.MeshLambertMaterial({ color: 0xf2b718 });
@@ -1511,7 +1593,7 @@
       const singleSkiPivot = new THREE.Group();
       singleSkiPivot.position.set(sx, -1.28, -0.95);
 
-      const skiBoard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 1.35), skiRedMat);
+      const skiBoard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 1.35), skiShellMat);
       skiBoard.position.set(0, 0, 0);
       const skiTip = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.024, 0.24), skiTipMat);
       skiTip.position.set(0, 0.05, -0.73);
@@ -1527,9 +1609,9 @@
       const handGrp = new THREE.Group();
       handGrp.position.set(sideSign * 0.44, -0.34, -0.58);
 
-      const mitt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.16), mittenMat);
-      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.18), sleeveMat);
-      cuff.position.set(0, 0, 0.16);
+      const glove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.16), skiGloveMat);
+      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.135, 0.24), skiSleeveMat);
+      cuff.position.set(0, 0, 0.19);
 
       const polePivot = new THREE.Group();
       polePivot.rotation.x = 0.34;
@@ -1540,13 +1622,209 @@
       basket.position.y = -0.98;
       polePivot.add(shaft, basket);
 
-      handGrp.add(mitt, cuff, polePivot);
+      handGrp.add(glove, cuff, polePivot);
       skiModeRig.add(handGrp);
       return handGrp;
     }
 
     const leftPoleHand = buildSkiPoleHand(-1);
     const rightPoleHand = buildSkiPoleHand(1);
+
+    // Boot-Walking Mode Viewmodel (Winter Ski Parka Forearms, Gloves & Snowball Packing/Throwing)
+    const bootModeRig = new THREE.Group();
+    bootModeRig.visible = true;
+    camera.add(bootModeRig);
+
+    const snowballMat = new THREE.MeshLambertMaterial({ color: 0xf7fbff });
+    const snowballGeo = new THREE.SphereGeometry(0.085, 8, 7);
+
+    function buildBootForearm(sideSign) {
+      const armGrp = new THREE.Group();
+      armGrp.position.set(sideSign * 0.42, -0.38, -0.52);
+
+      const glove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.16), skiGloveMat);
+      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.14, 0.34), skiSleeveMat);
+      forearm.position.set(0, 0, 0.24);
+
+      armGrp.add(glove, forearm);
+      bootModeRig.add(armGrp);
+      return armGrp;
+    }
+
+    const bootLeftArm = buildBootForearm(-1);
+    const bootRightArm = buildBootForearm(1);
+
+    // Snowball held in the right ski glove once packed
+    const heldSnowballMesh = new THREE.Mesh(snowballGeo, snowballMat);
+    heldSnowballMesh.position.set(-0.02, 0.03, -0.11);
+    heldSnowballMesh.visible = false;
+    bootRightArm.add(heldSnowballMesh);
+
+    // Snowball being packed between both hands during the 1.5s bend-down animation
+    const packingSnowballMesh = new THREE.Mesh(snowballGeo, snowballMat);
+    packingSnowballMesh.position.set(0, -0.34, -0.56);
+    packingSnowballMesh.visible = false;
+    bootModeRig.add(packingSnowballMesh);
+
+    /* =========================================================================
+       9B. ARTICULATED NPC SKIERS & BASE PLAZA VISITORS (RAGDOLL & DOWNHILL AI)
+       ========================================================================= */
+    const mountainNPCs = [];
+
+    {
+      const npcJacketColors = [0xb82523, 0x145da0, 0x1b4d36, 0x007f8c, 0xd98a1c, 0x6e1b42, 0x2c3540];
+      const npcPantColors = [0x181a1f, 0x242933, 0x2b211a, 0x1a2638];
+      const npcHatColors = [0xf4efe4, 0xd9a05b, 0xc8102e, 0x187bc4, 0xf2b718];
+
+      const npcLegGeo = new THREE.BoxGeometry(0.18, 0.78, 0.20);
+      const npcTorsoGeo = new THREE.BoxGeometry(0.50, 0.68, 0.30);
+      const npcArmGeo = new THREE.BoxGeometry(0.15, 0.56, 0.16);
+      const npcHeadGeo = new THREE.BoxGeometry(0.27, 0.27, 0.27);
+      const npcGoggleGeo = new THREE.BoxGeometry(0.28, 0.09, 0.06);
+      const npcSkiGeo = new THREE.BoxGeometry(0.10, 0.03, 1.65);
+      const npcPoleGeo = new THREE.CylinderGeometry(0.014, 0.014, 1.05, 5);
+
+      const darkBootMat = new THREE.MeshLambertMaterial({ color: 0x16181c });
+      const goggleLensMat = new THREE.MeshBasicMaterial({ color: 0xffb703 });
+      const npcPoleMat = new THREE.MeshLambertMaterial({ color: 0x2a2f38 });
+
+      function createMountainNPC(opts) {
+        const root = new THREE.Group();
+        const bodyPivot = new THREE.Group();
+        root.add(bodyPivot);
+
+        const jacketMat = new THREE.MeshLambertMaterial({ color: opts.jacketCol });
+        const pantMat = new THREE.MeshLambertMaterial({ color: opts.pantCol });
+        const hatMat = new THREE.MeshLambertMaterial({ color: opts.hatCol });
+
+        const legL = new THREE.Mesh(npcLegGeo, pantMat);
+        legL.position.set(-0.14, 0.42, 0);
+        const legR = new THREE.Mesh(npcLegGeo, pantMat);
+        legR.position.set(0.14, 0.42, 0);
+
+        const torso = new THREE.Mesh(npcTorsoGeo, jacketMat);
+        torso.position.set(0, 1.12, 0);
+
+        const armL = new THREE.Mesh(npcArmGeo, jacketMat);
+        armL.position.set(-0.34, 1.12, -0.06);
+        armL.rotation.x = 0.28;
+        const armR = new THREE.Mesh(npcArmGeo, jacketMat);
+        armR.position.set(0.34, 1.12, -0.06);
+        armR.rotation.x = 0.28;
+
+        const head = new THREE.Mesh(npcHeadGeo, hatMat);
+        head.position.set(0, 1.62, 0);
+
+        const goggles = new THREE.Mesh(npcGoggleGeo, goggleLensMat);
+        goggles.position.set(0, 1.63, -0.13);
+
+        bodyPivot.add(legL, legR, torso, armL, armR, head, goggles);
+
+        if (opts.isSkier) {
+          const skiMat = new THREE.MeshLambertMaterial({ color: opts.hatCol });
+          const skiL = new THREE.Mesh(npcSkiGeo, skiMat);
+          skiL.position.set(-0.15, 0.03, -0.08);
+          const skiR = new THREE.Mesh(npcSkiGeo, skiMat);
+          skiR.position.set(0.15, 0.03, -0.08);
+          const poleL = new THREE.Mesh(npcPoleGeo, npcPoleMat);
+          poleL.position.set(-0.38, 0.65, 0.14);
+          poleL.rotation.x = -0.35;
+          const poleR = new THREE.Mesh(npcPoleGeo, npcPoleMat);
+          poleR.position.set(0.38, 0.65, 0.14);
+          poleR.rotation.x = -0.35;
+          bodyPivot.add(skiL, skiR, poleL, poleR);
+        } else {
+          const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.16, 0.28), darkBootMat);
+          bootL.position.set(-0.14, 0.08, -0.03);
+          const bootR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.16, 0.28), darkBootMat);
+          bootR.position.set(0.14, 0.08, -0.03);
+          bodyPivot.add(bootL, bootR);
+        }
+
+        const startY = getMountainHeight(opts.x, opts.z);
+        root.position.set(opts.x, startY, opts.z);
+        scene.add(root);
+
+        mountainNPCs.push({
+          root,
+          bodyPivot,
+          armL,
+          armR,
+          legL,
+          legR,
+          isSkier: opts.isSkier,
+          trail: opts.trail || null,
+          homeX: opts.x,
+          homeZ: opts.z,
+          wanderRadius: opts.wanderRadius || 12,
+          x: opts.x,
+          y: startY,
+          z: opts.z,
+          vx: 0,
+          vz: 0,
+          yaw: opts.isSkier ? Math.PI : Math.random() * Math.PI * 2,
+          targetSpeed: opts.targetSpeed || 13.5,
+          carvePhase: Math.random() * Math.PI * 2,
+          carveFreq: 1.3 + Math.random() * 0.7,
+          state: 'ACTIVE', // 'ACTIVE' | 'RAGDOLL' | 'GETUP'
+          ragdollTimer: 0,
+          ragdollRoll: 0,
+          ragdollPitch: 0,
+          ragdollSpin: 0
+        });
+      }
+
+      // 14 Downhill NPC Skiers distributed across Mount Ours trails (including lower runs into Base Plaza)
+      const skierSpawns = [
+        { tc: TRAIL_CORRIDORS[0], z: 95, spd: 12.0 },
+        { tc: TRAIL_CORRIDORS[0], z: -95, spd: 13.5 },
+        { tc: TRAIL_CORRIDORS[0], z: -230, spd: 13.0 },
+        { tc: TRAIL_CORRIDORS[2], z: 110, spd: 14.5 },
+        { tc: TRAIL_CORRIDORS[2], z: -380, spd: 16.0 },
+        { tc: TRAIL_CORRIDORS[2], z: -920, spd: 16.5 },
+        { tc: TRAIL_CORRIDORS[4], z: 65, spd: 12.5 },
+        { tc: TRAIL_CORRIDORS[4], z: -540, spd: 14.0 },
+        { tc: TRAIL_CORRIDORS[4], z: -1080, spd: 14.5 },
+        { tc: TRAIL_CORRIDORS[1], z: -80, spd: 15.0 },
+        { tc: TRAIL_CORRIDORS[3], z: -610, spd: 16.5 },
+        { tc: TRAIL_CORRIDORS[6], z: -740, spd: 16.0 },
+        { tc: TRAIL_CORRIDORS[7], z: -860, spd: 17.5 },
+        { tc: TRAIL_CORRIDORS[8], z: -990, spd: 19.0 }
+      ];
+
+      skierSpawns.forEach((sp, idx) => {
+        const sx = sp.tc.centerFn(sp.z) + ((idx % 2 === 0 ? -1 : 1) * 4.5);
+        createMountainNPC({
+          isSkier: true,
+          trail: sp.tc,
+          x: sx,
+          z: sp.z,
+          targetSpeed: sp.spd,
+          jacketCol: npcJacketColors[idx % npcJacketColors.length],
+          pantCol: npcPantColors[idx % npcPantColors.length],
+          hatCol: npcHatColors[idx % npcHatColors.length]
+        });
+      });
+
+      // 4 Base Plaza & Mid-Mountain NPC Visitors walking in winter boots
+      [
+        { x: 6.5, z: 233.0, r: 10 },
+        { x: -14.5, z: 231.0, r: 11 },
+        { x: 14.0, z: 215.0, r: 12 },
+        { x: -34.0, z: -288.0, r: 14 }
+      ].forEach((wp, idx) => {
+        createMountainNPC({
+          isSkier: false,
+          x: wp.x,
+          z: wp.z,
+          wanderRadius: wp.r,
+          targetSpeed: 2.3,
+          jacketCol: npcJacketColors[(idx + 2) % npcJacketColors.length],
+          pantCol: npcPantColors[(idx + 1) % npcPantColors.length],
+          hatCol: npcHatColors[(idx + 3) % npcHatColors.length]
+        });
+      });
+    }
 
     /* =========================================================================
        10. SKIING, CROUCH TUCK, JUMP, EDGE-CARVING & CHAIRLIFT PHYSICS
@@ -1572,13 +1850,21 @@
       balanceStrain: 0,
       state: 'ACTIVE',
       wipeoutTimer: 0,
+      wipeoutMax: 3.0,
       fallRoll: 0,
       fallPitch: 0,
+      fallSpin: 0,
       leanRoll: 0,
       stridePhase: 0,
       ridingLift: null,
       liftU: 0,
-      liftLookYawOffset: 0
+      liftLookYawOffset: 0,
+      makingSnowball: false,
+      snowballMakeTimer: 0,
+      hasSnowball: false,
+      chargingThrow: false,
+      throwCharge: 0,
+      throwFollowTimer: 0
     };
 
     const keys = {
@@ -1598,9 +1884,18 @@
     function setSkiMode(enabled) {
       player.skiMode = enabled;
       skiModeRig.visible = enabled;
+      bootModeRig.visible = !enabled;
       if (!enabled) {
         player.crouching = false;
         player.balanceStrain = 0;
+      } else {
+        player.makingSnowball = false;
+        player.snowballMakeTimer = 0;
+        player.hasSnowball = false;
+        player.chargingThrow = false;
+        player.throwCharge = 0;
+        heldSnowballMesh.visible = false;
+        packingSnowballMesh.visible = false;
       }
       SkiAudio.playLiftClunk();
     }
@@ -1633,6 +1928,11 @@
       player.speed = 0;
       player.crouching = false;
       player.balanceStrain = 0;
+      player.makingSnowball = false;
+      player.snowballMakeTimer = 0;
+      player.chargingThrow = false;
+      player.throwCharge = 0;
+      packingSnowballMesh.visible = false;
       SkiAudio.playLiftClunk();
     }
 
@@ -1663,18 +1963,22 @@
       SkiAudio.playSnowCarve(0.85, 1.25);
     }
 
-    function triggerWipeout(rollSign = 1) {
+    function triggerWipeout(rollSign = 1, duration = 3.0, impactStrength = 10.0) {
       if (player.state === 'WIPEOUT') return;
       player.state = 'WIPEOUT';
-      player.wipeoutTimer = 2.2;
+      player.wipeoutTimer = duration;
+      player.wipeoutMax = duration;
       player.crouching = false;
+      player.makingSnowball = false;
+      player.chargingThrow = false;
+      packingSnowballMesh.visible = false;
       player.balanceStrain = 0;
-      player.fallRoll = rollSign * 1.15;
-      player.fallPitch = 0.25;
-      player.vx *= 0.45;
-      player.vz *= 0.45;
-      SkiAudio.playSnowLanding(1.1);
-      spawnSnowBurst(player.x, player.y, player.z, 10);
+      const severity = THREE.MathUtils.clamp(impactStrength / 12.0, 0.75, 1.35);
+      player.fallRoll = rollSign * (1.05 + 0.25 * severity);
+      player.fallPitch = 0.24 * severity;
+      player.fallSpin = rollSign * (1.6 + 1.4 * severity);
+      SkiAudio.playSnowLanding(Math.min(1.25, 0.75 + severity * 0.35));
+      spawnSnowBurst(player.x, player.y + 0.4, player.z, 12, player.vx * 0.08, player.vz * 0.08);
     }
 
     function handleEnterAction() {
@@ -1700,12 +2004,153 @@
       }
     }
 
+    function knockDownNPC(npc, impactVx = 0, impactVz = 0, duration = 3.0, severity = 1.0) {
+      const clampedSev = THREE.MathUtils.clamp(severity, 0.75, 1.4);
+      npc.state = 'RAGDOLL';
+      npc.ragdollTimer = duration;
+      npc.ragdollRoll = (Math.random() < 0.5 ? -1 : 1) * (1.22 + 0.28 * clampedSev);
+      npc.ragdollPitch = (Math.random() - 0.3) * 0.85 * clampedSev;
+      npc.ragdollSpin = (Math.random() - 0.5) * 4.4 * clampedSev;
+      // Preserve existing downhill velocity and transfer impact impulse
+      npc.vx += impactVx * 0.32;
+      npc.vz += impactVz * 0.32;
+      SkiAudio.playSnowSplat();
+      spawnSnowBurst(npc.x, npc.y + 0.9, npc.z, 12, impactVx * 0.08, impactVz * 0.08);
+    }
+
+    function resolvePlayerNPCCollisions() {
+      if (player.state === 'RIDING_LIFT') return;
+      const playerRad = 0.58;
+      const mPlayer = player.skiMode ? 1.15 : 1.0;
+
+      for (let i = 0; i < mountainNPCs.length; i++) {
+        const npc = mountainNPCs[i];
+        if (Math.abs(player.y - npc.y) > 1.85) continue;
+
+        const npcRad = npc.isSkier ? 0.54 : 0.46;
+        const minDist = playerRad + npcRad;
+        const dx = player.x - npc.x;
+        const dz = player.z - npc.z;
+        const dSq = dx * dx + dz * dz;
+        if (dSq >= minDist * minDist) continue;
+
+        const dist = Math.sqrt(dSq) || 0.001;
+        const nx = dx / dist;
+        const nz = dz / dist;
+        const overlap = minDist - dist;
+
+        // Separate player and NPC cleanly along collision normal
+        player.x += nx * (overlap * 0.52);
+        player.z += nz * (overlap * 0.52);
+        npc.x -= nx * (overlap * 0.48);
+        npc.z -= nz * (overlap * 0.48);
+
+        // Relative velocity and closing speed between player and NPC
+        const relVx = player.vx - npc.vx;
+        const relVz = player.vz - npc.vz;
+        const relSpeed = Math.hypot(relVx, relVz);
+        const closingSpeed = -(relVx * nx + relVz * nz);
+        const effectiveImpact = Math.max(closingSpeed, relSpeed * 0.62);
+
+        const mNpc = npc.isSkier ? 1.15 : 1.0;
+        const restitution = 0.42;
+        const j = ((1 + restitution) * Math.max(effectiveImpact, 1.4)) / (1 / mPlayer + 1 / mNpc);
+
+        // Conservation-of-momentum normal impulse + tangential momentum sweep
+        const prePlayerVx = player.vx;
+        const prePlayerVz = player.vz;
+        const preNpcVx = npc.vx;
+        const preNpcVz = npc.vz;
+
+        player.vx += (j / mPlayer) * nx + (preNpcVx - prePlayerVx) * 0.24;
+        player.vz += (j / mPlayer) * nz + (preNpcVz - prePlayerVz) * 0.24;
+        npc.vx -= (j / mNpc) * nx + (prePlayerVx - preNpcVx) * 0.26;
+        npc.vz -= (j / mNpc) * nz + (prePlayerVz - preNpcVz) * 0.26;
+
+        // Gentle brush vs brisk speed-based 3-second ragdoll fall
+        if (effectiveImpact > 3.5) {
+          const severity = THREE.MathUtils.clamp(effectiveImpact / 11.5, 0.75, 1.4);
+          const rollSign = (nx * Math.cos(player.yaw) - nz * Math.sin(player.yaw)) >= 0 ? 1 : -1;
+
+          if (npc.state !== 'RAGDOLL') {
+            knockDownNPC(npc, 0, 0, 3.0, severity);
+          } else {
+            npc.ragdollTimer = Math.max(npc.ragdollTimer, 2.2);
+            npc.ragdollSpin += (Math.random() - 0.5) * 3.0 * severity;
+          }
+
+          if (player.state !== 'WIPEOUT') {
+            triggerWipeout(rollSign, 3.0, effectiveImpact);
+          }
+        } else {
+          // Gentle shoulder brush / low-speed bump
+          player.balanceStrain = Math.min(1.0, player.balanceStrain + 0.22);
+          SkiAudio.playSnowLanding(0.26);
+          spawnSnowBurst((player.x + npc.x) * 0.5, player.y + 0.5, (player.z + npc.z) * 0.5, 4);
+        }
+      }
+    }
+
+    function startMakingSnowball() {
+      if (player.skiMode || player.state !== 'ACTIVE' || !player.grounded) return;
+      if (player.makingSnowball || player.hasSnowball) return;
+      player.makingSnowball = true;
+      player.snowballMakeTimer = 1.5;
+      player.chargingThrow = false;
+      player.throwCharge = 0;
+      packingSnowballMesh.visible = true;
+      packingSnowballMesh.scale.set(0.35, 0.35, 0.35);
+      SkiAudio.playBootCrunch();
+    }
+
+    function launchSnowball(charge = 0.5) {
+      if (!player.hasSnowball) return;
+      const power = THREE.MathUtils.clamp(charge, 0.1, 1.0);
+      const fwdX = -Math.sin(player.yaw);
+      const fwdZ = -Math.cos(player.yaw);
+      const rightX = Math.cos(player.yaw);
+      const rightZ = -Math.sin(player.yaw);
+
+      const speed = 13.5 + power * 23.5;
+      const upwardPitch = 0.14 + power * 0.13;
+      const horizSpeed = speed * Math.cos(upwardPitch);
+
+      const sx = player.x + fwdX * 0.65 + rightX * 0.24;
+      const sy = player.y + 1.48;
+      const sz = player.z + fwdZ * 0.65 + rightZ * 0.24;
+
+      spawnSnowballProjectile(
+        sx,
+        sy,
+        sz,
+        fwdX * horizSpeed + player.vx * 0.35,
+        speed * Math.sin(upwardPitch),
+        fwdZ * horizSpeed + player.vz * 0.35
+      );
+
+      player.hasSnowball = false;
+      player.chargingThrow = false;
+      player.throwCharge = 0;
+      player.throwFollowTimer = 0.28;
+      heldSnowballMesh.visible = false;
+      SkiAudio.playThrowWhoosh(power);
+    }
+
     window.addEventListener('keydown', (e) => {
       SkiAudio.init();
       if (e.code === 'Space') {
         e.preventDefault();
-        if (player.skiMode && player.state === 'ACTIVE') {
-          player.crouching = true;
+        if (player.state === 'ACTIVE') {
+          if (player.skiMode) {
+            player.crouching = true;
+          } else if (player.hasSnowball) {
+            if (!player.chargingThrow && !e.repeat) {
+              player.chargingThrow = true;
+              player.throwCharge = 0.15;
+            }
+          } else if (!e.repeat) {
+            startMakingSnowball();
+          }
         }
         return;
       }
@@ -1737,6 +2182,9 @@
       if (e.code === 'Space') {
         e.preventDefault();
         player.crouching = false;
+        if (!player.skiMode && player.chargingThrow) {
+          launchSnowball(player.throwCharge);
+        }
         return;
       }
       if (e.code in keys) {
@@ -1764,14 +2212,26 @@
       e.preventDefault();
       e.stopPropagation();
       SkiAudio.init();
-      if (player.skiMode && player.state === 'ACTIVE') {
-        player.crouching = true;
-        btnTouchCrouch.classList.add('pressed');
+      if (player.state === 'ACTIVE') {
+        if (player.skiMode) {
+          player.crouching = true;
+          btnTouchCrouch.classList.add('pressed');
+        } else if (player.hasSnowball) {
+          player.chargingThrow = true;
+          player.throwCharge = 0.15;
+          btnTouchCrouch.classList.add('pressed');
+        } else {
+          startMakingSnowball();
+          btnTouchCrouch.classList.add('pressed');
+        }
       }
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
       btnTouchCrouch.addEventListener(ev, () => {
         player.crouching = false;
+        if (!player.skiMode && player.chargingThrow) {
+          launchSnowball(player.throwCharge);
+        }
         btnTouchCrouch.classList.remove('pressed');
       });
     });
@@ -1830,6 +2290,32 @@
       snowPool.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
     }
     let snowPoolCursor = 0;
+
+    // Pooled Thrown Snowball Projectiles
+    const SNOWBALL_POOL_SIZE = 12;
+    const snowballPool = [];
+    for (let i = 0; i < SNOWBALL_POOL_SIZE; i++) {
+      const m = new THREE.Mesh(snowballGeo, snowballMat);
+      m.visible = false;
+      scene.add(m);
+      snowballPool.push({ mesh: m, active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+    let snowballPoolCursor = 0;
+
+    function spawnSnowballProjectile(x, y, z, vx, vy, vz) {
+      const sb = snowballPool[snowballPoolCursor];
+      snowballPoolCursor = (snowballPoolCursor + 1) % SNOWBALL_POOL_SIZE;
+      sb.active = true;
+      sb.x = x;
+      sb.y = y;
+      sb.z = z;
+      sb.vx = vx;
+      sb.vy = vy;
+      sb.vz = vz;
+      sb.life = 4.5;
+      sb.mesh.position.set(x, y, z);
+      sb.mesh.visible = true;
+    }
 
     function spawnSnowBurst(x, y, z, count = 4, dirX = 0, dirZ = 0) {
       for (let i = 0; i < count; i++) {
@@ -1917,6 +2403,196 @@
         }
       }
 
+      // 2B) Update Mountain NPC Skiers, Base Plaza Walkers & Downhill Ragdoll Physics
+      for (let i = 0; i < mountainNPCs.length; i++) {
+        const npc = mountainNPCs[i];
+        if (npc.state === 'RAGDOLL') {
+          npc.ragdollTimer -= dt;
+          const norm = getTerrainNormal(npc.x, npc.z);
+          const GRAV_SLOPE = 23.0;
+          // Downhill slope gravity carries tumbling skiers/walkers down the mountain
+          npc.vx += GRAV_SLOPE * norm.y * norm.x * dt;
+          npc.vz += GRAV_SLOPE * norm.y * norm.z * dt;
+          const drag = Math.pow(0.985, dt * 60);
+          npc.vx *= drag;
+          npc.vz *= drag;
+
+          npc.x = THREE.MathUtils.clamp(npc.x + npc.vx * dt, MTN_MIN_X + 12, MTN_MAX_X - 12);
+          npc.z = THREE.MathUtils.clamp(npc.z + npc.vz * dt, SUMMIT_TREE_WALL_Z + 4, MTN_MAX_Z - 16);
+          npc.y = getMountainHeight(npc.x, npc.z);
+
+          npc.root.position.set(npc.x, npc.y + 0.28, npc.z);
+          npc.bodyPivot.rotation.z = npc.ragdollRoll;
+          npc.bodyPivot.rotation.x = npc.ragdollPitch;
+          npc.root.rotation.y += npc.ragdollSpin * dt;
+
+          const slideSpd = Math.hypot(npc.vx, npc.vz);
+          if (slideSpd > 2.5 && Math.random() < 0.35) {
+            spawnSnowBurst(npc.x, npc.y, npc.z, 1, -npc.vx * 0.05, -npc.vz * 0.05);
+          }
+
+          if (npc.ragdollTimer <= 0) {
+            npc.state = 'GETUP';
+            npc.ragdollTimer = 0.45;
+          }
+        } else if (npc.state === 'GETUP') {
+          npc.ragdollTimer -= dt;
+          npc.y = getMountainHeight(npc.x, npc.z);
+          npc.root.position.set(npc.x, npc.y, npc.z);
+          npc.bodyPivot.rotation.z = THREE.MathUtils.lerp(npc.bodyPivot.rotation.z, 0, Math.min(1, dt * 9));
+          npc.bodyPivot.rotation.x = THREE.MathUtils.lerp(npc.bodyPivot.rotation.x, 0, Math.min(1, dt * 9));
+          if (npc.ragdollTimer <= 0) {
+            npc.state = 'ACTIVE';
+            npc.bodyPivot.rotation.set(0, 0, 0);
+            if (npc.isSkier) npc.yaw = Math.PI;
+          }
+        } else if (npc.isSkier && npc.trail) {
+          // Downhill carving AI along the assigned trail corridor
+          npc.carvePhase += dt * npc.carveFreq;
+          const targetCenterX = npc.trail.centerFn(npc.z) + Math.sin(npc.carvePhase) * (npc.trail.halfW * 0.58);
+          const desiredVx = THREE.MathUtils.clamp((targetCenterX - npc.x) * 1.4, -7.5, 7.5);
+          const desiredVz = npc.targetSpeed;
+
+          npc.vx = THREE.MathUtils.lerp(npc.vx, desiredVx, Math.min(1, dt * 3.5));
+          npc.vz = THREE.MathUtils.lerp(npc.vz, desiredVz, Math.min(1, dt * 2.5));
+          npc.x += npc.vx * dt;
+          npc.z += npc.vz * dt;
+
+          // Loop skier back up to the top of their trail once they reach the base plaza runout
+          if (npc.z > npc.trail.zMax + 18) {
+            npc.z = npc.trail.zMin + 14 + Math.random() * 24;
+            npc.x = npc.trail.centerFn(npc.z) + (Math.random() - 0.5) * (npc.trail.halfW * 0.7);
+            npc.vx = 0;
+            npc.vz = npc.targetSpeed * 0.65;
+          }
+
+          npc.y = getMountainHeight(npc.x, npc.z);
+          npc.yaw = Math.atan2(-npc.vx, -npc.vz);
+          npc.root.position.set(npc.x, npc.y, npc.z);
+          npc.root.rotation.y = npc.yaw;
+          npc.bodyPivot.rotation.z = THREE.MathUtils.clamp(-npc.vx * 0.032, -0.22, 0.22);
+          npc.bodyPivot.rotation.x = 0.08;
+        } else {
+          // Base plaza / mid-mountain winter boot walker
+          npc.carvePhase += dt * 0.55;
+          const tx = npc.homeX + Math.cos(npc.carvePhase + i) * npc.wanderRadius;
+          const tz = npc.homeZ + Math.sin(npc.carvePhase * 0.8 + i) * (npc.wanderRadius * 0.65);
+          const dx = tx - npc.x;
+          const dz = tz - npc.z;
+          const dist = Math.hypot(dx, dz) || 1;
+          npc.vx = (dx / dist) * npc.targetSpeed;
+          npc.vz = (dz / dist) * npc.targetSpeed;
+          npc.x += npc.vx * dt;
+          npc.z += npc.vz * dt;
+          npc.y = getMountainHeight(npc.x, npc.z);
+          npc.yaw = Math.atan2(-npc.vx, -npc.vz);
+
+          npc.root.position.set(npc.x, npc.y, npc.z);
+          npc.root.rotation.y = npc.yaw;
+          const step = Math.sin(t * 6.5 + i) * 0.28;
+          npc.legL.rotation.x = step;
+          npc.legR.rotation.x = -step;
+          npc.armL.rotation.x = 0.25 - step * 0.6;
+          npc.armR.rotation.x = 0.25 + step * 0.6;
+        }
+      }
+
+      // 2C) Update Thrown Snowball Projectiles & Check Collisions
+      for (let i = 0; i < SNOWBALL_POOL_SIZE; i++) {
+        const sb = snowballPool[i];
+        if (!sb.active) continue;
+        sb.life -= dt;
+        if (sb.life <= 0) {
+          sb.active = false;
+          sb.mesh.visible = false;
+          continue;
+        }
+
+        sb.vy -= 16.5 * dt;
+        sb.x += sb.vx * dt;
+        sb.y += sb.vy * dt;
+        sb.z += sb.vz * dt;
+        sb.mesh.position.set(sb.x, sb.y, sb.z);
+
+        // Check hit against mountain NPCs (skiers and walkers)
+        let hitSomething = false;
+        for (let n = 0; n < mountainNPCs.length; n++) {
+          const npc = mountainNPCs[n];
+          if (npc.state === 'RAGDOLL') continue;
+          const dx = sb.x - npc.x;
+          const dz = sb.z - npc.z;
+          if (dx * dx + dz * dz < 0.72 * 0.72 && sb.y >= npc.y - 0.1 && sb.y <= npc.y + 1.95) {
+            knockDownNPC(npc, sb.vx, sb.vz);
+            hitSomething = true;
+            break;
+          }
+        }
+
+        if (hitSomething) {
+          sb.active = false;
+          sb.mesh.visible = false;
+          continue;
+        }
+
+        // Check ground impact
+        const groundY = getMountainHeight(sb.x, sb.z);
+        if (sb.y <= groundY) {
+          spawnSnowBurst(sb.x, groundY, sb.z, 7, sb.vx * 0.05, sb.vz * 0.05);
+          SkiAudio.playSnowLanding(0.32);
+          sb.active = false;
+          sb.mesh.visible = false;
+          continue;
+        }
+
+        // Check tree / lodge / signpost impact via spatial hash grid
+        const sCellX = Math.floor(sb.x / COLLIDER_CELL_SIZE);
+        const sCellZ = Math.floor(sb.z / COLLIDER_CELL_SIZE);
+        const cellBucket = colliderSpatialGrid.get(`${sCellX},${sCellZ}`);
+        if (cellBucket) {
+          for (let c = 0; c < cellBucket.length; c++) {
+            const ob = cellBucket[c];
+            const dx = sb.x - ob.x;
+            const dz = sb.z - ob.z;
+            const hitR = ob.r + 0.14;
+            if (dx * dx + dz * dz < hitR * hitR && sb.y <= getMountainHeight(ob.x, ob.z) + 6.5) {
+              spawnSnowBurst(sb.x, sb.y, sb.z, 7, -sb.vx * 0.05, -sb.vz * 0.05);
+              SkiAudio.playSnowLanding(0.28);
+              sb.active = false;
+              sb.mesh.visible = false;
+              break;
+            }
+          }
+        }
+      }
+
+      // 2D) Update Boot-Mode Snowball Packing (1.5s) & Throw Wind-Up Timers
+      if (!player.skiMode && player.makingSnowball) {
+        const prevTick = Math.floor(player.snowballMakeTimer * 4);
+        player.snowballMakeTimer = Math.max(0, player.snowballMakeTimer - dt);
+        const nextTick = Math.floor(player.snowballMakeTimer * 4);
+        if (prevTick !== nextTick && player.snowballMakeTimer > 0.15) {
+          SkiAudio.playBootCrunch();
+        }
+        const progress = 1.0 - (player.snowballMakeTimer / 1.5);
+        const ballScale = 0.35 + progress * 0.65;
+        packingSnowballMesh.scale.set(ballScale, ballScale, ballScale);
+
+        if (player.snowballMakeTimer <= 0) {
+          player.makingSnowball = false;
+          player.hasSnowball = true;
+          packingSnowballMesh.visible = false;
+          heldSnowballMesh.visible = true;
+          SkiAudio.playBootCrunch();
+        }
+      }
+
+      if (!player.skiMode && player.chargingThrow) {
+        player.throwCharge = Math.min(1.0, player.throwCharge + dt * 1.15);
+      }
+      if (player.throwFollowTimer > 0) {
+        player.throwFollowTimer = Math.max(0, player.throwFollowTimer - dt);
+      }
+
       const targetCrouch = (player.skiMode && player.crouching && player.state === 'ACTIVE' && player.grounded) ? 1.0 : 0.0;
       player.crouchBlend = THREE.MathUtils.lerp(player.crouchBlend, targetCrouch, Math.min(1, dt * 11));
 
@@ -1947,16 +2623,37 @@
         }
       } else if (player.state === 'WIPEOUT') {
         player.wipeoutTimer -= dt;
-        player.vx *= Math.pow(0.94, dt * 60);
-        player.vz *= Math.pow(0.94, dt * 60);
-        player.x += player.vx * dt;
-        player.z += player.vz * dt;
+        // Pressing directional arrow keys after initial impact helps brace & push up faster
+        const hasGetupInput = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight;
+        if (hasGetupInput && player.wipeoutTimer < (player.wipeoutMax - 0.55)) {
+          player.wipeoutTimer -= dt * 0.85;
+        }
+
+        // Downhill slope gravity carries tumbling ragdoll player along the mountain
+        const norm = getTerrainNormal(player.x, player.z);
+        const GRAV_SLOPE = 21.5;
+        player.vx += GRAV_SLOPE * norm.y * norm.x * dt;
+        player.vz += GRAV_SLOPE * norm.y * norm.z * dt;
+
+        const slideDrag = Math.pow(0.975, dt * 60);
+        player.vx *= slideDrag;
+        player.vz *= slideDrag;
+
+        player.x = THREE.MathUtils.clamp(player.x + player.vx * dt, MTN_MIN_X + 10, MTN_MAX_X - 10);
+        player.z = THREE.MathUtils.clamp(player.z + player.vz * dt, SUMMIT_TREE_WALL_Z + 2.6, MTN_MAX_Z - 14);
         player.y = getMountainHeight(player.x, player.z);
         player.speed = Math.hypot(player.vx, player.vz);
 
-        if (player.wipeoutTimer <= 0 && player.speed < 2.2) {
+        // Decaying ragdoll spin & snow spray while sliding downhill
+        player.yaw += (player.fallSpin || 0) * dt;
+        player.fallSpin = (player.fallSpin || 0) * Math.pow(0.92, dt * 60);
+        if (player.speed > 2.4 && Math.random() < 0.45) {
+          spawnSnowBurst(player.x, player.y, player.z, 1, -player.vx * 0.05, -player.vz * 0.05);
+        }
+
+        if (player.wipeoutTimer <= 0) {
           player.state = 'GETUP';
-          player.wipeoutTimer = 0.75;
+          player.wipeoutTimer = 0.65;
           SkiAudio.playSnowCarve(0.45, 1.1);
         }
       } else if (player.state === 'GETUP') {
@@ -1977,7 +2674,7 @@
           player.sideStopBlend = THREE.MathUtils.lerp(player.sideStopBlend, 0, Math.min(1, dt * 10));
           player.pizzaWedgeBlend = THREE.MathUtils.lerp(player.pizzaWedgeBlend, 0, Math.min(1, dt * 10));
 
-          const WALK_MAX = 6.5;
+          const WALK_MAX = player.makingSnowball ? 1.2 : 6.5;
           let moveIn = 0;
           if (keys.ArrowUp) moveIn += 1;
           if (keys.ArrowDown) moveIn -= 0.75;
@@ -2135,7 +2832,9 @@
             }
 
             if (player.balanceStrain > 1.15) {
-              triggerWipeout(turnInput || 1);
+              player.vx *= 0.65;
+              player.vz *= 0.65;
+              triggerWipeout(turnInput || 1, 3.0, 9.5);
             }
 
             if (isDigCarving) {
@@ -2190,7 +2889,9 @@
               SkiAudio.playSnowLanding(Math.min(1.2, impactVel / 14));
               spawnSnowBurst(player.x, player.y, player.z, 7);
               if (impactVel > 16.5 && !player.crouching) {
-                triggerWipeout(Math.random() < 0.5 ? -1 : 1);
+                player.vx *= 0.65;
+                player.vz *= 0.65;
+                triggerWipeout(Math.random() < 0.5 ? -1 : 1, 3.0, impactVel);
               }
               player.airTime = 0;
             }
@@ -2198,6 +2899,9 @@
 
           player.speed = Math.hypot(player.vx, player.vz);
         }
+
+        // Resolve relative-speed collisions with mountain NPC skiers & boot walkers
+        resolvePlayerNPCCollisions();
 
         // Mountain Boundary & Impassable Summit Timberline Wall Enforcement
         player.x = THREE.MathUtils.clamp(player.x, MTN_MIN_X + 10, MTN_MAX_X - 10);
@@ -2230,7 +2934,9 @@
                 const vn = player.vx * nx + player.vz * nz;
                 if (vn < 0) {
                   if (player.skiMode && Math.abs(vn) > 9.5) {
-                    triggerWipeout(nx >= 0 ? 1 : -1);
+                    player.vx *= 0.42;
+                    player.vz *= 0.42;
+                    triggerWipeout(nx >= 0 ? 1 : -1, 3.0, Math.abs(vn));
                   } else {
                     player.vx -= 1.25 * vn * nx;
                     player.vz -= 1.25 * vn * nz;
@@ -2247,6 +2953,9 @@
          ----------------------------------------------------------------------- */
       const speedNorm = Math.min(1, player.speed / 26.0);
       const standingEyeH = 1.66;
+      const makeBendAmount = (!player.skiMode && player.makingSnowball)
+        ? Math.sin((1.0 - player.snowballMakeTimer / 1.5) * Math.PI)
+        : 0;
       const snowDigSink = (player.grounded && player.skiMode)
         ? (player.carveDigBlend * 0.11 + Math.abs(player.sideStopBlend) * 0.14)
         : 0;
@@ -2254,7 +2963,7 @@
         ? 1.12
         : (player.state === 'WIPEOUT'
             ? 0.42
-            : THREE.MathUtils.lerp(standingEyeH, 1.08, player.crouchBlend) - snowDigSink);
+            : THREE.MathUtils.lerp(standingEyeH, 1.08, player.crouchBlend) - snowDigSink - makeBendAmount * 0.74);
 
       const sideStopBraceLean = -player.sideStopBlend * 0.22;
       const carveEdgeLean = turnInput * (0.025 + player.carveDigBlend * 0.22);
@@ -2263,7 +2972,7 @@
         : 0;
       player.leanRoll = THREE.MathUtils.lerp(player.leanRoll, targetLean, Math.min(1, dt * 9));
 
-      const bobAmp = (!player.grounded || player.state === 'RIDING_LIFT') ? 0 : (player.skiMode ? 0.022 : 0.045);
+      const bobAmp = (!player.grounded || player.state === 'RIDING_LIFT' || player.makingSnowball) ? 0 : (player.skiMode ? 0.022 : 0.045);
       const camBob = Math.sin(t * (player.skiMode ? 9.5 : 7.5)) * bobAmp * Math.min(1, player.speed / 8);
       const digChatter = (player.grounded && player.skiMode)
         ? Math.sin(t * 34.0) * 0.014 * Math.max(player.carveDigBlend, Math.abs(player.sideStopBlend))
@@ -2274,7 +2983,7 @@
       camera.rotation.order = 'YXZ';
       camera.rotation.y = player.yaw;
       const airPitch = !player.grounded ? THREE.MathUtils.clamp(player.vy * 0.015, -0.14, 0.14) : 0;
-      camera.rotation.x = -0.06 - player.crouchBlend * 0.065 + airPitch + (player.state === 'WIPEOUT' || player.state === 'GETUP' ? player.fallPitch : 0);
+      camera.rotation.x = -0.06 - player.crouchBlend * 0.065 - makeBendAmount * 0.42 + airPitch + (player.state === 'WIPEOUT' || player.state === 'GETUP' ? player.fallPitch : 0);
       camera.rotation.z = player.leanRoll + balanceWobble + (player.state === 'WIPEOUT' || player.state === 'GETUP' ? player.fallRoll : 0);
 
       const targetFov = 62 + speedNorm * (4 + player.crouchBlend * 7);
@@ -2320,6 +3029,51 @@
 
         rightPoleHand.position.set(handX, handY - poleSwing * 0.3, handZ + poleSwing * 0.4);
         rightPoleHand.rotation.set(tuckPitch - poleSwing * 0.5, -0.06 * player.crouchBlend, -0.10 * player.crouchBlend);
+      } else {
+        // Boot-walking mode forearms & winter ski gloves animation
+        bootModeRig.visible = player.state !== 'WIPEOUT' && player.state !== 'RIDING_LIFT';
+        if (player.makingSnowball) {
+          // 1.5s forearms and hands packing & kneading snowball animation
+          const knead = Math.sin(t * 22.0);
+          const pat = Math.cos(t * 16.0);
+          bootLeftArm.position.set(-0.14 + pat * 0.02, -0.34 + knead * 0.035, -0.54 - pat * 0.02);
+          bootLeftArm.rotation.set(0.32 + knead * 0.18, -0.46, -0.25 + pat * 0.22);
+
+          bootRightArm.position.set(0.14 - pat * 0.02, -0.34 - knead * 0.035, -0.54 + pat * 0.02);
+          bootRightArm.rotation.set(0.32 - knead * 0.18, 0.46, 0.25 - pat * 0.22);
+
+          packingSnowballMesh.position.set(0, -0.34 + knead * 0.01, -0.60);
+          packingSnowballMesh.rotation.y += dt * 7.0;
+        } else if (player.chargingThrow) {
+          // Wind-up pose (pulling throwing arm back while aiming with left hand)
+          const c = player.throwCharge;
+          bootLeftArm.position.set(-0.34, -0.32 + c * 0.04, -0.62 - c * 0.06);
+          bootLeftArm.rotation.set(0.15, -0.18, -0.08);
+
+          bootRightArm.position.set(0.42 + c * 0.08, -0.28 + c * 0.18, -0.52 + c * 0.22);
+          bootRightArm.rotation.set(-0.25 - c * 0.65, -0.12 * c, -0.18 * c);
+        } else if (player.throwFollowTimer > 0) {
+          // Snappy forward throw follow-through
+          const f = player.throwFollowTimer / 0.28;
+          bootLeftArm.position.set(-0.42, -0.38, -0.48);
+          bootLeftArm.rotation.set(-0.15 * f, 0, 0);
+
+          bootRightArm.position.set(0.30, -0.26, -0.68);
+          bootRightArm.rotation.set(0.48 * f, 0.22 * f, 0.12 * f);
+        } else {
+          // Natural walking stride swing (holding snowball in right glove if packed)
+          const walkSwing = (player.grounded && player.speed > 0.6) ? Math.sin(player.stridePhase) * 0.12 : 0;
+          bootLeftArm.position.set(-0.42, -0.38 + walkSwing * 0.2, -0.52 - walkSwing * 0.3);
+          bootLeftArm.rotation.set(walkSwing * 0.45, 0, 0);
+
+          if (player.hasSnowball) {
+            bootRightArm.position.set(0.38, -0.30 - walkSwing * 0.1, -0.58 + walkSwing * 0.15);
+            bootRightArm.rotation.set(0.22, 0.12, 0.06);
+          } else {
+            bootRightArm.position.set(0.42, -0.38 - walkSwing * 0.2, -0.52 + walkSwing * 0.3);
+            bootRightArm.rotation.set(-walkSwing * 0.45, 0, 0);
+          }
+        }
       }
 
       // 3) Update Top-Left Wooden Mountain Sign & Altimeter HUD
@@ -2333,19 +3087,37 @@
       } else if (player.state === 'WIPEOUT') {
         teleStanceEl.textContent = 'WIPEOUT!';
       } else if (!player.skiMode) {
-        teleStanceEl.textContent = 'BOOTS';
+        if (player.makingSnowball) {
+          teleStanceEl.textContent = 'PACKING...';
+          btnTouchCrouch.textContent = 'PACKING';
+        } else if (player.chargingThrow) {
+          teleStanceEl.textContent = `THROW ${Math.round(player.throwCharge * 100)}%`;
+          btnTouchCrouch.textContent = 'RELEASE';
+        } else if (player.hasSnowball) {
+          teleStanceEl.textContent = 'SNOWBALL';
+          btnTouchCrouch.textContent = 'THROW';
+        } else {
+          teleStanceEl.textContent = 'BOOTS';
+          btnTouchCrouch.textContent = 'MAKE BALL';
+        }
       } else if (!player.grounded) {
         teleStanceEl.textContent = 'AIRBORNE!';
+        btnTouchCrouch.textContent = 'CROUCH';
       } else if (Math.abs(player.sideStopBlend) > 0.35) {
         teleStanceEl.textContent = 'SIDE STOP';
+        btnTouchCrouch.textContent = 'CROUCH';
       } else if (player.pizzaWedgeBlend > 0.35) {
         teleStanceEl.textContent = 'PIZZA STOP';
+        btnTouchCrouch.textContent = 'CROUCH';
       } else if (player.crouching) {
         teleStanceEl.textContent = player.carveDigBlend > 0.25 ? 'TUCK CARVE' : 'TUCK CROUCH';
+        btnTouchCrouch.textContent = 'CROUCH';
       } else if (player.carveDigBlend > 0.25) {
         teleStanceEl.textContent = 'EDGE CARVE';
+        btnTouchCrouch.textContent = 'CROUCH';
       } else {
         teleStanceEl.textContent = 'GLIDING';
+        btnTouchCrouch.textContent = 'CROUCH';
       }
 
       if (player.state === 'RIDING_LIFT' && player.ridingLift) {
@@ -2358,9 +3130,15 @@
           mtnActionHintEl.classList.remove('visible');
         }
       } else {
-        mtnZoneSubEl.textContent = player.skiMode
-          ? 'SKI MODE • [SPACE] CROUCH • [SHIFT] JUMP'
-          : 'MOUNT OURS • BOOT WALKING MODE';
+        if (player.skiMode) {
+          mtnZoneSubEl.textContent = 'SKI MODE • [SPACE] CROUCH • [SHIFT] JUMP';
+        } else if (player.makingSnowball) {
+          mtnZoneSubEl.textContent = 'BENDING DOWN • PACKING SNOWBALL...';
+        } else if (player.hasSnowball) {
+          mtnZoneSubEl.textContent = 'SNOWBALL READY • HOLD & RELEASE [SPACE] TO THROW';
+        } else {
+          mtnZoneSubEl.textContent = 'BOOT MODE • [SPACE] MAKE SNOWBALL • [SHIFT] JUMP';
+        }
         mtnTrailTitleEl.textContent = getActiveTrailTitle(player.x, player.z);
 
         const nearLift = findNearbyChairlift();
