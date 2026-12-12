@@ -1,1 +1,3749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OutDoor Rink (ODR) — Free Skate</title>
+  <style>
+    :root {
+      --cabin-wood: #3b2314;
+      --cabin-trim: #d9a05b;
+      --plaid-red: #b82927;
+      --cream: #f7f0e2;
+      --ice-tint: #cfe8f3;
+      --panel: rgba(28, 17, 10, 0.84);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      background: #c8d9e6;
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--cream);
+    }
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+      cursor: crosshair;
+    }
 
+    /* Rustic Cabin-Canadiana Minimal HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* Cedar-Plank Rustic ODR Trail Sign */
+    .odr-sign {
+      background: var(--cabin-wood);
+      border: 2px solid var(--cabin-trim);
+      border-radius: 6px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 20px rgba(18, 10, 4, 0.45);
+    }
+    .odr-sub {
+      font-size: 10px;
+      color: var(--cabin-trim);
+      letter-spacing: 1.4px;
+      font-weight: bold;
+    }
+    .odr-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--cream);
+      margin-top: 2px;
+      letter-spacing: 0.8px;
+    }
+
+    .odr-action-hint {
+      font-size: 10px;
+      color: #ffd166;
+      letter-spacing: 0.9px;
+      font-weight: bold;
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(217, 160, 91, 0.35);
+      display: none;
+    }
+    .odr-action-hint.visible {
+      display: block;
+    }
+
+    /* Bottom Touch D-Pad for Mobile */
+    .hud-bottom {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      width: 100%;
+      gap: 12px;
+    }
+
+    /* Shot Power Meter */
+    .center-prompts {
+      position: fixed;
+      left: 50%;
+      bottom: 34px;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .shot-meter-wrap {
+      width: 180px;
+      height: 14px;
+      background: rgba(16, 10, 6, 0.88);
+      border: 2px solid var(--cream);
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+    .shot-meter-wrap.visible {
+      display: block;
+    }
+    .shot-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f3c65f 0%, #e67e22 60%, #cc2222 100%);
+    }
+
+    /* Mobile Action Buttons (Hockey Mode & Shoot) */
+    .touch-dpad {
+      pointer-events: auto;
+      display: none;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+    }
+    .touch-actions {
+      pointer-events: auto;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @media (pointer: coarse), (max-width: 820px) {
+      .touch-dpad {
+        display: grid;
+      }
+      .touch-actions {
+        display: flex;
+      }
+    }
+    .pad-btn {
+      background: var(--panel);
+      border: 2px solid var(--cabin-trim);
+      border-radius: 8px;
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .pad-btn:active, .pad-btn.pressed {
+      background: var(--plaid-red);
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="webgl-container"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="odr-sign">
+        <div class="odr-sub" id="hud-mode-sub">NORTHERN PINE LAKE • FREE SKATE</div>
+        <div class="odr-title">OUTDOOR RINK (ODR)</div>
+        <div class="odr-action-hint" id="odr-action-hint"></div>
+      </div>
+    </div>
+
+    <div class="center-prompts">
+      <div class="shot-meter-wrap" id="shot-meter-wrap">
+        <div class="shot-meter-fill" id="shot-meter-fill"></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div style="display:flex; align-items:flex-end; gap:10px;">
+        <div class="touch-actions">
+          <button class="pad-btn" id="btn-touch-enter" style="width:74px; height:42px; font-size:11px;">ACTION</button>
+          <button class="pad-btn" id="btn-touch-shoot" style="width:74px; height:46px; font-size:11px;">SHOOT</button>
+        </div>
+        <div class="touch-dpad" aria-label="Skating Controls">
+          <div></div>
+          <button class="pad-btn" data-key="ArrowUp">▲</button>
+          <div></div>
+          <button class="pad-btn" data-key="ArrowLeft">◀</button>
+          <button class="pad-btn" data-key="ArrowDown">▼</button>
+          <button class="pad-btn" data-key="ArrowRight">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    /* =========================================================================
+       1B. CABIN CHARACTER BUILDER LIVERY & HAND DOMINANCE LOADER (FROM index.html)
+           - Reads customization state from localStorage ('odr_character_builder')
+             or URL query params (?playerLivery=...&npcLivery=...&westGoalie=...&eastGoalie=...&hand=...)
+           - Preserves current Habs vs Leafs 1970s & Left-Handed shot as default load-in!
+       ========================================================================= */
+    const LIVERY_CATALOG = {
+      HABS_WHITE: {
+        id: 'HABS_WHITE',
+        label: 'HABS ROAD',
+        base: '#f4f2ec',
+        primary: '#af1e2d',
+        secondary: '#192c6b',
+        trim: '#ffffff',
+        pants: '#192c6b',
+        helmet: '#192c6b',
+        gloves: '#af1e2d',
+        crest: 'OVAL',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'HABS_CAGE'
+      },
+      HABS_RED: {
+        id: 'HABS_RED',
+        label: 'HABS HOME',
+        base: '#af1e2d',
+        primary: '#192c6b',
+        secondary: '#ffffff',
+        trim: '#ffffff',
+        pants: '#192c6b',
+        helmet: '#af1e2d',
+        gloves: '#192c6b',
+        crest: 'OVAL',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'HABS_CAGE'
+      },
+      LEAFS_70S: {
+        id: 'LEAFS_70S',
+        label: 'LEAFS 70S',
+        base: '#003876',
+        primary: '#ffffff',
+        secondary: '#003876',
+        trim: '#f5f7fb',
+        pants: '#002b5c',
+        helmet: '#003876',
+        gloves: '#003876',
+        crest: 'LEAF',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      LEAFS_WHITE: {
+        id: 'LEAFS_WHITE',
+        label: 'LEAFS ROAD',
+        base: '#f4f7fb',
+        primary: '#003876',
+        secondary: '#ffffff',
+        trim: '#003876',
+        pants: '#002b5c',
+        helmet: '#003876',
+        gloves: '#003876',
+        crest: 'LEAF',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      NORDIQUES_BLUE: {
+        id: 'NORDIQUES_BLUE',
+        label: 'QUEBEC BLUE',
+        base: '#187bc4',
+        primary: '#ffffff',
+        secondary: '#c8202f',
+        trim: '#ffffff',
+        pants: '#135a94',
+        helmet: '#187bc4',
+        gloves: '#187bc4',
+        crest: 'IGLOO',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      JETS_70S: {
+        id: 'JETS_70S',
+        label: 'WINNIPEG 79',
+        base: '#132d63',
+        primary: '#c8202f',
+        secondary: '#ffffff',
+        trim: '#ffffff',
+        pants: '#132d63',
+        helmet: '#132d63',
+        gloves: '#c8202f',
+        crest: 'ROUNDEL',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      FLAMES_80S: {
+        id: 'FLAMES_80S',
+        label: 'CALGARY 89',
+        base: '#c8202f',
+        primary: '#f2b718',
+        secondary: '#ffffff',
+        trim: '#f2b718',
+        pants: '#c8202f',
+        helmet: '#c8202f',
+        gloves: '#c8202f',
+        crest: 'FLAME_C',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'HABS_CAGE'
+      },
+      OILERS_80S: {
+        id: 'OILERS_80S',
+        label: 'EDMONTON 84',
+        base: '#0c3b78',
+        primary: '#e85d1a',
+        secondary: '#ffffff',
+        trim: '#e85d1a',
+        pants: '#0c3b78',
+        helmet: '#0c3b78',
+        gloves: '#e85d1a',
+        crest: 'DROP',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      CANUCKS_SKATE: {
+        id: 'CANUCKS_SKATE',
+        label: 'VANCOUVER 94',
+        base: '#141518',
+        primary: '#e6a817',
+        secondary: '#c8202f',
+        trim: '#e6a817',
+        pants: '#141518',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'V_STRIPE',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'HABS_CAGE'
+      },
+      TEAM_CANADA_72: {
+        id: 'TEAM_CANADA_72',
+        label: 'CANADA 72',
+        base: '#b81d24',
+        primary: '#ffffff',
+        secondary: '#141518',
+        trim: '#ffffff',
+        pants: '#141518',
+        helmet: '#b81d24',
+        gloves: '#b81d24',
+        crest: 'LEAF',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      CABIN_PLAID: {
+        id: 'CABIN_PLAID',
+        label: 'LUMBERJACK',
+        base: '#b82523',
+        primary: '#181616',
+        secondary: '#d9a05b',
+        trim: '#181616',
+        pants: '#243042',
+        helmet: '#3b2314',
+        gloves: '#b82523',
+        crest: 'PLAID',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      }
+    };
+
+    const odrCustomization = (function loadCabinBuilderSelection() {
+      const defaults = {
+        playerHand: 'LEFT',
+        playerLivery: 'HABS_WHITE',
+        npcLivery: 'LEAFS_70S',
+        westGoalieLivery: 'HABS_RED',
+        eastGoalieLivery: 'LEAFS_70S'
+      };
+      try {
+        const raw = localStorage.getItem('odr_character_builder');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(defaults, parsed);
+          }
+        }
+      } catch (err) {
+        // Ignore storage sandbox errors and keep defaults
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('hand') === 'RIGHT' || params.get('hand') === 'LEFT') {
+          defaults.playerHand = params.get('hand');
+        }
+        if (params.get('playerLivery') && LIVERY_CATALOG[params.get('playerLivery')]) {
+          defaults.playerLivery = params.get('playerLivery');
+        }
+        if (params.get('npcLivery') && LIVERY_CATALOG[params.get('npcLivery')]) {
+          defaults.npcLivery = params.get('npcLivery');
+        }
+        if (params.get('westGoalie') && LIVERY_CATALOG[params.get('westGoalie')]) {
+          defaults.westGoalieLivery = params.get('westGoalie');
+        }
+        if (params.get('eastGoalie') && LIVERY_CATALOG[params.get('eastGoalie')]) {
+          defaults.eastGoalieLivery = params.get('eastGoalie');
+        }
+      } catch (err) {
+        // Ignore query parse issues
+      }
+
+      const resolveSpec = (key, fallbackKey) => LIVERY_CATALOG[key] || LIVERY_CATALOG[fallbackKey];
+      return {
+        playerHand: defaults.playerHand === 'RIGHT' ? 'RIGHT' : 'LEFT',
+        playerSpec: resolveSpec(defaults.playerLivery, 'HABS_WHITE'),
+        npcSpec: resolveSpec(defaults.npcLivery, 'LEAFS_70S'),
+        westGoalieSpec: resolveSpec(defaults.westGoalieLivery, 'HABS_RED'),
+        eastGoalieSpec: resolveSpec(defaults.eastGoalieLivery, 'LEAFS_70S')
+      };
+    })();
+
+    function navigateToCabinShop() {
+      try {
+        window.location.assign('index.html');
+      } catch (err) {
+        window.location.href = 'index.html';
+      }
+    }
+
+    /* =========================================================================
+       1C. WEB AUDIO SYNTHESIZER FOR SKATE CARVES, PUCK SHOTS, NET TWINE & BOTTLES
+       ========================================================================= */
+    const ODRAudio = {
+      ctx: null,
+      noiseBuf: null,
+      strideCooldown: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        if (this.ctx && !this.noiseBuf) {
+          const len = this.ctx.sampleRate * 1.0;
+          this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+      },
+
+      playSkateCarve(intensity = 0.6, pitch = 1.0) {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.noiseBuf) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(1650 * pitch, now);
+        filt.Q.setValueAtTime(2.6, now);
+
+        const g = this.ctx.createGain();
+        const peak = 0.035 * Math.max(0.2, Math.min(1.2, intensity));
+        g.gain.setValueAtTime(0.0005, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 0.14);
+
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.15);
+      },
+
+      playPuckShot(power = 0.6) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190 + power * 140, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.11);
+        g.gain.setValueAtTime(0.08 + power * 0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.12);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      },
+
+      playBaleThud(intensity = 0.6) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+        g.gain.setValueAtTime(0.07 * Math.max(0.2, intensity), now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      },
+
+      playPostPing() {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        [1180, 1790].forEach((freq) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.045, now);
+          g.gain.exponentialRampToValueAtTime(0.0004, now + 0.36);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        });
+      },
+
+      playNetTwineRustle() {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.noiseBuf) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(920, now);
+        filt.Q.setValueAtTime(1.1, now);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.045, now);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 0.18);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.19);
+      },
+
+      playBodyBump(intensity = 0.6) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(132, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.15);
+        g.gain.setValueAtTime(0.08 * Math.max(0.2, intensity), now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      },
+
+      playBottleClink() {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        [2420, 3180].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+          g.gain.setValueAtTime(0.032, now + idx * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.0003, now + idx * 0.045 + 0.22);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.24);
+        });
+      }
+    };
+
+    /* =========================================================================
+       2. PROCEDURAL N64 / 1999 HNIC PICKUP-CUP TEXTURES
+          - Natural Frozen Lake Ice (Shoveled Rink Surface + Skate Blade Scratches + Blue/Red Lines)
+          - Warm Log Cabin Timber Walls & Red Buffalo-Plaid Flannel Mittens
+          - Classic 1999 Labatt Blue Pickup Cup Graphic & Rustic Wooden Rink Boards
+       ========================================================================= */
+    function makeCanvasTex(drawFn, w = 256, h = 256, repX = 1, repY = 1) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearFilter;
+      if (repX > 1 || repY > 1) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repX, repY);
+      }
+      return tex;
+    }
+
+    // Natural Frozen Lake Ice Texture (Pure Glacial Pond Ice — No Painted Rink Markings!)
+    const lakeIceTex = makeCanvasTex((g, w, h) => {
+      // Base translucent glacial lake ice blue-white
+      const grad = g.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, w * 0.52);
+      grad.addColorStop(0, '#cde5f2');
+      grad.addColorStop(0.68, '#bdd9ea');
+      grad.addColorStop(1, '#dcebf4');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+
+      // Subtle deeper frozen lake cracks under the surface
+      g.strokeStyle = 'rgba(78, 126, 158, 0.24)';
+      g.lineWidth = 2;
+      for (let i = 0; i < 48; i++) {
+        g.beginPath();
+        let cx = (i * 193) % w;
+        let cy = (i * 271) % h;
+        g.moveTo(cx, cy);
+        for (let s = 0; s < 5; s++) {
+          cx += Math.cos(i + s * 1.4) * 55;
+          cy += Math.sin(i * 0.7 + s) * 55;
+          g.lineTo(cx, cy);
+        }
+        g.stroke();
+      }
+
+      // Hundreds of White Skate-Blade Carve Scratches Across the Lake
+      g.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      g.lineWidth = 1.3;
+      for (let i = 0; i < 400; i++) {
+        const sx = (i * 97) % w;
+        const sy = (i * 149) % h;
+        const rad = 18 + (i % 34);
+        const a0 = (i * 0.7) % (Math.PI * 2);
+        g.beginPath();
+        g.arc(sx, sy, rad, a0, a0 + 0.95);
+        g.stroke();
+      }
+    }, 1024, 1024);
+
+    // Warm Rustic Log Cabin Timber Texture
+    const logWallTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#5c3317';
+      g.fillRect(0, 0, w, h);
+      const logs = 8;
+      const lh = h / logs;
+      for (let i = 0; i < logs; i++) {
+        const y = i * lh;
+        const grad = g.createLinearGradient(0, y, 0, y + lh);
+        grad.addColorStop(0, '#3a1e0c');
+        grad.addColorStop(0.25, '#7a4622');
+        grad.addColorStop(0.65, '#683919');
+        grad.addColorStop(1, '#2b1507');
+        g.fillStyle = grad;
+        g.fillRect(0, y, w, lh);
+
+        // Chinking mortar line between logs
+        g.fillStyle = '#cbb799';
+        g.fillRect(0, y + lh - 2, w, 2);
+      }
+    }, 128, 128, 2, 1);
+
+    // Red & Black Buffalo-Plaid Flannel Texture (For First-Person Mittens & Cabin Blankets)
+    const buffaloPlaidTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#b82523';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(22, 18, 18, 0.55)';
+      for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 16, h);
+      for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 16);
+      g.fillStyle = '#141111';
+      for (let x = 0; x < w; x += 32) {
+        for (let y = 0; y < h; y += 32) {
+          g.fillRect(x, y, 16, 16);
+        }
+      }
+    }, 64, 64, 2, 2);
+
+    // Rustic Golden-Straw Hay Bale Texture with Hemp Baling Twine
+    const hayBaleTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#c4963e';
+      g.fillRect(0, 0, w, h);
+
+      // Layered N64 straw stalks & shaded chaff
+      for (let i = 0; i < 240; i++) {
+        g.fillStyle = (i % 3 === 0) ? '#dfb256' : ((i % 2 === 0) ? '#a47728' : '#b88933');
+        const sx = (i * 37) % w;
+        const sy = (i * 53) % h;
+        g.fillRect(sx, sy, 14 + (i % 10), 3);
+      }
+
+      // Two tight dark-brown sisal baling twine cords around each bale
+      g.fillStyle = '#4d3218';
+      g.fillRect(w * 0.24, 0, 5, h);
+      g.fillRect(w * 0.74, 0, 5, h);
+      g.fillStyle = '#75502c';
+      g.fillRect(w * 0.24 + 1, 0, 2, h);
+      g.fillRect(w * 0.74 + 1, 0, 2, h);
+    }, 128, 64, 1, 1);
+
+    // Classic Wooden Hockey Stick Tape & Ash Shaft Texture
+    const hockeyStickTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#c89658';
+      g.fillRect(0, 0, w, h);
+      // Black cloth blade tape at bottom & top knob
+      g.fillStyle = '#1b1d21';
+      g.fillRect(0, 0, w, 24);
+      g.fillRect(0, h - 42, w, 42);
+      g.fillStyle = '#b82523';
+      g.fillRect(0, h * 0.45, w, 12);
+    }, 64, 256);
+
+    // Crisp White Grid Hockey Netting Texture (Double-Sided Transparent Grid)
+    const netGridTex = makeCanvasTex((g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(244, 248, 252, 0.88)';
+      g.lineWidth = 4;
+      const step = 24;
+      for (let x = 0; x <= w; x += step) {
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x, h);
+        g.stroke();
+      }
+      for (let y = 0; y <= h; y += step) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(w, y);
+        g.stroke();
+      }
+    }, 192, 192, 2, 2);
+
+    // Dynamic Vintage Crest Helper for Any Selected Cabin Jersey Livery
+    function drawVintageJerseyCrest(g, cx, cy, spec, scale = 1.0) {
+      g.save();
+      g.translate(cx, cy);
+      g.scale(scale, scale);
+      if (spec.crest === 'OVAL') {
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.ellipse(0, 0, 34, 20, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = spec.base === '#ffffff' || spec.base === '#f4f2ec' ? spec.primary : spec.base;
+        g.lineWidth = 5;
+        g.stroke();
+      } else if (spec.crest === 'LEAF') {
+        g.fillStyle = spec.base === '#003876' || spec.base === '#b81d24' ? '#ffffff' : spec.primary;
+        g.beginPath();
+        g.moveTo(0, -32);
+        g.lineTo(9, -18);
+        g.lineTo(23, -21);
+        g.lineTo(19, -7);
+        g.lineTo(33, -5);
+        g.lineTo(22, 9);
+        g.lineTo(27, 17);
+        g.lineTo(5, 15);
+        g.lineTo(4, 29);
+        g.lineTo(-4, 29);
+        g.lineTo(-5, 15);
+        g.lineTo(-27, 17);
+        g.lineTo(-22, 9);
+        g.lineTo(-33, -5);
+        g.lineTo(-19, -7);
+        g.lineTo(-23, -21);
+        g.lineTo(-9, -18);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'IGLOO') {
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 6, 24, Math.PI, 0);
+        g.lineTo(28, 18);
+        g.lineTo(-28, 18);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(0, 18, 9, Math.PI, 0);
+        g.fill();
+      } else if (spec.crest === 'ROUNDEL' || spec.crest === 'DROP') {
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 0, 26, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = spec.primary;
+        g.lineWidth = 6;
+        g.stroke();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, 10, 0, Math.PI * 2);
+        g.fill();
+      } else if (spec.crest === 'FLAME_C' || spec.crest === 'V_STRIPE') {
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-26, -18);
+        g.lineTo(0, 24);
+        g.lineTo(26, -18);
+        g.lineTo(14, -18);
+        g.lineTo(0, 6);
+        g.lineTo(-14, -18);
+        g.closePath();
+        g.fill();
+      } else {
+        // Lumberjack plaid cross-stripe crest
+        g.fillStyle = spec.secondary;
+        g.fillRect(-26, -18, 52, 36);
+        g.fillStyle = spec.primary;
+        g.fillRect(-8, -18, 16, 36);
+        g.fillRect(-26, -6, 52, 12);
+      }
+      g.restore();
+    }
+
+    // Dynamic Plastic Bungee-Cord Goalie Livery Texture Builder (Supports Any Cabin Selection)
+    function makePlasticGoalieTex(spec) {
+      return makeCanvasTex((g, w, h) => {
+        // Sweater upper torso
+        g.fillStyle = spec.base;
+        g.fillRect(0, 0, w, h * 0.56);
+
+        // Shoulder yoke & classic chest/hem stripes
+        g.fillStyle = spec.trim;
+        g.fillRect(0, 0, w, h * 0.09);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.30, w, h * 0.22);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.34, w, h * 0.14);
+
+        // Vintage Crest on Chest
+        drawVintageJerseyCrest(g, w * 0.5, h * 0.36, spec, 0.92);
+
+        // Breezers / Hockey Pants
+        g.fillStyle = spec.pants;
+        g.fillRect(0, h * 0.56, w, h * 0.14);
+
+        const isBrownPads = spec.goaliePads === 'VINTAGE_BROWN';
+        [w * 0.15, w * 0.57].forEach((px) => {
+          const pw = w * 0.28;
+          if (isBrownPads) {
+            // Vintage 1970s Deer-Hair Stuffed Chestnut Brown Leather Goalie Leg Pads
+            g.fillStyle = '#7d4620';
+            g.fillRect(px, h * 0.69, pw, h * 0.30);
+            g.strokeStyle = '#3b1e0b';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.69, pw, h * 0.30);
+
+            g.fillStyle = '#9a5b2f';
+            g.fillRect(px + 5, h * 0.71, pw - 10, 11);
+            g.fillRect(px + 5, h * 0.77, pw - 10, 11);
+            g.fillRect(px + 5, h * 0.83, pw - 10, 11);
+
+            g.fillStyle = '#47240e';
+            g.fillRect(px + 2, h * 0.75, pw - 4, 3);
+            g.fillRect(px + 2, h * 0.88, pw - 4, 4);
+            g.fillStyle = '#dfb15b';
+            g.fillRect(px + pw * 0.5 - 3, h * 0.745, 6, 5);
+            g.fillRect(px + pw * 0.5 - 3, h * 0.875, 6, 5);
+          } else {
+            // 1990s White Goalie Leg Pads with Team Color Accent Bars
+            g.fillStyle = '#f2f4f7';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.strokeStyle = '#1b1d21';
+            g.lineWidth = 3;
+            g.strokeRect(px, h * 0.70, pw, h * 0.29);
+
+            g.fillStyle = spec.primary === '#ffffff' ? spec.base : spec.primary;
+            g.fillRect(px + 4, h * 0.75, pw - 8, 12);
+            g.fillStyle = spec.secondary === '#ffffff' ? spec.pants : spec.secondary;
+            g.fillRect(px + 4, h * 0.85, pw - 8, 12);
+          }
+        });
+      }, 256, 256);
+    }
+
+    // Classic 1970s Molded Fiberglass Face-Hugger Goalie Mask Texture (Adapts Accent Color to Goalie Livery)
+    function makeFiberglassMaskTex(spec) {
+      const accentHex = (spec.primary === '#ffffff' || spec.primary === '#f4f7fb') ? spec.base : spec.primary;
+      return makeCanvasTex((g, w, h) => {
+        g.fillStyle = '#efeadd';
+        g.fillRect(0, 0, w, h);
+
+        g.fillStyle = accentHex;
+        g.beginPath();
+        g.moveTo(w * 0.5, 6);
+        g.lineTo(w * 0.68, 26);
+        g.lineTo(w * 0.32, 26);
+        g.closePath();
+        g.fill();
+        g.fillRect(w * 0.38, h - 18, w * 0.24, 12);
+
+        g.fillStyle = '#181412';
+        g.beginPath();
+        g.ellipse(w * 0.31, h * 0.44, 15, 11, -0.1, 0, Math.PI * 2);
+        g.ellipse(w * 0.69, h * 0.44, 15, 11, 0.1, 0, Math.PI * 2);
+        g.fill();
+
+        g.fillRect(w * 0.38, h * 0.73, w * 0.24, 6);
+        const holes = [
+          [0.5, 0.28], [0.42, 0.32], [0.58, 0.32],
+          [0.24, 0.62], [0.76, 0.62], [0.30, 0.68], [0.70, 0.68],
+          [0.44, 0.58], [0.56, 0.58]
+        ];
+        holes.forEach(([hx, hy]) => {
+          g.beginPath();
+          g.arc(w * hx, h * hy, 3.2, 0, Math.PI * 2);
+          g.fill();
+        });
+      }, 128, 128);
+    }
+
+    // Dynamic First-Person Jersey Sleeve Cuff Texture (Driven by Cabin Character Builder Selection!)
+    const playerSleeveTex = makeCanvasTex((g, w, h) => {
+      const spec = odrCustomization.playerSpec;
+      g.fillStyle = spec.base;
+      g.fillRect(0, 0, w, h);
+      if (spec.crest === 'PLAID') {
+        g.fillStyle = 'rgba(22, 18, 18, 0.55)';
+        for (let x = 0; x < w; x += 16) g.fillRect(x, 0, 8, h);
+        for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
+      } else {
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.24, w, h * 0.22);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.46, w, h * 0.08);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.54, w, h * 0.20);
+      }
+    }, 64, 64);
+
+    // Rustic Cardboard 12-Pack Case of Canadian Cold Ones Texture
+    const twelvePackCaseTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#d8be94';
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#7d5c34';
+      g.lineWidth = 6;
+      g.strokeRect(3, 3, w - 6, h - 6);
+
+      // Retro Canadiana Red & Navy Brewer Banner
+      g.fillStyle = '#af1e2d';
+      g.fillRect(10, 16, w - 20, h * 0.42);
+      g.fillStyle = '#192c6b';
+      g.fillRect(10, h * 0.58, w - 20, h * 0.24);
+
+      g.fillStyle = '#f7f0e2';
+      g.font = 'bold 24px "Courier New", monospace';
+      g.textAlign = 'center';
+      g.fillText('NORTHERN', w * 0.5, 44);
+      g.fillStyle = '#ffd166';
+      g.font = 'bold 18px "Courier New", monospace';
+      g.fillText('12 COLD ONES', w * 0.5, 86);
+    }, 256, 128);
+
+    // Dynamic NPC Hockey Player Sweater Texture (Driven by Cabin Character Builder Selection!)
+    const npcHockeyJerseyTex = makeCanvasTex((g, w, h) => {
+      const spec = odrCustomization.npcSpec;
+      g.fillStyle = spec.base;
+      g.fillRect(0, 0, w, h);
+
+      if (spec.crest === 'PLAID') {
+        g.fillStyle = 'rgba(22, 18, 18, 0.55)';
+        for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 16, h);
+        for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 16);
+      } else {
+        // Shoulder Yoke & Trim
+        g.fillStyle = spec.trim;
+        g.fillRect(0, 0, w, h * 0.16);
+        g.fillStyle = spec.base;
+        g.fillRect(0, h * 0.13, w, h * 0.025);
+
+        // Double Waist Stripes at Hem
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.78, w, h * 0.065);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.88, w, h * 0.065);
+      }
+
+      drawVintageJerseyCrest(g, w * 0.5, h * 0.47, spec, 1.0);
+    }, 128, 128);
+
+    // Classic Canadiana Heritage Cream Wool Coat with Blanket Stripes (For Free Skater)
+    const heritageWoolCoatTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#efe6d5';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1f5c3a';
+      g.fillRect(0, h * 0.66, w, 10);
+      g.fillStyle = '#b82523';
+      g.fillRect(0, h * 0.75, w, 10);
+      g.fillStyle = '#d99b26';
+      g.fillRect(0, h * 0.84, w, 10);
+      g.fillStyle = '#1a2639';
+      g.fillRect(0, h * 0.92, w, 8);
+    }, 128, 128);
+
+    /* =========================================================================
+       3. THREE.JS SCENE: GOLDEN-HOUR NORTHERN PINE WINTER LAKE (N64 POLYGON LOOK)
+       ========================================================================= */
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xc9dce8);
+    scene.fog = new THREE.Fog(0xc9dce8, 88, 250);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.08, 340);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    container.appendChild(renderer.domElement);
+
+    // Crisp Winter Afternoon / Golden-Hour Canadiana Lighting
+    scene.add(new THREE.AmbientLight(0xdbe8f4, 0.76));
+
+    const winterSun = new THREE.DirectionalLight(0xfff0d4, 0.88);
+    winterSun.position.set(-45, 52, -36);
+    scene.add(winterSun);
+
+    const skyFill = new THREE.DirectionalLight(0x9ec4e6, 0.32);
+    skyFill.position.set(38, 28, 44);
+    scene.add(skyFill);
+
+    /* =========================================================================
+       4. FROZEN LAKE SURFACE, HAY-BALE POND RINK, ROUNDED NETS & CABIN SHORELINE
+       ========================================================================= */
+    const LAKE_RADIUS = 104;
+
+    const snowMat = new THREE.MeshLambertMaterial({ color: 0xf2f7fc });
+    const snowBankMat = new THREE.MeshLambertMaterial({ color: 0xdce8f2 });
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4a2e1b });
+    const pineDarkMat = new THREE.MeshLambertMaterial({ color: 0x1b432c });
+    const pineMidMat = new THREE.MeshLambertMaterial({ color: 0x26583b });
+    const cabinLogMat = new THREE.MeshLambertMaterial({ map: logWallTex });
+    const roofShingleMat = new THREE.MeshLambertMaterial({ color: 0x2c1d14 });
+    const warmWindowMat = new THREE.MeshBasicMaterial({ color: 0xffcf70 });
+
+    // Outer Snow-Covered Forest Floor Surrounding the Frozen Lake
+    const forestFloor = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), snowBankMat);
+    forestFloor.rotation.x = -Math.PI / 2;
+    forestFloor.position.y = -0.06;
+    scene.add(forestFloor);
+
+    // Large Frozen Lake Ice Sheet (Pure Natural Ice — No Painted Lines)
+    const lakeIceMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(LAKE_RADIUS, 64),
+      new THREE.MeshLambertMaterial({ map: lakeIceTex })
+    );
+    lakeIceMesh.rotation.x = -Math.PI / 2;
+    lakeIceMesh.position.y = 0.0;
+    scene.add(lakeIceMesh);
+
+    // Pond Rink Framed with True-Collision Hay Bales (Sidelines + Back Ends) & Two Realistic Rounded-Back Nets
+    const rinkColliders = [];
+    const NET_GOALLINE_X = 33.5;
+    const goalNets = []; // Stores goal geometry bounds for scoring & front-of-net puck retrieval
+    const bungeeGoalies = [];
+    const twelvePackWorldPos = new THREE.Vector3(-3.7, 0.84, -20.5);
+    const twelvePackBottlesInCase = [];
+    const habsScoredBottles = [];
+    const leafsScoredBottles = [];
+    {
+      const hayMat = new THREE.MeshLambertMaterial({ map: hayBaleTex });
+      const hayTopSnowMat = new THREE.MeshLambertMaterial({ color: 0xeef4fa });
+
+      function addHayBale(bx, bz, sizeX, sizeZ, sizeY = 0.80) {
+        const baleGrp = new THREE.Group();
+        baleGrp.position.set(bx, 0, bz);
+
+        const baleMesh = new THREE.Mesh(new THREE.BoxGeometry(sizeX, sizeY, sizeZ), hayMat);
+        baleMesh.position.y = sizeY * 0.5;
+
+        // Subtle winter frost/snow dusting cap on top of each hay bale
+        const frostCap = new THREE.Mesh(
+          new THREE.BoxGeometry(sizeX * 0.94, 0.05, sizeZ * 0.94),
+          hayTopSnowMat
+        );
+        frostCap.position.y = sizeY + 0.02;
+
+        baleGrp.add(baleMesh, frostCap);
+        scene.add(baleGrp);
+
+        rinkColliders.push({
+          minX: bx - sizeX * 0.5,
+          maxX: bx + sizeX * 0.5,
+          minZ: bz - sizeZ * 0.5,
+          maxZ: bz + sizeZ * 0.5,
+          maxY: sizeY,
+          kind: 'HAY'
+        });
+      }
+
+      // Expanded North & South Sideline Hay Bales (With a center-ice pond entry opening so you can skate in/out freely)
+      [-20.5, 20.5].forEach((sideZ) => {
+        for (let bx = -37.0; bx <= 37.0; bx += 3.7) {
+          if (Math.abs(bx) < 2.6) continue; // Center-ice pond access gap
+          addHayBale(bx, sideZ, 3.55, 1.18, 0.80);
+        }
+      });
+
+      // Expanded Back-End Hay Bale Boarding Behind Both Nets (Well clear of the nets at X = -39.5 and X = +39.5)
+      [-39.5, 39.5].forEach((endX) => {
+        for (let bz = -18.5; bz <= 18.5; bz += 3.7) {
+          addHayBale(endX, bz, 1.18, 3.55, 0.80);
+        }
+      });
+
+      // 12-Pack of Cold Ones Sitting on the Center-Ice North Hay Bale (Triggers "Play 1 v 1" First-to-6!)
+      {
+        const caseGrp = new THREE.Group();
+        caseGrp.position.copy(twelvePackWorldPos);
+        scene.add(caseGrp);
+
+        const caseSideMat = new THREE.MeshLambertMaterial({ map: twelvePackCaseTex });
+        const cardboardMat = new THREE.MeshLambertMaterial({ color: 0xc2a375 });
+        const caseCavityMat = new THREE.MeshLambertMaterial({ color: 0x3a2816 });
+
+        // Open-top cardboard 12-pack carton
+        const cartonBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.21, 0.42),
+          [caseSideMat, caseSideMat, caseCavityMat, cardboardMat, caseSideMat, caseSideMat]
+        );
+        cartonBox.position.y = 0.105;
+        caseGrp.add(cartonBox);
+
+        // Reusable builder for authentic Canadian amber glass stubby / cold-one bottles
+        const amberGlassMat = new THREE.MeshLambertMaterial({ color: 0x5c2c0c });
+        const creamLabelMat = new THREE.MeshLambertMaterial({ color: 0xf4ead5 });
+        const goldCapMat = new THREE.MeshLambertMaterial({ color: 0xe0b34c });
+
+        function makeColdOneBottle() {
+          const b = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.15, 8), amberGlassMat);
+          body.position.y = 0.075;
+          const label = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.065, 8), creamLabelMat);
+          label.position.y = 0.078;
+          const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.036, 0.045, 8), amberGlassMat);
+          shoulder.position.y = 0.172;
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.055, 8), amberGlassMat);
+          neck.position.y = 0.22;
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 8), goldCapMat);
+          cap.position.y = 0.252;
+          b.add(body, label, shoulder, neck, cap);
+          return b;
+        }
+
+        // 12 Cold Ones nestled inside the carton (4x3 grid)
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 4; col++) {
+            const bottle = makeColdOneBottle();
+            bottle.position.set(-0.18 + col * 0.12, 0.06, -0.11 + row * 0.11);
+            caseGrp.add(bottle);
+            twelvePackBottlesInCase.push(bottle);
+          }
+        }
+
+        // 6 Bottle Marker Slots on the West (Habs) Side & 6 Slots on the East (Leafs) Side of the Case on the Hay Bale
+        for (let i = 0; i < 6; i++) {
+          const habsBottle = makeColdOneBottle();
+          // Lined up neatly on the West (-X, Habs net) side of the 12-pack carton
+          habsBottle.position.set(-0.42 - i * 0.17, 0.0, (i % 2 === 0 ? 0.07 : -0.05));
+          habsBottle.visible = false;
+          caseGrp.add(habsBottle);
+          habsScoredBottles.push(habsBottle);
+
+          const leafsBottle = makeColdOneBottle();
+          // Lined up neatly on the East (+X, Leafs net) side of the 12-pack carton
+          leafsBottle.position.set(0.42 + i * 0.17, 0.0, (i % 2 === 0 ? 0.07 : -0.05));
+          leafsBottle.visible = false;
+          caseGrp.add(leafsBottle);
+          leafsScoredBottles.push(leafsBottle);
+        }
+      }
+
+      // Realistic Rounded-Back N64 Hockey Nets (Plastic Goalies on BOTH Ends: Habs West & 1970s Leafs East!)
+      const netGridMat = new THREE.MeshBasicMaterial({
+        map: netGridTex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const goalPipeMat = new THREE.MeshLambertMaterial({ color: 0xcc2222 });
+      const skirtMat = new THREE.MeshLambertMaterial({ color: 0xf4f6f8 });
+
+      const HALF_WIDTH_Z = 1.48; // Generous 2.96m wide goal mouth
+      const NET_HEIGHT_Y = 1.48; // Generous 1.48m tall crossbar
+      const TOP_SHELF_D = 0.62;
+      const BASE_DEPTH_D = 1.28;
+
+      [-NET_GOALLINE_X, NET_GOALLINE_X].forEach((gx) => {
+        // dir points inward toward center ice (+1 for West net at -21.5, -1 for East net at +21.5)
+        const dir = gx < 0 ? 1 : -1;
+
+        const netGrp = new THREE.Group();
+        netGrp.position.set(gx, 0, 0);
+        // Local +Z faces outward toward center ice; local -Z extends backward into the net pocket
+        netGrp.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+
+        // Front Left & Right Vertical Posts + Top Crossbar
+        const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, NET_HEIGHT_Y, 8), goalPipeMat);
+        postL.position.set(-HALF_WIDTH_Z, NET_HEIGHT_Y * 0.5, 0);
+        const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, NET_HEIGHT_Y, 8), goalPipeMat);
+        postR.position.set(HALF_WIDTH_Z, NET_HEIGHT_Y * 0.5, 0);
+        const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, HALF_WIDTH_Z * 2 + 0.13, 8), goalPipeMat);
+        crossbar.rotation.z = Math.PI / 2;
+        crossbar.position.set(0, NET_HEIGHT_Y, 0);
+
+        // Rounded Top-Shelf Back Hoop (Semi-elliptical upper frame)
+        const topCurvePts = [];
+        for (let i = 0; i <= 12; i++) {
+          const a = (i / 12) * Math.PI;
+          topCurvePts.push(new THREE.Vector3(-Math.cos(a) * HALF_WIDTH_Z, NET_HEIGHT_Y, -Math.sin(a) * TOP_SHELF_D));
+        }
+        const topHoop = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(topCurvePts), 14, 0.05, 6, false),
+          goalPipeMat
+        );
+
+        // Rounded Bottom Base Runner Pipe + Center Spine + White Canvas Bottom Skirt
+        const baseCurvePts = [];
+        for (let i = 0; i <= 16; i++) {
+          const a = (i / 16) * Math.PI;
+          baseCurvePts.push(new THREE.Vector3(-Math.cos(a) * HALF_WIDTH_Z, 0.05, -Math.sin(a) * BASE_DEPTH_D));
+        }
+        const baseHoop = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(baseCurvePts), 16, 0.055, 6, false),
+          goalPipeMat
+        );
+        const centerSpine = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, BASE_DEPTH_D, 6), goalPipeMat);
+        centerSpine.rotation.x = Math.PI / 2;
+        centerSpine.position.set(0, 0.05, -BASE_DEPTH_D * 0.5);
+
+        // Swept Grid Netting Lofting from Rounded Top Shelf Down to Rounded Bottom Base
+        const netPositions = [];
+        const netUVs = [];
+        const segs = 16;
+        for (let i = 0; i < segs; i++) {
+          const t0 = i / segs;
+          const t1 = (i + 1) / segs;
+          const a0 = t0 * Math.PI;
+          const a1 = t1 * Math.PI;
+
+          const tx0 = -Math.cos(a0) * HALF_WIDTH_Z;
+          const tz0 = -Math.sin(a0) * TOP_SHELF_D;
+          const bx0 = -Math.cos(a0) * HALF_WIDTH_Z;
+          const bz0 = -Math.sin(a0) * BASE_DEPTH_D;
+
+          const tx1 = -Math.cos(a1) * HALF_WIDTH_Z;
+          const tz1 = -Math.sin(a1) * TOP_SHELF_D;
+          const bx1 = -Math.cos(a1) * HALF_WIDTH_Z;
+          const bz1 = -Math.sin(a1) * BASE_DEPTH_D;
+
+          // Two triangles per curved vertical netting panel
+          netPositions.push(tx0, NET_HEIGHT_Y, tz0,  bx0, 0.04, bz0,  bx1, 0.04, bz1);
+          netUVs.push(t0 * 3, 1,  t0 * 3, 0,  t1 * 3, 0);
+
+          netPositions.push(tx0, NET_HEIGHT_Y, tz0,  bx1, 0.04, bz1,  tx1, NET_HEIGHT_Y, tz1);
+          netUVs.push(t0 * 3, 1,  t1 * 3, 0,  t1 * 3, 1);
+
+          // Top roof grid panel from front crossbar to rounded top hoop
+          netPositions.push(tx0, NET_HEIGHT_Y, 0,  tx0, NET_HEIGHT_Y, tz0,  tx1, NET_HEIGHT_Y, tz1);
+          netUVs.push(t0 * 3, 1,  t0 * 3, 0.5,  t1 * 3, 0.5);
+
+          netPositions.push(tx0, NET_HEIGHT_Y, 0,  tx1, NET_HEIGHT_Y, tz1,  tx1, NET_HEIGHT_Y, 0);
+          netUVs.push(t0 * 3, 1,  t1 * 3, 0.5,  t1 * 3, 1);
+        }
+        const netGeom = new THREE.BufferGeometry();
+        netGeom.setAttribute('position', new THREE.Float32BufferAttribute(netPositions, 3));
+        netGeom.setAttribute('uv', new THREE.Float32BufferAttribute(netUVs, 2));
+        netGeom.computeVertexNormals();
+        const meshTwine = new THREE.Mesh(netGeom, netGridMat);
+
+        // White padded lower base skirt around the rounded back bottom
+        const skirtCyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(HALF_WIDTH_Z * 0.98, HALF_WIDTH_Z * 0.98, 0.22, 14, 1, true, Math.PI * 0.5, Math.PI),
+          skirtMat
+        );
+        skirtCyl.scale.set(1, 1, BASE_DEPTH_D / HALF_WIDTH_Z);
+        skirtCyl.position.set(0, 0.11, 0);
+        netGrp.add(postL, postR, crossbar, topHoop, baseHoop, centerSpine, meshTwine, skirtCyl);
+
+        // Plastic Bungee-Cord Street Hockey Goalies on BOTH Nets (Driven by Cabin Character Builder!)
+        const isWestGoalie = gx < 0;
+        const gSpec = isWestGoalie ? odrCustomization.westGoalieSpec : odrCustomization.eastGoalieSpec;
+        const goalieGrp = new THREE.Group();
+        goalieGrp.position.set(0, 0.06, 0.04);
+
+        const sideHex = new THREE.Color(gSpec.base).getHex();
+        const isBrownPads = gSpec.goaliePads === 'VINTAGE_BROWN';
+        const padBaseHex = isBrownPads ? 0x7d4620 : 0xf2f4f7;
+        const frontGoalieTex = makePlasticGoalieTex(gSpec);
+
+        // Molded Blow-Plastic Goalie Torso + Pads Silhouette
+        const bodyPanel = new THREE.Mesh(
+          new THREE.BoxGeometry(0.92, 1.04, 0.14),
+          [
+            new THREE.MeshLambertMaterial({ color: sideHex }),
+            new THREE.MeshLambertMaterial({ color: sideHex }),
+            new THREE.MeshLambertMaterial({ color: sideHex }),
+            new THREE.MeshLambertMaterial({ color: padBaseHex }),
+            new THREE.MeshLambertMaterial({ map: frontGoalieTex }),
+            new THREE.MeshLambertMaterial({ color: sideHex })
+          ]
+        );
+        bodyPanel.position.y = 0.52;
+
+        // Catcher Glove & Blocker Paddle
+        const gloveColorHex = isBrownPads ? 0x7d4620 : new THREE.Color(gSpec.gloves).getHex();
+        const blockerColorHex = isBrownPads ? 0x8c5027 : 0xf2f4f7;
+        const gloveArm = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.34, 0.14),
+          new THREE.MeshLambertMaterial({ color: gloveColorHex })
+        );
+        gloveArm.position.set(-0.56, 0.72, 0.04);
+        gloveArm.rotation.z = 0.22;
+
+        const blockerArm = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.36, 0.14),
+          new THREE.MeshLambertMaterial({ color: blockerColorHex })
+        );
+        blockerArm.position.set(0.54, 0.66, 0.04);
+
+        // Molded Plastic Goalie Stick Resting Across Lower Front
+        const gStick = new THREE.Mesh(
+          new THREE.BoxGeometry(0.84, 0.12, 0.06),
+          new THREE.MeshLambertMaterial({ color: 0xc89658 })
+        );
+        gStick.position.set(0.18, 0.16, 0.10);
+        gStick.rotation.z = -0.18;
+
+        goalieGrp.add(bodyPanel, gloveArm, blockerArm, gStick);
+
+        if (gSpec.goalieMask === 'HABS_CAGE') {
+          // Modern White Mask with Team Accent Stripe & Chrome Cage
+          const maskStripeHex = new THREE.Color(
+            (gSpec.primary === '#ffffff' || gSpec.primary === '#f4f7fb') ? gSpec.base : gSpec.primary
+          ).getHex();
+          const maskHead = new THREE.Mesh(
+            new THREE.BoxGeometry(0.30, 0.32, 0.28),
+            new THREE.MeshLambertMaterial({ color: 0xf5f7fa })
+          );
+          maskHead.position.set(0, 1.18, 0.04);
+          const maskStripe = new THREE.Mesh(
+            new THREE.BoxGeometry(0.08, 0.33, 0.29),
+            new THREE.MeshLambertMaterial({ color: maskStripeHex })
+          );
+          maskStripe.position.set(0, 1.18, 0.04);
+          const maskCage = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.18, 0.06),
+            new THREE.MeshLambertMaterial({ color: 0xd0d7de })
+          );
+          maskCage.position.set(0, 1.15, 0.18);
+          goalieGrp.add(maskHead, maskStripe, maskCage);
+        } else {
+          // Retro 1970s Molded White Fiberglass Face-Hugger Goalie Mask (No Cage, Brown Back Straps!)
+          const backSkull = new THREE.Mesh(
+            new THREE.BoxGeometry(0.27, 0.29, 0.22),
+            new THREE.MeshLambertMaterial({ color: 0x4a2e1b })
+          );
+          backSkull.position.set(0, 1.17, 0.0);
+
+          const maskMatSide = new THREE.MeshLambertMaterial({ color: 0xefeadd });
+          const maskFacePlate = new THREE.Mesh(
+            new THREE.BoxGeometry(0.29, 0.32, 0.12),
+            [
+              maskMatSide,
+              maskMatSide,
+              maskMatSide,
+              maskMatSide,
+              new THREE.MeshLambertMaterial({ map: makeFiberglassMaskTex(gSpec) }),
+              maskMatSide
+            ]
+          );
+          maskFacePlate.position.set(0, 1.17, 0.12);
+          goalieGrp.add(backSkull, maskFacePlate);
+        }
+
+        // Four Black Elastic Bungee Cords Stretching from the Goalie to the Red Posts & Crossbar!
+        const bungeeMat = new THREE.MeshBasicMaterial({ color: 0x15171a });
+        const cordTopL = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.85, 5), bungeeMat);
+        cordTopL.position.set(-0.88, 1.24, 0.02);
+        cordTopL.rotation.z = 1.18;
+
+        const cordTopR = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.85, 5), bungeeMat);
+        cordTopR.position.set(0.88, 1.24, 0.02);
+        cordTopR.rotation.z = -1.18;
+
+        const cordLowL = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.82, 5), bungeeMat);
+        cordLowL.position.set(-0.92, 0.36, 0.02);
+        cordLowL.rotation.z = 1.48;
+
+        const cordLowR = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.82, 5), bungeeMat);
+        cordLowR.position.set(0.92, 0.36, 0.02);
+        cordLowR.rotation.z = -1.48;
+
+        goalieGrp.add(cordTopL, cordTopR, cordLowL, cordLowR);
+        netGrp.add(goalieGrp);
+
+        const goalieSpec = {
+          side: isWestGoalie ? 'WEST' : 'EAST',
+          teamLabel: gSpec.label,
+          halfW: 0.48,
+          maxH: 1.26,
+          swayZ: 0
+        };
+        bungeeGoalies.push({ mesh: goalieGrp, spec: goalieSpec, phaseOffset: isWestGoalie ? 0 : 1.9 });
+
+        scene.add(netGrp);
+
+        const minX = dir > 0 ? gx - BASE_DEPTH_D : gx;
+        const maxX = dir > 0 ? gx : gx + BASE_DEPTH_D;
+
+        // Solid skater collider around the net frame so the player skates around/across the front of the net
+        rinkColliders.push({
+          minX,
+          maxX,
+          minZ: -(HALF_WIDTH_Z + 0.08),
+          maxZ: (HALF_WIDTH_Z + 0.08),
+          maxY: NET_HEIGHT_Y + 0.04,
+          kind: 'NET_FRAME'
+        });
+
+        goalNets.push({
+          goalLineX: gx,
+          openDir: dir, // +1 opens right (+X), -1 opens left (-X)
+          minX,
+          maxX,
+          backX: dir > 0 ? (gx - BASE_DEPTH_D + 0.18) : (gx + BASE_DEPTH_D - 0.18),
+          halfWidthZ: HALF_WIDTH_Z,
+          heightY: NET_HEIGHT_Y,
+          topShelfDepth: TOP_SHELF_D,
+          baseDepth: BASE_DEPTH_D,
+          goalie: goalieSpec
+        });
+      });
+    }
+
+    // Slightly Smaller 3D Vulcanized Black Rubber Hockey Puck in the Rink Area
+    const PUCK_RADIUS = 0.125;
+    const PUCK_HEIGHT = 0.056;
+    const puckMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(PUCK_RADIUS, PUCK_RADIUS, PUCK_HEIGHT, 12),
+      new THREE.MeshLambertMaterial({ color: 0x141619 })
+    );
+    puckMesh.position.set(0, PUCK_HEIGHT * 0.5, 0);
+    scene.add(puckMesh);
+
+    const puck = {
+      x: 0,
+      y: PUCK_HEIGHT * 0.5,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      controlled: false,        // True when carried on the blade in Hockey Mode
+      npcCarrier: null,         // Reference to hockey NPC when NPC carries the puck
+      stealCooldown: 0,         // Brief cooldown after steals/checks
+      enteringNet: null,        // Goal net whose goal line the puck crossed (flying toward rear mesh)
+      inNet: null,              // Goal net after the puck strikes the rear netting & drops onto the ice
+      goalieNetRespawnTimer: 0  // Brief delay after hitting goalie-net twine before spotting at center ice
+    };
+
+    // Ring of Snow-Capped N64 Low-Poly Pine Trees & Rolling Shoreline Hills Around the Lake
+    const pineTrees = [];
+    function spawnSnowyPine(px, pz, scale = 1.0) {
+      const tree = new THREE.Group();
+      tree.position.set(px, 0, pz);
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.36 * scale, 2.2 * scale, 6), trunkMat);
+      trunk.position.y = 1.1 * scale;
+      tree.add(trunk);
+
+      const tiers = [
+        { r: 2.3, h: 3.1, y: 2.8, mat: pineDarkMat },
+        { r: 1.8, h: 2.7, y: 4.5, mat: pineMidMat },
+        { r: 1.25, h: 2.3, y: 6.0, mat: pineDarkMat }
+      ];
+      tiers.forEach((t) => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r * scale, t.h * scale, 7), t.mat);
+        cone.position.y = t.y * scale;
+        const snowCap = new THREE.Mesh(new THREE.ConeGeometry(t.r * 0.72 * scale, t.h * 0.45 * scale, 7), snowMat);
+        snowCap.position.y = (t.y + t.h * 0.28) * scale;
+        tree.add(cone, snowCap);
+      });
+
+      scene.add(tree);
+      pineTrees.push(tree);
+    }
+
+    // Dense Cliché Pine-Laced Shoreline Perimeter (Leaving a scenic clearing at North-West for the Log Cabin)
+    for (let i = 0; i < 96; i++) {
+      const angle = (i / 96) * Math.PI * 2;
+      // Keep cabin dock & front yard clear around angle ~ 3.95 rad (NW shore)
+      if (Math.abs(angle - 3.95) < 0.17) continue;
+
+      const dist = LAKE_RADIUS + 4.5 + ((i * 19) % 16);
+      const tx = Math.cos(angle) * dist;
+      const tz = Math.sin(angle) * dist;
+      const sc = 0.90 + ((i * 7) % 6) * 0.15;
+      spawnSnowyPine(tx, tz, sc);
+
+      // Second deeper forest row for lush woodland depth
+      if (i % 2 === 0) {
+        const dist2 = dist + 10 + ((i * 11) % 9);
+        spawnSnowyPine(Math.cos(angle + 0.03) * dist2, Math.sin(angle + 0.03) * dist2, sc * 1.18);
+      }
+    }
+
+    // Rolling Low-Poly Snow Hills in the Distance
+    for (let h = 0; h < 18; h++) {
+      const ang = (h / 18) * Math.PI * 2;
+      const hill = new THREE.Mesh(
+        new THREE.ConeGeometry(28 + (h % 3) * 10, 14 + (h % 4) * 5, 6),
+        snowBankMat
+      );
+      const dist = LAKE_RADIUS + 54 + (h % 3) * 14;
+      hill.position.set(Math.cos(ang) * dist, 6.5, Math.sin(ang) * dist);
+      scene.add(hill);
+    }
+
+    // Soft Shoreline Snowbanks Ringing the Frozen Lake Edge
+    for (let sb = 0; sb < 56; sb++) {
+      const ang = (sb / 56) * Math.PI * 2;
+      if (Math.abs(ang - 3.95) < 0.12) continue; // Leave dock clearing open
+      const mound = new THREE.Mesh(
+        new THREE.BoxGeometry(13.0, 1.35, 3.8),
+        snowBankMat
+      );
+      const r = LAKE_RADIUS + 1.1;
+      mound.position.set(Math.cos(ang) * r, 0.45, Math.sin(ang) * r);
+      mound.rotation.y = -ang + Math.PI * 0.5;
+      scene.add(mound);
+    }
+
+    // Warm Rustic Canadian Log Cabin, Cedar Dock & Crackling Shoreline Campfire (NW Shore)
+    let fireGlowLight = null;
+    const cabinSmokePuffs = [];
+    const stickRackWorldPos = new THREE.Vector3();
+    const cabinDoorWorldPos = new THREE.Vector3();
+    let stickRackPropsGrp = null;
+    {
+      const cabinAngle = 3.95;
+      const cabinDist = LAKE_RADIUS + 11.5;
+      const cabinGrp = new THREE.Group();
+      cabinGrp.position.set(Math.cos(cabinAngle) * cabinDist, 0, Math.sin(cabinAngle) * cabinDist);
+      cabinGrp.lookAt(0, 0, 0);
+      scene.add(cabinGrp);
+
+      // Main Timber Log Cabin Body & Gabled Snow-Covered Roof
+      const cabinBody = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.2, 8.2), cabinLogMat);
+      cabinBody.position.y = 2.6;
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 3.8, 4), roofShingleMat);
+      roof.position.y = 7.0;
+      roof.rotation.y = Math.PI * 0.25;
+
+      const roofSnow = new THREE.Mesh(new THREE.ConeGeometry(7.9, 3.5, 4), snowMat);
+      roofSnow.position.y = 7.22;
+      roofSnow.rotation.y = Math.PI * 0.25;
+
+      // Glowing Warm Cabin Windows & Cedar Front Porch
+      const winL = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5), warmWindowMat);
+      winL.position.set(-2.7, 2.8, 4.14);
+      const winR = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5), warmWindowMat);
+      winR.position.set(2.7, 2.8, 4.14);
+      const cabinDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 2.8, 0.16),
+        new THREE.MeshLambertMaterial({ color: 0x3b1f0e })
+      );
+      cabinDoor.position.set(0, 1.4, 4.12);
+
+      // River-Stone Chimney & Rising Woodsmoke Puffs
+      const chimney = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 4.6, 1.4),
+        new THREE.MeshLambertMaterial({ color: 0x6e6a66 })
+      );
+      chimney.position.set(3.4, 7.1, 0);
+
+      const smokeMat = new THREE.MeshLambertMaterial({ color: 0xe6edf2, transparent: true, opacity: 0.65 });
+      for (let sp = 0; sp < 5; sp++) {
+        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), smokeMat);
+        puff.position.set(3.4, 9.4 + sp * 1.3, 0);
+        cabinGrp.add(puff);
+        cabinSmokePuffs.push({ mesh: puff, offset: sp * 0.2 });
+      }
+
+      // Wooden Lake Dock Extending Out to the Frozen Shoreline
+      const dockWoodMat = new THREE.MeshLambertMaterial({ color: 0x6e4726 });
+      const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.26, 9.5), dockWoodMat);
+      dockDeck.position.set(0, 0.38, 10.2);
+
+      // Rustic Cedar Hockey Stick Rack Right Beside the Cabin Dock on the Ice (Load-In Spawn Pickup!)
+      const rackGrp = new THREE.Group();
+      rackGrp.position.set(-2.6, 0, 14.2);
+      const rackBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.55), dockWoodMat);
+      rackBase.position.y = 0.07;
+      const postA = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.05, 0.10), dockWoodMat);
+      postA.position.set(-0.62, 0.52, 0);
+      const postB = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.05, 0.10), dockWoodMat);
+      postB.position.set(0.62, 0.52, 0);
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.09, 0.10), dockWoodMat);
+      topRail.position.set(0, 0.96, 0);
+      rackGrp.add(rackBase, postA, postB, topRail);
+
+      // Spare Wooden Pond-Hockey Sticks Leaning in the Rack
+      const spareStickMat = new THREE.MeshLambertMaterial({ map: hockeyStickTex });
+      const spareBladeMat = new THREE.MeshLambertMaterial({ color: 0x181a1d });
+      stickRackPropsGrp = new THREE.Group();
+      [-0.32, 0.02, 0.34].forEach((sx, idx) => {
+        const sObj = new THREE.Group();
+        sObj.position.set(sx, 0, 0.06);
+        sObj.rotation.x = -0.16;
+        sObj.rotation.z = (idx - 1) * 0.06;
+        const sShaft = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.48, 0.04), spareStickMat);
+        sShaft.position.y = 0.78;
+        const sBlade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.03), spareBladeMat);
+        sBlade.position.set(0.11, 0.06, 0);
+        sObj.add(sShaft, sBlade);
+        stickRackPropsGrp.add(sObj);
+      });
+      rackGrp.add(stickRackPropsGrp);
+      cabinGrp.add(rackGrp);
+
+      // Compute exact world coordinates of the cabin stick rack & cabin door (Character Builder entrance)
+      cabinGrp.updateMatrixWorld(true);
+      rackGrp.getWorldPosition(stickRackWorldPos);
+      cabinDoor.getWorldPosition(cabinDoorWorldPos);
+
+      cabinGrp.add(cabinBody, roof, roofSnow, winL, winR, cabinDoor, chimney, dockDeck);
+
+      // Shoreline Campfire Near the Dock with Flickering Warm PointLight
+      const fireGrp = new THREE.Group();
+      fireGrp.position.set(5.2, 0, 8.8);
+      for (let r = 0; r < 8; r++) {
+        const ra = (r / 8) * Math.PI * 2;
+        const stone = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.28, 0.42),
+          new THREE.MeshLambertMaterial({ color: 0x5d5955 })
+        );
+        stone.position.set(Math.cos(ra) * 0.85, 0.14, Math.sin(ra) * 0.85);
+        fireGrp.add(stone);
+      }
+      const flameOuter = new THREE.Mesh(
+        new THREE.ConeGeometry(0.55, 1.25, 5),
+        new THREE.MeshBasicMaterial({ color: 0xff6a1a })
+      );
+      flameOuter.position.y = 0.65;
+      const flameInner = new THREE.Mesh(
+        new THREE.ConeGeometry(0.32, 0.85, 5),
+        new THREE.MeshBasicMaterial({ color: 0xffd15c })
+      );
+      flameInner.position.y = 0.55;
+
+      fireGlowLight = new THREE.PointLight(0xff8c38, 1.25, 24);
+      fireGlowLight.position.set(0, 1.4, 0);
+      fireGrp.add(flameOuter, flameInner, fireGlowLight);
+      cabinGrp.add(fireGrp);
+    }
+
+    // Gentle Winter Snowfall Particle System Across the Frozen Lake
+    const snowCount = 720;
+    const snowGeo = new THREE.BufferGeometry();
+    const snowPositions = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      snowPositions[i * 3] = (Math.random() - 0.5) * 230;
+      snowPositions[i * 3 + 1] = Math.random() * 28;
+      snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 230;
+    }
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+    const snowSystem = new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.17 })
+    );
+    scene.add(snowSystem);
+
+    /* =========================================================================
+       5. FIRST-PERSON N64 POLYGON VIEWMODEL (TWO-HANDED BUFFALO-PLAID STICK HOLD)
+          - Supports configurable `playerHandDominance` ('LEFT' or 'RIGHT')
+          - Default 'LEFT': Right hand holds upper knob, Left mitten drops down low
+            gripping the lower shaft with blade angled out on the left side.
+       ========================================================================= */
+    scene.add(camera);
+
+    let playerHandDominance = odrCustomization.playerHand; // Loaded from Cabin Character Builder ('LEFT' or 'RIGHT')
+
+    const mittenMat = new THREE.MeshLambertMaterial({ map: buffaloPlaidTex });
+    const playerSleeveMat = new THREE.MeshLambertMaterial({ map: playerSleeveTex });
+    const stickMat = new THREE.MeshLambertMaterial({ map: hockeyStickTex });
+    const tapeMat = new THREE.MeshLambertMaterial({ color: 0x181a1d });
+
+    // Unified Two-Handed Stick & Mittens Rig (Custom Cabin Jersey Cuffs + Canadiana Plaid Mittens!)
+    const twoHandStickRig = new THREE.Group();
+    twoHandStickRig.visible = false;
+    camera.add(twoHandStickRig);
+
+    // Left Mitten + Custom Jersey Wrist Cuff
+    const leftHandGrp = new THREE.Group();
+    const mittenL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.17), mittenMat);
+    const thumbL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.08), mittenMat);
+    thumbL.position.set(0.06, 0.02, -0.01);
+    const cuffL = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.17), playerSleeveMat);
+    cuffL.position.set(0, 0, 0.155);
+    leftHandGrp.add(mittenL, thumbL, cuffL);
+
+    // Right Mitten + Custom Jersey Wrist Cuff
+    const rightHandGrp = new THREE.Group();
+    const mittenR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.17), mittenMat);
+    const thumbR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.08), mittenMat);
+    thumbR.position.set(-0.06, 0.02, -0.01);
+    const cuffR = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.17), playerSleeveMat);
+    cuffR.position.set(0, 0, 0.155);
+    rightHandGrp.add(mittenR, thumbR, cuffR);
+
+    // Wooden Ash Hockey Stick Running Collinearly Through Both Mittens Down to the Ice Blade
+    const stickGrp = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.036, 1.0), stickMat);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.026), tapeMat);
+    stickGrp.add(shaft, blade);
+
+    twoHandStickRig.add(leftHandGrp, rightHandGrp, stickGrp);
+
+    function applyHandDominanceViewmodel(dominance = 'LEFT') {
+      playerHandDominance = dominance;
+      // side = -1 for LEFT shot (blade on left, left mitten dropped down on lower shaft)
+      // side = +1 for RIGHT shot (blade on right, right mitten dropped down on lower shaft)
+      const side = dominance === 'LEFT' ? -1 : 1;
+
+      const knobPos = new THREE.Vector3(-side * 0.18, -0.22, -0.36);
+      const heelPos = new THREE.Vector3(side * 0.30, -0.78, -1.28);
+      const shaftVec = new THREE.Vector3().subVectors(heelPos, knobPos);
+      const shaftLen = shaftVec.length();
+
+      // Orient & scale shaft so it passes cleanly from top knob to blade heel
+      shaft.scale.set(1, 1, shaftLen);
+      shaft.position.copy(knobPos).addScaledVector(shaftVec, 0.5);
+      shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), shaftVec.clone().normalize());
+
+      // Position taped blade flush at the heel on the ice
+      blade.position.set(heelPos.x + side * 0.02, heelPos.y + 0.01, heelPos.z - 0.11);
+      blade.rotation.set(0.08, -side * 1.18, 0);
+
+      // Upper hand at s = 0.09 near top knob; Lower dropped mitten at s = 0.54 down the shaft
+      const upperGrip = knobPos.clone().addScaledVector(shaftVec, 0.09);
+      const lowerGrip = knobPos.clone().addScaledVector(shaftVec, 0.54);
+
+      const lowerHand = dominance === 'LEFT' ? leftHandGrp : rightHandGrp;
+      const upperHand = dominance === 'LEFT' ? rightHandGrp : leftHandGrp;
+
+      lowerHand.position.copy(lowerGrip);
+      lowerHand.rotation.set(-0.38, -side * 0.28, -side * 0.22);
+
+      upperHand.position.copy(upperGrip);
+      upperHand.rotation.set(-0.18, side * 0.16, side * 0.12);
+    }
+
+    applyHandDominanceViewmodel(playerHandDominance);
+
+    /* =========================================================================
+       5B. 3D N64 POLYGON NPC SKATERS (2 OUTER-LAKE FREE SKATERS + 1 NPC HOCKEY
+           PLAYER) WITH GROUNDED, REALISTIC ~3-SECOND RAGDOLL & MINGLE COLLISIONS
+       ========================================================================= */
+    const npcSkaters = [];
+    {
+      const skinMat = new THREE.MeshLambertMaterial({ color: 0xe6b898 });
+      const noseMat = new THREE.MeshLambertMaterial({ color: 0xd98c7a });
+      const skateBootDarkMat = new THREE.MeshLambertMaterial({ color: 0x1b1d22 });
+      const skateBootWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf0f3f7 });
+      const steelBladeMat = new THREE.MeshLambertMaterial({ color: 0xd7e2ec });
+
+      function buildNPCSkaterMesh(spec) {
+        const isHockey = spec.role === 'HOCKEY';
+        const root = new THREE.Group();
+
+        // Pelvis / Center-of-Mass Pivot (drops smoothly to the ice during a ragdoll slip)
+        const pelvis = new THREE.Group();
+        pelvis.position.y = 0.88;
+        root.add(pelvis);
+
+        const pantsMat = new THREE.MeshLambertMaterial({ color: spec.pantsColor });
+        const hipBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(isHockey ? 0.48 : 0.42, 0.22, 0.28),
+          pantsMat
+        );
+        pelvis.add(hipBlock);
+
+        // Articulated Left & Right Legs with N64 Skates & Steel Blades
+        const bootMat = spec.whiteSkates ? skateBootWhiteMat : skateBootDarkMat;
+        const sockMat = isHockey
+          ? new THREE.MeshLambertMaterial({ map: npcHockeyJerseyTex })
+          : pantsMat;
+
+        function makeLeg(offsetX) {
+          const legPivot = new THREE.Group();
+          legPivot.position.set(offsetX, -0.06, 0);
+
+          const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.36, 0.19), pantsMat);
+          upperLeg.position.y = -0.18;
+
+          const lowerLeg = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.34, 0.175), sockMat);
+          lowerLeg.position.y = -0.51;
+
+          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.28), bootMat);
+          boot.position.set(0, -0.72, -0.03);
+
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.055, 0.32), steelBladeMat);
+          blade.position.set(0, -0.80, -0.03);
+
+          legPivot.add(upperLeg, lowerLeg, boot, blade);
+          return legPivot;
+        }
+
+        const legL = makeLeg(-0.135);
+        const legR = makeLeg(0.135);
+        pelvis.add(legL, legR);
+
+        // Articulated Torso
+        const torsoPivot = new THREE.Group();
+        torsoPivot.position.y = 0.08;
+        pelvis.add(torsoPivot);
+
+        const coatMat = isHockey
+          ? new THREE.MeshLambertMaterial({ map: npcHockeyJerseyTex })
+          : (spec.coatTex
+              ? new THREE.MeshLambertMaterial({ map: spec.coatTex })
+              : new THREE.MeshLambertMaterial({ color: spec.coatColor }));
+
+        const chest = new THREE.Mesh(
+          new THREE.BoxGeometry(isHockey ? 0.54 : 0.48, 0.60, 0.30),
+          coatMat
+        );
+        chest.position.y = 0.30;
+        torsoPivot.add(chest);
+
+        // Head + Winter Toque/Scarf (Free Skaters) OR 1990s Blue Hockey Helmet (Leafs Skater)
+        const headPivot = new THREE.Group();
+        headPivot.position.y = 0.72;
+        torsoPivot.add(headPivot);
+
+        const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.30, 0.28), skinMat);
+        const rosyNose = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.05), noseMat);
+        rosyNose.position.set(0, -0.02, -0.155);
+        headPivot.add(headBox, rosyNose);
+
+        let scarfTailGrp = null;
+        if (isHockey) {
+          // Bucket Hockey Helmet (Driven by Cabin Character Builder NPC Livery)
+          const helmMat = new THREE.MeshLambertMaterial({
+            color: new THREE.Color(odrCustomization.npcSpec.helmet).getHex()
+          });
+          const helmCrown = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.19, 0.32), helmMat);
+          helmCrown.position.y = 0.11;
+          const helmBack = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.24, 0.12), helmMat);
+          helmBack.position.set(0, 0.03, 0.11);
+          const helmSides = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.14, 0.16), helmMat);
+          helmSides.position.set(0, 0.04, 0.02);
+          headPivot.add(helmCrown, helmBack, helmSides);
+        } else {
+          // Classic Knit Winter Toque with Folded Brim & Fluffy Pom-Pom
+          const toqueBrimMat = new THREE.MeshLambertMaterial({ color: spec.toqueBrimColor });
+          const toqueBodyMat = new THREE.MeshLambertMaterial({ color: spec.toqueColor });
+          const pomMat = new THREE.MeshLambertMaterial({ color: spec.pomColor });
+
+          const brim = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.32), toqueBrimMat);
+          brim.position.y = 0.13;
+          const dome = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.24, 7), toqueBodyMat);
+          dome.position.y = 0.28;
+          const pom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), pomMat);
+          pom.position.y = 0.41;
+          headPivot.add(brim, dome, pom);
+
+          // Cozy Knit Winter Scarf Wrapped at Neck + Trailing Fluttering Scarf Tails
+          const scarfMat = new THREE.MeshLambertMaterial({ color: spec.scarfColor });
+          const neckWrap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.34), scarfMat);
+          neckWrap.position.y = 0.58;
+          torsoPivot.add(neckWrap);
+
+          scarfTailGrp = new THREE.Group();
+          scarfTailGrp.position.set(0.08, 0.56, 0.16);
+          const tail1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.04), scarfMat);
+          tail1.position.set(0, -0.15, 0.04);
+          tail1.rotation.x = 0.35;
+          const tail2 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28, 0.04), scarfMat);
+          tail2.position.set(-0.11, -0.13, 0.03);
+          tail2.rotation.x = 0.25;
+          scarfTailGrp.add(tail1, tail2);
+          torsoPivot.add(scarfTailGrp);
+        }
+
+        // Articulated Left & Right Arms with Cozy Mitts or Custom Hockey Gloves
+        const sleeveMat = isHockey
+          ? new THREE.MeshLambertMaterial({
+              color: new THREE.Color(odrCustomization.npcSpec.base).getHex()
+            })
+          : coatMat;
+        const gloveTrimMat = new THREE.MeshLambertMaterial({
+          color: new THREE.Color(odrCustomization.npcSpec.trim).getHex()
+        });
+        const mittColorMat = new THREE.MeshLambertMaterial({ color: spec.mittColor });
+
+        function makeArm(offsetX) {
+          const armPivot = new THREE.Group();
+          armPivot.position.set(offsetX, 0.55, 0);
+
+          const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.46, 0.16), sleeveMat);
+          sleeve.position.y = -0.21;
+
+          if (isHockey) {
+            // Wrist stripe + chunky leather hockey glove cuff & mitt
+            const stripe = new THREE.Mesh(
+              new THREE.BoxGeometry(0.156, 0.07, 0.166),
+              gloveTrimMat
+            );
+            stripe.position.y = -0.34;
+            const glove = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.18), mittColorMat);
+            glove.position.y = -0.49;
+            armPivot.add(sleeve, stripe, glove);
+          } else {
+            const mitt = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.15), mittColorMat);
+            mitt.position.y = -0.48;
+            armPivot.add(sleeve, mitt);
+          }
+          return armPivot;
+        }
+
+        const armL = makeArm(isHockey ? -0.34 : -0.31);
+        const armR = makeArm(isHockey ? 0.34 : 0.31);
+        torsoPivot.add(armL, armR);
+
+        // Two-Handed Wooden Pond Hockey Stick for the NPC Hockey Player
+        let npcStickGrp = null;
+        if (isHockey) {
+          npcStickGrp = new THREE.Group();
+          // Pivot near upper right glove so two-handed stickhandling & slap shots pivot naturally
+          npcStickGrp.position.set(0.24, 0.12, -0.22);
+
+          const sShaft = new THREE.Mesh(new THREE.BoxGeometry(0.036, 1.38, 0.036), stickMat);
+          sShaft.position.set(-0.22, -0.44, -0.34);
+          sShaft.rotation.z = -0.34;
+          sShaft.rotation.x = 0.48;
+
+          const sBlade = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.08, 0.028), tapeMat);
+          sBlade.position.set(-0.50, -0.97, -0.68);
+          sBlade.rotation.y = 0.35;
+
+          npcStickGrp.add(sShaft, sBlade);
+          torsoPivot.add(npcStickGrp);
+        }
+
+        scene.add(root);
+        return {
+          root,
+          pelvis,
+          torsoPivot,
+          headPivot,
+          legL,
+          legR,
+          armL,
+          armR,
+          scarfTailGrp,
+          npcStickGrp
+        };
+      }
+
+      // 1) Free Skater #1: Heritage Canadiana Cream Wool Blanket Coat, Crimson Scarf, Pom-Pom Toque & Red Mitts
+      const free1Rig = buildNPCSkaterMesh({
+        role: 'FREESKATE',
+        coatTex: heritageWoolCoatTex,
+        pantsColor: 0x243042,
+        toqueColor: 0xb82523,
+        toqueBrimColor: 0xf4efe4,
+        pomColor: 0xf4efe4,
+        scarfColor: 0xb82523,
+        mittColor: 0xb82523,
+        whiteSkates: true
+      });
+      npcSkaters.push({
+        id: 'FREE_1',
+        role: 'FREESKATE',
+        rig: free1Rig,
+        x: 62,
+        z: 18,
+        vx: 0,
+        vz: -5.5,
+        yaw: 0,
+        stridePhase: 0.4,
+        orbitAngle: 0.28,
+        orbitDir: 1,
+        baseRadius: 68,
+        radiusWave: 11,
+        targetSpeed: 6.4,
+        // Grounded ragdoll & balance physics state
+        ragdollState: 'SKATING', // 'SKATING' | 'RAGDOLL' | 'GETUP'
+        ragdollTimer: 0,
+        hipY: 0.88,
+        hipVy: 0,
+        pitch: 0,
+        pitchVel: 0,
+        roll: 0,
+        rollVel: 0,
+        yawVel: 0,
+        jostlePitch: 0,
+        jostleRoll: 0
+      });
+
+      // 2) Free Skater #2: Deep Pine-Green Parka, Cream Cable-Knit Scarf, Navy/Gold Pom-Pom Toque & Warm Tan Mitts
+      const free2Rig = buildNPCSkaterMesh({
+        role: 'FREESKATE',
+        coatColor: 0x1e4d38,
+        pantsColor: 0x2b211a,
+        toqueColor: 0x192c6b,
+        toqueBrimColor: 0xd9a05b,
+        pomColor: 0xd9a05b,
+        scarfColor: 0xf4efe4,
+        mittColor: 0xc88a4b,
+        whiteSkates: false
+      });
+      npcSkaters.push({
+        id: 'FREE_2',
+        role: 'FREESKATE',
+        rig: free2Rig,
+        x: -54,
+        z: -42,
+        vx: 4.2,
+        vz: -4.2,
+        yaw: -0.8,
+        stridePhase: 2.1,
+        orbitAngle: 3.8,
+        orbitDir: -1,
+        baseRadius: 63,
+        radiusWave: 13,
+        targetSpeed: 6.8,
+        ragdollState: 'SKATING',
+        ragdollTimer: 0,
+        hipY: 0.88,
+        hipVy: 0,
+        pitch: 0,
+        pitchVel: 0,
+        roll: 0,
+        rollVel: 0,
+        yawVel: 0,
+        jostlePitch: 0,
+        jostleRoll: 0
+      });
+
+      // 3) NPC Hockey Player (Livery & Pants/Gloves Driven by Cabin Character Builder)
+      const hockeyNPCRig = buildNPCSkaterMesh({
+        role: 'HOCKEY',
+        pantsColor: new THREE.Color(odrCustomization.npcSpec.pants).getHex(),
+        mittColor: new THREE.Color(odrCustomization.npcSpec.gloves).getHex(),
+        whiteSkates: false
+      });
+      npcSkaters.push({
+        id: 'NPC_HOCKEY',
+        role: 'HOCKEY',
+        rig: hockeyNPCRig,
+        x: 14,
+        z: -7,
+        vx: 0,
+        vz: 0,
+        yaw: Math.PI * 0.5,
+        stridePhase: 1.1,
+        targetSpeed: 10.6,
+        shotWindup: 0,
+        shotFollowThrough: 0,
+        aimCornerSign: 1,
+        ragdollState: 'SKATING',
+        ragdollTimer: 0,
+        hipY: 0.88,
+        hipVy: 0,
+        pitch: 0,
+        pitchVel: 0,
+        roll: 0,
+        rollVel: 0,
+        yawVel: 0,
+        jostlePitch: 0,
+        jostleRoll: 0
+      });
+    }
+
+    // Trigger a grounded, non-exaggerated ice-skater ragdoll slip & slide
+    function enterGroundedRagdoll(npc, impactNx, impactNz, impactSeverity) {
+      // Release puck onto the ice if the hockey NPC gets knocked off his edges
+      if (puck.npcCarrier === npc) {
+        puck.npcCarrier = null;
+        puck.stealCooldown = 0.85;
+        puck.vx = npc.vx * 0.65 + impactNx * 3.2;
+        puck.vz = npc.vz * 0.65 + impactNz * 3.2;
+        puck.vy = 0.45;
+      }
+      npc.shotWindup = 0;
+
+      if (npc.ragdollState !== 'RAGDOLL') {
+        npc.ragdollState = 'RAGDOLL';
+        // Lay on the ice in ragdoll for ~3 seconds before pushing back up
+        npc.ragdollTimer = 3.0 + Math.min(0.4, impactSeverity * 0.06);
+        npc.hipVy = -0.4; // Drops naturally to the ice, never launches upward!
+        spawnIceSpray(npc.x, npc.z, npc.yaw, 5);
+      } else {
+        npc.ragdollTimer = Math.max(npc.ragdollTimer, 2.5);
+      }
+
+      // Convert world impact direction into skater's local forward/right frame for realistic fall tilt
+      const fwdX = -Math.sin(npc.yaw);
+      const fwdZ = -Math.cos(npc.yaw);
+      const rightX = Math.cos(npc.yaw);
+      const rightZ = -Math.sin(npc.yaw);
+
+      const localFwdImpact = impactNx * fwdX + impactNz * fwdZ;
+      const localSideImpact = impactNx * rightX + impactNz * rightZ;
+
+      const tiltStrength = Math.min(1.0, 0.55 + impactSeverity * 0.08);
+      npc.pitchVel += THREE.MathUtils.clamp(-localFwdImpact * 4.2 * tiltStrength, -4.5, 4.5);
+      npc.rollVel += THREE.MathUtils.clamp(-localSideImpact * 4.6 * tiltStrength, -4.8, 4.8);
+      // Ensure they always tip onto at least one hip/side if struck dead-on
+      if (Math.abs(npc.pitchVel) + Math.abs(npc.rollVel) < 2.2) {
+        npc.rollVel += (Math.random() < 0.5 ? -1 : 1) * 3.1;
+      }
+      npc.yawVel = THREE.MathUtils.clamp(npc.yawVel + (localSideImpact * 1.8), -2.6, 2.6);
+    }
+
+    // Keep any NPC smoothly clear of hay bales, nets, and the outer snowbank
+    function resolveNPCEnvironmentCollisions(npc, radius = 0.52) {
+      for (let i = 0; i < rinkColliders.length; i++) {
+        const box = rinkColliders[i];
+        const cx = Math.max(box.minX, Math.min(npc.x, box.maxX));
+        const cz = Math.max(box.minZ, Math.min(npc.z, box.maxZ));
+        const dx = npc.x - cx;
+        const dz = npc.z - cz;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < radius * radius) {
+          const d = Math.sqrt(dSq) || 0.0001;
+          const nx = dx / d;
+          const nz = dz / d;
+          npc.x += nx * (radius - d);
+          npc.z += nz * (radius - d);
+          const vn = npc.vx * nx + npc.vz * nz;
+          if (vn < 0) {
+            if (Math.abs(vn) > 3.2) ODRAudio.playBaleThud(0.45);
+            npc.vx -= (1.35) * vn * nx;
+            npc.vz -= (1.35) * vn * nz;
+          }
+        }
+      }
+
+      const rDist = Math.hypot(npc.x, npc.z);
+      const maxR = LAKE_RADIUS - 2.6;
+      if (rDist > maxR) {
+        const nx = npc.x / rDist;
+        const nz = npc.z / rDist;
+        npc.x = nx * maxR;
+        npc.z = nz * maxR;
+        const vn = npc.vx * nx + npc.vz * nz;
+        if (vn > 0) {
+          npc.vx -= 1.3 * vn * nx;
+          npc.vz -= 1.3 * vn * nz;
+        }
+      }
+    }
+
+    // Compute world blade tip of the NPC Hockey Player for puck carrying & shooting
+    function getHockeyNPCBladePos(npc) {
+      const fwdX = -Math.sin(npc.yaw);
+      const fwdZ = -Math.cos(npc.yaw);
+      const rightX = Math.cos(npc.yaw);
+      const rightZ = -Math.sin(npc.yaw);
+      return {
+        x: npc.x + fwdX * 1.05 - rightX * 0.24,
+        z: npc.z + fwdZ * 1.05 - rightZ * 0.24
+      };
+    }
+
+    // Shortest signed angle difference (-PI .. +PI)
+    function normalizeAngleDiff(targetYaw, currentYaw) {
+      let diff = (targetYaw - currentYaw) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return diff;
+    }
+
+    function steerNPCTowardPoint(npc, tx, tz, desiredSpeed, dt, agility = 3.2) {
+      const dx = tx - npc.x;
+      const dz = tz - npc.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.05) return dist;
+
+      const targetYaw = Math.atan2(-dx, -dz);
+      const yawDiff = normalizeAngleDiff(targetYaw, npc.yaw);
+      const maxTurn = agility * dt;
+      npc.yaw += THREE.MathUtils.clamp(yawDiff, -maxTurn, maxTurn);
+
+      // Ice skating momentum blend: carve along current skate heading with slight lateral edge grip
+      const fwdX = -Math.sin(npc.yaw);
+      const fwdZ = -Math.cos(npc.yaw);
+      const alignFactor = Math.max(0.25, Math.cos(yawDiff));
+      const spd = desiredSpeed * alignFactor;
+
+      npc.vx = THREE.MathUtils.lerp(npc.vx, fwdX * spd, Math.min(1, dt * 3.8));
+      npc.vz = THREE.MathUtils.lerp(npc.vz, fwdZ * spd, Math.min(1, dt * 3.8));
+
+      // Lean subtly into turns
+      npc.jostleRoll = THREE.MathUtils.lerp(npc.jostleRoll, THREE.MathUtils.clamp(yawDiff * 0.35, -0.18, 0.18), dt * 6);
+      return dist;
+    }
+
+    function updateNPCSkatersAndRagdolls(dt, t) {
+      puck.stealCooldown = Math.max(0, puck.stealCooldown - dt);
+
+      // 1. Update Each NPC's AI Skating OR Grounded Ragdoll / Get-Up Physics
+      for (let i = 0; i < npcSkaters.length; i++) {
+        const npc = npcSkaters[i];
+        const rig = npc.rig;
+
+        if (npc.ragdollState === 'RAGDOLL') {
+          npc.ragdollTimer -= dt;
+
+          // Low-friction ice slide deceleration
+          npc.vx *= Math.pow(0.962, dt * 60);
+          npc.vz *= Math.pow(0.962, dt * 60);
+          npc.x += npc.vx * dt;
+          npc.z += npc.vz * dt;
+          npc.yaw += npc.yawVel * dt;
+          npc.yawVel *= Math.pow(0.93, dt * 60);
+
+          // Center-of-mass drops cleanly onto the lake ice (no exaggerated bounce!)
+          npc.hipVy -= 15.0 * dt;
+          npc.hipY += npc.hipVy * dt;
+          if (npc.hipY <= 0.23) {
+            npc.hipY = 0.23;
+            npc.hipVy = Math.abs(npc.hipVy) > 1.1 ? -npc.hipVy * 0.14 : 0;
+          }
+
+          // Smooth damped fall onto side/back/hip clamped to grounded resting angles on the ice
+          npc.pitch += npc.pitchVel * dt;
+          npc.roll += npc.rollVel * dt;
+          npc.pitchVel *= Math.pow(0.88, dt * 60);
+          npc.rollVel *= Math.pow(0.88, dt * 60);
+
+          // Settle toward natural lying-on-ice orientation (~80 deg total tilt, never upside-down)
+          const tiltMag = Math.hypot(npc.pitch, npc.roll);
+          if (tiltMag < 1.22 && npc.hipY < 0.45) {
+            const pSign = Math.abs(npc.pitch) >= Math.abs(npc.roll) ? Math.sign(npc.pitch || 1) : 0;
+            const rSign = pSign === 0 ? Math.sign(npc.roll || 1) : 0;
+            npc.pitch = THREE.MathUtils.lerp(npc.pitch, pSign * 1.28, dt * 5.0);
+            npc.roll = THREE.MathUtils.lerp(npc.roll, rSign * 1.32, dt * 5.0);
+          }
+          npc.pitch = THREE.MathUtils.clamp(npc.pitch, -1.38, 1.38);
+          npc.roll = THREE.MathUtils.clamp(npc.roll, -1.42, 1.42);
+
+          resolveNPCEnvironmentCollisions(npc, 0.58);
+
+          // Grounded ragdoll limb settling (knees & elbows slightly bent, resting along the ice)
+          const slideSpd = Math.hypot(npc.vx, npc.vz);
+          const dragWobble = Math.sin(t * 6.5 + i) * Math.min(0.12, slideSpd * 0.02);
+          rig.legL.rotation.x = THREE.MathUtils.lerp(rig.legL.rotation.x, -0.32 + dragWobble, dt * 7);
+          rig.legL.rotation.z = THREE.MathUtils.lerp(rig.legL.rotation.z, -0.22, dt * 7);
+          rig.legR.rotation.x = THREE.MathUtils.lerp(rig.legR.rotation.x, 0.18 - dragWobble, dt * 7);
+          rig.legR.rotation.z = THREE.MathUtils.lerp(rig.legR.rotation.z, 0.24, dt * 7);
+
+          rig.armL.rotation.x = THREE.MathUtils.lerp(rig.armL.rotation.x, -0.55, dt * 7);
+          rig.armL.rotation.z = THREE.MathUtils.lerp(rig.armL.rotation.z, -0.65, dt * 7);
+          rig.armR.rotation.x = THREE.MathUtils.lerp(rig.armR.rotation.x, -0.45, dt * 7);
+          rig.armR.rotation.z = THREE.MathUtils.lerp(rig.armR.rotation.z, 0.58, dt * 7);
+          rig.torsoPivot.rotation.x = THREE.MathUtils.lerp(rig.torsoPivot.rotation.x, 0.18, dt * 6);
+
+          // Transition to pushing back up onto skates once slide slows
+          if (npc.ragdollTimer <= 0 && slideSpd < 2.2) {
+            npc.ragdollState = 'GETUP';
+            npc.ragdollTimer = 0.72;
+          }
+
+        } else if (npc.ragdollState === 'GETUP') {
+          npc.ragdollTimer -= dt;
+          const u = 1.0 - Math.max(0, npc.ragdollTimer / 0.72); // 0 -> 1 recovery
+
+          npc.vx *= Math.pow(0.90, dt * 60);
+          npc.vz *= Math.pow(0.90, dt * 60);
+          npc.x += npc.vx * dt;
+          npc.z += npc.vz * dt;
+
+          // Push knee & glove onto ice to stand back up smoothly
+          npc.hipY = THREE.MathUtils.lerp(0.23, 0.88, u * u * (3 - 2 * u));
+          npc.pitch = THREE.MathUtils.lerp(npc.pitch, 0, dt * 7.5);
+          npc.roll = THREE.MathUtils.lerp(npc.roll, 0, dt * 7.5);
+          rig.torsoPivot.rotation.x = Math.sin(u * Math.PI) * 0.42;
+          rig.legL.rotation.set(THREE.MathUtils.lerp(-0.55, 0, u), 0, 0);
+          rig.legR.rotation.set(THREE.MathUtils.lerp(0.35, 0, u), 0, 0);
+          rig.armL.rotation.set(THREE.MathUtils.lerp(-0.8, 0, u), 0, 0);
+          rig.armR.rotation.set(THREE.MathUtils.lerp(-0.7, 0, u), 0, 0);
+
+          resolveNPCEnvironmentCollisions(npc, 0.52);
+
+          if (npc.ragdollTimer <= 0) {
+            npc.ragdollState = 'SKATING';
+            npc.hipY = 0.88;
+            npc.pitch = 0;
+            npc.roll = 0;
+            npc.pitchVel = 0;
+            npc.rollVel = 0;
+          }
+
+        } else {
+          // ACTIVE SKATING AI ('FREESKATE' vs 'HOCKEY')
+          npc.hipY = THREE.MathUtils.lerp(npc.hipY, 0.88, dt * 10);
+          npc.pitch = THREE.MathUtils.lerp(npc.pitch, 0, dt * 8);
+          npc.roll = THREE.MathUtils.lerp(npc.roll, 0, dt * 8);
+          npc.jostlePitch = THREE.MathUtils.lerp(npc.jostlePitch, 0, dt * 7);
+          npc.jostleRoll = THREE.MathUtils.lerp(npc.jostleRoll, 0, dt * 7);
+
+          if (npc.role === 'FREESKATE') {
+            // Scenic meandering outer-lake orbit outside the hay-bale pond rink
+            const angularRate = (npc.targetSpeed / npc.baseRadius) * npc.orbitDir;
+            const curRadius = npc.baseRadius + Math.sin(t * 0.28 + i * 2.1) * npc.radiusWave;
+            const wx = Math.cos(npc.orbitAngle) * curRadius;
+            const wz = Math.sin(npc.orbitAngle) * curRadius;
+
+            const distToWay = steerNPCTowardPoint(npc, wx, wz, npc.targetSpeed, dt, 2.2);
+            if (distToWay < 9.5) {
+              npc.orbitAngle += angularRate * dt * 2.4;
+            } else {
+              npc.orbitAngle += angularRate * dt * 0.75;
+            }
+          } else {
+            // NPC HOCKEY PLAYER AI:
+            // Attacks the West Habs Goalie Net (goalNets[0]) and defends the East 1970s Leafs Goalie Net (goalNets[1])
+            const westHabsNet = goalNets[0]; // West Net (-33.5, 0)
+            const eastLeafsNet = goalNets[1]; // East Net (+33.5, 0)
+            npc.shotFollowThrough = Math.max(0, npc.shotFollowThrough - dt * 3.4);
+            game1v1.forecheckHoldTimer = Math.max(0, game1v1.forecheckHoldTimer - dt);
+
+            // Helper to route cleanly around behind-the-net goal frames AND through the center-ice hay-bale gap
+            const npcInsideRink = Math.abs(npc.x) < 38.5 && Math.abs(npc.z) < 19.6;
+            function routePondTarget(rawTx, rawTz) {
+              // Step 1: If NPC is behind either goal line, curl wide around the net post first!
+              if (npc.x > eastLeafsNet.goalLineX - 0.3 && Math.abs(npc.z) < 2.35 && rawTx < eastLeafsNet.goalLineX) {
+                return { x: eastLeafsNet.goalLineX + 1.8, z: (npc.z >= 0 ? 1 : -1) * 3.1 };
+              }
+              if (npc.x < westHabsNet.goalLineX + 0.3 && Math.abs(npc.z) < 2.35 && rawTx > westHabsNet.goalLineX) {
+                return { x: westHabsNet.goalLineX - 1.8, z: (npc.z >= 0 ? 1 : -1) * 3.1 };
+              }
+
+              // Step 2: Route through the center-ice hay-bale gap if crossing between rink & outer lake
+              const targetInsideRink = Math.abs(rawTx) < 38.5 && Math.abs(rawTz) < 19.6;
+              if (npcInsideRink !== targetInsideRink) {
+                const doorZ = (npcInsideRink ? rawTz : npc.z) >= 0 ? 20.5 : -20.5;
+                if (Math.abs(npc.x) > 2.1) {
+                  return { x: 0, z: npcInsideRink ? Math.sign(doorZ) * 17.5 : Math.sign(doorZ) * 23.5 };
+                }
+              }
+              return { x: rawTx, z: rawTz };
+            }
+
+            if (puck.controlled) {
+              // User has the puck! Chase user's stick blade to strip/check the puck!
+              npc.shotWindup = 0;
+              game1v1.forecheckHoldTimer = 0;
+              const userFwdX = -Math.sin(skater.yaw);
+              const userFwdZ = -Math.cos(skater.yaw);
+              const chasePt = routePondTarget(
+                skater.x + userFwdX * 1.05,
+                skater.z + userFwdZ * 1.05
+              );
+              steerNPCTowardPoint(npc, chasePt.x, chasePt.z, npc.targetSpeed * 1.04, dt, 4.1);
+
+              // Attempt clean stick-check steal when closing within reach
+              const blade = getHockeyNPCBladePos(npc);
+              const distToPuck = Math.hypot(blade.x - puck.x, blade.z - puck.z);
+              if (distToPuck < 1.48 && puck.stealCooldown <= 0) {
+                puck.controlled = false;
+                puck.npcCarrier = npc;
+                puck.stealCooldown = 1.35;
+                shotCharging = false;
+                shotMeterWrap.classList.remove('visible');
+                npc.aimCornerSign = Math.random() < 0.5 ? -1 : 1;
+                ODRAudio.playPuckShot(0.30);
+                showToast('POKE-CHECKED BY NPC HOCKEY PLAYER!', 1.8);
+              }
+
+            } else if (puck.npcCarrier === npc) {
+              // NPC Hockey Player has the puck -> skate up-ice and shoot on the West Goalie Net!
+              const goalX = westHabsNet.goalLineX; // -33.5
+              let attackX = -21.5;
+              let attackZ = npc.aimCornerSign * 2.8;
+
+              if (npc.x < goalX + 1.8) {
+                attackX = goalX + 7.5;
+                attackZ = (npc.z >= 0 ? 1 : -1) * 6.5;
+              }
+              const slotPt = routePondTarget(attackX, attackZ);
+              steerNPCTowardPoint(npc, slotPt.x, slotPt.z, npc.targetSpeed * 0.94, dt, 3.8);
+
+              const goalieSway = (westHabsNet.goalie && westHabsNet.goalie.swayZ) || 0;
+              const openCornerZ = goalieSway >= 0 ? -0.96 : 0.96;
+              const aimDx = goalX - npc.x;
+              const aimDz = openCornerZ - npc.z;
+              const desiredShotYaw = Math.atan2(-aimDx, -aimDz);
+              const aimErr = Math.abs(normalizeAngleDiff(desiredShotYaw, npc.yaw));
+
+              const inShootingSlot = npcInsideRink && npc.x < -14.5 && npc.x > (goalX + 3.2) && Math.abs(npc.z) < 11.5;
+              if (inShootingSlot && aimErr < 0.52) {
+                npc.yaw += normalizeAngleDiff(desiredShotYaw, npc.yaw) * Math.min(1, dt * 7.5);
+                npc.shotWindup += dt * 2.6;
+
+                if (npc.shotWindup >= 1.0) {
+                  npc.shotWindup = 0;
+                  npc.shotFollowThrough = 1.0;
+                  puck.npcCarrier = null;
+                  puck.stealCooldown = 0.55;
+
+                  const blade = getHockeyNPCBladePos(npc);
+                  puck.x = blade.x;
+                  puck.z = blade.z;
+                  puck.y = PUCK_HEIGHT * 0.5 + 0.02;
+
+                  const targetZ = openCornerZ + (Math.random() - 0.5) * 0.55;
+                  const sdx = goalX - puck.x;
+                  const sdz = targetZ - puck.z;
+                  const sLen = Math.hypot(sdx, sdz) || 1;
+                  const shotSpd = 26.5 + Math.random() * 7.5;
+
+                  puck.vx = (sdx / sLen) * shotSpd;
+                  puck.vz = (sdz / sLen) * shotSpd;
+                  puck.vy = 1.8 + Math.random() * 2.3;
+                  ODRAudio.playPuckShot(0.74);
+                }
+              } else {
+                npc.shotWindup = Math.max(0, npc.shotWindup - dt * 2.0);
+              }
+
+            } else {
+              // Puck is loose (or dropping inside a net / waiting behind user's net after a 1v1 goal)
+              npc.shotWindup = 0;
+              if (puck.enteringNet || puck.inNet) {
+                steerNPCTowardPoint(npc, 2.5, 0, npc.targetSpeed * 0.60, dt, 3.0);
+              } else if (game1v1.active && game1v1.forecheckHoldTimer > 0 && puck.x < westHabsNet.goalLineX) {
+                // Respect 1v1 behind-own-net restart: wait around center-ice until user picks up puck behind West net!
+                steerNPCTowardPoint(npc, -4.0, 0, npc.targetSpeed * 0.65, dt, 3.2);
+              } else {
+                let targetPx = puck.x;
+                let targetPz = puck.z;
+                for (let g = 0; g < goalNets.length; g++) {
+                  const net = goalNets[g];
+                  const puckBehindThisNet = (net.openDir === 1 && puck.x < net.goalLineX) || (net.openDir === -1 && puck.x > net.goalLineX);
+                  const npcInFrontOfNet = (net.openDir === 1 && npc.x > net.goalLineX - 0.2) || (net.openDir === -1 && npc.x < net.goalLineX + 0.2);
+                  if (puckBehindThisNet && npcInFrontOfNet && Math.abs(npc.z) < 2.2) {
+                    targetPx = net.goalLineX - net.openDir * 2.2;
+                    targetPz = (npc.z >= 0 ? 1 : -1) * 3.0;
+                  }
+                }
+                const pt = routePondTarget(targetPx, targetPz);
+                steerNPCTowardPoint(npc, pt.x, pt.z, npc.targetSpeed, dt, 4.0);
+
+                const blade = getHockeyNPCBladePos(npc);
+                if (Math.hypot(blade.x - puck.x, blade.z - puck.z) < 1.38 && puck.y < 1.05 && puck.stealCooldown <= 0) {
+                  puck.npcCarrier = npc;
+                  puck.stealCooldown = 0.55;
+                  npc.aimCornerSign = Math.random() < 0.5 ? -1 : 1;
+                  ODRAudio.playSkateCarve(0.42, 1.1);
+                }
+              }
+            }
+          }
+
+          // Advance skating NPC across the ice & resolve hay-bale / net collisions
+          npc.x += npc.vx * dt;
+          npc.z += npc.vz * dt;
+          resolveNPCEnvironmentCollisions(npc, 0.52);
+
+          // Articulated N64 Skating Stride Animation
+          const curSpd = Math.hypot(npc.vx, npc.vz);
+          const spdNorm = Math.min(1, curSpd / 10.5);
+          npc.stridePhase += dt * (3.6 + spdNorm * 5.2);
+          const cyc = Math.sin(npc.stridePhase);
+
+          rig.legL.rotation.x = cyc * 0.52 * spdNorm;
+          rig.legL.rotation.z = -Math.max(0, cyc) * 0.14 * spdNorm;
+          rig.legR.rotation.x = -cyc * 0.52 * spdNorm;
+          rig.legR.rotation.z = Math.max(0, -cyc) * 0.14 * spdNorm;
+
+          if (npc.role === 'HOCKEY') {
+            // Two-handed pond-hockey stance + dribble + windup/shot follow-through
+            rig.torsoPivot.rotation.x = 0.22 + spdNorm * 0.08;
+            const dribble = (puck.npcCarrier === npc) ? Math.sin(t * 4.4) * 0.08 : 0;
+            const wind = npc.shotWindup * 0.65;
+            const follow = Math.sin(npc.shotFollowThrough * Math.PI) * 0.78;
+
+            rig.armR.rotation.set(-0.52 - wind * 0.55 + follow * 0.65, 0, 0.14);
+            rig.armL.rotation.set(-0.78 - wind * 0.45 + follow * 0.70 + dribble, 0, 0.26);
+            if (rig.npcStickGrp) {
+              rig.npcStickGrp.rotation.x = -wind * 0.62 + follow * 0.75;
+              rig.npcStickGrp.rotation.y = dribble * 1.2 - wind * 0.35 + follow * 0.45;
+            }
+          } else {
+            // Classic relaxed winter-wonderland free-skating arm swing & scarf flutter
+            rig.torsoPivot.rotation.x = 0.10 + spdNorm * 0.06;
+            rig.armL.rotation.set(-cyc * 0.38 * spdNorm, 0, -0.10);
+            rig.armR.rotation.set(cyc * 0.38 * spdNorm, 0, 0.10);
+            if (rig.scarfTailGrp) {
+              rig.scarfTailGrp.rotation.x = 0.22 + spdNorm * 0.65 + Math.sin(t * 5.5 + i) * 0.12;
+              rig.scarfTailGrp.rotation.z = Math.cos(t * 4.2 + i) * 0.14;
+            }
+          }
+        }
+      }
+
+      // 2. Skater-vs-Skater Collisions (Mingle on Gentle Brushes, Grounded Ragdoll on Brisk Bumps!)
+      const RAGDOLL_BUMP_THRESHOLD = 3.9; // m/s relative closing speed
+      const SKATER_COL_R = 0.54;
+
+      // 2A. User Player <-> Each NPC Skater
+      const userFwdX = -Math.sin(skater.yaw);
+      const userFwdZ = -Math.cos(skater.yaw);
+      const userVx = userFwdX * skater.speed + skater.bumpVx;
+      const userVz = userFwdZ * skater.speed + skater.bumpVz;
+
+      for (let i = 0; i < npcSkaters.length; i++) {
+        const npc = npcSkaters[i];
+        const dx = npc.x - skater.x;
+        const dz = npc.z - skater.z;
+        const minDist = SKATER_COL_R * 2;
+        const dSq = dx * dx + dz * dz;
+
+        if (dSq < minDist * minDist) {
+          const d = Math.sqrt(dSq) || 0.001;
+          const nx = dx / d; // Points from User -> NPC
+          const nz = dz / d;
+          const overlap = minDist - d;
+
+          // Separate cleanly so skaters mingle shoulder-to-shoulder without clipping
+          skater.x -= nx * overlap * 0.45;
+          skater.z -= nz * overlap * 0.45;
+          npc.x += nx * overlap * 0.55;
+          npc.z += nz * overlap * 0.55;
+
+          const rvx = userVx - npc.vx;
+          const rvz = userVz - npc.vz;
+          const closingSpeed = rvx * nx + rvz * nz; // > 0 when converging
+
+          if (closingSpeed > 0.15) {
+            const impulse = Math.min(8.5, closingSpeed * 0.68);
+            npc.vx += nx * impulse * 0.72;
+            npc.vz += nz * impulse * 0.72;
+
+            // User feels a realistic damped ice jostle & slight speed check
+            skater.bumpVx -= nx * impulse * 0.42;
+            skater.bumpVz -= nz * impulse * 0.42;
+            skater.speed *= 0.80;
+
+            if (closingSpeed > 1.2) {
+              ODRAudio.playBodyBump(Math.min(1, closingSpeed / 9.0));
+            }
+
+            if (closingSpeed >= RAGDOLL_BUMP_THRESHOLD) {
+              // More than a gentle bump -> BOTH NPC and User Player can tumble into a ~3s grounded ragdoll slide!
+              enterGroundedRagdoll(npc, nx, nz, closingSpeed);
+              enterPlayerRagdoll(-nx, -nz, closingSpeed);
+            } else {
+              // Gentle bump -> mingle & upper-body balance jostle without falling
+              const rightX = Math.cos(npc.yaw);
+              const rightZ = -Math.sin(npc.yaw);
+              const fX = -Math.sin(npc.yaw);
+              const fZ = -Math.cos(npc.yaw);
+              npc.jostleRoll = THREE.MathUtils.clamp(-(nx * rightX + nz * rightZ) * closingSpeed * 0.09, -0.28, 0.28);
+              npc.jostlePitch = THREE.MathUtils.clamp(-(nx * fX + nz * fZ) * closingSpeed * 0.08, -0.24, 0.24);
+            }
+          }
+        }
+      }
+
+      // 2B. NPC <-> NPC Collisions (Mingle or Mutual Ragdoll Tumble!)
+      for (let i = 0; i < npcSkaters.length; i++) {
+        for (let j = i + 1; j < npcSkaters.length; j++) {
+          const a = npcSkaters[i];
+          const b = npcSkaters[j];
+          const dx = b.x - a.x;
+          const dz = b.z - a.z;
+          const minDist = SKATER_COL_R * 2;
+          const dSq = dx * dx + dz * dz;
+
+          if (dSq < minDist * minDist) {
+            const d = Math.sqrt(dSq) || 0.001;
+            const nx = dx / d;
+            const nz = dz / d;
+            const overlap = (minDist - d) * 0.5;
+
+            a.x -= nx * overlap;
+            a.z -= nz * overlap;
+            b.x += nx * overlap;
+            b.z += nz * overlap;
+
+            const closingSpeed = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
+            if (closingSpeed > 0.1) {
+              const imp = Math.min(7.5, closingSpeed * 0.65);
+              a.vx -= nx * imp;
+              a.vz -= nz * imp;
+              b.vx += nx * imp;
+              b.vz += nz * imp;
+
+              if (closingSpeed > 1.4) {
+                ODRAudio.playBodyBump(Math.min(0.8, closingSpeed / 9.0));
+              }
+
+              if (closingSpeed >= RAGDOLL_BUMP_THRESHOLD) {
+                enterGroundedRagdoll(a, -nx, -nz, closingSpeed);
+                enterGroundedRagdoll(b, nx, nz, closingSpeed);
+              } else {
+                a.jostleRoll = THREE.MathUtils.clamp(a.jostleRoll + 0.16, -0.28, 0.28);
+                b.jostleRoll = THREE.MathUtils.clamp(b.jostleRoll - 0.16, -0.28, 0.28);
+              }
+            }
+          }
+        }
+      }
+
+      // 3. Commit Final Transforms to All 3 NPC Three.js Rigs
+      for (let i = 0; i < npcSkaters.length; i++) {
+        const npc = npcSkaters[i];
+        const rig = npc.rig;
+        const strideBob = (npc.ragdollState === 'SKATING')
+          ? Math.abs(Math.cos(npc.stridePhase)) * 0.03 * Math.min(1, Math.hypot(npc.vx, npc.vz) / 8)
+          : 0;
+
+        rig.root.position.set(npc.x, 0, npc.z);
+        rig.root.rotation.y = npc.yaw;
+        rig.pelvis.position.y = npc.hipY + strideBob;
+        rig.pelvis.rotation.order = 'YXZ';
+        rig.pelvis.rotation.x = npc.pitch + npc.jostlePitch;
+        rig.pelvis.rotation.z = npc.roll + npc.jostleRoll;
+      }
+    }
+
+    /* =========================================================================
+       6. FIRST-PERSON SKATING PHYSICS, CABIN STICK PICKUP, HOCKEY MODE & CONTROLS
+       ========================================================================= */
+    const skater = (() => {
+      const rackDist = Math.hypot(stickRackWorldPos.x, stickRackWorldPos.z) || 1;
+      const toCenterX = -stickRackWorldPos.x / rackDist;
+      const toCenterZ = -stickRackWorldPos.z / rackDist;
+      const perpX = -toCenterZ;
+      const perpZ = toCenterX;
+
+      // Spawn on the lake ice right beside the cabin dock & hockey stick rack
+      const startX = stickRackWorldPos.x + toCenterX * 0.5 + perpX * 1.8;
+      const startZ = stickRackWorldPos.z + toCenterZ * 0.5 + perpZ * 1.8;
+      const aimX = stickRackWorldPos.x + toCenterX * 0.8;
+      const aimZ = stickRackWorldPos.z + toCenterZ * 0.8;
+
+      return {
+        x: startX,
+        y: 1.65,
+        z: startZ,
+        yaw: Math.atan2(-(aimX - startX), -(aimZ - startZ)),
+        speed: 0,
+        bumpVx: 0,
+        bumpVz: 0,
+        stridePhase: 0,
+        leanRoll: 0,
+        ragdollState: 'SKATING', // 'SKATING' | 'RAGDOLL' | 'GETUP'
+        ragdollTimer: 0,
+        fallPitch: 0,
+        fallRoll: 0,
+        targetFallPitch: 0,
+        targetFallRoll: 0
+      };
+    })();
+
+    // Grounded ~3-second First-Person Ice Ragdoll Tumble for the User Player
+    function enterPlayerRagdoll(impactNx, impactNz, severity) {
+      if (puck.controlled) {
+        puck.controlled = false;
+        puck.stealCooldown = 1.1;
+        puck.vx = impactNx * 3.5 + skater.bumpVx;
+        puck.vz = impactNz * 3.5 + skater.bumpVz;
+        puck.vy = 0.4;
+      }
+      shotCharging = false;
+      shotMeterWrap.classList.remove('visible');
+
+      const fwdX = -Math.sin(skater.yaw);
+      const fwdZ = -Math.cos(skater.yaw);
+      const rightX = Math.cos(skater.yaw);
+      const rightZ = -Math.sin(skater.yaw);
+
+      // Carry existing skating momentum into the ice slide
+      skater.bumpVx += fwdX * skater.speed * 0.72 + impactNx * Math.min(5.0, severity * 0.45);
+      skater.bumpVz += fwdZ * skater.speed * 0.72 + impactNz * Math.min(5.0, severity * 0.45);
+      skater.speed = 0;
+
+      if (skater.ragdollState !== 'RAGDOLL') {
+        skater.ragdollState = 'RAGDOLL';
+        skater.ragdollTimer = 3.0; // Lay on the ice for ~3 seconds before pushing back up
+        const sideDot = impactNx * rightX + impactNz * rightZ;
+        const fwdDot = impactNx * fwdX + impactNz * fwdZ;
+        const rollDir = Math.abs(sideDot) > 0.15 ? -Math.sign(sideDot) : (Math.random() < 0.5 ? -1 : 1);
+        skater.targetFallRoll = rollDir * 1.08;
+        skater.targetFallPitch = THREE.MathUtils.clamp(-fwdDot * 0.35 + 0.14, -0.35, 0.42);
+        spawnIceSpray(skater.x, skater.z, skater.yaw, 6);
+      } else {
+        skater.ragdollTimer = Math.max(skater.ragdollTimer, 2.5);
+      }
+    }
+
+    function resolveSkaterCollisions(radius = 0.62) {
+      for (let i = 0; i < rinkColliders.length; i++) {
+        const box = rinkColliders[i];
+        const closestX = Math.max(box.minX, Math.min(skater.x, box.maxX));
+        const closestZ = Math.max(box.minZ, Math.min(skater.z, box.maxZ));
+        const dx = skater.x - closestX;
+        const dz = skater.z - closestZ;
+        const distSq = dx * dx + dz * dz;
+
+        if (distSq < radius * radius) {
+          const dist = Math.sqrt(distSq);
+          let nx = 0;
+          let nz = 0;
+          let overlap = 0;
+
+          if (dist > 0.0001) {
+            nx = dx / dist;
+            nz = dz / dist;
+            overlap = radius - dist;
+          } else {
+            const penLeft = Math.abs(skater.x - box.minX);
+            const penRight = Math.abs(box.maxX - skater.x);
+            const penTop = Math.abs(skater.z - box.minZ);
+            const penBot = Math.abs(box.maxZ - skater.z);
+            const minPen = Math.min(penLeft, penRight, penTop, penBot);
+            if (minPen === penLeft) { nx = -1; overlap = penLeft + radius; }
+            else if (minPen === penRight) { nx = 1; overlap = penRight + radius; }
+            else if (minPen === penTop) { nz = -1; overlap = penTop + radius; }
+            else { nz = 1; overlap = penBot + radius; }
+          }
+
+          skater.x += nx * overlap;
+          skater.z += nz * overlap;
+
+          const fwdX = -Math.sin(skater.yaw);
+          const fwdZ = -Math.cos(skater.yaw);
+          const impactDot = (fwdX * nx + fwdZ * nz) * Math.sign(skater.speed || 1);
+          if (impactDot < -0.15 && Math.abs(skater.speed) > 2.2) {
+            if (ODRAudio.strideCooldown <= 0) {
+              if (box.kind === 'HAY') {
+                ODRAudio.playBaleThud(Math.min(1, Math.abs(skater.speed) / 14.5));
+              } else {
+                ODRAudio.playPostPing();
+              }
+              ODRAudio.strideCooldown = 0.25;
+            }
+            skater.speed *= 0.45;
+          }
+        }
+      }
+    }
+
+    const keys = {
+      ArrowUp: false,
+      ArrowDown: false,
+      ArrowLeft: false,
+      ArrowRight: false
+    };
+
+    let hockeyMode = false;
+    let shotCharging = false;
+    let shotChargeStart = 0;
+    let shotChargePower = 0; // 0.0 -> 1.0
+    let stickSwingAnim = 0;  // Positive during two-handed shot follow-through
+    let toastTimer = 0;
+    let toastText = '';
+
+    // 1 v 1 Cold-Ones Case Game State (Freeform at first; triggered at the center-ice 12-pack!)
+    // User = Habs (Defends West Net -33.5, Scores on East Net +33.5)
+    // NPC Hockey Player = Leafs (Defends East Net +33.5, Scores on West Net -33.5)
+    const game1v1 = {
+      active: false,
+      habsGoals: 0,
+      leafsGoals: 0,
+      maxGoals: 6, // First to 6 (12 bottles total in the 12-pack!)
+      forecheckHoldTimer: 0
+    };
+
+    function syncTwelvePackBottles() {
+      const totalUsed = Math.min(12, game1v1.habsGoals + game1v1.leafsGoals);
+      for (let i = 0; i < twelvePackBottlesInCase.length; i++) {
+        // Pull bottles from the 12-pack carton as goals are scored
+        twelvePackBottlesInCase[i].visible = i >= totalUsed;
+      }
+      for (let i = 0; i < 6; i++) {
+        habsScoredBottles[i].visible = game1v1.active && i < game1v1.habsGoals;
+        leafsScoredBottles[i].visible = game1v1.active && i < game1v1.leafsGoals;
+      }
+    }
+
+    function start1v1Game() {
+      if (!hockeyMode) setHockeyMode(true);
+      game1v1.active = true;
+      game1v1.habsGoals = 0;
+      game1v1.leafsGoals = 0;
+      game1v1.forecheckHoldTimer = 0;
+      syncTwelvePackBottles();
+      ODRAudio.playBottleClink();
+
+      hudModeSub.textContent = '1 V 1 POND GAME • FIRST TO 6 BOTTLES';
+
+      // Faceoff / start puck at center ice with NPC Hockey Player ready on his East half
+      const hockeyNPC = npcSkaters.find((n) => n.role === 'HOCKEY');
+      if (hockeyNPC) {
+        hockeyNPC.ragdollState = 'SKATING';
+        hockeyNPC.x = 10.0;
+        hockeyNPC.z = 0;
+        hockeyNPC.vx = 0;
+        hockeyNPC.vz = 0;
+        hockeyNPC.yaw = Math.PI * 0.5;
+      }
+      spotPuckAtCenterIce('1 v 1 STARTED (HABS vs LEAFS) — FIRST TO 6 COLD ONES!');
+    }
+
+    function stop1v1ToFreeform(msg) {
+      game1v1.active = false;
+      game1v1.habsGoals = 0;
+      game1v1.leafsGoals = 0;
+      game1v1.forecheckHoldTimer = 0;
+      syncTwelvePackBottles();
+      hudModeSub.textContent = hockeyMode
+        ? 'HOCKEY MODE (2-HAND STICK) • [SPACE] SHOOT'
+        : 'NORTHERN PINE LAKE • FREE SKATE';
+      if (msg) showToast(msg, 2.6);
+    }
+
+    // Restart after a 1v1 goal: team that got scored on starts behind their own net!
+    function spot1v1RestartBehindOwnNet(scoredOnTeam) {
+      puck.controlled = false;
+      puck.npcCarrier = null;
+      puck.enteringNet = null;
+      puck.inNet = null;
+      puck.goalieNetRespawnTimer = 0;
+      puck.vx = 0;
+      puck.vy = 0;
+      puck.vz = 0;
+      puck.y = PUCK_HEIGHT * 0.5;
+
+      const hockeyNPC = npcSkaters.find((n) => n.role === 'HOCKEY');
+
+      if (scoredOnTeam === 'EAST') {
+        // User scored on East Net (+33.5) -> NPC Hockey Player starts behind his East Net!
+        puck.x = 36.2;
+        puck.z = 0;
+        if (hockeyNPC) {
+          hockeyNPC.ragdollState = 'SKATING';
+          hockeyNPC.x = 37.3;
+          hockeyNPC.z = 0.4;
+          hockeyNPC.vx = 0;
+          hockeyNPC.vz = 0;
+          hockeyNPC.yaw = Math.PI * 0.5;
+        }
+      } else {
+        // NPC scored on West Net (-33.5) -> User starts behind their own West Net!
+        puck.x = -36.0;
+        puck.z = 0;
+        skater.ragdollState = 'SKATING';
+        skater.y = 1.65;
+        skater.fallPitch = 0;
+        skater.fallRoll = 0;
+        skater.speed = 0;
+        skater.bumpVx = 0;
+        skater.bumpVz = 0;
+        skater.x = -37.4;
+        skater.z = 1.3;
+        skater.yaw = -Math.PI * 0.35; // Facing puck & breakout lane around own West net
+        if (hockeyNPC) {
+          hockeyNPC.ragdollState = 'SKATING';
+          hockeyNPC.x = -4.0;
+          hockeyNPC.z = 0;
+          hockeyNPC.vx = 0;
+          hockeyNPC.vz = 0;
+          hockeyNPC.yaw = Math.PI * 0.5;
+        }
+        game1v1.forecheckHoldTimer = 4.5;
+      }
+    }
+
+    const hudModeSub = document.getElementById('hud-mode-sub');
+    const odrActionHint = document.getElementById('odr-action-hint');
+    const shotMeterWrap = document.getElementById('shot-meter-wrap');
+    const shotMeterFill = document.getElementById('shot-meter-fill');
+
+    function showToast(msg, duration = 2.4) {
+      // Telemetry log box removed; keep no-op helper for event triggers
+    }
+
+    function setHockeyMode(active) {
+      hockeyMode = active;
+      twoHandStickRig.visible = hockeyMode;
+      if (stickRackPropsGrp && stickRackPropsGrp.children[2]) {
+        stickRackPropsGrp.children[2].visible = !hockeyMode;
+      }
+      hudModeSub.textContent = game1v1.active
+        ? '1 V 1 POND GAME • FIRST TO 6 BOTTLES'
+        : (hockeyMode
+            ? 'HOCKEY MODE (2-HAND STICK) • [SPACE] SHOOT'
+            : 'NORTHERN PINE LAKE • FREE SKATE');
+      if (!hockeyMode) {
+        puck.controlled = false;
+        shotCharging = false;
+        shotChargePower = 0;
+        shotMeterWrap.classList.remove('visible');
+      }
+    }
+
+    function isNearCabinStickRack() {
+      return Math.hypot(skater.x - stickRackWorldPos.x, skater.z - stickRackWorldPos.z) < 3.4;
+    }
+
+    function isNearCabinDoor() {
+      return Math.hypot(skater.x - cabinDoorWorldPos.x, skater.z - cabinDoorWorldPos.z) < 10.5;
+    }
+
+    function isNearTwelvePack() {
+      return Math.hypot(skater.x - twelvePackWorldPos.x, skater.z - twelvePackWorldPos.z) < 3.6;
+    }
+
+    function isNearRetrievablePuck() {
+      if (puck.npcCarrier) return false;
+      if (puck.inNet || puck.enteringNet) return false;
+      const dist = Math.hypot(skater.x - puck.x, skater.z - puck.z);
+      return dist < 2.55 && puck.y < 1.2;
+    }
+
+    function handleEnterAction() {
+      if (skater.ragdollState !== 'SKATING') return;
+
+      // Priority 1: Center-Ice 12-Pack of Cold Ones triggers / resets "Play 1 v 1"
+      if (isNearTwelvePack()) {
+        if (!game1v1.active) {
+          start1v1Game();
+        } else {
+          stop1v1ToFreeform('BACK TO FREEFORM POND HOCKEY');
+        }
+        return;
+      }
+
+      // Priority 2: Cabin Stick Rack equips / returns Hockey Stick
+      if (isNearCabinStickRack()) {
+        if (!hockeyMode) {
+          setHockeyMode(true);
+          ODRAudio.playSkateCarve(0.55, 1.15);
+        } else {
+          if (game1v1.active) stop1v1ToFreeform();
+          setHockeyMode(false);
+          ODRAudio.playSkateCarve(0.4, 0.95);
+        }
+        return;
+      }
+
+      // Priority 3: Cabin Porch / Door returns inside to the Vintage Jersey Shop & Character Builder (index.html)
+      if (isNearCabinDoor()) {
+        navigateToCabinShop();
+      }
+    }
+
+    function beginShotCharge() {
+      if (skater.ragdollState !== 'SKATING') return;
+      if (!hockeyMode || !puck.controlled || shotCharging) return;
+      shotCharging = true;
+      shotChargeStart = performance.now();
+      shotChargePower = 0.08;
+    }
+
+    function releaseShot() {
+      if (!shotCharging) return;
+      shotCharging = false;
+      shotMeterWrap.classList.remove('visible');
+
+      if (!hockeyMode || !puck.controlled) return;
+
+      const heldSec = (performance.now() - shotChargeStart) / 1000;
+      const isSlapShot = heldSec >= 0.24;
+      const normCharge = Math.min(1.0, heldSec / 0.95);
+
+      puck.controlled = false;
+      puck.npcCarrier = null;
+      puck.stealCooldown = 0.35;
+      puck.enteringNet = null;
+      puck.inNet = null;
+      puck.goalieNetRespawnTimer = 0;
+
+      const fwdX = -Math.sin(skater.yaw);
+      const fwdZ = -Math.cos(skater.yaw);
+      const rightX = Math.cos(skater.yaw);
+      const rightZ = -Math.sin(skater.yaw);
+      const handSide = playerHandDominance === 'LEFT' ? -1 : 1;
+
+      // Position puck cleanly off the left/right blade tip at release
+      puck.x = skater.x + fwdX * 1.34 + rightX * (handSide * 0.18);
+      puck.z = skater.z + fwdZ * 1.34 + rightZ * (handSide * 0.18);
+      puck.y = PUCK_HEIGHT * 0.5 + 0.02;
+
+      if (!isSlapShot) {
+        // Quick Tap -> Crisp Low/Mid Wrist Shot
+        const wristSpeed = 20.5 + Math.max(0, skater.speed) * 0.45;
+        puck.vx = fwdX * wristSpeed;
+        puck.vz = fwdZ * wristSpeed;
+        puck.vy = 1.65 + Math.random() * 0.95; // Stays low-to-mid net height
+        ODRAudio.playPuckShot(0.42);
+      } else {
+        // Hold & Release -> Booming N64 Two-Handed Slap Shot (Speed & Loft scale with hold time!)
+        const slapSpeed = 26.0 + normCharge * 19.0 + Math.max(0, skater.speed) * 0.5;
+        puck.vx = fwdX * slapSpeed;
+        puck.vz = fwdZ * slapSpeed;
+        // High charge can roof it bar-down or sail right over the 0.80m hay bales out onto the lake!
+        puck.vy = 2.4 + normCharge * 5.6;
+        ODRAudio.playPuckShot(0.65 + normCharge * 0.35);
+      }
+
+      stickSwingAnim = 1.0;
+      shotChargePower = 0;
+    }
+
+    function respawnPuckInRink(reasonMsg) {
+      puck.controlled = false;
+      puck.npcCarrier = null;
+      puck.enteringNet = null;
+      puck.inNet = null;
+      puck.goalieNetRespawnTimer = 0;
+      puck.x = (Math.random() - 0.5) * 4.0;
+      puck.z = (Math.random() - 0.5) * 4.0;
+      puck.y = 0.55;
+      puck.vx = 0;
+      puck.vy = 0;
+      puck.vz = 0;
+      showToast(reasonMsg || 'PUCK IN SNOWBANK — RESPAWNED AT RINK', 2.6);
+    }
+
+    function spotPuckAtCenterIce(reasonMsg) {
+      puck.controlled = false;
+      puck.npcCarrier = null;
+      puck.enteringNet = null;
+      puck.inNet = null;
+      puck.goalieNetRespawnTimer = 0;
+      puck.x = 0;
+      puck.z = 0;
+      puck.y = 0.35;
+      puck.vx = 0;
+      puck.vy = 0;
+      puck.vz = 0;
+      if (reasonMsg) showToast(reasonMsg, 2.4);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      ODRAudio.init();
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        if (!e.repeat) handleEnterAction();
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) beginShotCharge();
+        return;
+      }
+      if (e.code in keys) {
+        e.preventDefault();
+        keys[e.code] = true;
+      } else if (e.key === 'w' || e.key === 'W') {
+        keys.ArrowUp = true;
+      } else if (e.key === 's' || e.key === 'S') {
+        keys.ArrowDown = true;
+      } else if (e.key === 'a' || e.key === 'A') {
+        keys.ArrowLeft = true;
+      } else if (e.key === 'd' || e.key === 'D') {
+        keys.ArrowRight = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        releaseShot();
+        return;
+      }
+      if (e.code in keys) {
+        keys[e.code] = false;
+      } else if (e.key === 'w' || e.key === 'W') {
+        keys.ArrowUp = false;
+      } else if (e.key === 's' || e.key === 'S') {
+        keys.ArrowDown = false;
+      } else if (e.key === 'a' || e.key === 'A') {
+        keys.ArrowLeft = false;
+      } else if (e.key === 'd' || e.key === 'D') {
+        keys.ArrowRight = false;
+      }
+    });
+
+    // Touch D-Pad & Mobile Hockey Action Bindings
+    document.getElementById('btn-touch-enter').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ODRAudio.init();
+      handleEnterAction();
+    });
+    const btnTouchShoot = document.getElementById('btn-touch-shoot');
+    btnTouchShoot.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ODRAudio.init();
+      beginShotCharge();
+      btnTouchShoot.classList.add('pressed');
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+      btnTouchShoot.addEventListener(ev, () => {
+        btnTouchShoot.classList.remove('pressed');
+        releaseShot();
+      });
+    });
+
+    document.querySelectorAll('.touch-dpad .pad-btn').forEach((btn) => {
+      const keyName = btn.dataset.key;
+      if (!keyName) return;
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ODRAudio.init();
+        keys[keyName] = true;
+        btn.classList.add('pressed');
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+        btn.addEventListener(ev, () => {
+          keys[keyName] = false;
+          btn.classList.remove('pressed');
+        });
+      });
+    });
+
+    // Step 3D Puck Physics (Flight, Actual Back-Netting Impact, Goalie vs Empty Net Rules, Hay Bales, Snowbank)
+    function updatePuckPhysics(dt, t) {
+      if (hockeyMode && puck.controlled) {
+        // Controlled, Steady Two-Handed N64 Stickhandling aligned with Hand Dominance blade side
+        const fwdX = -Math.sin(skater.yaw);
+        const fwdZ = -Math.cos(skater.yaw);
+        const rightX = Math.cos(skater.yaw);
+        const rightZ = -Math.sin(skater.yaw);
+        const handSide = playerHandDominance === 'LEFT' ? -1 : 1;
+
+        const speedNorm = Math.min(1, Math.abs(skater.speed) / 14.5);
+        const gentleDribble = Math.sin(t * (2.6 + speedNorm * 1.8)) * 0.075;
+
+        const targetX = skater.x + fwdX * 1.28 + rightX * (handSide * 0.22 + gentleDribble);
+        const targetZ = skater.z + fwdZ * 1.28 + rightZ * (handSide * 0.22 + gentleDribble);
+
+        puck.x = THREE.MathUtils.lerp(puck.x, targetX, Math.min(1, dt * 18));
+        puck.z = THREE.MathUtils.lerp(puck.z, targetZ, Math.min(1, dt * 18));
+        puck.y = PUCK_HEIGHT * 0.5;
+        puck.vx = 0;
+        puck.vy = 0;
+        puck.vz = 0;
+        puckMesh.position.set(puck.x, puck.y, puck.z);
+        return;
+      }
+
+      // Carried on the NPC Hockey Player's Blade (User can poke-check/steal in Hockey Mode!)
+      if (puck.npcCarrier) {
+        const carrier = puck.npcCarrier;
+        const blade = getHockeyNPCBladePos(carrier);
+        const rightX = Math.cos(carrier.yaw);
+        const rightZ = -Math.sin(carrier.yaw);
+        const dribble = Math.sin(t * 4.4) * 0.09;
+
+        puck.x = THREE.MathUtils.lerp(puck.x, blade.x + rightX * dribble, Math.min(1, dt * 18));
+        puck.z = THREE.MathUtils.lerp(puck.z, blade.z + rightZ * dribble, Math.min(1, dt * 18));
+        puck.y = PUCK_HEIGHT * 0.5;
+        puck.vx = 0;
+        puck.vy = 0;
+        puck.vz = 0;
+        puckMesh.position.set(puck.x, puck.y, puck.z);
+
+        // User can strip the puck back by skating in close with their stick in Hockey Mode!
+        if (hockeyMode && puck.stealCooldown <= 0 && stickSwingAnim <= 0.2) {
+          const userFwdX = -Math.sin(skater.yaw);
+          const userFwdZ = -Math.cos(skater.yaw);
+          const userBladeX = skater.x + userFwdX * 1.22;
+          const userBladeZ = skater.z + userFwdZ * 1.22;
+          if (Math.hypot(userBladeX - puck.x, userBladeZ - puck.z) < 1.38) {
+            puck.npcCarrier = null;
+            puck.controlled = true;
+            puck.stealCooldown = 1.15;
+            ODRAudio.playPuckShot(0.32);
+            showToast('STOLE THE PUCK!', 1.4);
+          }
+        }
+        return;
+      }
+
+      // If in Hockey Mode without the puck, auto-corral loose puck when upright!
+      if (hockeyMode && skater.ragdollState === 'SKATING' && !puck.controlled && stickSwingAnim <= 0.25 && puck.stealCooldown <= 0) {
+        if (isNearRetrievablePuck()) {
+          puck.inNet = null;
+          puck.enteringNet = null;
+          puck.controlled = true;
+          game1v1.forecheckHoldTimer = 0;
+          ODRAudio.playSkateCarve(0.45, 1.18);
+          return;
+        }
+      }
+
+      // Puck has already struck the rear netting and is dropping/resting inside the net pocket
+      if (puck.inNet) {
+        const net = puck.inNet;
+        // Gravity drops the puck straight down from the back mesh onto the ice inside the net
+        if (puck.y > PUCK_HEIGHT * 0.5) {
+          puck.vy -= 18.5 * dt;
+          puck.y += puck.vy * dt;
+          if (puck.y <= PUCK_HEIGHT * 0.5) {
+            puck.y = PUCK_HEIGHT * 0.5;
+            puck.vy = Math.abs(puck.vy) > 1.2 ? -puck.vy * 0.20 : 0;
+          }
+        }
+        puck.x += puck.vx * dt;
+        puck.z += puck.vz * dt;
+        puck.vx *= Math.pow(0.80, dt * 60);
+        puck.vz *= Math.pow(0.80, dt * 60);
+
+        // Keep settled puck inside the actual curved semi-elliptical rounded back base hoop
+        const maxSideZ = net.halfWidthZ - PUCK_RADIUS - 0.06;
+        puck.z = Math.max(-maxSideZ, Math.min(maxSideZ, puck.z));
+        const normZ = Math.min(0.98, Math.abs(puck.z) / Math.max(0.01, net.halfWidthZ));
+        const maxPocketDepth = Math.max(0.22, Math.sqrt(1 - normZ * normZ) * net.baseDepth - PUCK_RADIUS - 0.06);
+        let depthIntoNet = (net.goalLineX - puck.x) * net.openDir;
+        depthIntoNet = Math.max(0.16, Math.min(maxPocketDepth, depthIntoNet));
+        puck.x = net.goalLineX - net.openDir * depthIntoNet;
+
+        puckMesh.position.set(puck.x, puck.y, puck.z);
+
+        // Once the puck drops off the back mesh into the net, either handle 1v1 bottle/restart or freeform center spot!
+        if (puck.goalieNetRespawnTimer > 0) {
+          puck.goalieNetRespawnTimer -= dt;
+          if (puck.goalieNetRespawnTimer <= 0) {
+            if (game1v1.active) {
+              // East Net = User (West) goal; West Net = NPC (East) goal
+              const scoredOnSide = (net.goalie && net.goalie.side === 'EAST') ? 'EAST' : 'WEST';
+              if (game1v1.habsGoals >= game1v1.maxGoals || game1v1.leafsGoals >= game1v1.maxGoals) {
+                game1v1.active = false;
+                hudModeSub.textContent = hockeyMode
+                  ? 'HOCKEY MODE (2-HAND STICK) • [SPACE] SHOOT'
+                  : 'NORTHERN PINE LAKE • FREE SKATE';
+                spotPuckAtCenterIce();
+              } else {
+                spot1v1RestartBehindOwnNet(scoredOnSide);
+              }
+            } else {
+              spotPuckAtCenterIce();
+            }
+            puckMesh.position.set(puck.x, puck.y, puck.z);
+          }
+        }
+        return;
+      }
+
+      // Free-Flying / Ice-Sliding Puck Sub-Stepped Integration (prevents tunneling on booming slap shots)
+      const subSteps = 5;
+      const sdt = dt / subSteps;
+
+      for (let s = 0; s < subSteps; s++) {
+        const prevX = puck.x;
+        const prevZ = puck.z;
+
+        // Gravity when airborne
+        if (puck.y > PUCK_HEIGHT * 0.5 + 0.002 || puck.vy > 0) {
+          puck.vy -= 14.8 * sdt;
+        }
+
+        puck.x += puck.vx * sdt;
+        puck.y += puck.vy * sdt;
+        puck.z += puck.vz * sdt;
+
+        // Ice Surface Bounce & Natural Glacial Sliding Friction
+        if (puck.y <= PUCK_HEIGHT * 0.5) {
+          puck.y = PUCK_HEIGHT * 0.5;
+          if (puck.vy < -1.4) {
+            puck.vy = -puck.vy * 0.28;
+          } else {
+            puck.vy = 0;
+          }
+          puck.vx *= Math.pow(0.991, sdt * 60);
+          puck.vz *= Math.pow(0.991, sdt * 60);
+          if (Math.hypot(puck.vx, puck.vz) < 0.04) {
+            puck.vx = 0;
+            puck.vz = 0;
+          }
+        }
+
+        // If the puck already crossed the goal line cleanly, fly unimpeded until hitting the actual 3D back/roof netting!
+        if (puck.enteringNet) {
+          const net = puck.enteringNet;
+          const depthIntoNet = (net.goalLineX - puck.x) * net.openDir;
+
+          if (depthIntoNet < -0.05) {
+            puck.enteringNet = null;
+          } else {
+            // Exact 3D semi-elliptical swept grid netting surface at current height y and lateral offset z
+            const uY = Math.max(0, Math.min(1, puck.y / net.heightY));
+            const centerDepthAtY = THREE.MathUtils.lerp(net.baseDepth, net.topShelfDepth, uY);
+            const maxHalfZ = Math.max(0.05, net.halfWidthZ - PUCK_RADIUS);
+            const normZ = Math.min(1, Math.abs(puck.z) / maxHalfZ);
+            const curvedMeshDepth = Math.sqrt(Math.max(0.02, 1 - normZ * normZ)) * centerDepthAtY;
+
+            const hitRoofMesh = puck.y >= (net.heightY - PUCK_RADIUS);
+            const hitSideOrBackMesh = (depthIntoNet >= curvedMeshDepth - PUCK_RADIUS) || (Math.abs(puck.z) >= maxHalfZ);
+
+            if (hitRoofMesh) {
+              puck.y = net.heightY - PUCK_RADIUS;
+              puck.vy = -Math.abs(puck.vy) * 0.22;
+            }
+
+            if (hitSideOrBackMesh || (hitRoofMesh && depthIntoNet > 0.15)) {
+              // Puck physically strikes the rear/side twine mesh and drops straight down into the net!
+              ODRAudio.playNetTwineRustle();
+
+              const clampedZ = Math.max(-maxHalfZ + 0.04, Math.min(maxHalfZ - 0.04, puck.z));
+              const cNormZ = Math.min(0.98, Math.abs(clampedZ) / maxHalfZ);
+              const contactDepth = Math.max(0.18, Math.sqrt(1 - cNormZ * cNormZ) * centerDepthAtY - PUCK_RADIUS - 0.02);
+
+              puck.z = clampedZ;
+              puck.x = net.goalLineX - net.openDir * Math.min(depthIntoNet, contactDepth);
+
+              // Twine absorbs shot energy with a subtle soft kick off the mesh, then gravity drops it onto the ice
+              puck.vx = net.openDir * Math.min(1.25, Math.abs(puck.vx) * 0.07);
+              puck.vz *= 0.14;
+              puck.vy = Math.min(0, puck.vy * 0.18);
+
+              puck.inNet = net;
+              puck.enteringNet = null;
+              puck.goalieNetRespawnTimer = 1.05;
+
+              if (game1v1.active) {
+                ODRAudio.playBottleClink();
+                if (net.goalie && net.goalie.side === 'EAST') {
+                  // Scored on East Goalie -> Place a bottle on the User (West) side of the 12-pack!
+                  game1v1.habsGoals = Math.min(game1v1.maxGoals, game1v1.habsGoals + 1);
+                  syncTwelvePackBottles();
+                } else {
+                  // Scored on West Goalie -> Place a bottle on the NPC (East) side of the 12-pack!
+                  game1v1.leafsGoals = Math.min(game1v1.maxGoals, game1v1.leafsGoals + 1);
+                  syncTwelvePackBottles();
+                }
+              }
+              break;
+            }
+          }
+          continue;
+        }
+
+        // 1. Check Goal Line Crossing, Bungee Goalie Saves, Iron Post Pings & Exterior Net Rebounds
+        for (let g = 0; g < goalNets.length; g++) {
+          const net = goalNets[g];
+          const underBar = puck.y <= net.heightY + PUCK_RADIUS;
+
+          const crossedWestMouth = (net.openDir === 1 && prevX >= net.goalLineX && puck.x < net.goalLineX);
+          const crossedEastMouth = (net.openDir === -1 && prevX <= net.goalLineX && puck.x > net.goalLineX);
+
+          if ((crossedWestMouth || crossedEastMouth) && underBar && Math.abs(puck.z) <= net.halfWidthZ + 0.10) {
+            // Check iron goalpost or crossbar strike at the goal mouth first
+            const hitPost = Math.abs(Math.abs(puck.z) - net.halfWidthZ) < 0.095;
+            const hitCrossbar = Math.abs(puck.y - net.heightY) < 0.085;
+            if (hitPost || hitCrossbar) {
+              ODRAudio.playPostPing();
+              puck.x = prevX;
+              puck.vx = -puck.vx * 0.68;
+              if (hitCrossbar) puck.vy = Math.abs(puck.vy) * 0.45 + 1.2;
+              puck.vz += (Math.random() - 0.5) * 4.5;
+              break;
+            }
+
+            // Check 1990s Plastic Bungee-Cord Goalie Block (Leaves corners & five-hole open to score!)
+            if (net.goalie) {
+              const relZ = Math.abs(puck.z - net.goalie.swayZ);
+              const hitGoaliePad = relZ < net.goalie.halfW && puck.y < net.goalie.maxH;
+              const isFiveHole = relZ < 0.13 && puck.y < 0.24;
+              if (hitGoaliePad && !isFiveHole) {
+                ODRAudio.playBaleThud(0.85);
+                puck.x = prevX;
+                puck.vx = -puck.vx * 0.48;
+                puck.vz += (puck.z >= net.goalie.swayZ ? 1 : -1) * (2.8 + Math.random() * 2.2);
+                showToast('SAVED BY THE PLASTIC GOALIE!', 1.8);
+                break;
+              }
+            }
+
+            // Cleanly crossed the goal line! Keep full shot speed until it hits the actual netting in back!
+            puck.enteringNet = net;
+            break;
+          }
+
+          // Exterior Side/Back Mesh Collision of the Net (only when shot hits the outside of the net)
+          if (!puck.enteringNet && !puck.inNet && underBar &&
+              puck.x >= net.minX - PUCK_RADIUS && puck.x <= net.maxX + PUCK_RADIUS &&
+              puck.z >= -net.halfWidthZ - PUCK_RADIUS && puck.z <= net.halfWidthZ + PUCK_RADIUS) {
+            // Ignore the open front goal-line plane itself
+            const fromFrontSide = (net.openDir === 1 && prevX >= net.goalLineX) || (net.openDir === -1 && prevX <= net.goalLineX);
+            if (!fromFrontSide) {
+              ODRAudio.playNetTwineRustle();
+              if (prevX < net.minX - PUCK_RADIUS || prevX > net.maxX + PUCK_RADIUS) {
+                puck.x = prevX;
+                puck.vx = -puck.vx * 0.22;
+              }
+              if (Math.abs(prevZ) > net.halfWidthZ + PUCK_RADIUS) {
+                puck.z = prevZ;
+                puck.vz = -puck.vz * 0.22;
+              }
+            }
+          }
+        }
+
+        if (puck.inNet) break;
+
+        // 2. Check Hay Bale Boarding Collisions (Height-aware: high slap shots fly right over the hay bales!)
+        for (let i = 0; i < rinkColliders.length; i++) {
+          const box = rinkColliders[i];
+          if (box.kind !== 'HAY') continue;
+          if (puck.y > box.maxY + PUCK_RADIUS * 0.35) continue; // Flies cleanly over the hay bales onto the open lake!
+
+          if (puck.x + PUCK_RADIUS > box.minX && puck.x - PUCK_RADIUS < box.maxX &&
+              puck.z + PUCK_RADIUS > box.minZ && puck.z - PUCK_RADIUS < box.maxZ) {
+            const spd = Math.hypot(puck.vx, puck.vz);
+            if (spd > 1.5) ODRAudio.playBaleThud(Math.min(1, spd / 30));
+
+            // Determine axis of impact using previous sub-step position
+            const wasOutsideX = (prevX + PUCK_RADIUS <= box.minX) || (prevX - PUCK_RADIUS >= box.maxX);
+            const wasOutsideZ = (prevZ + PUCK_RADIUS <= box.minZ) || (prevZ - PUCK_RADIUS >= box.maxZ);
+
+            if (wasOutsideX) {
+              puck.x = prevX;
+              puck.vx = -puck.vx * 0.42; // Straw hay absorbs energy with a soft realistic bounce
+              puck.vz *= 0.78;
+            } else if (wasOutsideZ) {
+              puck.z = prevZ;
+              puck.vz = -puck.vz * 0.42;
+              puck.vx *= 0.78;
+            } else {
+              // Top edge clip deflection
+              puck.vy = Math.abs(puck.vy) * 0.35 + 0.8;
+              puck.y = box.maxY + PUCK_RADIUS * 0.4;
+            }
+          }
+        }
+      }
+
+      // 3. Shoreline Snowbank Boundary Check -> Respawn Puck Back in Rink Area!
+      const puckLakeDist = Math.hypot(puck.x, puck.z);
+      if (puckLakeDist >= LAKE_RADIUS - 1.6) {
+        respawnPuckInRink('PUCK HIT SHORELINE SNOWBANK — RESPAWNED AT RINK');
+      }
+
+      puckMesh.position.set(puck.x, puck.y, puck.z);
+    }
+
+    /* =========================================================================
+       7. SKATE-BLADE ICE SPRAY PARTICLES, RESIZE HANDLER & MAIN RENDER LOOP
+       ========================================================================= */
+    const iceChips = [];
+    const iceChipGeo = new THREE.BoxGeometry(0.055, 0.055, 0.055);
+    const iceChipMat = new THREE.MeshBasicMaterial({ color: 0xf4fbff });
+
+    function spawnIceSpray(x, z, yaw, count = 2) {
+      const rightX = Math.cos(yaw);
+      const rightZ = -Math.sin(yaw);
+      for (let i = 0; i < count; i++) {
+        const chip = new THREE.Mesh(iceChipGeo, iceChipMat);
+        const side = Math.random() < 0.5 ? -1 : 1;
+        chip.position.set(
+          x + rightX * side * (0.15 + Math.random() * 0.25),
+          0.05,
+          z + rightZ * side * (0.15 + Math.random() * 0.25)
+        );
+        scene.add(chip);
+        iceChips.push({
+          mesh: chip,
+          vx: rightX * side * (1.2 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.8,
+          vy: 1.1 + Math.random() * 1.5,
+          vz: rightZ * side * (1.2 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.8,
+          life: 0.36 + Math.random() * 0.22
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // 1. Arrow-Key Ice Skating Physics OR ~3-Second First-Person Grounded Ragdoll Tumble
+      const MAX_SPEED = 14.5;
+      const ACCEL = 11.5;
+      const BRAKE_DECEL = 18.0;
+      const ICE_GLIDE_FRICTION = 0.988; // Low friction natural lake ice glide!
+
+      let turnInput = 0;
+
+      if (skater.ragdollState === 'RAGDOLL') {
+        const hasRecoveryInput = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight;
+        // Directional arrow input actively pushes the player back up onto their skates quicker than NPCs (~1.1s vs ~3.0s)
+        skater.ragdollTimer -= dt * (hasRecoveryInput ? 2.85 : 1.0);
+        skater.speed = 0;
+        skater.bumpVx *= Math.pow(hasRecoveryInput ? 0.91 : 0.958, dt * 60);
+        skater.bumpVz *= Math.pow(hasRecoveryInput ? 0.91 : 0.958, dt * 60);
+        skater.x += skater.bumpVx * dt;
+        skater.z += skater.bumpVz * dt;
+
+        // Smoothly drop & tilt onto the ice, or start bracing upright as directional input is pressed
+        const targetIceY = hasRecoveryInput ? 0.56 : 0.34;
+        const targetRoll = hasRecoveryInput ? skater.targetFallRoll * 0.65 : skater.targetFallRoll;
+        skater.y = THREE.MathUtils.lerp(skater.y, targetIceY, Math.min(1, dt * 7.5));
+        skater.fallRoll = THREE.MathUtils.lerp(skater.fallRoll, targetRoll, Math.min(1, dt * 6.5));
+        skater.fallPitch = THREE.MathUtils.lerp(skater.fallPitch, skater.targetFallPitch, Math.min(1, dt * 6.5));
+
+        if (skater.ragdollTimer <= 0 && Math.hypot(skater.bumpVx, skater.bumpVz) < (hasRecoveryInput ? 3.8 : 2.2)) {
+          skater.ragdollState = 'GETUP';
+          skater.ragdollTimer = hasRecoveryInput ? 0.48 : 0.85;
+          skater.getupDuration = skater.ragdollTimer;
+          ODRAudio.playSkateCarve(0.5, 1.12);
+        }
+      } else if (skater.ragdollState === 'GETUP') {
+        const hasRecoveryInput = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight;
+        skater.ragdollTimer -= dt * (hasRecoveryInput ? 1.45 : 1.0);
+        const totalGetup = skater.getupDuration || 0.85;
+        const u = 1.0 - Math.max(0, skater.ragdollTimer / totalGetup);
+        const smoothU = u * u * (3 - 2 * u);
+
+        skater.bumpVx *= Math.pow(0.90, dt * 60);
+        skater.bumpVz *= Math.pow(0.90, dt * 60);
+        skater.x += skater.bumpVx * dt;
+        skater.z += skater.bumpVz * dt;
+
+        // Push hands off the ice back up to full skating stance
+        skater.y = THREE.MathUtils.lerp(0.34, 1.65, smoothU);
+        skater.fallRoll = THREE.MathUtils.lerp(skater.targetFallRoll, 0, smoothU);
+        skater.fallPitch = THREE.MathUtils.lerp(skater.targetFallPitch, 0, smoothU) - Math.sin(u * Math.PI) * 0.18;
+
+        if (skater.ragdollTimer <= 0) {
+          skater.ragdollState = 'SKATING';
+          skater.y = 1.65;
+          skater.fallRoll = 0;
+          skater.fallPitch = 0;
+        }
+      } else {
+        skater.y = THREE.MathUtils.lerp(skater.y, 1.65, Math.min(1, dt * 10));
+        skater.fallRoll = THREE.MathUtils.lerp(skater.fallRoll, 0, Math.min(1, dt * 10));
+        skater.fallPitch = THREE.MathUtils.lerp(skater.fallPitch, 0, Math.min(1, dt * 10));
+
+        if (keys.ArrowUp) {
+          skater.speed = Math.min(MAX_SPEED, skater.speed + ACCEL * dt);
+        } else if (keys.ArrowDown) {
+          if (skater.speed > 0.25) {
+            skater.speed = Math.max(0, skater.speed - BRAKE_DECEL * dt);
+            if (Math.random() < 0.45) spawnIceSpray(skater.x, skater.z, skater.yaw, 2);
+            if (ODRAudio.strideCooldown <= 0) {
+              ODRAudio.playSkateCarve(0.95, 1.22);
+              ODRAudio.strideCooldown = 0.22;
+            }
+          } else {
+            skater.speed = Math.max(-4.2, skater.speed - 6.5 * dt);
+          }
+        } else {
+          skater.speed *= Math.pow(ICE_GLIDE_FRICTION, dt * 60);
+          if (Math.abs(skater.speed) < 0.03) skater.speed = 0;
+        }
+
+        if (keys.ArrowLeft) turnInput += 1;
+        if (keys.ArrowRight) turnInput -= 1;
+
+        const turnRate = 1.95 * (0.45 + 0.55 * (Math.abs(skater.speed) / MAX_SPEED));
+        skater.yaw += turnInput * turnRate * dt;
+
+        if (turnInput !== 0 && Math.abs(skater.speed) > 4.0) {
+          if (Math.random() < 0.25) spawnIceSpray(skater.x, skater.z, skater.yaw, 1);
+          if (ODRAudio.strideCooldown <= 0) {
+            ODRAudio.playSkateCarve(Math.abs(skater.speed) / MAX_SPEED, 1.08);
+            ODRAudio.strideCooldown = 0.28;
+          }
+        }
+
+        const fwdX = -Math.sin(skater.yaw);
+        const fwdZ = -Math.cos(skater.yaw);
+        skater.bumpVx *= Math.pow(0.90, dt * 60);
+        skater.bumpVz *= Math.pow(0.90, dt * 60);
+        skater.x += (fwdX * skater.speed + skater.bumpVx) * dt;
+        skater.z += (fwdZ * skater.speed + skater.bumpVz) * dt;
+      }
+
+      // Update All 3 NPC Skaters, Hockey AI & Grounded Ragdoll / Mingle Collisions
+      updateNPCSkatersAndRagdolls(dt, t);
+
+      // True Collision Against Hay Bales & Pond Hockey Nets
+      resolveSkaterCollisions(0.62);
+
+      // Keep Skater Safely Inside the Frozen Lake Shoreline Snowbanks
+      const distFromCenter = Math.hypot(skater.x, skater.z);
+      const maxSkatableRadius = LAKE_RADIUS - 2.2;
+      if (distFromCenter > maxSkatableRadius) {
+        const nx = skater.x / distFromCenter;
+        const nz = skater.z / distFromCenter;
+        skater.x = nx * maxSkatableRadius;
+        skater.z = nz * maxSkatableRadius;
+        skater.speed *= 0.65;
+      }
+
+      // Step 3D Hockey Puck Physics & Shot Charge Meter
+      if (shotCharging && hockeyMode && puck.controlled) {
+        const heldSec = (performance.now() - shotChargeStart) / 1000;
+        shotChargePower = Math.min(1.0, heldSec / 0.95);
+        if (heldSec > 0.14) {
+          shotMeterWrap.classList.add('visible');
+          shotMeterFill.style.width = `${Math.round(shotChargePower * 100)}%`;
+        }
+      }
+      stickSwingAnim = Math.max(0, stickSwingAnim - dt * 4.2);
+      updatePuckPhysics(dt, t);
+
+      // Update Subtle [ENTER] Engagement Subtext on Top-Left ODR Sign
+      if (skater.ragdollState === 'SKATING' && isNearTwelvePack()) {
+        odrActionHint.textContent = game1v1.active
+          ? '[ENTER] END 1 v 1'
+          : '[ENTER] PLAY 1 v 1';
+        odrActionHint.classList.add('visible');
+      } else if (skater.ragdollState === 'SKATING' && isNearCabinStickRack()) {
+        odrActionHint.textContent = hockeyMode
+          ? '[ENTER] RACK STICK'
+          : '[ENTER] GRAB STICK';
+        odrActionHint.classList.add('visible');
+      } else if (skater.ragdollState === 'SKATING' && isNearCabinDoor()) {
+        odrActionHint.textContent = '[ENTER] CABIN JERSEY SHOP';
+        odrActionHint.classList.add('visible');
+      } else {
+        odrActionHint.classList.remove('visible');
+      }
+
+      // Gentle Bungee-Cord Goalie Sway in the Winter Breeze on BOTH Plastic Goalies
+      for (let g = 0; g < bungeeGoalies.length; g++) {
+        const bg = bungeeGoalies[g];
+        const sway = Math.sin(t * 1.45 + bg.phaseOffset) * 0.26;
+        bg.mesh.position.x = sway;
+        bg.mesh.rotation.z = -sway * 0.16;
+        bg.spec.swayZ = sway;
+      }
+
+      // 2. First-Person Stride Sway, Edge Lean & Blade Cadence
+      ODRAudio.strideCooldown = Math.max(0, ODRAudio.strideCooldown - dt);
+      const speedRatio = Math.min(1, Math.abs(skater.speed) / MAX_SPEED);
+
+      if (skater.ragdollState === 'SKATING' && keys.ArrowUp) {
+        const prevPhase = skater.stridePhase;
+        skater.stridePhase += dt * (4.8 + speedRatio * 3.8);
+        // Trigger rhythmic left/right blade push audio on each stride stroke
+        if (Math.floor(skater.stridePhase / Math.PI) !== Math.floor(prevPhase / Math.PI)) {
+          ODRAudio.playSkateCarve(0.45 + speedRatio * 0.45, 0.94 + (Math.sin(skater.stridePhase) > 0 ? 0.08 : -0.04));
+        }
+      } else {
+        skater.stridePhase += dt * speedRatio * 2.2;
+      }
+
+      const strideSway = Math.sin(skater.stridePhase) * 0.065 * speedRatio;
+      const strideBob = Math.abs(Math.cos(skater.stridePhase)) * 0.045 * speedRatio;
+      const targetLean = turnInput * 0.075 * speedRatio + strideSway * 0.65;
+      skater.leanRoll = THREE.MathUtils.lerp(skater.leanRoll, targetLean, 0.12);
+
+      camera.position.set(
+        skater.x + Math.cos(skater.yaw) * strideSway,
+        skater.y + strideBob,
+        skater.z - Math.sin(skater.yaw) * strideSway
+      );
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = skater.yaw;
+      // In Hockey Mode, tilt gaze slightly lower toward the ice & puck (plus smooth ice-ragdoll tilt if knocked down)
+      const modePitchOffset = (hockeyMode && skater.ragdollState === 'SKATING') ? -0.055 : 0.0;
+      camera.rotation.x = -0.05 - speedRatio * 0.025 + modePitchOffset + skater.fallPitch;
+      camera.rotation.z = skater.leanRoll + skater.fallRoll;
+      // Animate Controlled Two-Handed Buffalo-Plaid Mittens & Stick (Aligned with Left/Right Hand Dominance!)
+      const handSide = playerHandDominance === 'LEFT' ? -1 : 1;
+      const armBob = Math.sin(skater.stridePhase) * 0.018 * speedRatio;
+      const steadyDribble = (hockeyMode && puck.controlled)
+        ? Math.sin(t * (2.6 + speedRatio * 1.8)) * 0.022
+        : 0;
+      const windupPull = shotCharging ? shotChargePower * 0.30 : 0;
+      const followThrough = Math.sin(stickSwingAnim * Math.PI) * 0.38;
+
+      twoHandStickRig.position.x = steadyDribble - handSide * windupPull * 0.14 + handSide * followThrough * 0.16;
+      twoHandStickRig.position.y = -armBob * 0.6 + windupPull * 0.14 + followThrough * 0.12;
+      twoHandStickRig.position.z = windupPull * 0.22 - followThrough * 0.28;
+      twoHandStickRig.rotation.x = -windupPull * 0.42 + followThrough * 0.52;
+      twoHandStickRig.rotation.y = -handSide * windupPull * 0.35 + handSide * followThrough * 0.48;
+      twoHandStickRig.rotation.z = -skater.leanRoll * 0.65 - steadyDribble * 0.8;
+
+      // 3. Ambient Cabin Chimney Smoke & Warm Campfire Flicker
+      if (fireGlowLight) {
+        fireGlowLight.intensity = 1.25 + Math.sin(t * 11.0) * 0.22;
+      }
+      cabinSmokePuffs.forEach((p) => {
+        const cycle = (t * 0.55 + p.offset) % 1.0;
+        p.mesh.position.y = 9.4 + cycle * 7.5;
+        p.mesh.position.x = 3.4 + Math.sin(t * 0.9 + p.offset) * (0.4 + cycle * 1.4);
+        p.mesh.scale.setScalar(0.65 + cycle * 1.35);
+      });
+
+      // 4. Update Ice Spray Chips
+      for (let i = iceChips.length - 1; i >= 0; i--) {
+        const c = iceChips[i];
+        c.life -= dt;
+        if (c.life <= 0) {
+          scene.remove(c.mesh);
+          iceChips.splice(i, 1);
+          continue;
+        }
+        c.vy -= 8.5 * dt;
+        c.mesh.position.x += c.vx * dt;
+        c.mesh.position.y = Math.max(0.02, c.mesh.position.y + c.vy * dt);
+        c.mesh.position.z += c.vz * dt;
+      }
+
+      // 5. Gentle Winter Snowflakes Drifting Over the Expanded Lake
+      const sPos = snowSystem.geometry.attributes.position;
+      for (let i = 0; i < snowCount; i++) {
+        let y = sPos.getY(i) - 1.35 * dt;
+        let x = sPos.getX(i) + Math.sin(t * 0.6 + i) * 0.35 * dt;
+        if (y < 0) y = 28;
+        if (x > 115) x = -115;
+        if (x < -115) x = 115;
+        sPos.setXY(i, x, y);
+      }
+      sPos.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
