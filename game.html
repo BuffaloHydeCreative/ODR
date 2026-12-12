@@ -2520,6 +2520,7 @@
     const cabinSmokePuffs = [];
     const cabinDoorWorldPos = new THREE.Vector3();
     const cabinIceEntryPos = new THREE.Vector3();
+    const cabinDockSpawnPos = new THREE.Vector3();
     {
       const cabinAngle = 3.95;
       const cabinDist = LAKE_RADIUS + 11.5;
@@ -2576,7 +2577,7 @@
       cabinGrp.updateMatrixWorld(true);
       cabinDoor.getWorldPosition(cabinDoorWorldPos);
       iceEntryMarker.getWorldPosition(cabinIceEntryPos);
-      dockSpawnMarker.getWorldPosition(cabinDockSpawnPos = new THREE.Vector3());
+      dockSpawnMarker.getWorldPosition(cabinDockSpawnPos);
 
       const fireGrp = new THREE.Group();
       fireGrp.position.set(5.2, 0, 8.8);
