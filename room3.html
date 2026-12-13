@@ -448,10 +448,19 @@
         name: '01. The Arctic Mail Run',
         rigName: 'Two-Dog Freight Toboggan',
         outfitName: 'Inuit-Style Anorak',
+        steeringModel: 'ANIMAL_HITCH',
         maxSpeed: 17.5,
         accel: 14.0,
-        turnSpeed: 1.85,
-        snowDrag: 0.94,
+        wheelbase: 2.8,
+        maxSkiAngle: 0.58,
+        skiTurnRate: 2.45,
+        skiReturnRate: 2.05,
+        iceSkiGrip: 0.80,
+        snowSkiGrip: 0.96,
+        lateralTrackGripIce: 4.5,
+        lateralTrackGripSnow: 7.8,
+        lowSpeedNudge: 0.26, // Lead dogs can step sideways slightly at slow crawl
+        snowDrag: 0.95,
         scareMult: 0.85, // Nearly silent dog team
         audioType: 'DOGS',
         sleeveColor: 0xd9cdb8,
@@ -462,11 +471,20 @@
       {
         id: 'fur_trade',
         name: '02. The Fur-Trade Express',
-        rigName: 'Draft Trail Horse & Cutter',
+        rigName: 'Draft Trail Horse & Cutter Rig',
         outfitName: 'Point-Blanket Capote',
+        steeringModel: 'ANIMAL_HITCH',
         maxSpeed: 19.5,
         accel: 15.0,
-        turnSpeed: 1.65,
+        wheelbase: 3.5,
+        maxSkiAngle: 0.50,
+        skiTurnRate: 1.95,
+        skiReturnRate: 1.75,
+        iceSkiGrip: 0.75,
+        snowSkiGrip: 0.93,
+        lateralTrackGripIce: 4.8,
+        lateralTrackGripSnow: 8.2,
+        lowSpeedNudge: 0.20,
         snowDrag: 0.96,
         scareMult: 1.15, // Rhythmic horse trot
         audioType: 'HORSE',
@@ -480,9 +498,18 @@
         name: '03. The Timber-Line Workhorse',
         rigName: '1940s Tracked Snow-Bus',
         outfitName: 'Buffalo Plaid Mackinaw',
+        steeringModel: 'FRONT_SKIS',
         maxSpeed: 22.5,
         accel: 16.5,
-        turnSpeed: 1.35,
+        wheelbase: 4.6, // Heavy long-wheelbase Bombardier B12 boat-like turning arc
+        maxSkiAngle: 0.42,
+        skiTurnRate: 1.35,
+        skiReturnRate: 1.15,
+        iceSkiGrip: 0.54, // Heavy front skis push on glare ice unless off-throttle
+        snowSkiGrip: 0.88,
+        lateralTrackGripIce: 3.8,
+        lateralTrackGripSnow: 8.8,
+        lowSpeedNudge: 0.0, // Real front-ski physics: no zero-speed tank spin
         snowDrag: 0.99, // Unstoppable half-track over deep drifts
         scareMult: 2.25,
         audioType: 'SNOWBUS',
@@ -496,9 +523,18 @@
         name: '04. The Post-War Trailblazer',
         rigName: '1950s Wooden-Slat Toboggan',
         outfitName: 'Ranger Quilted Vest',
+        steeringModel: 'FRONT_SKIS',
         maxSpeed: 24.5,
         accel: 19.0,
-        turnSpeed: 1.50,
+        wheelbase: 3.8, // Long flexible wooden-slat track with wide-arcing turns
+        maxSkiAngle: 0.46,
+        skiTurnRate: 1.75,
+        skiReturnRate: 1.55,
+        iceSkiGrip: 0.58,
+        snowSkiGrip: 0.90,
+        lateralTrackGripIce: 3.3,
+        lateralTrackGripSnow: 7.0,
+        lowSpeedNudge: 0.0,
         snowDrag: 0.95,
         scareMult: 2.05,
         audioType: 'ELIASON',
@@ -512,9 +548,18 @@
         name: '05. The Golden-Era Sledder',
         rigName: '1970s Yellow-Nose Sled',
         outfitName: '70s Power Parka',
+        steeringModel: 'FRONT_SKIS',
         maxSpeed: 29.5,
         accel: 25.0,
-        turnSpeed: 2.05,
+        wheelbase: 2.85, // Leaf-spring front skis: carves powder bowls, powerslides on lake ice
+        maxSkiAngle: 0.52,
+        skiTurnRate: 2.25,
+        skiReturnRate: 2.10,
+        iceSkiGrip: 0.63,
+        snowSkiGrip: 0.95,
+        lateralTrackGripIce: 2.75, // Classic '70s tail-out slide on glare ice
+        lateralTrackGripSnow: 6.5,
+        lowSpeedNudge: 0.0,
         snowDrag: 0.95,
         scareMult: 2.55,
         audioType: 'TWOSTROKE',
@@ -528,9 +573,18 @@
         name: '06. The Modern Backcountry Pro',
         rigName: 'Deep-Snow Mountain Sled',
         outfitName: 'Alpine Camo Shell',
+        steeringModel: 'FRONT_SKIS',
         maxSpeed: 34.0,
         accel: 30.0,
-        turnSpeed: 2.25,
+        wheelbase: 3.05, // Long-track mountain tunnel with dual-carbide deep-keel skis
+        maxSkiAngle: 0.54,
+        skiTurnRate: 2.45,
+        skiReturnRate: 2.30,
+        iceSkiGrip: 0.78, // Dual carbides bite sharper on hardpack & ice
+        snowSkiGrip: 0.98,
+        lateralTrackGripIce: 3.9,
+        lateralTrackGripSnow: 8.0,
+        lowSpeedNudge: 0.0,
         snowDrag: 0.985,
         scareMult: 2.40,
         audioType: 'MODERN',
@@ -541,38 +595,159 @@
       }
     ];
 
+    function matchPresetByString(str, isOneIndexedHint = false) {
+      if (!str || typeof str !== 'string') return -1;
+      const s = str.trim().toLowerCase();
+      if (!s) return -1;
+
+      // Exact ID match
+      const exactId = BACKCOUNTRY_PRESETS.findIndex(p => p.id === s);
+      if (exactId >= 0) return exactId;
+
+      // Pure integer string
+      if (/^-?\d+$/.test(s)) {
+        const n = parseInt(s, 10);
+        if (isOneIndexedHint && n >= 1 && n <= BACKCOUNTRY_PRESETS.length) return n - 1;
+        if (n >= 0 && n < BACKCOUNTRY_PRESETS.length) return n;
+      }
+
+      // Leading catalog number ("01.", "02.", ..., "06.")
+      const numPrefix = s.match(/^0?([1-6])\b/);
+      if (numPrefix) return parseInt(numPrefix[1], 10) - 1;
+
+      // Keyword matching across all 6 Heritage Fleet & Outfitters Catalog entries
+      if (s.includes('arctic') || s.includes('mail') || s.includes('dog') || s.includes('husky') || s.includes('inuit') || s.includes('anorak')) return 0;
+      if (s.includes('fur') || s.includes('trade') || s.includes('horse') || s.includes('cutter') || s.includes('capote') || s.includes('draft')) return 1;
+      if (s.includes('timber') || s.includes('workhorse') || s.includes('bus') || s.includes('bombardier') || s.includes('b12') || s.includes('tracked') || s.includes('mackinaw')) return 2;
+      if (s.includes('trailblazer') || s.includes('post-war') || s.includes('postwar') || s.includes('1950') || s.includes('50s') || s.includes('wooden-slat') || s.includes('eliason') || s.includes('ranger')) return 3;
+      if (s.includes('golden') || s.includes('1970') || s.includes('70s') || s.includes('yellow') || s.includes('ski-doo') || s.includes('skidoo') || s.includes('two-stroke') || s.includes('power parka')) return 4;
+      if (s.includes('pro') || s.includes('modern') || s.includes('mountain') || s.includes('current-gen') || s.includes('deep-snow') || s.includes('camo') || s.includes('alpine')) return 5;
+
+      return -1;
+    }
+
+    function resolvePresetFromAnyValue(val, keyHint = '') {
+      if (val === null || val === undefined) return -1;
+      const oneIndexed = /page/i.test(keyHint);
+
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        const idx = Math.floor(val);
+        if (oneIndexed && idx >= 1 && idx <= BACKCOUNTRY_PRESETS.length) return idx - 1;
+        if (idx >= 0 && idx < BACKCOUNTRY_PRESETS.length) return idx;
+        return -1;
+      }
+
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (!trimmed) return -1;
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          try {
+            return resolvePresetFromAnyValue(JSON.parse(trimmed), keyHint);
+          } catch (e) {
+            return -1;
+          }
+        }
+        return matchPresetByString(trimmed, oneIndexed);
+      }
+
+      if (typeof val === 'object') {
+        const priorityFields = [
+          'backcountryPreset', 'backcountryIndex', 'backcountryId', 'backcountryRig',
+          'backcountryPage', 'catalogIndex', 'catalogPage', 'selectedBackcountry',
+          'selectedRig', 'presetIndex', 'presetId', 'preset', 'rigIndex', 'rig',
+          'vehicle', 'transport', 'mode', 'sled', 'outfit', 'id', 'name', 'rigName', 'title'
+        ];
+        for (const field of priorityFields) {
+          if (Object.prototype.hasOwnProperty.call(val, field)) {
+            const found = resolvePresetFromAnyValue(val[field], field);
+            if (found >= 0) return found;
+          }
+        }
+      }
+      return -1;
+    }
+
     function loadSelectedPresetIndex() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const qPreset = params.get('preset') || params.get('backcountry');
-        if (qPreset !== null) {
-          const idx = parseInt(qPreset, 10);
-          if (!isNaN(idx) && idx >= 0 && idx < BACKCOUNTRY_PRESETS.length) return idx;
-          const byId = BACKCOUNTRY_PRESETS.findIndex(p => p.id === qPreset);
-          if (byId >= 0) return byId;
+        // 1. Check URL query string & hash params passed from index.html
+        const paramSources = [window.location.search];
+        if (window.location.hash && window.location.hash.includes('?')) {
+          paramSources.push(window.location.hash.slice(window.location.hash.indexOf('?')));
         }
-        const rawKeys = ['odr_backcountry_loadout', 'odr_backcountry_preset', 'odr_character_builder'];
-        for (const k of rawKeys) {
-          const val = localStorage.getItem(k);
-          if (!val) continue;
-          if (/^\d+$/.test(val.trim())) {
-            const idx = parseInt(val.trim(), 10);
-            if (idx >= 0 && idx < BACKCOUNTRY_PRESETS.length) return idx;
+        const queryKeys = [
+          'preset', 'backcountry', 'backcountryPreset', 'backcountryIndex',
+          'rig', 'vehicle', 'transport', 'mode', 'sled', 'outfit',
+          'page', 'cat', 'catalog', 'idx', 'index', 'loadout'
+        ];
+        for (const src of paramSources) {
+          const params = new URLSearchParams(src);
+          for (const qk of queryKeys) {
+            if (params.has(qk)) {
+              const found = resolvePresetFromAnyValue(params.get(qk), qk);
+              if (found >= 0) return found;
+            }
           }
-          const parsed = JSON.parse(val);
-          const candidate = parsed.backcountryPreset ?? parsed.presetIndex ?? parsed.preset ?? parsed.backcountryId;
-          if (typeof candidate === 'number' && candidate >= 0 && candidate < BACKCOUNTRY_PRESETS.length) {
-            return candidate;
+        }
+
+        // 2. Check explicit priority storage keys across localStorage & sessionStorage
+        const explicitKeys = [
+          'odr_backcountry_loadout',
+          'odr_backcountry_preset',
+          'odr_backcountry_index',
+          'odr_backcountry_catalog',
+          'odr_backcountry',
+          'backcountryPreset',
+          'backcountryIndex',
+          'selectedBackcountry',
+          'odr_character_builder',
+          'odr_loadout',
+          'odr_outfit',
+          'odr_transport',
+          'grizden_backcountry'
+        ];
+
+        for (const store of [window.localStorage, window.sessionStorage]) {
+          if (!store) continue;
+          for (const k of explicitKeys) {
+            const raw = store.getItem(k);
+            if (raw !== null) {
+              const found = resolvePresetFromAnyValue(raw, k);
+              if (found >= 0) return found;
+            }
           }
-          if (typeof candidate === 'string') {
-            const byId = BACKCOUNTRY_PRESETS.findIndex(p => p.id === candidate);
-            if (byId >= 0) return byId;
+
+          // 3. Scan all remaining storage keys mentioning backcountry/rig/sled/catalog/outfit/odr
+          for (let i = 0; i < store.length; i++) {
+            const k = store.key(i);
+            if (!k) continue;
+            if (/(backcountry|catalog|rig|sled|transport|vehicle|outfit|loadout|odr|grizden)/i.test(k)) {
+              const found = resolvePresetFromAnyValue(store.getItem(k), k);
+              if (found >= 0) return found;
+            }
           }
         }
       } catch (e) {
-        // Fallback to classic 1970s Golden-Era Sledder if standalone preview
+        // Fallback if storage access is restricted
       }
-      return 4;
+      return 0; // Default to 01. The Arctic Mail Run if opened standalone without storage
+    }
+
+    function persistSelectedPresetIndex(idx) {
+      try {
+        const p = BACKCOUNTRY_PRESETS[idx];
+        localStorage.setItem('odr_backcountry_preset', String(idx));
+        localStorage.setItem('odr_backcountry_index', String(idx));
+        localStorage.setItem('odr_backcountry_loadout', JSON.stringify({
+          backcountryPreset: idx,
+          backcountryIndex: idx,
+          id: p.id,
+          name: p.name,
+          rigName: p.rigName,
+          outfitName: p.outfitName
+        }));
+      } catch (e) {
+        // Ignore storage write errors in restricted iframes
+      }
     }
 
     let activePresetIdx = loadSelectedPresetIndex();
@@ -1344,8 +1519,11 @@
       x: 0,
       y: getTerrainHeight(0, 536),
       z: 536,
+      vx: 0,
+      vz: 0,
       heading: Math.PI, // Facing North (into the backcountry along the meandering creek!)
       speed: 0,
+      skiAngle: 0, // Current front-ski / lead-animal steering angle (radians)
       steerAngle: 0,
       mode: 'SLED', // 'SLED' | 'SNOWSHOE' | 'FISHING'
       bobPhase: 0
@@ -1367,6 +1545,11 @@
     const fpFishingRodGroup = new THREE.Group();
     camera.add(fpRigGroup, fpSnowshoeArms, fpAugerGroup, fpFishingRodGroup);
 
+    // Dynamic first-person steering parts animated every frame
+    let fpFrontSkis = [];
+    let fpSteeringControl = null;
+    let fpLeadAnimals = [];
+
     // Build 3D Exterior Parked Rig Mesh + First-Person Rig Cockpit for activePreset
     function rebuildRigVisuals() {
       // Clear previous children
@@ -1375,6 +1558,9 @@
       while (fpSnowshoeArms.children.length) fpSnowshoeArms.remove(fpSnowshoeArms.children[0]);
       while (fpAugerGroup.children.length) fpAugerGroup.remove(fpAugerGroup.children[0]);
       while (fpFishingRodGroup.children.length) fpFishingRodGroup.remove(fpFishingRodGroup.children[0]);
+      fpFrontSkis = [];
+      fpSteeringControl = null;
+      fpLeadAnimals = [];
 
       const p = activePreset;
       const woodMat = new THREE.MeshLambertMaterial({ color: 0x7c4d2b, flatShading: true });
@@ -1401,17 +1587,44 @@
         return g;
       }
 
+      // Helper to build visible pivoting First-Person Front Skis extending ahead of the sled cowl
+      function attachFirstPersonFrontSkis(spreadX, skiY, skiZ, skiColorMat, skiLen = 1.25) {
+        for (const side of [-1, 1]) {
+          const skiPivot = new THREE.Group();
+          skiPivot.position.set(side * spreadX, skiY, skiZ);
+
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, skiLen), skiColorMat);
+          blade.position.set(0, 0, -skiLen * 0.35);
+
+          const upturnedTip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.26), skiColorMat);
+          upturnedTip.position.set(0, 0.055, -skiLen * 0.85 - 0.08);
+          upturnedTip.rotation.x = 0.48;
+
+          const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 6), chromeMat);
+          spindle.position.set(0, 0.16, -0.05);
+
+          skiPivot.add(blade, upturnedTip, spindle);
+          fpRigGroup.add(skiPivot);
+          fpFrontSkis.push(skiPivot);
+        }
+      }
+
       // --- B. Rig-Specific First-Person View & Parked 3D Exterior Rig ---
       if (p.id === 'arctic_mail') {
-        // First-Person: Curved ash toboggan bow + two trotting huskies ahead
-        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.08, 0.95), woodMat);
+        // First-Person: Curved ash toboggan bow + canvas mail sacks + two trotting huskies ahead
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.98), woodMat);
         bow.position.set(0, -0.58, -0.85);
+        const curl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.12), woodMat);
+        curl.position.set(0, -0.46, -1.32);
+        curl.rotation.x = -0.35;
         const pack = new THREE.Mesh(
           new THREE.BoxGeometry(0.56, 0.26, 0.52),
           new THREE.MeshLambertMaterial({ color: 0x9c8265, flatShading: true })
         );
         pack.position.set(0, -0.44, -0.78);
-        fpRigGroup.add(bow, pack, makeArmPair(0.24, -0.34, -0.45));
+        const reins = makeArmPair(0.24, -0.34, -0.45);
+        fpSteeringControl = reins;
+        fpRigGroup.add(bow, curl, pack, reins);
 
         // Two Huskies out front in FP & Parked
         for (const target of [fpRigGroup, parkedRig.group]) {
@@ -1424,12 +1637,19 @@
             torso.position.y = 0.42;
             const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.32), belly);
             head.position.set(0, 0.62, 0.42);
+            const earL = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 4), fur);
+            earL.position.set(-0.08, 0.79, 0.38);
+            const earR = earL.clone();
+            earR.position.x = 0.08;
             const tail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.10), fur);
             tail.position.set(0, 0.62, -0.40);
             tail.rotation.x = -0.5;
-            dog.add(torso, head, tail);
-            dog.position.set(d === 0 ? -0.22 : 0.22, isFP ? -0.78 : 0.0, isFP ? -(2.1 + d * 1.15) : (1.8 + d * 1.15));
-            if (isFP) dog.rotation.y = Math.PI;
+            dog.add(torso, head, earL, earR, tail);
+            dog.position.set(d === 0 ? -0.24 : 0.24, isFP ? -0.78 : 0.0, isFP ? -(2.15 + d * 1.15) : (1.8 + d * 1.15));
+            if (isFP) {
+              dog.rotation.y = Math.PI;
+              fpLeadAnimals.push(dog);
+            }
             dog.userData.dogIdx = d;
             target.add(dog);
           }
@@ -1447,7 +1667,9 @@
           new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true })
         );
         dash.position.set(0, -0.45, -0.72);
-        fpRigGroup.add(dash, makeArmPair(0.22, -0.32, -0.44));
+        const reins = makeArmPair(0.22, -0.32, -0.44);
+        fpSteeringControl = reins;
+        fpRigGroup.add(dash, reins);
 
         for (const target of [fpRigGroup, parkedRig.group]) {
           const isFP = target === fpRigGroup;
@@ -1472,7 +1694,10 @@
             }
           }
           horse.position.set(0, isFP ? -1.15 : 0, isFP ? -2.45 : 2.15);
-          if (isFP) horse.rotation.y = Math.PI;
+          if (isFP) {
+            horse.rotation.y = Math.PI;
+            fpLeadAnimals.push(horse);
+          }
           horse.userData.isHorse = true;
           target.add(horse);
         }
@@ -1483,7 +1708,7 @@
         cutterBody.position.set(0, 0.45, -0.15);
         parkedRig.group.add(cutterBody);
       } else if (p.id === 'timber_workhorse') {
-        // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood & Windshield Frame
+        // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood, Windshield Frame, Steering Wheel & Wide Front Skis
         const busMat = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
         const hood = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.38, 1.05), busMat);
         hood.position.set(0, -0.44, -0.92);
@@ -1493,10 +1718,17 @@
         frameR.position.x = 0.56;
         const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.06), darkSteelMat);
         topBar.position.set(0, 0.25, -0.56);
+
+        const steerPivot = new THREE.Group();
+        steerPivot.position.set(0, -0.28, -0.44);
+        steerPivot.rotation.x = -0.55;
         const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 6, 14), darkSteelMat);
-        wheel.position.set(0, -0.28, -0.44);
-        wheel.rotation.x = -0.55;
-        fpRigGroup.add(hood, frameL, frameR, topBar, wheel, makeArmPair(0.19, -0.27, -0.42));
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.02), darkSteelMat);
+        steerPivot.add(wheel, spoke);
+        fpSteeringControl = steerPivot;
+
+        fpRigGroup.add(hood, frameL, frameR, topBar, steerPivot, makeArmPair(0.19, -0.27, -0.42));
+        attachFirstPersonFrontSkis(0.62, -0.68, -1.25, darkSteelMat, 1.35);
 
         // Parked Snow-Bus
         const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.45, 3.1), busMat);
@@ -1507,14 +1739,18 @@
         trackR.position.x = 0.78;
         parkedRig.group.add(cabin, trackL, trackR);
       } else if (p.id === 'trailblazer') {
-        // First-Person: 1950s Eliason Wooden-Slat Power Toboggan
+        // First-Person: 1950s Eliason Wooden-Slat Power Toboggan + Front Skis
         const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.30, 0.96), woodMat);
         cowl.position.set(0, -0.48, -0.86);
         const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.28, 8), chromeMat);
         motor.position.set(0, -0.30, -0.78);
+        const barPivot = new THREE.Group();
+        barPivot.position.set(0, -0.25, -0.46);
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.04), chromeMat);
-        bar.position.set(0, -0.25, -0.46);
-        fpRigGroup.add(cowl, motor, bar, makeArmPair(0.28, -0.25, -0.45));
+        barPivot.add(bar);
+        fpSteeringControl = barPivot;
+        fpRigGroup.add(cowl, motor, barPivot, makeArmPair(0.28, -0.25, -0.45));
+        attachFirstPersonFrontSkis(0.46, -0.66, -1.18, woodMat, 1.25);
 
         const deck = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 2.45), woodMat);
         deck.position.set(0, 0.22, 0);
@@ -1522,7 +1758,7 @@
         eng.position.set(0, 0.48, 0.25);
         parkedRig.group.add(deck, eng);
       } else if (p.id === 'golden_sledder') {
-        // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile
+        // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile + Leaf-Spring Front Skis
         const yellowMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
         const nose = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 1.05), yellowMat);
         nose.position.set(0, -0.46, -0.88);
@@ -1530,9 +1766,13 @@
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.35, 1.06), darkSteelMat);
         stripe.position.set(0, -0.45, -0.88);
         stripe.rotation.x = 0.16;
+        const barPivot = new THREE.Group();
+        barPivot.position.set(0, -0.24, -0.45);
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.04, 0.04), chromeMat);
-        bar.position.set(0, -0.24, -0.45);
-        fpRigGroup.add(nose, stripe, bar, makeArmPair(0.30, -0.24, -0.44));
+        barPivot.add(bar);
+        fpSteeringControl = barPivot;
+        fpRigGroup.add(nose, stripe, barPivot, makeArmPair(0.30, -0.24, -0.44));
+        attachFirstPersonFrontSkis(0.48, -0.65, -1.20, darkSteelMat, 1.22);
 
         const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.46, 2.25), yellowMat);
         chassis.position.set(0, 0.34, 0.08);
@@ -1540,16 +1780,20 @@
         seat.position.set(0, 0.62, -0.42);
         parkedRig.group.add(chassis, seat);
       } else {
-        // Preset 06: Current-Gen Deep-Snow Mountain Sled
+        // Preset 06: Current-Gen Deep-Snow Mountain Sled + Wide Powder Skis
         const sledHood = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 1.05), darkSteelMat);
         sledHood.position.set(0, -0.46, -0.88);
         sledHood.rotation.x = 0.22;
         const limeTrim = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 0.96), accentMat);
         limeTrim.position.set(0, -0.34, -0.86);
         limeTrim.rotation.x = 0.22;
+        const barPivot = new THREE.Group();
+        barPivot.position.set(0, -0.21, -0.44);
         const riserBar = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.045, 0.045), darkSteelMat);
-        riserBar.position.set(0, -0.21, -0.44);
-        fpRigGroup.add(sledHood, limeTrim, riserBar, makeArmPair(0.33, -0.21, -0.43));
+        barPivot.add(riserBar);
+        fpSteeringControl = barPivot;
+        fpRigGroup.add(sledHood, limeTrim, barPivot, makeArmPair(0.33, -0.21, -0.43));
+        attachFirstPersonFrontSkis(0.50, -0.66, -1.22, accentMat, 1.28);
 
         const tunnel = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.44, 2.45), darkSteelMat);
         tunnel.position.set(0, 0.38, 0);
@@ -1602,10 +1846,29 @@
 
     rebuildRigVisuals();
 
+    function syncPresetFromCatalog(silent = false) {
+      const latestIdx = loadSelectedPresetIndex();
+      if (latestIdx !== activePresetIdx) {
+        activePresetIdx = latestIdx;
+        activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+        player.skiAngle = 0;
+        rebuildRigVisuals();
+        if (!silent) {
+          showToast(`Outfitters Loadout Synced: ${activePreset.name} — ${activePreset.rigName}`);
+        }
+      }
+    }
+
+    window.addEventListener('storage', () => syncPresetFromCatalog(false));
+    window.addEventListener('focus', () => syncPresetFromCatalog(false));
+    window.addEventListener('pageshow', () => syncPresetFromCatalog(true));
+
     document.getElementById('cycle-rig-btn').addEventListener('click', () => {
       BackcountryAudio.resume();
       activePresetIdx = (activePresetIdx + 1) % BACKCOUNTRY_PRESETS.length;
       activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+      player.skiAngle = 0;
+      persistSelectedPresetIndex(activePresetIdx);
       rebuildRigVisuals();
       showToast(`Switched Rig: ${activePreset.name} — ${activePreset.rigName}`);
     });
@@ -2186,35 +2449,79 @@
       }
 
       if (player.mode === 'SLED') {
-        // Sled / Heritage Rig Physics
+        // Real Snowmobile Front-Ski & Rear-Track Kinematics (no zero-speed tank spinning!)
         const onIce = isOnLakeIce(player.x, player.z) || isOnCreekIce(player.x, player.z);
         const h = getTerrainHeight(player.x, player.z);
         const deepSnowPenalty = (!onIce && h > 3.2) ? activePreset.snowDrag : 1.0;
         const effectiveMax = activePreset.maxSpeed * deepSnowPenalty;
 
-        if (forwardInput > 0) {
-          player.speed += activePreset.accel * dt;
-        } else if (forwardInput < 0) {
-          player.speed -= activePreset.accel * 0.85 * dt;
-        } else {
-          player.speed *= Math.pow(onIce ? 0.35 : 0.18, dt);
+        const fwdX = -Math.sin(player.heading);
+        const fwdZ = -Math.cos(player.heading);
+        const rightX = Math.cos(player.heading);
+        const rightZ = -Math.sin(player.heading);
+
+        // Decompose 2D world velocity into forward track speed & lateral ski/track slip
+        let forwardSpeed = player.vx * fwdX + player.vz * fwdZ;
+        let lateralSpeed = player.vx * rightX + player.vz * rightZ;
+
+        // 1. Front Ski / Lead Animal Steering Angle (smooth handlebar rate + self-centering)
+        const targetSkiAngle = turnInput * activePreset.maxSkiAngle;
+        const steerRate = turnInput !== 0 ? activePreset.skiTurnRate : activePreset.skiReturnRate;
+        if (player.skiAngle < targetSkiAngle) {
+          player.skiAngle = Math.min(targetSkiAngle, player.skiAngle + steerRate * dt);
+        } else if (player.skiAngle > targetSkiAngle) {
+          player.skiAngle = Math.max(targetSkiAngle, player.skiAngle - steerRate * dt);
         }
 
-        player.speed = Math.max(-effectiveMax * 0.35, Math.min(effectiveMax, player.speed));
+        // 2. Longitudinal Track / Team Acceleration & Braking
+        if (forwardInput > 0) {
+          forwardSpeed += activePreset.accel * dt;
+        } else if (forwardInput < 0) {
+          const brakeOrReverse = forwardSpeed > 1.0 ? activePreset.accel * 1.35 : activePreset.accel * 0.75;
+          forwardSpeed -= brakeOrReverse * dt;
+        } else {
+          // Natural snow/ice rolling resistance when off throttle
+          const coastDrag = onIce ? 0.55 : 1.45;
+          forwardSpeed *= Math.exp(-coastDrag * dt);
+        }
+        forwardSpeed = Math.max(-effectiveMax * 0.32, Math.min(effectiveMax, forwardSpeed));
 
-        const steerFactor = Math.min(1, Math.abs(player.speed) / 4.5 + 0.35);
-        const reverseSign = player.speed < -0.2 ? -1 : 1;
-        player.heading += turnInput * activePreset.turnSpeed * steerFactor * reverseSign * dt;
-        player.steerAngle = THREE.MathUtils.lerp(player.steerAngle, turnInput * 0.25, dt * 8);
+        // 3. Weight Transfer & Surface Ski Bite (letting off gas loads front carbides on ice!)
+        const weightTransfer = (forwardInput <= 0 && forwardSpeed > 1.5) ? 1.24 : (forwardInput > 0 ? 0.84 : 1.0);
+        const baseSkiGrip = onIce ? activePreset.iceSkiGrip : activePreset.snowSkiGrip;
+        const effectiveSkiGrip = Math.min(1.05, baseSkiGrip * weightTransfer);
 
-        const vx = -Math.sin(player.heading) * player.speed;
-        const vz = -Math.cos(player.heading) * player.speed;
-        const res = resolveCircleObstacles(player.x + vx * dt, player.z + vz * dt, 1.35);
+        // Bicycle/Snowmobile Front-Ski Wheelbase Turning Law:
+        // Yaw rate is proportional to forward speed & tan(skiAngle) — zero speed = zero chassis pivot!
+        const kinematicYawRate = (forwardSpeed / activePreset.wheelbase) * Math.tan(player.skiAngle) * effectiveSkiGrip;
+        const crawlYawRate = activePreset.lowSpeedNudge * player.skiAngle * (1 - Math.min(1, Math.abs(forwardSpeed) / 3.0));
+        player.heading += (kinematicYawRate + crawlYawRate) * dt;
+
+        // 4. Lateral Ski/Track Grip vs Powerslide Drift
+        const lateralGrip = onIce ? activePreset.lateralTrackGripIce : activePreset.lateralTrackGripSnow;
+        lateralSpeed *= Math.exp(-lateralGrip * dt);
+
+        // Reconstruct updated 2D world velocity from new heading
+        const newFwdX = -Math.sin(player.heading);
+        const newFwdZ = -Math.cos(player.heading);
+        const newRightX = Math.cos(player.heading);
+        const newRightZ = -Math.sin(player.heading);
+
+        player.vx = newFwdX * forwardSpeed + newRightX * lateralSpeed;
+        player.vz = newFwdZ * forwardSpeed + newRightZ * lateralSpeed;
+        player.speed = forwardSpeed;
+        player.steerAngle = THREE.MathUtils.lerp(player.steerAngle, player.skiAngle * 0.65 + (lateralSpeed * 0.03), dt * 9);
+
+        const res = resolveCircleObstacles(player.x + player.vx * dt, player.z + player.vz * dt, 1.35);
         player.x = res.x;
         player.z = res.z;
-        if (res.hit) player.speed *= 0.45;
+        if (res.hit) {
+          player.vx *= 0.4;
+          player.vz *= 0.4;
+          player.speed *= 0.4;
+        }
 
-        if (Math.abs(player.speed) > 4.0 && Math.random() < 0.45) {
+        if ((Math.abs(forwardSpeed) > 4.0 || Math.abs(lateralSpeed) > 1.6) && Math.random() < 0.5) {
           spawnSnowBurst(player.x, player.y, player.z, 2, 2.8);
         }
       } else if (player.mode === 'SNOWSHOE') {
@@ -2227,9 +2534,9 @@
         }
         player.heading += turnInput * 2.45 * dt;
 
-        const vx = -Math.sin(player.heading) * player.speed;
-        const vz = -Math.cos(player.heading) * player.speed;
-        const res = resolveCircleObstacles(player.x + vx * dt, player.z + vz * dt, 0.65);
+        player.vx = -Math.sin(player.heading) * player.speed;
+        player.vz = -Math.cos(player.heading) * player.speed;
+        const res = resolveCircleObstacles(player.x + player.vx * dt, player.z + player.vz * dt, 0.65);
         player.x = res.x;
         player.z = res.z;
       }
@@ -2246,14 +2553,15 @@
 
       camera.position.set(player.x, player.y + eyeHeight + bobOffset, player.z);
 
-      // Terrain slope pitch/roll for sled
+      // Terrain slope pitch/roll + powder carve lean for sled
       const normal = getTerrainNormal(player.x, player.z);
       const fwdX = -Math.sin(player.heading);
       const fwdZ = -Math.cos(player.heading);
       const rightX = Math.cos(player.heading);
       const rightZ = -Math.sin(player.heading);
       const slopePitch = player.mode === 'SLED' ? -(normal.x * fwdX + normal.z * fwdZ) * 0.55 : 0;
-      const slopeRoll = player.mode === 'SLED' ? (normal.x * rightX + normal.z * rightZ) * 0.45 - player.steerAngle * 0.22 : 0;
+      const carveRoll = player.mode === 'SLED' ? player.skiAngle * Math.min(1, Math.abs(player.speed) / 14) * 0.28 : 0;
+      const slopeRoll = player.mode === 'SLED' ? (normal.x * rightX + normal.z * rightZ) * 0.45 + carveRoll : 0;
 
       camera.rotation.order = 'YXZ';
       camera.rotation.y = player.heading;
@@ -2266,7 +2574,25 @@
       fpAugerGroup.visible = fishing.isCutting;
       fpFishingRodGroup.visible = player.mode === 'FISHING';
 
-      // Animate dogs / horse in first-person rig
+      // Animate visible front skis, handlebars/steering wheel & lead animals with player.skiAngle
+      for (const skiPivot of fpFrontSkis) {
+        skiPivot.rotation.y = player.skiAngle;
+      }
+      if (fpSteeringControl) {
+        if (activePreset.id === 'timber_workhorse') {
+          fpSteeringControl.rotation.z = player.skiAngle * 2.4;
+        } else if (activePreset.steeringModel === 'FRONT_SKIS') {
+          fpSteeringControl.rotation.y = player.skiAngle * 0.85;
+        } else {
+          fpSteeringControl.position.x = -player.skiAngle * 0.08;
+        }
+      }
+      for (const animal of fpLeadAnimals) {
+        animal.rotation.y = Math.PI + player.skiAngle * 0.75;
+        animal.position.x = (animal.userData.dogIdx === 0 ? -0.24 : (animal.userData.dogIdx === 1 ? 0.24 : 0)) - player.skiAngle * 0.55;
+      }
+
+      // Animate dogs / horse trot in first-person rig
       fpRigGroup.children.forEach((child) => {
         if (child.userData.dogIdx !== undefined || child.userData.isHorse) {
           const trot = Math.sin(player.bobPhase * 1.3 + (child.userData.dogIdx || 0));
@@ -2657,6 +2983,7 @@
     }
 
     window.onload = function () {
+      syncPresetFromCatalog(true);
       showToast(`Bear Track Backcountry — ${activePreset.name} (${activePreset.rigName})`, 3.5);
       animate(performance.now());
     };
