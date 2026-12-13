@@ -126,6 +126,120 @@
       font-style: italic;
     }
 
+    /* Flippable 6-Page Outdoors Magazine Catalogue Overlay (Backcountry Trading Post) */
+    .catalogue-panel {
+      pointer-events: auto;
+      align-self: center;
+      width: min(94vw, 620px);
+      background: #f4ead5;
+      color: #23150b;
+      border: 3px solid #6e3b1e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .catalogue-panel.visible {
+      display: flex;
+    }
+    .cat-masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #6e3b1e;
+      padding-bottom: 5px;
+      gap: 8px;
+    }
+    .cat-title {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      color: #7c1d1b;
+    }
+    .cat-subtitle {
+      font-size: 9.5px;
+      color: #4a2e1b;
+      margin-top: 2px;
+      font-style: italic;
+    }
+    .cat-page-badge {
+      font-size: 10px;
+      font-weight: bold;
+      background: #23150b;
+      color: #ffd166;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .cat-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(110, 59, 30, 0.08);
+      border: 1px solid rgba(110, 59, 30, 0.35);
+      border-radius: 5px;
+      padding: 8px 10px;
+    }
+    @media (max-width: 560px) {
+      .cat-spread {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cat-col-lbl {
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 0.9px;
+      color: #7c1d1b;
+      text-transform: uppercase;
+    }
+    .cat-item-name {
+      font-size: 11.5px;
+      font-weight: bold;
+      color: #1a0f08;
+      margin-top: 2px;
+    }
+    .cat-item-desc {
+      font-size: 10px;
+      line-height: 1.35;
+      color: #3d2616;
+      margin-top: 3px;
+    }
+    .cat-note {
+      font-size: 10px;
+      line-height: 1.35;
+      font-style: italic;
+      color: #2b180c;
+      background: rgba(217, 160, 91, 0.24);
+      border-left: 3px solid #7c1d1b;
+      padding: 5px 8px;
+      border-radius: 0 4px 4px 0;
+    }
+    .cat-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cat-page-btn {
+      background: #331d10;
+      border: 1.5px solid #d9a05b;
+      color: #f7f0e2;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 5px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .cat-page-btn.active {
+      background: #b82927;
+      border-color: #ffd166;
+      color: #ffffff;
+    }
+
     /* Top-Screen Retro RPG Speech & Menu Box (LodgeMaster, Pro Shop Old-Timer & Ski Rental Clerk) */
     .speech-popup {
       pointer-events: auto;
@@ -443,6 +557,53 @@
         <button class="launch-ski-btn" id="btn-step-slopes" type="button">HIT THE SLOPES ▶</button>
       </div>
 
+      <!-- Island Espresso Bar Beverage Order Bar -->
+      <div class="proshop-bar" id="espresso-bar">
+        <div class="bar-group">
+          <span class="bar-lbl">ESPRESSO BAR:</span>
+          <button class="bar-btn active" data-drink="ESPRESSO" type="button">1 • SHOT OF ESPRESSO</button>
+          <button class="bar-btn" data-drink="CAPPUCCINO" type="button">2 • CAPPUCCINO</button>
+          <button class="bar-btn" data-drink="HOT_CHOCOLATE" type="button">3 • HOT CHOCOLATE</button>
+        </div>
+      </div>
+
+      <!-- Backcountry Trading Post 6-Page Flippable Outdoors Magazine Catalogue -->
+      <div class="catalogue-panel" id="catalogue-panel">
+        <div class="cat-masthead">
+          <div>
+            <div class="cat-title">BEAR TRACK BACKCOUNTRY: HERITAGE FLEET &amp; OUTFITTERS CATALOG</div>
+            <div class="cat-subtitle">Explore the frozen lakes and timberlines of Mont-Ours across two centuries of Canadian winter travel.</div>
+          </div>
+          <span class="cat-page-badge" id="cat-page-badge">01 / 06</span>
+        </div>
+        <div class="cat-spread">
+          <div>
+            <div class="cat-col-lbl">RIG &amp; HANDLING PROFILE</div>
+            <div class="cat-item-name" id="cat-sled-name">Two-Dog Freight Toboggan</div>
+            <div class="cat-item-desc" id="cat-sled-desc">Handling Profile: Nimble, responsive steering with natural team momentum and rhythmic trotting cadence over packed trails and deep drifts.</div>
+          </div>
+          <div>
+            <div class="cat-col-lbl">OUTFITTER LOADOUT &amp; SPECS</div>
+            <div class="cat-item-name" id="cat-wear-name">Traditional Inuit-Style Anorak</div>
+            <div class="cat-item-desc" id="cat-wear-desc">Specs: Heavy windproof canvas shell lined with thick fleece, featuring a deep, wolf-ruffed storm hood, traditional geometric trim, and braided wool sash. Paired with insulated sealskin-style mukluks and leather gauntlet mitts.</div>
+          </div>
+        </div>
+        <div class="cat-note" id="cat-note">"Built for silent endurance across open ice. No engine noise—just the crunch of runners and the pull of the lead dogs."</div>
+        <div class="cat-footer">
+          <div class="bar-group" id="cat-page-pills">
+            <button class="cat-page-btn" id="btn-cat-prev" type="button">◀ PREV</button>
+            <button class="cat-page-btn active" data-cat-idx="0" type="button">01</button>
+            <button class="cat-page-btn" data-cat-idx="1" type="button">02</button>
+            <button class="cat-page-btn" data-cat-idx="2" type="button">03</button>
+            <button class="cat-page-btn" data-cat-idx="3" type="button">04</button>
+            <button class="cat-page-btn" data-cat-idx="4" type="button">05</button>
+            <button class="cat-page-btn" data-cat-idx="5" type="button">06</button>
+            <button class="cat-page-btn" id="btn-cat-next" type="button">NEXT ▶</button>
+          </div>
+          <button class="launch-ice-btn" id="btn-step-backcountry" type="button">ENTER BACKCOUNTRY ▶</button>
+        </div>
+      </div>
+
       <div style="display:flex; align-items:flex-end; gap:8px; margin-left:auto;">
         <div class="touch-actions">
           <button class="pad-btn" id="btn-touch-enter" style="width:74px; height:42px; font-size:11px;">ENTER</button>
@@ -472,11 +633,91 @@
     const LODGE_ROOM_FILES = {
       ROOM_1_HOCKEY_ODR: 'game.html',
       ROOM_2_MONT_OURS_SKI: 'room2.html',
-      ROOM_3_BACKCOUNTRY_TRAILS: 'room3.html',
-      ROOM_4_ICE_FISHING_SLED: 'room4.html'
+      ROOM_3_BACKCOUNTRY_EXPEDITION: 'room3.html'
     };
 
-    /* 5 Pre-Selected Heritage Ski Rental Mannequin Outfits for Mount Ours (room2.html) */
+    /* Bear Track Backcountry: 6-Page Heritage Fleet & Outfitters Catalog (room3.html) */
+    const BACKCOUNTRY_CATALOGUE_PAGES = [
+      {
+        key: 'ARCTIC_MAIL_RUN',
+        pageCode: '01',
+        pageNum: 1,
+        title: '01. The Arctic Mail Run',
+        sledName: 'Two-Dog Freight Toboggan',
+        sledDesc: 'Handling Profile: Nimble, responsive steering with natural team momentum and rhythmic trotting cadence over packed trails and deep drifts.',
+        wearName: 'Traditional Inuit-Style Anorak',
+        wearDesc: 'Specs: Heavy windproof canvas shell lined with thick fleece, featuring a deep, wolf-ruffed storm hood, traditional geometric trim, and braided wool sash. Paired with insulated sealskin-style mukluks and leather gauntlet mitts.',
+        catalogNote: '"Built for silent endurance across open ice. No engine noise—just the crunch of runners and the pull of the lead dogs."',
+        clerkComment: "No engine roar on the Arctic Mail Run—just the crunch of ash runners and a loyal two-dog team reading every drift ahead of you. And that wolf-ruffed anorak blocks a lake gale like nothing else."
+      },
+      {
+        key: 'FUR_TRADE_EXPRESS',
+        pageCode: '02',
+        pageNum: 2,
+        title: '02. The Fur-Trade Express',
+        sledName: 'Draft Trail Horse & Cutter Rig',
+        sledDesc: 'Handling Profile: High-clearance, steady-gait travel with rhythmic trot suspension, excelling on wooded tote roads and frozen riverbeds.',
+        wearName: 'Heritage Point-Blanket Capote',
+        wearDesc: 'Specs: Full-length hooded wool coat tailored from heavyweight striped trade-blanket wool, cinched at the waist with a woven voyageur sash, worn over wool breeches and laced pac boots.',
+        catalogNote: '"Inspired by 19th-century Rocky Mountain dispatch riders. Heavy, breathable wool sheds wet snow while keeping core warmth locked in."',
+        clerkComment: "A steady draft horse and cutter will carry you right down frozen riverbeds where low sleds bottom out. Heavy point-blanket wool breathes when you work and locks heat in when you stop."
+      },
+      {
+        key: 'TIMBERLINE_WORKHORSE',
+        pageCode: '03',
+        pageNum: 3,
+        title: '03. The Timber-Line Workhorse',
+        sledName: '1940s Tracked Snow-Bus (Bombardier B12 Style)',
+        sledDesc: 'Handling Profile: Heavy-duty, armored half-track suspension with front steering skis; unstoppable traction over rough lake ice and unplowed logging tracks.',
+        wearName: 'Red-and-Black Buffalo Plaid Mackinaw & Knit Toque',
+        wearDesc: 'Specs: Double-layered virgin wool cruiser jacket with buttoned storm flaps, heavy canvas work trousers, shearling-lined chopper mitts, and a rolled-cuff wool lumberjack toque.',
+        catalogNote: '"The classic bush-camp standard. Tough enough for hauling ice shacks, warm enough for an all-day sit over the auger hole."',
+        clerkComment: "That '40s tracked snow-bus is pure northern iron—half-track traction chews right over pressure ridges and unplowed logging cuts, and a double-wool mackinaw keeps you warm all day over an auger hole."
+      },
+      {
+        key: 'POSTWAR_TRAILBLAZER',
+        pageCode: '04',
+        pageNum: 4,
+        title: '04. The Post-War Trailblazer',
+        sledName: '1950s Wooden-Slat Power Toboggan (Eliason Style)',
+        sledDesc: 'Handling Profile: Exposed mid-engine belt-drive with a long, flexible wooden-slat track and twin front skis; raw, mechanical feel with wide-arcing turns.',
+        wearName: 'Forestry Ranger Quilted Vest & Pom-Pom Toque',
+        wearDesc: 'Specs: Heavyweight flannel shirt layered beneath a canvas-and-down utility vest with brass snaps, topped with a vintage striped knit toque with a oversized wool pom-pom.',
+        catalogNote: '"Designed for early conservation officers and winter surveyors mapping the backcountry ridges of Mont-Ours."',
+        clerkComment: "Watch that exposed belt-drive and wooden-slat track hum—surveyors mapped every ridge of Mont-Ours on an Eliason rig like this, dressed in flannel, down utility vests, and striped pom-pom toques."
+      },
+      {
+        key: 'GOLDEN_ERA_SLEDDER',
+        pageCode: '05',
+        pageNum: 5,
+        title: '05. The Golden-Era Sledder',
+        sledName: '1970s Yellow-Nose Two-Stroke Snowmobile (Classic Ski-Doo Style)',
+        sledDesc: 'Handling Profile: Lightweight steel chassis, leaf-spring front skis, and snappy two-stroke throttle response—built for carving powder bowls and banking hard on lake trails.',
+        wearName: '1970s "Power Parka" & Retro Goggles',
+        wearDesc: 'Specs: High-collar nylon-shell snowmobile parka with bold racing stripes across the chest, matching insulated snow pants, heavy leather gauntlets, and vintage amber-lens ski goggles.',
+        catalogNote: '"Pure weekend freedom from the golden age of snowmobiling. High-visibility stripes and wind-stopping nylon made for wide-open throttle."',
+        clerkComment: "Snappy two-stroke throttle and leaf-spring skis! Throw on those amber goggles and striped nylon Power Parka—just ease off the gas near the spruce thickets if you want to spot elk or wolves."
+      },
+      {
+        key: 'MODERN_BACKCOUNTRY_PRO',
+        pageCode: '06',
+        pageNum: 6,
+        title: '06. The Modern Backcountry Pro',
+        sledName: 'Current-Gen Deep-Snow Mountain Sled',
+        sledDesc: 'Handling Profile: High-clearance long-track suspension, aggressive paddle lugs, and precision ski geometry for effortless powder floating and steep alpine climbs.',
+        wearName: 'Technical Alpine Camo Shell System',
+        wearDesc: 'Specs: Waterproof, breathable three-layer Gore-Tex parka and bib set in modern winter timber camouflage, paired with a modular heated-visor helmet and carbon-reinforced gloves.',
+        catalogNote: '"Engineered for deep-backcountry anglers and powder hunters pushing far beyond the groomed trails."',
+        clerkComment: "Deep paddle lugs and three-layer alpine timber camo will take you higher into the Mont-Ours bowls than anything else—just remember, out past dusk in the deep spruce, even modern gear won't outrun L'rougarou."
+      }
+    ];
+
+    const BACKCOUNTRY_CATALOGUE_MAP = {};
+    BACKCOUNTRY_CATALOGUE_PAGES.forEach((item) => {
+      BACKCOUNTRY_CATALOGUE_MAP[item.key] = item;
+    });
+
+    /* 5 Pre-Selected Heritage Ski Rental Mannequin Outfits for Mont-Ours (room2.html) */
     const SKI_OUTFIT_COLLECTION = [
       {
         key: 'KILLY_68_TRICOLORE',
@@ -521,7 +762,7 @@
         title: '1980s: Fluorescent Belted One-Piece Ski Suit',
         era: '1980S • FLUORESCENT YOUTH CULTURE',
         lore: "Synthetic waterproofing sparked two contrasting eras of youth culture on the slopes. The 1980s exploded with belted, fluorescent one-piece ski suits in hot pink, electric blue, and lime green.",
-        clerkReaction: "Mon Dieu, my eyes! Far too bright for proper downhill skiing — back on the '60s European circuit we never needed neon to find our way down the mountain!",
+        clerkReaction: "Mon Dieu, my eyes! Far too bright for proper downhill skiing — back on the '60s European circuit we never needed neon to find our way down Mont-Ours!",
         hasVariants: false
       }
     ];
@@ -924,6 +1165,7 @@
         eastGoalieLivery: 'ROYAL_BLUE_70S',
         skiOutfit: 'KILLY_68_TRICOLORE',
         skiVariant: 'A',
+        backcountryKit: 'ARCTIC_MAIL_RUN',
         maxFreeSkaters: 2,
         lodgeMasterWelcomed: false
       };
@@ -957,6 +1199,9 @@
             }
             if (parsed.skiVariant === 'A' || parsed.skiVariant === 'B') {
               defaults.skiVariant = parsed.skiVariant;
+            }
+            if (BACKCOUNTRY_CATALOGUE_MAP[parsed.backcountryKit]) {
+              defaults.backcountryKit = parsed.backcountryKit;
             }
           }
         }
@@ -1048,6 +1293,18 @@
 
     const LodgeAudio = {
       ctx: null,
+      noiseBuffer: null,
+      ambienceStarted: false,
+      masterAmbienceGain: null,
+      hearthGain: null,
+      grinderGain: null,
+      grinderFilter: null,
+      chatterGain: null,
+      hearthCrackleTimer: 0,
+      chatterTimer: 0,
+      chefYellTimer: 3.5,
+      chefSizzleTimer: 0.4,
+      pipeCrackleTimer: 0,
       stepTimer: 0,
       fiddleIndex: 0,
       fiddlePassesLeft: 2,
@@ -1066,11 +1323,268 @@
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume();
         }
+        if (this.ctx && !this.noiseBuffer) {
+          // 2-second reusable white/pink noise buffer for hearth fire, skate grinder, sizzle & pipe crackle
+          const sampleRate = this.ctx.sampleRate;
+          const length = sampleRate * 2;
+          const buffer = this.ctx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2 + white * 0.18) * 0.55;
+          }
+          this.noiseBuffer = buffer;
+        }
         if (this.ctx && !this.fiddleGainNode) {
           this.fiddleGainNode = this.ctx.createGain();
           this.fiddleGainNode.gain.setValueAtTime(0.11, this.ctx.currentTime);
           this.fiddleGainNode.connect(this.ctx.destination);
           this.fiddleNextNoteTime = this.ctx.currentTime + 0.15;
+        }
+        if (this.ctx && !this.ambienceStarted && this.noiseBuffer) {
+          this.startCabinAmbienceBeds();
+        }
+      },
+
+      startCabinAmbienceBeds() {
+        if (!this.ctx || !this.noiseBuffer || this.ambienceStarted) return;
+        this.ambienceStarted = true;
+        const now = this.ctx.currentTime;
+
+        this.masterAmbienceGain = this.ctx.createGain();
+        this.masterAmbienceGain.gain.setValueAtTime(0.85, now);
+        this.masterAmbienceGain.connect(this.ctx.destination);
+
+        // 1) Central Hearth Low Fire Rumble Bed
+        const hearthSrc = this.ctx.createBufferSource();
+        hearthSrc.buffer = this.noiseBuffer;
+        hearthSrc.loop = true;
+        const hearthFilter = this.ctx.createBiquadFilter();
+        hearthFilter.type = 'lowpass';
+        hearthFilter.frequency.setValueAtTime(210, now);
+        this.hearthGain = this.ctx.createGain();
+        this.hearthGain.gain.setValueAtTime(0.035, now);
+        hearthSrc.connect(hearthFilter);
+        hearthFilter.connect(this.hearthGain);
+        this.hearthGain.connect(this.masterAmbienceGain);
+        hearthSrc.start(now);
+
+        // 2) Pro Shop Skate-Sharpening Grinding Wheel Bed (spatially modulated in updateCabinAmbience)
+        const grindSrc = this.ctx.createBufferSource();
+        grindSrc.buffer = this.noiseBuffer;
+        grindSrc.loop = true;
+        this.grinderFilter = this.ctx.createBiquadFilter();
+        this.grinderFilter.type = 'bandpass';
+        this.grinderFilter.frequency.setValueAtTime(2150, now);
+        this.grinderFilter.Q.setValueAtTime(3.2, now);
+        this.grinderGain = this.ctx.createGain();
+        this.grinderGain.gain.setValueAtTime(0.0, now);
+        grindSrc.connect(this.grinderFilter);
+        this.grinderFilter.connect(this.grinderGain);
+        this.grinderGain.connect(this.masterAmbienceGain);
+        grindSrc.start(now);
+      },
+
+      playHearthPop(distToHearth) {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.masterAmbienceGain) return;
+        const prox = THREE.MathUtils.clamp(1.0 - (distToHearth - 2.0) / 18.0, 0.12, 1.0);
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420 + Math.random() * 540, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.035);
+        g.gain.setValueAtTime(0.022 * prox, now);
+        g.gain.exponentialRampToValueAtTime(0.0003, now + 0.04);
+        osc.connect(g);
+        g.connect(this.masterAmbienceGain);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      },
+
+      playCabinChatterMurmur() {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.masterAmbienceGain) return;
+        const now = this.ctx.currentTime;
+        const syllables = 2 + Math.floor(Math.random() * 3);
+        const basePitch = 125 + Math.random() * 115;
+        for (let s = 0; s < syllables; s++) {
+          const t0 = now + s * (0.09 + Math.random() * 0.04);
+          const dur = 0.075 + Math.random() * 0.04;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = s % 2 === 0 ? 'triangle' : 'sawtooth';
+          const p = basePitch * (0.92 + Math.random() * 0.22);
+          osc.frequency.setValueAtTime(p, t0);
+          osc.frequency.linearRampToValueAtTime(p * (0.9 + Math.random() * 0.24), t0 + dur);
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(580 + Math.random() * 360, t0);
+          filter.Q.setValueAtTime(2.2, t0);
+          g.gain.setValueAtTime(0.0003, t0);
+          g.gain.linearRampToValueAtTime(0.011, t0 + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0003, t0 + dur);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(this.masterAmbienceGain);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.01);
+        }
+      },
+
+      playChefKitchenAndFrenchChipYell(distToBistro, yellMode = false) {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.masterAmbienceGain) return;
+        const prox = THREE.MathUtils.clamp(1.0 - (distToBistro - 2.5) / 24.0, 0.14, 1.0);
+        const now = this.ctx.currentTime;
+
+        if (!yellMode) {
+          // Copper pan clink + gentle bistro sizzle
+          if (this.noiseBuffer) {
+            const sizzle = this.ctx.createBufferSource();
+            sizzle.buffer = this.noiseBuffer;
+            const hp = this.ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(3400, now);
+            const sg = this.ctx.createGain();
+            sg.gain.setValueAtTime(0.0004, now);
+            sg.gain.linearRampToValueAtTime(0.016 * prox, now + 0.08);
+            sg.gain.exponentialRampToValueAtTime(0.0003, now + 0.42);
+            sizzle.connect(hp);
+            hp.connect(sg);
+            sg.connect(this.masterAmbienceGain);
+            sizzle.start(now, Math.random() * 1.2, 0.44);
+          }
+          if (Math.random() < 0.55) {
+            const clink = this.ctx.createOscillator();
+            const cg = this.ctx.createGain();
+            clink.type = 'triangle';
+            clink.frequency.setValueAtTime(1480 + Math.random() * 420, now + 0.05);
+            clink.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+            cg.gain.setValueAtTime(0.014 * prox, now + 0.05);
+            cg.gain.exponentialRampToValueAtTime(0.0003, now + 0.15);
+            clink.connect(cg);
+            cg.connect(this.masterAmbienceGain);
+            clink.start(now + 0.05);
+            clink.stop(now + 0.16);
+          }
+          return;
+        }
+
+        // Mock chip-bit French yelling (expressive 8-bit syllabic contours — pure chip gibberish, no real words)
+        const phraseLen = 4 + Math.floor(Math.random() * 4);
+        let cursor = now;
+        for (let i = 0; i < phraseLen; i++) {
+          const isAccent = (i === phraseLen - 1) || (i === 1);
+          const dur = isAccent ? 0.135 : 0.075;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+
+          osc.type = i % 2 === 0 ? 'square' : 'triangle';
+          const startFreq = isAccent ? (255 + Math.random() * 55) : (185 + Math.random() * 45);
+          const endFreq = isAccent
+            ? (Math.random() < 0.5 ? startFreq * 1.28 : startFreq * 0.72)
+            : (startFreq * (0.95 + Math.random() * 0.16));
+
+          osc.frequency.setValueAtTime(startFreq, cursor);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(90, endFreq), cursor + dur);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(980 + (i % 3) * 260, cursor);
+          filter.Q.setValueAtTime(2.6, cursor);
+
+          const amp = (isAccent ? 0.024 : 0.017) * prox;
+          g.gain.setValueAtTime(0.0004, cursor);
+          g.gain.linearRampToValueAtTime(amp, cursor + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0003, cursor + dur);
+
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(this.masterAmbienceGain);
+          osc.start(cursor);
+          osc.stop(cursor + dur + 0.01);
+
+          cursor += dur + (isAccent ? 0.055 : 0.028);
+        }
+      },
+
+      playPipeTobaccoCrackle(drawing = false) {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.masterAmbienceGain) return;
+        const now = this.ctx.currentTime;
+        // Ultra-delicate dry leaf ember snap/crackle
+        const osc = this.ctx.createOscillator();
+        const hp = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1650 + Math.random() * 1900, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.018);
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1100, now);
+        const peak = drawing ? 0.015 : 0.0075;
+        g.gain.setValueAtTime(peak, now);
+        g.gain.exponentialRampToValueAtTime(0.0002, now + 0.022);
+        osc.connect(hp);
+        hp.connect(g);
+        g.connect(this.masterAmbienceGain);
+        osc.start(now);
+        osc.stop(now + 0.025);
+      },
+
+      updateCabinAmbience(dt, t, distToHearth, distToGrinder, grinderActive, distToBistro, isSmokingPipe, pipeDrawBlend) {
+        if (!this.ctx || this.ctx.state !== 'running' || !this.ambienceStarted) return;
+        const now = this.ctx.currentTime;
+
+        // 1) Central Hearth fire warmth + subtle resinous pops
+        const hearthProx = THREE.MathUtils.clamp(1.0 - (distToHearth - 1.8) / 18.0, 0.16, 1.0);
+        if (this.hearthGain) {
+          const flicker = 0.026 + hearthProx * 0.044 + Math.sin(t * 7.3) * 0.005;
+          this.hearthGain.gain.setTargetAtTime(flicker, now, 0.10);
+        }
+        this.hearthCrackleTimer -= dt;
+        if (this.hearthCrackleTimer <= 0) {
+          this.hearthCrackleTimer = 0.28 + Math.random() * 0.65;
+          this.playHearthPop(distToHearth);
+        }
+
+        // 2) Pro Shop Skate-Sharpening Grinding Wheel (modulated by pass stroke + proximity)
+        if (this.grinderGain && this.grinderFilter) {
+          const grindProx = THREE.MathUtils.clamp(1.0 - (distToGrinder - 2.0) / 19.0, 0.0, 1.0);
+          const strokePressure = 0.55 + Math.abs(Math.cos(t * 2.6)) * 0.45;
+          const targetGrind = grinderActive ? (grindProx * 0.046 * strokePressure) : (grindProx * 0.006);
+          this.grinderGain.gain.setTargetAtTime(targetGrind, now, 0.08);
+          this.grinderFilter.frequency.setTargetAtTime(1950 + strokePressure * 520, now, 0.06);
+        }
+
+        // 3) Chef Henri cooking sizzle & periodic mock chip-bit French yells
+        this.chefSizzleTimer -= dt;
+        if (this.chefSizzleTimer <= 0) {
+          this.chefSizzleTimer = 1.4 + Math.random() * 1.6;
+          this.playChefKitchenAndFrenchChipYell(distToBistro, false);
+        }
+        this.chefYellTimer -= dt;
+        if (this.chefYellTimer <= 0) {
+          this.chefYellTimer = 5.5 + Math.random() * 5.0;
+          this.playChefKitchenAndFrenchChipYell(distToBistro, true);
+        }
+
+        // 4) Cozy inside-cabin background guest chatter
+        this.chatterTimer -= dt;
+        if (this.chatterTimer <= 0) {
+          this.chatterTimer = 1.3 + Math.random() * 1.9;
+          this.playCabinChatterMurmur();
+        }
+
+        // 5) Slightest crackle of tobacco when seated and smoking the briarwood pipe
+        if (isSmokingPipe) {
+          this.pipeCrackleTimer -= dt;
+          if (this.pipeCrackleTimer <= 0) {
+            const drawing = pipeDrawBlend > 0.25;
+            this.pipeCrackleTimer = drawing ? (0.11 + Math.random() * 0.16) : (0.42 + Math.random() * 0.55);
+            this.playPipeTobaccoCrackle(drawing);
+          }
         }
       },
 
@@ -1195,10 +1709,9 @@
             this.fiddleNoteCursor = 0;
             this.fiddlePassesLeft -= 1;
             if (this.fiddlePassesLeft <= 0) {
+              this.fiddlePassesLeft = 2;
               if (this.fiddleIndex + 1 < PARLOUR_FIDDLE_SETLIST.length) {
                 this.fiddleIndex += 1;
-                this.fiddlePassesLeft = 2;
-                this.fiddleNextNoteTime += 0.55; // Brief breath between setlist tunes
               } else {
                 this.setlistComplete = true;
                 break;
@@ -1208,20 +1721,38 @@
         }
       },
 
-      playBootStep(pitch = 1.0) {
+      playBootStep(pitch = 1.0, volumeScale = 1.0) {
         if (!this.ctx || this.ctx.state !== 'running') return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(92 * pitch, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.09);
-        g.gain.setValueAtTime(0.045, now);
-        g.gain.exponentialRampToValueAtTime(0.0005, now + 0.10);
-        osc.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.11);
+        // Hollow wooden lodge floorboard resonance + leather boot heel thud
+        const plankOsc = this.ctx.createOscillator();
+        const plankFilter = this.ctx.createBiquadFilter();
+        const plankGain = this.ctx.createGain();
+        plankOsc.type = 'triangle';
+        plankOsc.frequency.setValueAtTime(128 * pitch, now);
+        plankOsc.frequency.exponentialRampToValueAtTime(52, now + 0.085);
+        plankFilter.type = 'bandpass';
+        plankFilter.frequency.setValueAtTime(165 * pitch, now);
+        plankFilter.Q.setValueAtTime(2.4, now);
+        plankGain.gain.setValueAtTime(0.068 * volumeScale, now);
+        plankGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.095);
+        plankOsc.connect(plankFilter);
+        plankFilter.connect(plankGain);
+        plankGain.connect(this.ctx.destination);
+        plankOsc.start(now);
+        plankOsc.stop(now + 0.105);
+
+        const heelOsc = this.ctx.createOscillator();
+        const heelGain = this.ctx.createGain();
+        heelOsc.type = 'sine';
+        heelOsc.frequency.setValueAtTime(78 * pitch, now);
+        heelOsc.frequency.exponentialRampToValueAtTime(34, now + 0.075);
+        heelGain.gain.setValueAtTime(0.052 * volumeScale, now);
+        heelGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.085);
+        heelOsc.connect(heelGain);
+        heelGain.connect(this.ctx.destination);
+        heelOsc.start(now);
+        heelOsc.stop(now + 0.095);
       },
 
       playRackSlide() {
@@ -2183,6 +2714,10 @@
     skiMannequinGalleryLight.position.set(-13.2, 4.1, 5.8);
     scene.add(skiMannequinGalleryLight);
 
+    const espressoBarLight = new THREE.PointLight(0xffdfb0, 1.2, 13);
+    espressoBarLight.position.set(-6.4, 3.6, 11.4);
+    scene.add(espressoBarLight);
+
     const trailWingLight = new THREE.PointLight(0xffe8c8, 1.05, 16);
     trailWingLight.position.set(13.5, 4.2, -2.2);
     scene.add(trailWingLight);
@@ -2670,7 +3205,7 @@
     addAlpineWindow(-9.6, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
     addAlpineWindow(10.4, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
 
-    // Rocky Mountain-Core Carved Timber & Stone Sign on West Wall ("MONT OURS SKI RENTALS")
+    // Rocky Mountain-Core Carved Timber & Stone Sign on West Wall ("MONT-OURS SKI RENTALS" — Positioned Left behind Desk)
     {
       const mtnRentalBoardTex = makeCanvasTex((g, cw, ch) => {
         g.fillStyle = '#2d190e';
@@ -2706,26 +3241,26 @@
         g.textAlign = 'left';
         g.fillText('ROCKY MOUNTAIN OUTFITTERS • EST. 1968', 190, 62);
         g.fillStyle = '#f7f0e2';
-        g.font = 'bold 36px "Courier New", monospace';
-        g.fillText('MONT OURS SKI RENTALS', 190, 108);
+        g.font = 'bold 35px "Courier New", monospace';
+        g.fillText('MONT-OURS SKI RENTALS', 190, 108);
         g.fillStyle = '#d9a05b';
         g.font = 'bold 18px "Courier New", monospace';
         g.fillText('CLASSIC NORDIC & ALPINE HERITAGE', 190, 144);
       }, 680, 180);
 
       const mtnSignGrp = new THREE.Group();
-      mtnSignGrp.position.set(-LODGE_HALF_W + 0.30, 3.65, 6.0);
+      mtnSignGrp.position.set(-LODGE_HALF_W + 0.30, 3.68, 8.35);
       mtnSignGrp.rotation.y = Math.PI / 2;
 
-      const stoneBacking = new THREE.Mesh(new THREE.BoxGeometry(4.45, 1.32, 0.14), stoneMat);
+      const stoneBacking = new THREE.Mesh(new THREE.BoxGeometry(3.85, 1.18, 0.14), stoneMat);
       const timberPlank = new THREE.Mesh(
-        new THREE.BoxGeometry(4.25, 1.14, 0.10),
+        new THREE.BoxGeometry(3.68, 1.02, 0.10),
         [darkTimberMat, darkTimberMat, cedarMat, darkTimberMat, new THREE.MeshLambertMaterial({ map: mtnRentalBoardTex }), darkTimberMat]
       );
       timberPlank.position.z = 0.08;
-      [-2.12, 2.12].forEach((bx) => {
-        [-0.56, 0.56].forEach((by) => {
-          const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 6), darkIronMat);
+      [-1.82, 1.82].forEach((bx) => {
+        [-0.50, 0.50].forEach((by) => {
+          const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.18, 6), darkIronMat);
           bolt.rotation.x = Math.PI / 2;
           bolt.position.set(bx, by, 0.08);
           mtnSignGrp.add(bolt);
@@ -2735,7 +3270,233 @@
       scene.add(mtnSignGrp);
     }
 
-    // Grand Protruding 3-Pane Lodge Bay Window in West Wing (Overlooking Live Mount Ours Ski Hill!)
+    // Text-Cleaned-Up Mont-Ours Ski Trail & Lift Map sitting behind the Ski Rental Desk (Right of the Rental Shop Sign)
+    {
+      const montOursMapTex = makeCanvasTex((g, cw, ch) => {
+        const bg = g.createLinearGradient(0, 0, 0, ch);
+        bg.addColorStop(0, '#162d47');
+        bg.addColorStop(0.24, '#36648b');
+        bg.addColorStop(0.55, '#dce9f2');
+        bg.addColorStop(1, '#eef5fa');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, cw, ch);
+
+        // Clean Header Banner
+        g.fillStyle = '#241409';
+        g.fillRect(0, 0, cw, 44);
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 21px "Courier New", monospace';
+        g.textAlign = 'left';
+        g.fillText('MONT-OURS • TRAIL & LIFT MAP', 18, 28);
+        g.fillStyle = '#f7f0e2';
+        g.font = 'bold 14px "Courier New", monospace';
+        g.textAlign = 'right';
+        g.fillText('SUMMIT 2,380m • VERT. 930m', cw - 18, 28);
+
+        // Rugged Rocky Mountain Massif & Ridge Contours
+        g.fillStyle = '#eef4f8';
+        g.beginPath();
+        g.moveTo(22, ch - 52);
+        g.lineTo(138, 145);
+        g.lineTo(278, 76);
+        g.lineTo(395, 62);
+        g.lineTo(522, 84);
+        g.lineTo(618, 165);
+        g.lineTo(cw - 22, ch - 52);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = '#b9cee0';
+        g.beginPath();
+        g.moveTo(278, 76);
+        g.lineTo(332, 185);
+        g.lineTo(235, 215);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(395, 62);
+        g.lineTo(465, 178);
+        g.lineTo(372, 195);
+        g.closePath();
+        g.fill();
+
+        // Impassable Northern Summit Timberline Wall
+        g.fillStyle = '#153824';
+        for (let tx = 248; tx <= 536; tx += 14) {
+          const ty = 64 + Math.abs(tx - 392) * 0.14;
+          g.beginPath();
+          g.moveTo(tx, ty + 14);
+          g.lineTo(tx + 7, ty);
+          g.lineTo(tx + 14, ty + 14);
+          g.closePath();
+          g.fill();
+        }
+
+        // Boreal Forest Glades separating ski corridors
+        g.fillStyle = '#1f4d33';
+        [
+          [115, 225], [132, 238], [102, 246], [248, 228], [264, 242], [238, 256],
+          [355, 212], [372, 226], [344, 242], [478, 218], [496, 234], [545, 226],
+          [175, 295], [295, 286], [428, 282], [532, 292]
+        ].forEach(([px, py]) => {
+          g.beginPath();
+          g.moveTo(px - 8, py + 15);
+          g.lineTo(px, py);
+          g.lineTo(px + 8, py + 15);
+          g.closePath();
+          g.fill();
+        });
+
+        // Frozen Skating Lake (ODR) & GrizDen Ski Lodge at Base Valley
+        g.fillStyle = '#9fcbe3';
+        g.beginPath();
+        g.ellipse(cw * 0.5, ch - 34, 155, 16, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#c4963e';
+        g.lineWidth = 2;
+        g.strokeRect(cw * 0.5 - 32, ch - 41, 64, 14);
+
+        g.fillStyle = '#5c3317';
+        g.fillRect(cw * 0.5 - 24, ch - 62, 48, 15);
+        g.fillStyle = '#b82523';
+        g.beginPath();
+        g.moveTo(cw * 0.5 - 28, ch - 62);
+        g.lineTo(cw * 0.5, ch - 73);
+        g.lineTo(cw * 0.5 + 28, ch - 62);
+        g.closePath();
+        g.fill();
+
+        function drawSkiRun(pts, color, dashed = false) {
+          g.save();
+          g.strokeStyle = color;
+          g.lineWidth = 3.4;
+          if (dashed) g.setLineDash([7, 4]);
+          g.beginPath();
+          g.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            g.lineTo(pts[i][0], pts[i][1]);
+          }
+          g.stroke();
+          g.restore();
+        }
+
+        // Green Beginner Runs
+        drawSkiRun([[190, 175], [140, 222], [156, 278], [265, 326], [312, 344]], '#228b22');
+        drawSkiRun([[215, 180], [218, 240], [235, 295], [315, 344]], '#228b22');
+
+        // Terrain Parks
+        drawSkiRun([[176, 212], [194, 265], [272, 322]], '#e67e22', true);
+        drawSkiRun([[366, 198], [392, 255], [362, 328]], '#e67e22', true);
+
+        // Blue Intermediate Runs
+        drawSkiRun([[315, 118], [285, 185], [306, 258], [332, 342]], '#1565c0');
+        drawSkiRun([[425, 114], [442, 188], [418, 268], [365, 342]], '#1565c0');
+
+        // Black Diamond Advanced Runs
+        drawSkiRun([[348, 92], [336, 165], [348, 248], [344, 342]], '#1a1a1a');
+        drawSkiRun([[465, 96], [492, 168], [475, 252], [385, 338]], '#1a1a1a');
+
+        // Double-Black Diamond Expert Runs
+        drawSkiRun([[392, 76], [386, 148], [374, 225]], '#111111', true);
+        drawSkiRun([[508, 102], [556, 178], [525, 268], [402, 340]], '#111111', true);
+
+        // Three Chairlifts with clean, legible callouts
+        function drawChairlift(x1, y1, x2, y2, label, lx, ly) {
+          g.save();
+          g.strokeStyle = '#c8102e';
+          g.lineWidth = 2.5;
+          g.setLineDash([5, 4]);
+          g.beginPath();
+          g.moveTo(x1, y1);
+          g.lineTo(x2, y2);
+          g.stroke();
+          g.setLineDash([]);
+          for (let t = 0; t <= 4; t++) {
+            const u = t / 4;
+            const tx = x1 + (x2 - x1) * u;
+            const ty = y1 + (y2 - y1) * u;
+            g.fillStyle = '#c8102e';
+            g.fillRect(tx - 2.5, ty - 2.5, 5, 5);
+          }
+          g.fillStyle = 'rgba(255,255,255,0.85)';
+          g.fillRect(lx - 58, ly - 10, 116, 13);
+          g.fillStyle = '#8f1d1b';
+          g.font = 'bold 10px "Courier New", monospace';
+          g.textAlign = 'center';
+          g.fillText(label, lx, ly);
+          g.restore();
+        }
+
+        drawChairlift(304, 342, 196, 168, "CUB'S PAW LIFT", 184, 158);
+        drawChairlift(344, 342, 342, 86, 'KODIAK EXPRESS', 342, 76);
+        drawChairlift(384, 340, 488, 88, 'SILVERBACK LIFT', 514, 78);
+
+        // Clean, uncluttered Trail Callouts with subtle backing pills
+        function drawTrailTag(text, x, y, color) {
+          g.font = 'bold 10px "Courier New", monospace';
+          g.textAlign = 'left';
+          const tw = g.measureText(text).width;
+          g.fillStyle = 'rgba(244, 249, 253, 0.84)';
+          g.fillRect(x - 3, y - 10, tw + 6, 13);
+          g.fillStyle = color;
+          g.fillText(text, x, y);
+        }
+
+        drawTrailTag('● Huckleberry', 24, 212, '#145a14');
+        drawTrailTag('● Hibernation', 24, 240, '#145a14');
+        drawTrailTag('▲ Honey Pot', 24, 268, '#b35400');
+        drawTrailTag('■ Timber Bruin', 178, 128, '#0d47a1');
+        drawTrailTag('◆ Salmon Chute', 218, 102, '#141518');
+        drawTrailTag('◆◆ Grizzly Claw', 376, 112, '#141518');
+        drawTrailTag('■ Cinnamon Ridge', 492, 142, '#0d47a1');
+        drawTrailTag("◆ Ephraim's Bowl", 492, 170, '#141518');
+        drawTrailTag('◆◆ Sleeping Giant', 488, 258, '#141518');
+
+        // Clean Bottom-Left Compact Legend Box
+        g.fillStyle = 'rgba(36, 20, 9, 0.90)';
+        g.fillRect(14, ch - 94, 196, 80);
+        g.strokeStyle = '#d9a05b';
+        g.lineWidth = 2;
+        g.strokeRect(14, ch - 94, 196, 80);
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 10.5px "Courier New", monospace';
+        g.textAlign = 'left';
+        g.fillText('MONT-OURS TRAIL KEY', 22, ch - 79);
+        g.fillStyle = '#6ee76e';
+        g.fillText('● EASY    ▲ PARK', 22, ch - 63);
+        g.fillStyle = '#6cb6ff';
+        g.fillText('■ INTERMEDIATE', 22, ch - 48);
+        g.fillStyle = '#f7f0e2';
+        g.fillText('◆ ADV   ◆◆ EXPERT', 22, ch - 33);
+        g.fillStyle = '#ff6b6b';
+        g.fillText('--- CHAIRLIFTS (3)', 22, ch - 18);
+      }, 640, 420);
+
+      const skiMapGrp = new THREE.Group();
+      skiMapGrp.position.set(-LODGE_HALF_W + 0.28, 3.45, 3.6);
+      skiMapGrp.rotation.y = Math.PI / 2;
+
+      const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(3.45, 2.18, 0.12), darkTimberMat);
+      const innerTrim = new THREE.Mesh(new THREE.BoxGeometry(3.28, 2.02, 0.14), cedarMat);
+      const mapPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.14, 1.88),
+        new THREE.MeshLambertMaterial({ map: montOursMapTex })
+      );
+      mapPlane.position.z = 0.08;
+
+      [-1.64, 1.64].forEach((bx) => {
+        [-1.00, 1.00].forEach((by) => {
+          const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.16), brassMat);
+          bracket.position.set(bx, by, 0.02);
+          skiMapGrp.add(bracket);
+        });
+      });
+
+      skiMapGrp.add(outerFrame, innerTrim, mapPlane);
+      scene.add(skiMapGrp);
+    }
+
+    // Grand Protruding 3-Pane Lodge Bay Window in West Wing (Overlooking Live Mont-Ours Ski Hill!)
     {
       const bayGrp = new THREE.Group();
       bayGrp.position.set(-LODGE_HALF_W + 0.25, 2.75, -2.8);
@@ -3388,47 +4149,231 @@
       spawnBlanketTapestry(-3.8, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
       spawnBlanketTapestry(3.8, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
       spawnFramedAlpineArt(14.8, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, 1);
-      spawnSplitFirewoodRack(-6.5, LODGE_SOUTH_Z - 0.65, 0);
+      spawnSplitFirewoodRack(11.2, LODGE_SOUTH_Z - 0.65, 0);
 
-      // West Wall Accessories
+      // Simple Carved & Wood-Burnt Font Sign above the LodgeMaster ("GrizDen Lodge, Est. 1787" — La Vérendrye Outpost Canon)
+      {
+        const grizDen1787Tex = makeCanvasTex((g, cw, ch) => {
+          // Warm hand-planed pine plank background with subtle wood grain
+          const woodGrad = g.createLinearGradient(0, 0, 0, ch);
+          woodGrad.addColorStop(0, '#c89658');
+          woodGrad.addColorStop(0.5, '#b88244');
+          woodGrad.addColorStop(1, '#9e6b32');
+          g.fillStyle = woodGrad;
+          g.fillRect(0, 0, cw, ch);
+
+          g.fillStyle = 'rgba(72, 40, 16, 0.14)';
+          for (let gy = 8; gy < ch; gy += 14) {
+            g.fillRect(0, gy, cw, 3);
+          }
+
+          // Deep wood-burnt (pyrography) carved border & corner notches
+          g.strokeStyle = '#2b1507';
+          g.lineWidth = 10;
+          g.strokeRect(10, 10, cw - 20, ch - 20);
+          g.strokeStyle = '#3d1e0a';
+          g.lineWidth = 3;
+          g.strokeRect(20, 20, cw - 40, ch - 40);
+
+          // Wood-burnt fleur-de-lis & voyageur compass flourish at top center
+          g.fillStyle = '#261205';
+          g.font = 'bold 20px Georgia, serif';
+          g.textAlign = 'center';
+          g.fillText('⚜  POSTE DE LA VÉRENDRYE  ⚜', cw * 0.5, 48);
+
+          // Main wood-burnt carved lettering
+          g.fillStyle = '#1f0d03';
+          g.font = 'bold 44px Georgia, "Times New Roman", serif';
+          g.fillText('GrizDen Lodge, Est. 1787', cw * 0.5, 104);
+        }, 640, 148);
+
+        const lmSignGrp = new THREE.Group();
+        lmSignGrp.position.set(6.8, 2.92, LODGE_SOUTH_Z - 0.28);
+        lmSignGrp.rotation.y = Math.PI;
+
+        const signBacking = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.76, 0.09), darkTimberMat);
+        const signFace = new THREE.Mesh(
+          new THREE.BoxGeometry(2.74, 0.66, 0.05),
+          [cedarMat, cedarMat, cedarMat, cedarMat, new THREE.MeshLambertMaterial({ map: grizDen1787Tex }), cedarMat]
+        );
+        signFace.position.z = 0.05;
+        [-1.34, 1.34].forEach((bx) => {
+          const ironPin = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 6), darkIronMat);
+          ironPin.rotation.x = Math.PI / 2;
+          ironPin.position.set(bx, 0, 0.04);
+          lmSignGrp.add(ironPin);
+        });
+        lmSignGrp.add(signBacking, signFace);
+        scene.add(lmSignGrp);
+      }
+
+      // Very Large Mounted Grizzly Bear Head above the Front Entrance Door
+      {
+        const grizzlyMountGrp = new THREE.Group();
+        grizzlyMountGrp.position.set(0, 4.68, LODGE_SOUTH_Z - 0.26);
+        grizzlyMountGrp.rotation.y = Math.PI;
+
+        const grizFurMat = new THREE.MeshLambertMaterial({ color: 0x3b2214 });
+        const grizSilverTipMat = new THREE.MeshLambertMaterial({ color: 0x6b4c35 });
+        const grizMuzzleMat = new THREE.MeshLambertMaterial({ color: 0x8c6445 });
+        const grizGumMat = new THREE.MeshLambertMaterial({ color: 0x7a2424 });
+        const grizToothMat = new THREE.MeshLambertMaterial({ color: 0xf4efe2 });
+        const grizEyeMat = new THREE.MeshPhongMaterial({ color: 0x1a1109, shininess: 110 });
+
+        // Massive carved walnut & cedar shield plaque
+        const shieldOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 0.88, 0.12, 10), darkTimberMat);
+        shieldOuter.rotation.x = Math.PI / 2;
+        shieldOuter.scale.set(1.05, 1.0, 1.15);
+        const shieldInner = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.78, 0.05, 10), cedarMat);
+        shieldInner.rotation.x = Math.PI / 2;
+        shieldInner.scale.set(1.05, 1.0, 1.15);
+        shieldInner.position.z = 0.06;
+        grizzlyMountGrp.add(shieldOuter, shieldInner);
+
+        // Thick grizzly shoulder hump & woolly neck ruff
+        const neckRuff = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.94, 0.56), grizFurMat);
+        neckRuff.position.set(0, -0.04, 0.30);
+        const shoulderHump = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.48), grizSilverTipMat);
+        shoulderHump.position.set(0, 0.36, 0.28);
+        grizzlyMountGrp.add(neckRuff, shoulderHump);
+
+        // Broad sculpted grizzly skull & heavy brow
+        const skullMain = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.68), grizFurMat);
+        skullMain.position.set(0, 0.08, 0.64);
+        const cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.44, 0.48), grizSilverTipMat);
+        cheekL.position.set(-0.40, -0.02, 0.60);
+        const cheekR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.44, 0.48), grizSilverTipMat);
+        cheekR.position.set(0.40, -0.02, 0.60);
+        const browRidge = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.16, 0.22), grizSilverTipMat);
+        browRidge.position.set(0, 0.24, 0.94);
+
+        // Rounded furry grizzly ears
+        [-0.36, 0.36].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.11, 8), grizFurMat);
+          ear.rotation.x = Math.PI / 2;
+          ear.position.set(ex, 0.46, 0.56);
+          grizzlyMountGrp.add(ear);
+        });
+
+        // Deep-set gleaming eyes
+        [-0.20, 0.20].forEach((ex) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), grizEyeMat);
+          eye.position.set(ex, 0.15, 0.97);
+          grizzlyMountGrp.add(eye);
+        });
+
+        // Upper snout, wet black nose & open roaring lower jaw with ivory fangs
+        const upperSnout = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.44), grizMuzzleMat);
+        upperSnout.position.set(0, 0.04, 1.06);
+        const wetNose = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.10), darkIronMat);
+        wetNose.position.set(0, 0.12, 1.27);
+        const mouthInterior = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.34), grizGumMat);
+        mouthInterior.position.set(0, -0.11, 1.02);
+        const lowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.38), grizFurMat);
+        lowerJaw.position.set(0, -0.21, 1.01);
+        lowerJaw.rotation.x = 0.22;
+
+        // Four ivory canine fangs
+        [-0.11, 0.11].forEach((fx) => {
+          const upperFang = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.11, 5), grizToothMat);
+          upperFang.rotation.x = Math.PI;
+          upperFang.position.set(fx, -0.10, 1.18);
+          const lowerFang = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.10, 5), grizToothMat);
+          lowerFang.position.set(fx * 0.9, -0.14, 1.15);
+          grizzlyMountGrp.add(upperFang, lowerFang);
+        });
+
+        grizzlyMountGrp.add(skullMain, cheekL, cheekR, browRidge, upperSnout, wetNose, mouthInterior, lowerJaw);
+        scene.add(grizzlyMountGrp);
+      }
+
+      // West Wall Accessories (Crossed Heritage Skis + Large French Script Blackboard Bistro Menu where Ski Map used to sit)
       spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 2.95, 12.4, Math.PI / 2, true);
-      spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.05, -11.0, Math.PI / 2, 1);
+      {
+        const frenchBistroMenuTex = makeCanvasTex((g, cw, ch) => {
+          // Deep slate chalkboard background with subtle chalk dust
+          g.fillStyle = '#181e1c';
+          g.fillRect(0, 0, cw, ch);
+          g.fillStyle = 'rgba(245, 240, 228, 0.04)';
+          g.fillRect(16, 16, cw - 32, ch - 32);
 
-      // East Wall Accessories
+          // Ornate double-line chalk border & corner flourishes
+          g.strokeStyle = '#e8dfc8';
+          g.lineWidth = 4;
+          g.strokeRect(14, 14, cw - 28, ch - 28);
+          g.strokeStyle = '#d9a05b';
+          g.lineWidth = 2;
+          g.strokeRect(22, 22, cw - 44, ch - 44);
+
+          // French Script Bistro Header
+          g.fillStyle = '#ffd166';
+          g.font = 'italic bold 34px Georgia, "Times New Roman", serif';
+          g.textAlign = 'center';
+          g.fillText("Le Bistrot de l'Ours — Carte du Jour", cw * 0.5, 62);
+
+          g.fillStyle = '#d9a05b';
+          g.font = 'italic 16px Georgia, serif';
+          g.fillText('~ Haute Cuisine des Voyageurs • Chef Henri ~', cw * 0.5, 86);
+
+          // Divider line
+          g.strokeStyle = 'rgba(217, 160, 91, 0.65)';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(60, 98);
+          g.lineTo(cw - 60, 98);
+          g.stroke();
+
+          // Full French Menu Titles in Chalk Script
+          const frenchDishes = [
+            "Soupe à l'Oignon Gratinée au Gruyère Vieilli",
+            'Poutine Royale au Canard Confit et Fromage en Grains',
+            'Entrecôte de Bœuf Grillée, Sauce au Poivre Vert',
+            'Tourtière Traditionnelle des Voyageurs de 1787',
+            'Magret de Canard Rôti aux Airelles Sauvages',
+            'Ragoût de Boulettes et Pattes de Cochon à la Canadienne',
+            "Tarte au Sucre d'Érable et Crème Fouettée",
+            "Cidre Chaud Épicé & Chocolat Chaud à l'Ancienne"
+          ];
+
+          g.textAlign = 'left';
+          frenchDishes.forEach((dishTitle, idx) => {
+            const y = 132 + idx * 35;
+            g.fillStyle = '#d9a05b';
+            g.font = 'italic bold 20px Georgia, serif';
+            g.fillText('•', 44, y);
+            g.fillStyle = '#f5efe2';
+            g.font = 'italic 20px Georgia, "Times New Roman", serif';
+            g.fillText(dishTitle, 66, y);
+          });
+        }, 680, 440);
+
+        const bistroBoardGrp = new THREE.Group();
+        bistroBoardGrp.position.set(-LODGE_HALF_W + 0.28, 3.15, -11.2);
+        bistroBoardGrp.rotation.y = Math.PI / 2;
+
+        const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(3.75, 2.48, 0.12), darkTimberMat);
+        const innerTrim = new THREE.Mesh(new THREE.BoxGeometry(3.56, 2.30, 0.14), cedarMat);
+        const chalkTray = new THREE.Mesh(new THREE.BoxGeometry(3.78, 0.10, 0.22), darkTimberMat);
+        chalkTray.position.set(0, -1.24, 0.06);
+        const boardPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.42, 2.16),
+          new THREE.MeshLambertMaterial({ map: frenchBistroMenuTex })
+        );
+        boardPlane.position.z = 0.08;
+
+        bistroBoardGrp.add(outerFrame, innerTrim, chalkTray, boardPlane);
+        scene.add(bistroBoardGrp);
+      }
+
+      // East Wall Accessories (Blanket overhanging backcountry doorway removed; Stag, Art & Crossed Skis preserved)
       spawnFramedAlpineArt(LODGE_HALF_W - 0.28, 3.15, 11.6, -Math.PI / 2, 0);
       spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 3.25, 3.4, -Math.PI / 2);
       spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 2.40, 3.4, -Math.PI / 2);
-      spawnBlanketTapestry(LODGE_HALF_W - 0.28, 2.65, -9.0, -Math.PI / 2);
       spawnCrossedHeritageGear(LODGE_HALF_W - 0.28, 2.95, -15.2, -Math.PI / 2, true);
 
       // North Wall Accessories
       spawnTrophyFishPlaque(7.1, 3.20, LODGE_NORTH_Z + 0.28, 0);
       spawnCrossedHeritageGear(15.0, 3.05, LODGE_NORTH_Z + 0.28, 0, false);
-
-      const clockTex = makeCanvasTex((g, cw, ch) => {
-        g.fillStyle = '#f4ead5';
-        g.beginPath();
-        g.arc(cw * 0.5, ch * 0.5, cw * 0.45, 0, Math.PI * 2);
-        g.fill();
-        g.strokeStyle = '#382010';
-        g.lineWidth = 8;
-        g.stroke();
-        g.strokeStyle = '#141518';
-        g.lineWidth = 5;
-        g.beginPath();
-        g.moveTo(cw * 0.5, ch * 0.5);
-        g.lineTo(cw * 0.5, ch * 0.22);
-        g.moveTo(cw * 0.5, ch * 0.5);
-        g.lineTo(cw * 0.72, ch * 0.58);
-        g.stroke();
-      }, 128, 128);
-      const lodgeClock = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.48, 0.48, 0.10, 14),
-        [brassMat, new THREE.MeshLambertMaterial({ map: clockTex }), brassMat]
-      );
-      lodgeClock.rotation.x = Math.PI / 2;
-      lodgeClock.position.set(0, 4.65, LODGE_SOUTH_Z - 0.30);
-      scene.add(lodgeClock);
 
       [
         [-2.1, 2.65, LODGE_SOUTH_Z - 0.28, Math.PI],
@@ -3450,34 +4395,41 @@
     const bootMat = new THREE.MeshLambertMaterial({ color: 0x26170d });
 
     function buildLodgePersonMesh(opts = {}) {
+      const isFemale = Boolean(opts.isFemale);
       const root = new THREE.Group();
       const pelvis = new THREE.Group();
       pelvis.position.y = 0.88;
       root.add(pelvis);
 
       const pantsMat = new THREE.MeshLambertMaterial({ color: opts.pantsColor || 0x1d2636 });
-      const hipBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.28), pantsMat);
+      const hipBlock = new THREE.Mesh(
+        new THREE.BoxGeometry(isFemale ? 0.43 : 0.42, 0.22, isFemale ? 0.29 : 0.28),
+        pantsMat
+      );
       pelvis.add(hipBlock);
 
       function makeLeg(ox) {
         const legPivot = new THREE.Group();
         legPivot.position.set(ox, -0.06, 0);
-        const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.18), pantsMat);
+        const legW = isFemale ? 0.142 : 0.16;
+        const legD = isFemale ? 0.16 : 0.18;
+        const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(legW, 0.36, legD), pantsMat);
         upperLeg.position.y = -0.18;
 
         const kneePivot = new THREE.Group();
         kneePivot.position.set(0, -0.35, 0);
-        const lowerLeg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.17), pantsMat);
+        const lowerLeg = new THREE.Mesh(new THREE.BoxGeometry(legW - 0.01, 0.34, legD - 0.01), pantsMat);
         lowerLeg.position.y = -0.17;
-        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.28), bootMat);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(legW + 0.01, 0.14, isFemale ? 0.25 : 0.28), bootMat);
         boot.position.set(0, -0.37, -0.04);
         kneePivot.add(lowerLeg, boot);
 
         legPivot.add(upperLeg, kneePivot);
         return { legPivot, kneePivot };
       }
-      const leftLegParts = makeLeg(-0.13);
-      const rightLegParts = makeLeg(0.13);
+      const legOffset = isFemale ? 0.115 : 0.13;
+      const leftLegParts = makeLeg(-legOffset);
+      const rightLegParts = makeLeg(legOffset);
       const legL = leftLegParts.legPivot;
       const legR = rightLegParts.legPivot;
       const kneeL = leftLegParts.kneePivot;
@@ -3491,16 +4443,26 @@
       const coatMat = opts.coatTex
         ? new THREE.MeshLambertMaterial({ map: opts.coatTex })
         : new THREE.MeshLambertMaterial({ color: opts.coatColor || 0xb82523 });
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.60, 0.30), coatMat);
+      const chest = new THREE.Mesh(
+        new THREE.BoxGeometry(isFemale ? 0.42 : 0.48, 0.60, isFemale ? 0.28 : 0.30),
+        coatMat
+      );
       chest.position.y = 0.30;
       torsoPivot.add(chest);
 
+      if (isFemale) {
+        // Tailored winter coat hem flare at waist/hips
+        const coatHem = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.31), coatMat);
+        coatHem.position.y = 0.05;
+        torsoPivot.add(coatHem);
+      }
+
       if (opts.apronColor) {
         const apron = new THREE.Mesh(
-          new THREE.BoxGeometry(0.46, 0.56, 0.04),
+          new THREE.BoxGeometry(isFemale ? 0.40 : 0.46, 0.56, 0.04),
           new THREE.MeshLambertMaterial({ color: opts.apronColor })
         );
-        apron.position.set(0, 0.24, -0.16);
+        apron.position.set(0, 0.24, isFemale ? -0.15 : -0.16);
         torsoPivot.add(apron);
       }
 
@@ -3508,12 +4470,37 @@
       headPivot.position.y = 0.72;
       torsoPivot.add(headPivot);
 
-      const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.30, 0.28), skinMat);
-      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.05), noseMat);
-      nose.position.set(0, -0.02, -0.155);
+      const headBox = new THREE.Mesh(
+        new THREE.BoxGeometry(isFemale ? 0.265 : 0.28, isFemale ? 0.29 : 0.30, isFemale ? 0.265 : 0.28),
+        skinMat
+      );
+      const nose = new THREE.Mesh(
+        new THREE.BoxGeometry(isFemale ? 0.046 : 0.06, isFemale ? 0.046 : 0.06, isFemale ? 0.04 : 0.05),
+        noseMat
+      );
+      nose.position.set(0, -0.02, isFemale ? -0.145 : -0.155);
       headPivot.add(headBox, nose);
 
-      if (opts.mustache) {
+      if (isFemale) {
+        // Female hair drapes (long back waves + face-framing side locks + rosy cheek/lip accents)
+        const hairMat = new THREE.MeshLambertMaterial({ color: opts.hairColor || 0x4a2916 });
+        const hairCrown = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.28), hairMat);
+        hairCrown.position.set(0, 0.14, 0.01);
+        const hairBackLong = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.40, 0.11), hairMat);
+        hairBackLong.position.set(0, -0.06, 0.115);
+        const sideLockL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.32, 0.12), hairMat);
+        sideLockL.position.set(-0.145, -0.04, -0.02);
+        const sideLockR = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.32, 0.12), hairMat);
+        sideLockR.position.set(0.145, -0.04, -0.02);
+        const lipAccent = new THREE.Mesh(
+          new THREE.BoxGeometry(0.075, 0.022, 0.02),
+          new THREE.MeshLambertMaterial({ color: 0xc45c5c })
+        );
+        lipAccent.position.set(0, -0.082, -0.136);
+        headPivot.add(hairCrown, hairBackLong, sideLockL, sideLockR, lipAccent);
+      }
+
+      if (opts.mustache && !isFemale) {
         const stacheMat = new THREE.MeshLambertMaterial({ color: opts.mustacheColor || 0x3b2314 });
         const stache = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.055, 0.05), stacheMat);
         stache.position.set(0, -0.065, -0.155);
@@ -3524,87 +4511,129 @@
         headPivot.add(stache, browL, browR);
       }
 
-      if (opts.longBeard) {
+      if (opts.longBeard && !isFemale) {
         const beardMat = new THREE.MeshLambertMaterial({ color: opts.beardColor || 0xdce1e7 });
-        const beardShadeMat = new THREE.MeshLambertMaterial({ color: 0xc2c8d0 });
-        const jawBeard = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.15, 0.14), beardMat);
-        jawBeard.position.set(0, -0.13, -0.11);
-        const midBeard = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.11), beardMat);
-        midBeard.position.set(0, -0.27, -0.135);
-        const longBeardTip = new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.26, 5), beardShadeMat);
-        longBeardTip.rotation.x = Math.PI;
-        longBeardTip.position.set(0, -0.49, -0.145);
-        const sideburnL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.19, 0.12), beardShadeMat);
-        sideburnL.position.set(-0.148, -0.05, -0.07);
-        const sideburnR = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.19, 0.12), beardShadeMat);
-        sideburnR.position.set(0.148, -0.05, -0.07);
-        headPivot.add(jawBeard, midBeard, longBeardTip, sideburnL, sideburnR);
+        const jawBeard = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.18), beardMat);
+        jawBeard.position.set(0, -0.13, -0.09);
+        const upperChestBeard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.20, 0.12), beardMat);
+        upperChestBeard.position.set(0, -0.26, -0.12);
+        const midBeard = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.18, 0.09), beardMat);
+        midBeard.position.set(0, -0.40, -0.13);
+        const longTipBeard = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.18, 6), beardMat);
+        longTipBeard.rotation.x = Math.PI;
+        longTipBeard.position.set(0, -0.54, -0.13);
+        headPivot.add(jawBeard, upperChestBeard, midBeard, longTipBeard);
       }
 
       let cigaretteEmberMesh = null;
       if (opts.cigaretteDart) {
-        const dartGrp = new THREE.Group();
-        dartGrp.position.set(0.058, -0.074, -0.165);
-        dartGrp.rotation.set(0.14, -0.24, 0);
+        const cigGrp = new THREE.Group();
+        cigGrp.position.set(0.055, -0.088, -0.155);
+        cigGrp.rotation.set(0.14, -0.24, 0);
 
-        const filterButt = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.0085, 0.0085, 0.025, 6),
-          new THREE.MeshLambertMaterial({ color: 0xd49b54 })
+        const filterPart = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.0085, 0.0085, 0.024, 7),
+          new THREE.MeshLambertMaterial({ color: 0xd99448 })
         );
-        filterButt.rotation.x = Math.PI / 2;
-        filterButt.position.z = -0.012;
+        filterPart.rotation.x = Math.PI / 2;
+        filterPart.position.z = -0.012;
 
-        const paperBody = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.008, 0.008, 0.058, 6),
-          new THREE.MeshLambertMaterial({ color: 0xf7f5ef })
+        const paperPart = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.008, 0.008, 0.064, 7),
+          new THREE.MeshLambertMaterial({ color: 0xf7f5f0 })
         );
-        paperBody.rotation.x = Math.PI / 2;
-        paperBody.position.z = -0.053;
+        paperPart.rotation.x = Math.PI / 2;
+        paperPart.position.z = -0.056;
 
-        const ashRing = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.0082, 0.0082, 0.009, 6),
-          new THREE.MeshLambertMaterial({ color: 0x6b6e73 })
-        );
-        ashRing.rotation.x = Math.PI / 2;
-        ashRing.position.z = -0.085;
-
-        const emberTip = new THREE.Mesh(
-          new THREE.SphereGeometry(0.0085, 6, 5),
+        cigaretteEmberMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.009, 6, 5),
           new THREE.MeshBasicMaterial({ color: 0xff5a1a })
         );
-        emberTip.position.z = -0.091;
-        cigaretteEmberMesh = emberTip;
+        cigaretteEmberMesh.position.z = -0.090;
 
-        dartGrp.add(filterButt, paperBody, ashRing, emberTip);
-        headPivot.add(dartGrp);
+        cigGrp.add(filterPart, paperPart, cigaretteEmberMesh);
+        headPivot.add(cigGrp);
       }
 
-      if (opts.toqueColor) {
-        const brim = new THREE.Mesh(
-          new THREE.BoxGeometry(0.32, 0.11, 0.32),
-          new THREE.MeshLambertMaterial({ color: opts.toqueBrimColor || 0x1c1816 })
-        );
-        brim.position.y = 0.12;
-        if (opts.willyBeanie) {
-          const beanieCrown = new THREE.Mesh(
-            new THREE.BoxGeometry(0.29, 0.14, 0.29),
-            new THREE.MeshLambertMaterial({ color: opts.toqueColor })
-          );
+      if (opts.toqueColor || opts.hatStyle) {
+        const hatStyle = opts.hatStyle || (opts.willyBeanie ? 'FLIPPED_BEANIE' : 'POM_TOQUE');
+        const mainHatMat = new THREE.MeshLambertMaterial({ color: opts.toqueColor || 0xb82523 });
+        const brimMat = new THREE.MeshLambertMaterial({ color: opts.toqueBrimColor || 0x1c1816 });
+        const pomMat = new THREE.MeshLambertMaterial({ color: opts.pomColor || 0xf4efe4 });
+
+        if (hatStyle === 'SANTA_BEANIE') {
+          const santaRedMat = new THREE.MeshLambertMaterial({ color: 0xc8102e });
+          const whiteFurMat = new THREE.MeshLambertMaterial({ color: 0xf7f4ec });
+          const furCuff = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.10, 0.33), whiteFurMat);
+          furCuff.position.y = 0.13;
+          const capBase = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.22, 8), santaRedMat);
+          capBase.position.y = 0.26;
+          const droopTail = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.24, 7), santaRedMat);
+          droopTail.position.set(0.12, 0.25, 0.08);
+          droopTail.rotation.set(0.45, 0, -0.95);
+          const santaPom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.068, 0), whiteFurMat);
+          santaPom.position.set(0.22, 0.16, 0.14);
+          headPivot.add(furCuff, capBase, droopTail, santaPom);
+        } else if (hatStyle === 'FLIPPED_BEANIE') {
+          const flippedCuff = new THREE.Mesh(new THREE.BoxGeometry(0.325, 0.115, 0.325), brimMat);
+          flippedCuff.position.y = 0.12;
+          const beanieCrown = new THREE.Mesh(new THREE.BoxGeometry(0.285, 0.14, 0.285), mainHatMat);
           beanieCrown.position.y = 0.22;
-          headPivot.add(brim, beanieCrown);
+          headPivot.add(flippedCuff, beanieCrown);
+        } else if (hatStyle === 'LUMBERJACK_TRAPPER') {
+          const shellMat = opts.plaidHat
+            ? new THREE.MeshLambertMaterial({ map: buffaloPlaidTex })
+            : mainHatMat;
+          const furFlapMat = new THREE.MeshLambertMaterial({ color: opts.furColor || 0x4a3222 });
+          const crown = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.16, 0.30), shellMat);
+          crown.position.y = 0.18;
+          const frontFur = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.11, 0.06), furFlapMat);
+          frontFur.position.set(0, 0.14, -0.16);
+          const earFlapL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.18), furFlapMat);
+          earFlapL.position.set(-0.165, 0.02, 0.01);
+          earFlapL.rotation.z = 0.08;
+          const earFlapR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.18), furFlapMat);
+          earFlapR.position.set(0.165, 0.02, 0.01);
+          earFlapR.rotation.z = -0.08;
+          headPivot.add(crown, frontFur, earFlapL, earFlapR);
+        } else if (hatStyle === 'NORDIC_HEADBAND') {
+          const hairCap = new THREE.Mesh(
+            new THREE.BoxGeometry(0.27, 0.09, 0.27),
+            new THREE.MeshLambertMaterial({ color: opts.hairColor || 0x3b2416 })
+          );
+          hairCap.position.y = 0.16;
+          const band = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.095, 0.31), mainHatMat);
+          band.position.y = 0.10;
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.316, 0.03, 0.316), brimMat);
+          stripe.position.y = 0.10;
+          headPivot.add(hairCap, band, stripe);
+        } else if (hatStyle === 'PEAKED_TWEED_CAP') {
+          const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.11, 10), mainHatMat);
+          capCrown.position.y = 0.17;
+          const capPeak = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.026, 0.15), brimMat);
+          capPeak.position.set(0, 0.13, -0.17);
+          capPeak.rotation.x = -0.22;
+          headPivot.add(capCrown, capPeak);
         } else {
-          const dome = new THREE.Mesh(
-            new THREE.ConeGeometry(0.20, 0.24, 7),
-            new THREE.MeshLambertMaterial({ color: opts.toqueColor })
-          );
+          // Default 'POM_TOQUE'
+          const brim = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.32), brimMat);
+          brim.position.y = 0.12;
+          const dome = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.24, 7), mainHatMat);
           dome.position.y = 0.28;
-          const pom = new THREE.Mesh(
-            new THREE.DodecahedronGeometry(0.075, 0),
-            new THREE.MeshLambertMaterial({ color: opts.pomColor || 0xf4efe4 })
-          );
+          const pom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.075, 0), pomMat);
           pom.position.y = 0.41;
           headPivot.add(brim, dome, pom);
         }
+      }
+
+      if (opts.furCollar) {
+        const ruff = new THREE.Mesh(
+          new THREE.TorusGeometry(0.22, 0.055, 6, 12),
+          new THREE.MeshLambertMaterial({ color: 0x8c7b6b })
+        );
+        ruff.rotation.x = Math.PI / 2;
+        ruff.position.set(0, 0.61, 0);
+        torsoPivot.add(ruff);
       }
 
       const sleeveMat = opts.sleeveColor
@@ -3614,15 +4643,17 @@
       function makeArm(ox) {
         const armPivot = new THREE.Group();
         armPivot.position.set(ox, 0.55, 0);
-        const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.46, 0.15), sleeveMat);
+        const armW = isFemale ? 0.12 : 0.14;
+        const sleeve = new THREE.Mesh(new THREE.BoxGeometry(armW, 0.46, armW + 0.01), sleeveMat);
         sleeve.position.y = -0.21;
-        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.14), skinMat);
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(armW - 0.015, 0.13, armW), skinMat);
         hand.position.y = -0.47;
         armPivot.add(sleeve, hand);
         return armPivot;
       }
-      const armL = makeArm(-0.31);
-      const armR = makeArm(0.31);
+      const armOffset = isFemale ? 0.275 : 0.31;
+      const armL = makeArm(-armOffset);
+      const armR = makeArm(armOffset);
       torsoPivot.add(armL, armR);
 
       scene.add(root);
@@ -3632,11 +4663,13 @@
     function applySeatedPosture(rig, seatX, seatZ, yaw) {
       rig.root.position.set(seatX, 0, seatZ);
       rig.root.rotation.y = yaw;
-      rig.pelvis.position.set(0, 0.50, 0.06);
-      rig.legL.rotation.x = -1.48;
-      rig.legR.rotation.x = -1.48;
-      rig.kneeL.rotation.x = 1.44;
-      rig.kneeR.rotation.x = 1.44;
+      rig.pelvis.position.set(0, 0.50, 0.04);
+      // Positive X rotation swings thighs forward (-Z) over the chair seat and under the table;
+      // Negative X rotation at the knee drops shins straight down so boots point forward/inwards under the table
+      rig.legL.rotation.x = 1.48;
+      rig.legR.rotation.x = 1.48;
+      rig.kneeL.rotation.x = -1.48;
+      rig.kneeR.rotation.x = -1.48;
       rig.armL.rotation.x = -0.58;
       rig.armR.rotation.x = -0.64;
     }
@@ -3644,8 +4677,9 @@
     /* =========================================================================
        6. LODGEMASTER CONCIERGE DESK, WANDERING ST. BERNARD & THREE ADVENTURE WINGS
        ========================================================================= */
-    // A) LODGEMASTER'S CONCIERGE DESK (Back against South Entrance Wall, shifted East for Entrance Room)
-    const LODGEMASTER_DESK_POS = new THREE.Vector3(6.8, 0, 12.05);
+    // A) LODGEMASTER'S CONCIERGE DESK (Back against South Entrance Wall with natural wall spacing)
+    const LODGEMASTER_DESK_POS = new THREE.Vector3(6.8, 0, 11.55);
+    const LODGEMASTER_HOME_POS = new THREE.Vector3(6.8, 0, 12.75);
     const lodgeMasterRig = buildLodgePersonMesh({
       coatTex: buffaloPlaidTex,
       sleeveColor: 0x9c211f,
@@ -3655,8 +4689,57 @@
       pomColor: 0xf4efe4,
       mustache: true
     });
-    lodgeMasterRig.root.position.set(6.8, 0, 13.05);
+    lodgeMasterRig.root.position.copy(LODGEMASTER_HOME_POS);
     lodgeMasterRig.root.rotation.y = 0;
+
+    // Fresh steaming coffee mug held by the LodgeMaster after visiting his daughter's Espresso Bar
+    const lodgeMasterCoffeeCup = new THREE.Group();
+    lodgeMasterCoffeeCup.position.set(0.02, -0.47, -0.06);
+    lodgeMasterCoffeeCup.visible = false;
+    {
+      const cupBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.048, 0.042, 0.11, 10),
+        new THREE.MeshLambertMaterial({ color: 0xf4efe4 })
+      );
+      const coffeeTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.043, 0.043, 0.01, 10),
+        new THREE.MeshLambertMaterial({ color: 0x3b1f0e })
+      );
+      coffeeTop.position.y = 0.052;
+      const cupHandle = new THREE.Mesh(
+        new THREE.TorusGeometry(0.032, 0.008, 6, 10),
+        new THREE.MeshLambertMaterial({ color: 0x1e5c3a })
+      );
+      cupHandle.position.set(0.046, 0, 0);
+      lodgeMasterCoffeeCup.add(cupBody, coffeeTop, cupHandle);
+      lodgeMasterRig.armR.add(lodgeMasterCoffeeCup);
+    }
+
+    // LodgeMaster 3-Minute Espresso Visit Schedule (walks to his daughter's island espresso bar every 180s)
+    const lodgeMasterCoffeeVisit = {
+      timer: 180.0, // Every 3 minutes (180 seconds)
+      mode: 'AT_DESK', // 'AT_DESK' | 'WALKING_TO_BAR' | 'GETTING_COFFEE' | 'RETURNING_TO_DESK'
+      x: LODGEMASTER_HOME_POS.x,
+      z: LODGEMASTER_HOME_POS.z,
+      yaw: 0,
+      stridePhase: 0,
+      chatTimer: 0,
+      wpIndex: 0,
+      toBarWaypoints: [
+        [8.65, 12.2],
+        [8.65, 9.8],
+        [2.2, 9.8],
+        [-4.2, 9.8],
+        [-6.4, 10.15]
+      ],
+      toDeskWaypoints: [
+        [-4.2, 9.8],
+        [2.2, 9.8],
+        [8.65, 9.8],
+        [8.65, 12.2],
+        [LODGEMASTER_HOME_POS.x, LODGEMASTER_HOME_POS.z]
+      ]
+    };
 
     {
       const deskBody = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.02, 1.15), cedarMat);
@@ -3673,7 +4756,172 @@
       ledgerBook.position.set(LODGEMASTER_DESK_POS.x + 0.35, 1.14, LODGEMASTER_DESK_POS.z - 0.15);
 
       scene.add(deskBody, deskTop, brassBell, ledgerBook);
-      addCollider(LODGEMASTER_DESK_POS.x - 1.5, LODGEMASTER_DESK_POS.x + 1.5, LODGEMASTER_DESK_POS.z - 0.72, LODGEMASTER_DESK_POS.z + 1.55);
+      addCollider(LODGEMASTER_DESK_POS.x - 1.5, LODGEMASTER_DESK_POS.x + 1.5, LODGEMASTER_DESK_POS.z - 0.72, LODGEMASTER_DESK_POS.z + 1.85);
+    }
+
+    /* -------------------------------------------------------------------------
+       A1) CAFE ISLAND ESPRESSO BAR (OPPOSITE SIDE OF ENTRANCE FROM LODGEMASTER,
+           BARISTA'S BACK TO ENTRANCE WALL WITH NATURAL WALL SPACING)
+       ------------------------------------------------------------------------- */
+    const ESPRESSO_BAR_POS = new THREE.Vector3(-6.4, 0, 11.55);
+    const BARISTA_HOME_POS = new THREE.Vector3(-6.4, 0, 12.75);
+    let baristaDaughterRig = null;
+    {
+      const nordicDaughterSweaterTex = makeCanvasTex((g, cw, ch) => {
+        // Warm cream & Nordic navy Scandinavian sweater knit
+        g.fillStyle = '#f2eadb';
+        g.fillRect(0, 0, cw, ch);
+        g.fillStyle = '#1b3156';
+        g.fillRect(0, 0, cw, ch * 0.28);
+        g.fillRect(0, ch * 0.78, cw, ch * 0.22);
+        g.fillStyle = '#b82523';
+        g.fillRect(0, ch * 0.28, cw, 7);
+        g.fillRect(0, ch * 0.72, cw, 7);
+
+        // Eight-pointed Nordic Selbu stars across the chest yoke
+        for (let sx = 20; sx < cw; sx += 34) {
+          const sy = ch * 0.50;
+          g.fillStyle = '#1b3156';
+          g.fillRect(sx - 10, sy - 2, 20, 4);
+          g.fillRect(sx - 2, sy - 10, 4, 20);
+          g.fillRect(sx - 7, sy - 7, 5, 5);
+          g.fillRect(sx + 2, sy - 7, 5, 5);
+          g.fillRect(sx - 7, sy + 2, 5, 5);
+          g.fillRect(sx + 2, sy + 2, 5, 5);
+          g.fillStyle = '#b82523';
+          g.fillRect(sx - 3, sy - 3, 6, 6);
+        }
+      }, 128, 128);
+
+      baristaDaughterRig = buildLodgePersonMesh({
+        coatTex: nordicDaughterSweaterTex,
+        sleeveColor: 0xf2eadb,
+        apronColor: 0x1e5c3a,
+        pantsColor: 0x222936
+      });
+      baristaDaughterRig.root.position.copy(BARISTA_HOME_POS);
+      baristaDaughterRig.root.rotation.y = 0; // Back to South entrance wall, facing North into the lodge
+
+      // Warm chestnut hair & Nordic knit headband
+      const hairMat = new THREE.MeshLambertMaterial({ color: 0x4a2916 });
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, 0.14), hairMat);
+      hairBack.position.set(0, -0.02, 0.11);
+      const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.08, 0.29), hairMat);
+      hairTop.position.set(0, 0.15, 0);
+      const knitBand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.305, 0.075, 0.305),
+        new THREE.MeshLambertMaterial({ color: 0x1e5c3a })
+      );
+      knitBand.position.set(0, 0.08, 0);
+      baristaDaughterRig.headPivot.add(hairBack, hairTop, knitBand);
+
+      // Cedar & Brass Cafe Island Counter (rotated horizontally so Barista stands behind it with back to South wall)
+      const islandGrp = new THREE.Group();
+      islandGrp.position.copy(ESPRESSO_BAR_POS);
+
+      const counterBase = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.02, 0.98), cedarMat);
+      counterBase.position.y = 0.51;
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.09, 1.16), darkTimberMat);
+      counterTop.position.y = 1.055;
+      const brassFootRail = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 2.25, 8), brassMat);
+      brassFootRail.rotation.z = Math.PI / 2;
+      brassFootRail.position.set(0, 0.16, -0.56);
+
+      // Vintage Brushed-Chrome & Brass Italian Espresso Machine
+      const chromeMat = new THREE.MeshPhongMaterial({ color: 0xd8e0e8, shininess: 110, specular: 0xffffff });
+      const espressoBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.46), chromeMat);
+      espressoBody.position.set(-0.38, 1.31, -0.06);
+      const brassDome = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.16, 12), brassMat);
+      brassDome.position.set(-0.38, 1.59, -0.06);
+      const dripTray = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.22), darkIronMat);
+      dripTray.position.set(-0.38, 1.12, 0.20);
+
+      [-0.51, -0.25].forEach((gx) => {
+        const groupHead = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.07, 8), brassMat);
+        groupHead.position.set(gx, 1.32, 0.18);
+        const portafilter = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.16), darkTimberMat);
+        portafilter.position.set(gx, 1.29, 0.26);
+        const demitasse = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.032, 0.026, 0.055, 8),
+          new THREE.MeshLambertMaterial({ color: 0xf7f3ea })
+        );
+        demitasse.position.set(gx, 1.17, 0.18);
+        islandGrp.add(groupHead, portafilter, demitasse);
+      });
+
+      // Burr Coffee Grinder & Glass Bean Hopper
+      const grinderBase = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.22), darkIronMat);
+      grinderBase.position.set(0.24, 1.24, -0.04);
+      const beanHopper = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.04, 0.22, 10),
+        new THREE.MeshPhongMaterial({ color: 0x3b2214, transparent: true, opacity: 0.82 })
+      );
+      beanHopper.position.set(0.24, 1.48, -0.04);
+
+      // Stacked Ceramic Cappuccino Mugs
+      const mugMat = new THREE.MeshLambertMaterial({ color: 0xf7f3ea });
+      [
+        [0.56, 0.16, 1.14],
+        [0.72, 0.16, 1.14],
+        [0.64, 0.16, 1.23],
+        [0.74, -0.10, 1.14]
+      ].forEach(([mx, mz, my]) => {
+        const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.09, 8), mugMat);
+        mug.position.set(mx, my, mz);
+        islandGrp.add(mug);
+      });
+
+      // Small Countertop Menu Chalkboard facing North toward arriving guests
+      const menuTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#1b2420';
+        g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = '#d9a05b';
+        g.lineWidth = 6;
+        g.strokeRect(4, 4, cw - 8, ch - 8);
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 18px "Courier New", monospace';
+        g.textAlign = 'center';
+        g.fillText('GRIZDEN ESPRESSO', cw * 0.5, 30);
+        g.fillStyle = '#f7f0e2';
+        g.font = 'bold 14px "Courier New", monospace';
+        g.fillText('• ESPRESSO SHOT', cw * 0.5, 58);
+        g.fillText('• CAPPUCCINO', cw * 0.5, 82);
+        g.fillText('• HOT CHOCOLATE', cw * 0.5, 106);
+      }, 192, 128);
+      const menuSign = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.34, 0.06),
+        [darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, new THREE.MeshLambertMaterial({ map: menuTex }), darkTimberMat]
+      );
+      menuSign.position.set(0.92, 1.27, -0.28);
+      menuSign.rotation.x = -0.22;
+
+      // Smaller Wood-Carved Sign on the Front of the Hot Beverage Island ("Bears + Bean Cafe")
+      const bearsBeanTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#4e2c15';
+        g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = '#d9a05b';
+        g.lineWidth = 8;
+        g.strokeRect(8, 8, cw - 16, ch - 16);
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 14px "Courier New", monospace';
+        g.textAlign = 'center';
+        g.fillText('☕  FRESH ROAST & COCOA  🐾', cw * 0.5, 36);
+        g.fillStyle = '#f7f0e2';
+        g.font = 'bold 30px Georgia, serif';
+        g.fillText('Bears + Bean Cafe', cw * 0.5, 76);
+      }, 420, 108);
+      const cafeFrontSign = new THREE.Mesh(
+        new THREE.BoxGeometry(1.52, 0.40, 0.06),
+        [darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, new THREE.MeshLambertMaterial({ map: bearsBeanTex }), darkTimberMat]
+      );
+      cafeFrontSign.position.set(0, 0.62, -0.51);
+      cafeFrontSign.rotation.y = Math.PI;
+
+      islandGrp.add(counterBase, counterTop, brassFootRail, espressoBody, brassDome, dripTray, grinderBase, beanHopper, menuSign, cafeFrontSign);
+      scene.add(islandGrp);
+      spawnSteamEmitter(ESPRESSO_BAR_POS.x - 0.38, 1.24, ESPRESSO_BAR_POS.z + 0.18);
+
+      addCollider(ESPRESSO_BAR_POS.x - 1.32, ESPRESSO_BAR_POS.x + 1.32, ESPRESSO_BAR_POS.z - 0.65, ESPRESSO_BAR_POS.z + 1.85);
     }
 
     // A2) LODGEMASTER'S LOYAL COMPANION: LARGE ALPINE ST. BERNARD
@@ -3694,8 +4942,8 @@
       yaw: Math.PI * 0.24,
       stridePhase: 0,
       state: 'WANDER', // 'WANDER' | 'GOING_TO_DESK' | 'SITTING_BY_DESK'
-      deskSpotX: 8.65,
-      deskSpotZ: 12.95,
+      deskSpotX: 8.75,
+      deskSpotZ: 12.65,
       sitTimer: 0,
       roamLegsLeft: 3,
       waypoints: [
@@ -4040,7 +5288,63 @@
       const exitDoorLeaf = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.9, 0.14), darkTimberMat);
       exitDoorLeaf.position.set(4.6, 1.5, LODGE_NORTH_Z + 0.34);
 
-      scene.add(counterBase, counterTop, exitDoorFrame, exitDoorLeaf);
+      // Stylized Classic CCM-Esque Sign mounted on the Pro Shop Desk ("Skate Sharpening & Rentals")
+      const ccmSignTex = makeCanvasTex((g, cw, ch) => {
+        // Classic vintage arena cream enamel & crimson/navy CCM-inspired athletic badge
+        g.fillStyle = '#f5efe2';
+        g.fillRect(0, 0, cw, ch);
+
+        // Bold crimson & navy horizontal racing bars
+        g.fillStyle = '#b82523';
+        g.fillRect(0, 0, cw, 16);
+        g.fillRect(0, ch - 16, cw, 16);
+        g.fillStyle = '#192c6b';
+        g.fillRect(0, 16, cw, 8);
+        g.fillRect(0, ch - 24, cw, 8);
+
+        // Classic CCM-esque beveled athletic diamond-lozenge emblem on the left
+        g.save();
+        g.translate(82, ch * 0.5);
+        g.fillStyle = '#192c6b';
+        g.beginPath();
+        g.moveTo(-54, 0);
+        g.lineTo(0, -34);
+        g.lineTo(54, 0);
+        g.lineTo(0, 34);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#b82523';
+        g.lineWidth = 4;
+        g.stroke();
+        g.fillStyle = '#f5efe2';
+        g.font = 'italic bold 24px Impact, "Arial Black", sans-serif';
+        g.textAlign = 'center';
+        g.fillText('ODR', 0, 9);
+        g.restore();
+
+        // Bold italic CCM-style athletic typography
+        g.fillStyle = '#192c6b';
+        g.font = 'italic bold 34px Impact, "Arial Black", sans-serif';
+        g.textAlign = 'left';
+        g.fillText('SKATE SHARPENING', 156, 62);
+        g.fillStyle = '#b82523';
+        g.font = 'italic bold 30px Impact, "Arial Black", sans-serif';
+        g.fillText('& RENTALS', 156, 98);
+      }, 560, 128);
+
+      const proShopDeskSignGrp = new THREE.Group();
+      proShopDeskSignGrp.position.set(-0.65, 0.58, PROSHOP_DESK_POS.z + 0.50);
+      const ccmChromeFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(2.58, 0.62, 0.06),
+        new THREE.MeshPhongMaterial({ color: 0xd0d7de, shininess: 95 })
+      );
+      const ccmFace = new THREE.Mesh(
+        new THREE.BoxGeometry(2.46, 0.52, 0.07),
+        [darkIronMat, darkIronMat, darkIronMat, darkIronMat, new THREE.MeshLambertMaterial({ map: ccmSignTex }), darkIronMat]
+      );
+      proShopDeskSignGrp.add(ccmChromeFrame, ccmFace);
+
+      scene.add(counterBase, counterTop, exitDoorFrame, exitDoorLeaf, proShopDeskSignGrp);
       addCollider(-2.65, 2.65, PROSHOP_DESK_POS.z - 0.65, PROSHOP_DESK_POS.z + 0.65);
 
       const wallWash = new THREE.PointLight(0xfff0d4, 0.95, 11);
@@ -4609,53 +5913,459 @@
       scene.add(skiExitFrame, skiExitLeaf);
     }
 
-    // D) EAST WING: BACKCOUNTRY ADVENTURES CANTEEN (Snowshoe, Snowmobile & Ice Fishing -> room3.html / room4.html)
+    // D) EAST WING: BACKCOUNTRY TRADING POST & OUTPOST (Stocked Gear Shelves, Fishing Rod Shelf,
+    //    Snowshoe Rack, Indigenous Knowledge Keeper Clerk & 6-Page Outdoors Magazine Catalogue -> room3.html)
     const BACKCOUNTRY_DESK_POS = new THREE.Vector3(13.4, 0, -2.2);
+
+    const indigenousKeeperCoatTex = makeCanvasTex((g, cw, ch) => {
+      // Warm smoked buckskin & heavy wool trapper coat base
+      g.fillStyle = '#8c5a32';
+      g.fillRect(0, 0, cw, ch);
+      // Deep charcoal-indigo wool yoke & collar trim
+      g.fillStyle = '#1f2b38';
+      g.fillRect(0, 0, cw, ch * 0.26);
+      // Traditional geometric beadwork band across chest & hem
+      const bandY = ch * 0.26;
+      g.fillStyle = '#b82523';
+      g.fillRect(0, bandY, cw, 12);
+      g.fillStyle = '#2b7a78';
+      g.fillRect(0, bandY + 12, cw, 10);
+      g.fillStyle = '#f2b718';
+      for (let bx = 6; bx < cw; bx += 18) {
+        g.fillRect(bx, bandY + 3, 9, 6);
+      }
+      // Leather tie lacing down front placket
+      g.fillStyle = '#4a2b13';
+      g.fillRect(cw * 0.5 - 3, bandY + 22, 6, ch - bandY - 22);
+    }, 128, 128);
+
     const backcountryClerkRig = buildLodgePersonMesh({
-      coatColor: 0x6e4726,
-      pantsColor: 0x243028,
-      toqueColor: 0xd9a05b,
-      toqueBrimColor: 0x3b2314,
-      pomColor: 0x3b2314,
-      mustache: true
+      coatTex: indigenousKeeperCoatTex,
+      sleeveColor: 0x7c4e2a,
+      pantsColor: 0x222924,
+      mustache: true,
+      mustacheColor: 0x241c18
     });
-    backcountryClerkRig.root.position.set(14.6, 0, -2.2);
+    backcountryClerkRig.root.position.set(14.65, 0, -2.2);
     backcountryClerkRig.root.rotation.y = Math.PI * 0.5;
+    {
+      // Dark hair, woven beaded headband & twin shoulder braids for the Indigenous Knowledge Keeper
+      const darkHairMat = new THREE.MeshLambertMaterial({ color: 0x1b1715 });
+      const hairCap = new THREE.Mesh(new THREE.BoxGeometry(0.295, 0.11, 0.295), darkHairMat);
+      hairCap.position.set(0, 0.14, 0);
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.22, 0.10), darkHairMat);
+      hairBack.position.set(0, 0.02, 0.12);
+      const beadedBand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.305, 0.055, 0.305),
+        new THREE.MeshLambertMaterial({ color: 0xb82523 })
+      );
+      beadedBand.position.set(0, 0.09, 0);
+      [-0.14, 0.14].forEach((bx) => {
+        const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.018, 0.34, 6), darkHairMat);
+        braid.position.set(bx, -0.14, -0.05);
+        const beadTie = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.027, 0.027, 0.03, 6),
+          new THREE.MeshLambertMaterial({ color: 0x2b7a78 })
+        );
+        beadTie.position.set(bx, -0.26, -0.05);
+        backcountryClerkRig.headPivot.add(braid, beadTie);
+      });
+      backcountryClerkRig.headPivot.add(hairCap, hairBack, beadedBand);
+    }
+
+    let counterCatalogueRightPageMesh = null;
 
     {
-      const bcCounter = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.06, 4.4), cedarMat);
+      // 1) Heavy Timber Trading Post Outpost Counter
+      const bcCounter = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.06, 4.4), cedarMat);
       bcCounter.position.set(BACKCOUNTRY_DESK_POS.x, 0.53, BACKCOUNTRY_DESK_POS.z);
-      const bcTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 4.6), darkTimberMat);
+      const bcTop = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.10, 4.6), darkTimberMat);
       bcTop.position.set(BACKCOUNTRY_DESK_POS.x, 1.09, BACKCOUNTRY_DESK_POS.z);
 
-      scene.add(bcCounter, bcTop);
+      // Open 3D Flippable Outdoors Magazine Catalogue sitting right on the Trading Post Front Counter
+      const magGrp = new THREE.Group();
+      magGrp.position.set(BACKCOUNTRY_DESK_POS.x - 0.16, 1.15, BACKCOUNTRY_DESK_POS.z - 0.15);
+      magGrp.rotation.y = Math.PI * 0.5 - 0.12;
+
+      const magCover = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.014, 0.40),
+        new THREE.MeshLambertMaterial({ color: 0x7c1d1b })
+      );
+      const pageTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#f4ead5';
+        g.fillRect(0, 0, cw, ch);
+        g.fillStyle = '#7c1d1b';
+        g.fillRect(10, 10, cw - 20, 14);
+        g.fillStyle = '#2b7a78';
+        g.fillRect(14, 34, cw - 28, 42);
+        g.fillStyle = '#382010';
+        for (let ly = 86; ly < ch - 12; ly += 10) {
+          g.fillRect(14, ly, cw - 34, 4);
+        }
+      }, 128, 160);
+      const pageMat = new THREE.MeshLambertMaterial({ map: pageTex });
+      const leftPage = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.016, 0.36), pageMat);
+      leftPage.position.set(-0.13, 0.012, 0);
+      leftPage.rotation.z = -0.04;
+      counterCatalogueRightPageMesh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.016, 0.36), pageMat);
+      counterCatalogueRightPageMesh.position.set(0.13, 0.012, 0);
+      counterCatalogueRightPageMesh.rotation.z = 0.04;
+      magGrp.add(magCover, leftPage, counterCatalogueRightPageMesh);
+
+      // Countertop Brass Oil Lantern & Compass Box beside the Catalogue
+      const deskLanternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.06, 10), brassMat);
+      deskLanternBase.position.set(BACKCOUNTRY_DESK_POS.x + 0.10, 1.17, BACKCOUNTRY_DESK_POS.z + 1.35);
+      const deskLanternGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.065, 0.18, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffd166 })
+      );
+      deskLanternGlass.position.set(BACKCOUNTRY_DESK_POS.x + 0.10, 1.29, BACKCOUNTRY_DESK_POS.z + 1.35);
+      const deskLanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.08, 8), brassMat);
+      deskLanternCap.position.set(BACKCOUNTRY_DESK_POS.x + 0.10, 1.42, BACKCOUNTRY_DESK_POS.z + 1.35);
+
+      // Very Rustic Sign Stylized to the Backcountry Desk ("Adventure Awaits: Explore the GrizDen")
+      const rusticBackcountryTex = makeCanvasTex((g, cw, ch) => {
+        // Rough-hewn weathered cedar bark & timber slab
+        const barkGrad = g.createLinearGradient(0, 0, 0, ch);
+        barkGrad.addColorStop(0, '#3d2210');
+        barkGrad.addColorStop(0.5, '#593319');
+        barkGrad.addColorStop(1, '#331b0c');
+        g.fillStyle = barkGrad;
+        g.fillRect(0, 0, cw, ch);
+
+        g.fillStyle = 'rgba(24, 11, 4, 0.28)';
+        for (let gy = 6; gy < ch; gy += 12) {
+          g.fillRect(0, gy, cw, 3);
+        }
+
+        // Forged iron corner brackets & rustic rope/brand border
+        g.strokeStyle = '#1b1410';
+        g.lineWidth = 12;
+        g.strokeRect(6, 6, cw - 12, ch - 12);
+        g.strokeStyle = '#d9a05b';
+        g.lineWidth = 3;
+        g.strokeRect(18, 18, cw - 36, ch - 36);
+
+        // Rustic evergreen silhouettes on left & right flanks
+        g.fillStyle = '#1e4d38';
+        [44, cw - 44].forEach((px) => {
+          g.beginPath();
+          g.moveTo(px, 28);
+          g.lineTo(px - 18, 76);
+          g.lineTo(px + 18, 76);
+          g.closePath();
+          g.fill();
+          g.beginPath();
+          g.moveTo(px, 52);
+          g.lineTo(px - 22, 106);
+          g.lineTo(px + 22, 106);
+          g.closePath();
+          g.fill();
+        });
+
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 26px Georgia, "Times New Roman", serif';
+        g.textAlign = 'center';
+        g.fillText('Adventure Awaits:', cw * 0.5, 58);
+        g.fillStyle = '#f7f0e2';
+        g.font = 'bold 31px Georgia, "Times New Roman", serif';
+        g.fillText('Explore the GrizDen', cw * 0.5, 98);
+      }, 640, 136);
+
+      const bcDeskSignGrp = new THREE.Group();
+      bcDeskSignGrp.position.set(BACKCOUNTRY_DESK_POS.x - 0.56, 0.58, BACKCOUNTRY_DESK_POS.z);
+      bcDeskSignGrp.rotation.y = -Math.PI / 2;
+      const bcSignFrame = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.64, 0.08), darkTimberMat);
+      const bcSignFace = new THREE.Mesh(
+        new THREE.BoxGeometry(2.84, 0.54, 0.09),
+        [darkIronMat, darkIronMat, darkIronMat, darkIronMat, new THREE.MeshLambertMaterial({ map: rusticBackcountryTex }), darkIronMat]
+      );
+      [-1.38, 1.38].forEach((bx) => {
+        [-0.24, 0.24].forEach((by) => {
+          const strapBolt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.11), darkIronMat);
+          strapBolt.position.set(bx, by, 0);
+          bcDeskSignGrp.add(strapBolt);
+        });
+      });
+      bcDeskSignGrp.add(bcSignFrame, bcSignFace);
+
+      scene.add(bcCounter, bcTop, magGrp, deskLanternBase, deskLanternGlass, deskLanternCap, bcDeskSignGrp);
       addCollider(BACKCOUNTRY_DESK_POS.x - 0.65, BACKCOUNTRY_DESK_POS.x + 2.1, BACKCOUNTRY_DESK_POS.z - 2.4, BACKCOUNTRY_DESK_POS.z + 2.4);
 
-      const snowshoeFrameMat = new THREE.MeshLambertMaterial({ color: 0x9c6635 });
-      const webbingMat = new THREE.MeshLambertMaterial({ color: 0xe6d6b8 });
-      [-1.0, 0.2].forEach((sz) => {
-        const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.04, 10), snowshoeFrameMat);
-        hoop.scale.set(0.75, 1, 2.2);
-        hoop.rotation.z = Math.PI / 2;
-        hoop.position.set(17.42, 2.45, sz);
-        const web = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.05, 8), webbingMat);
-        web.scale.set(0.72, 1, 2.0);
-        web.rotation.z = Math.PI / 2;
-        web.position.set(17.40, 2.45, sz);
-        scene.add(hoop, web);
+      // 2) Stocked Trading Post Wall Shelves behind the Clerk (Oil Lanterns, Hatchets, Fishing Gear & Canned Goods)
+      const shelfUnitGrp = new THREE.Group();
+      shelfUnitGrp.position.set(17.28, 0, -2.2);
+
+      const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.75, 3.85), darkTimberMat);
+      shelfBack.position.set(0.32, 1.38, 0);
+      shelfUnitGrp.add(shelfBack);
+
+      [-1.86, -0.62, 0.62, 1.86].forEach((sz) => {
+        const upright = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.75, 0.10), darkTimberMat);
+        upright.position.set(0, 1.38, sz);
+        shelfUnitGrp.add(upright);
       });
 
-      const augerBlade = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.16, 0.75, 8),
-        new THREE.MeshLambertMaterial({ color: 0x266b5c })
-      );
-      augerBlade.position.set(17.2, 0.55, -3.9);
-      const augerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.35, 6), darkIronMat);
-      augerShaft.position.set(17.2, 1.15, -3.9);
-      scene.add(augerBlade, augerShaft);
+      const shelfHeights = [0.45, 1.12, 1.78, 2.44];
+      shelfHeights.forEach((sy) => {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.07, 3.82), cedarMat);
+        plank.position.set(0, sy, 0);
+        shelfUnitGrp.add(plank);
+      });
 
+      // Shelf Row 1 (y = 0.48): Coiled Rope, Tackle Boxes & Iron Camp Kettles
+      [-1.45, -1.05].forEach((rz) => {
+        const ropeCoil = new THREE.Mesh(
+          new THREE.TorusGeometry(0.14, 0.045, 6, 12),
+          new THREE.MeshLambertMaterial({ color: 0xd4b886 })
+        );
+        ropeCoil.rotation.x = Math.PI / 2;
+        ropeCoil.position.set(-0.05, 0.53, rz);
+        shelfUnitGrp.add(ropeCoil);
+      });
+      [-0.22, 0.24].forEach((tz, idx) => {
+        const tackleBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.18, 0.36),
+          new THREE.MeshLambertMaterial({ color: idx === 0 ? 0x1e5c3a : 0xb82523 })
+        );
+        tackleBox.position.set(-0.04, 0.58, tz);
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.14), brassMat);
+        handle.position.set(-0.04, 0.69, tz);
+        shelfUnitGrp.add(tackleBox, handle);
+      });
+      [1.05, 1.48].forEach((kz) => {
+        const kettle = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.22, 10), darkIronMat);
+        kettle.position.set(-0.04, 0.60, kz);
+        shelfUnitGrp.add(kettle);
+      });
+
+      // Shelf Row 2 (y = 1.15): Stacked Canned Goods (Beans, Pemmican, Peaches, Soup Tins)
+      const canColors = [0xb82523, 0x1e5c3a, 0xd99b26, 0x1b4d89, 0x8c3b1e];
+      for (let cz = -1.62; cz <= 1.62; cz += 0.24) {
+        if (Math.abs(cz + 0.62) < 0.12 || Math.abs(cz - 0.62) < 0.12) continue;
+        const cMat = new THREE.MeshLambertMaterial({ color: canColors[Math.abs(Math.round(cz * 10)) % canColors.length] });
+        const canBot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.14, 9), cMat);
+        canBot.position.set(-0.08, 1.23, cz);
+        const canTop = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.14, 9), cMat);
+        canTop.position.set(-0.08, 1.37, cz);
+        shelfUnitGrp.add(canBot, canTop);
+      }
+
+      // Shelf Row 3 (y = 1.81): Forged Steel Hatchets & Fishing Line Spools / Lures
+      const steelHeadMat = new THREE.MeshPhongMaterial({ color: 0xb8c2cc, shininess: 90 });
+      for (let hz = -1.60; hz <= -0.82; hz += 0.25) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.44, 0.045), cedarMat);
+        handle.position.set(-0.06, 2.04, hz);
+        handle.rotation.z = 0.18;
+        const bladeHead = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.03), steelHeadMat);
+        bladeHead.position.set(-0.12, 2.22, hz);
+        shelfUnitGrp.add(handle, bladeHead);
+      }
+      for (let fz = -0.38; fz <= 1.62; fz += 0.28) {
+        if (Math.abs(fz - 0.62) < 0.12) continue;
+        const spool = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, 0.07, 10),
+          new THREE.MeshLambertMaterial({ color: 0xe6d6b8 })
+        );
+        spool.rotation.z = Math.PI / 2;
+        spool.position.set(-0.06, 1.90, fz);
+        const lureFloat = new THREE.Mesh(
+          new THREE.SphereGeometry(0.045, 7, 6),
+          new THREE.MeshLambertMaterial({ color: 0xd9232e })
+        );
+        lureFloat.position.set(0.06, 1.86, fz + 0.08);
+        shelfUnitGrp.add(spool, lureFloat);
+      }
+
+      // Shelf Row 4 (y = 2.47): Glowing Brass & Glass Oil Lanterns
+      const lanternGlowMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
+      for (let lz = -1.55; lz <= 1.55; lz += 0.52) {
+        const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.07, 10), brassMat);
+        lBase.position.set(-0.05, 2.51, lz);
+        const lGlobe = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.22, 8), lanternGlowMat);
+        lGlobe.position.set(-0.05, 2.65, lz);
+        const lHood = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.09, 8), brassMat);
+        lHood.position.set(-0.05, 2.80, lz);
+        shelfUnitGrp.add(lBase, lGlobe, lHood);
+      }
+
+      scene.add(shelfUnitGrp);
+
+      // 2B) Wall-Mounted Large Full Polar Bear Rug laid HORIZONTALLY above the Outdoor Gear Shelves
+      {
+        const polarRugGrp = new THREE.Group();
+        polarRugGrp.position.set(LODGE_HALF_W - 0.28, 4.48, -2.2);
+        polarRugGrp.rotation.y = -Math.PI / 2;
+
+        const polarFurMat = new THREE.MeshLambertMaterial({ color: 0xf4f1ea });
+        const polarShadeMat = new THREE.MeshLambertMaterial({ color: 0xe2ddd2 });
+        const feltBackingMat = new THREE.MeshLambertMaterial({ color: 0x26221e });
+        const polarClawMat = new THREE.MeshLambertMaterial({ color: 0x2a2622 });
+        const polarMuzzleMat = new THREE.MeshLambertMaterial({ color: 0xebe6db });
+
+        // Top horizontal cedar & brass wall-hanging rod spanning above the horizontal pelt
+        const hangRod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.65, 8), darkTimberMat);
+        hangRod.rotation.z = Math.PI / 2;
+        hangRod.position.set(0, 1.24, 0.03);
+        [-1.82, 1.82].forEach((fx) => {
+          const finial = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), brassMat);
+          finial.position.set(fx, 1.24, 0.03);
+          polarRugGrp.add(finial);
+        });
+
+        // Horizontal dark felt backing + plush ivory polar bear torso pelt (spine horizontal along local X)
+        const feltTorso = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.16, 0.03, 14), feltBackingMat);
+        feltTorso.rotation.x = Math.PI / 2;
+        feltTorso.scale.set(1.34, 1, 0.92);
+        feltTorso.position.set(0.04, -0.02, 0.02);
+
+        const peltTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.08, 0.05, 14), polarFurMat);
+        peltTorso.rotation.x = Math.PI / 2;
+        peltTorso.scale.set(1.34, 1, 0.92);
+        peltTorso.position.set(0.04, -0.02, 0.045);
+
+        const bellyPatch = new THREE.Mesh(new THREE.CylinderGeometry(0.70, 0.78, 0.055, 12), polarShadeMat);
+        bellyPatch.rotation.x = Math.PI / 2;
+        bellyPatch.scale.set(1.26, 1, 0.84);
+        bellyPatch.position.set(0.04, -0.02, 0.052);
+
+        polarRugGrp.add(hangRod, feltTorso, peltTorso, bellyPatch);
+
+        // Four splayed polar bear legs & clawed paws reaching upward and downward from the horizontal torso
+        [
+          [-0.86, 0.96, 0.56],
+          [-0.86, -1.00, -0.56],
+          [0.98, 0.92, -0.52],
+          [0.98, -0.96, 0.52]
+        ].forEach(([px, py, rotZ]) => {
+          const feltPaw = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.86, 0.03), feltBackingMat);
+          feltPaw.position.set(px, py, 0.02);
+          feltPaw.rotation.z = rotZ;
+
+          const furPaw = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.78, 0.05), polarFurMat);
+          furPaw.position.set(px, py, 0.045);
+          furPaw.rotation.z = rotZ;
+
+          for (let c = -1; c <= 1; c++) {
+            const claw = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.13, 4), polarClawMat);
+            claw.rotation.z = rotZ + (py > 0 ? 0 : Math.PI);
+            claw.position.set(
+              px + c * 0.13,
+              py + Math.sign(py) * 0.40,
+              0.055
+            );
+            polarRugGrp.add(claw);
+          }
+
+          polarRugGrp.add(feltPaw, furPaw);
+        });
+
+        // Short polar bear tail on the right (South) end of the horizontal pelt
+        const bearTail = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), polarFurMat);
+        bearTail.scale.set(0.65, 1.0, 0.55);
+        bearTail.position.set(1.56, 0.0, 0.06);
+        polarRugGrp.add(bearTail);
+
+        // Sculpted 3D Polar Bear Head on the left (North) end of the horizontal pelt
+        const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.58, 0.34), polarFurMat);
+        headBox.position.set(-1.32, 0.04, 0.18);
+        const snoutBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.30, 0.28), polarMuzzleMat);
+        snoutBox.position.set(-1.60, -0.02, 0.34);
+        const noseTip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.08), polarClawMat);
+        noseTip.position.set(-1.74, 0.02, 0.44);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), polarClawMat);
+        eyeL.position.set(-1.44, 0.17, 0.34);
+        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), polarClawMat);
+        eyeR.position.set(-1.44, -0.09, 0.34);
+        const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.07, 8), polarFurMat);
+        earL.rotation.x = Math.PI / 2;
+        earL.position.set(-1.16, 0.28, 0.16);
+        const earR = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.07, 8), polarFurMat);
+        earR.rotation.x = Math.PI / 2;
+        earR.position.set(-1.16, -0.20, 0.16);
+
+        polarRugGrp.add(headBox, snoutBox, noseTip, eyeL, eyeR, earL, earR);
+        scene.add(polarRugGrp);
+      }
+
+      // 3) Non-Interactive Fishing Rod Shelf (Back-Left of the Trading Post Counter: x = 16.95, z = -5.15)
+      {
+        const rodRackGrp = new THREE.Group();
+        rodRackGrp.position.set(16.95, 0, -5.15);
+
+        const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 1.65), darkTimberMat);
+        basePlinth.position.y = 0.06;
+        const backBoard = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.25, 1.65), cedarMat);
+        backBoard.position.set(0.22, 1.15, 0);
+        const topSlotBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 1.65), darkTimberMat);
+        topSlotBar.position.set(0.08, 1.85, 0);
+        rodRackGrp.add(basePlinth, backBoard, topSlotBar);
+
+        const rodColors = [0x8c5828, 0x1e4d38, 0x2b3a4a, 0x7c3e1b, 0x3b2314];
+        for (let r = 0; r < 5; r++) {
+          const rz = -0.60 + r * 0.30;
+          const corkGrip = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.026, 0.028, 0.34, 7),
+            new THREE.MeshLambertMaterial({ color: 0xd4a66a })
+          );
+          corkGrip.position.set(0.02, 0.28, rz);
+          const reelSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.09, 8), brassMat);
+          reelSeat.rotation.z = Math.PI / 2;
+          reelSeat.position.set(-0.04, 0.44, rz);
+          const rodShaft = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.007, 0.018, 2.15, 6),
+            new THREE.MeshLambertMaterial({ color: rodColors[r] })
+          );
+          rodShaft.position.set(0.04, 1.48, rz);
+          rodShaft.rotation.z = -0.03;
+          rodRackGrp.add(corkGrip, reelSeat, rodShaft);
+        }
+
+        scene.add(rodRackGrp);
+        addCollider(16.45, 17.65, -6.05, -4.25);
+      }
+
+      // 4) Non-Interactive Snowshoe Rack (Back-Right of the Trading Post Counter: x = 16.95, z = +0.85)
+      {
+        const ssRackGrp = new THREE.Group();
+        ssRackGrp.position.set(16.95, 0, 0.85);
+
+        const rackBase = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 1.85), darkTimberMat);
+        rackBase.position.y = 0.07;
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.95, 0.14), cedarMat);
+        postL.position.set(0.16, 0.98, -0.82);
+        const postR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.95, 0.14), cedarMat);
+        postR.position.set(0.16, 0.98, 0.82);
+        const railLow = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 1.78), darkTimberMat);
+        railLow.position.set(0.10, 0.72, 0);
+        const railHigh = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 1.78), darkTimberMat);
+        railHigh.position.set(0.10, 1.56, 0);
+        ssRackGrp.add(rackBase, postL, postR, railLow, railHigh);
+
+        const ashFrameMat = new THREE.MeshLambertMaterial({ color: 0x9c6635 });
+        const rawhideWebMat = new THREE.MeshLambertMaterial({ color: 0xe6d6b8 });
+        for (let s = 0; s < 4; s++) {
+          const sz = -0.58 + s * 0.38;
+          [-0.05, 0.05].forEach((pairOff) => {
+            const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.15, 0.032, 10), ashFrameMat);
+            hoop.scale.set(0.75, 1, 2.25);
+            hoop.rotation.z = Math.PI * 0.45;
+            hoop.position.set(-0.04 + pairOff, 0.98, sz);
+            const web = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 0.038, 8), rawhideWebMat);
+            web.scale.set(0.72, 1, 2.05);
+            web.rotation.z = Math.PI * 0.45;
+            web.position.set(-0.05 + pairOff, 0.98, sz);
+            ssRackGrp.add(hoop, web);
+          });
+        }
+
+        scene.add(ssRackGrp);
+        addCollider(16.45, 17.65, -0.10, 1.80);
+      }
+
+      // 5) Yellow Backcountry Snowmobile parked beside the Snowshoe Rack
       const sledGrp = new THREE.Group();
-      sledGrp.position.set(16.1, 0, 2.2);
+      sledGrp.position.set(16.1, 0, 2.95);
       sledGrp.rotation.y = -0.35;
       const sledTrack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.26, 1.75), darkIronMat);
       sledTrack.position.y = 0.14;
@@ -4674,12 +6384,12 @@
       windshield.rotation.x = -0.35;
       sledGrp.add(sledTrack, sledHood, sledSeat, windshield);
       scene.add(sledGrp);
-      addCollider(15.2, 17.5, 1.1, 3.4);
+      addCollider(15.2, 17.5, 1.85, 4.15);
 
       const bcExitFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.2, 2.4), cedarMat);
-      bcExitFrame.position.set(LODGE_HALF_W - 0.28, 1.6, -6.6);
+      bcExitFrame.position.set(LODGE_HALF_W - 0.28, 1.6, -7.6);
       const bcExitLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 2.0), darkTimberMat);
-      bcExitLeaf.position.set(LODGE_HALF_W - 0.34, 1.5, -6.6);
+      bcExitLeaf.position.set(LODGE_HALF_W - 0.34, 1.5, -7.6);
       scene.add(bcExitFrame, bcExitLeaf);
     }
 
@@ -4815,82 +6525,257 @@
       fiddlerFiddleGroup.rotation.set(0.18, 0.42, -0.28);
 
       const lowerBout = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.038, 12), fiddleMat);
-      lowerBout.position.set(0, 0, 0.07);
-      const upperBout = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.038, 12), fiddleMat);
-      upperBout.position.set(0, 0, -0.06);
-      const waist = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.038, 0.08), fiddleMat);
-      const chinRest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.018, 0.05), fingerboardMat);
-      chinRest.position.set(-0.03, 0.025, 0.11);
-      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.024, 0.24), fiddleMat);
-      neck.position.set(0, 0.005, -0.20);
-      const fingerboard = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.012, 0.28), fingerboardMat);
-      fingerboard.position.set(0, 0.022, -0.14);
-      const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.026, 8), fiddleMat);
-      scroll.rotation.z = Math.PI / 2;
-      scroll.position.set(0, 0.002, -0.32);
+      lowerBout.rotation.x = Math.PI / 2;
+      const upperBout = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.038, 12), fiddleMat);
+      upperBout.rotation.x = Math.PI / 2;
+      upperBout.position.set(0, 0.14, 0);
+      const waistBout = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.038), fiddleMat);
+      waistBout.position.set(0, 0.07, 0);
+      const tailpiece = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.014), fingerboardMat);
+      tailpiece.position.set(0, -0.04, 0.022);
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.024), cedarMat);
+      bridge.position.set(0, 0.03, 0.025);
+      const fingerboard = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.24, 0.014), fingerboardMat);
+      fingerboard.position.set(0, 0.24, 0.022);
+      const scrollTip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.028, 8), fiddleMat);
+      scrollTip.rotation.z = Math.PI / 2;
+      scrollTip.position.set(0, 0.37, 0.018);
 
-      fiddlerFiddleGroup.add(lowerBout, upperBout, waist, chinRest, neck, fingerboard, scroll);
+      fiddlerFiddleGroup.add(lowerBout, upperBout, waistBout, tailpiece, bridge, fingerboard, scrollTip);
       metisFiddlerRig.torsoPivot.add(fiddlerFiddleGroup);
 
-      // Horsehair Fiddle Bow in his Right Hand
+      // Fiddle Bow held in Right Hand
       fiddlerBowPivot = new THREE.Group();
-      fiddlerBowPivot.position.set(0, -0.47, -0.06);
-      const bowStick = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.64), cedarMat);
-      bowStick.position.set(-0.18, 0.02, -0.14);
-      bowStick.rotation.y = Math.PI * 0.42;
+      fiddlerBowPivot.position.set(0, -0.47, -0.08);
+      const bowStick = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.011, 0.011), cedarMat);
+      bowStick.position.set(-0.20, 0, -0.06);
       const bowHair = new THREE.Mesh(
-        new THREE.BoxGeometry(0.006, 0.008, 0.58),
-        new THREE.MeshBasicMaterial({ color: 0xf7f3e8 })
+        new THREE.BoxGeometry(0.52, 0.006, 0.008),
+        new THREE.MeshLambertMaterial({ color: 0xf5f1e6 })
       );
-      bowHair.position.set(-0.18, 0.006, -0.14);
-      bowHair.rotation.y = Math.PI * 0.42;
+      bowHair.position.set(-0.20, -0.012, -0.06);
       fiddlerBowPivot.add(bowStick, bowHair);
       metisFiddlerRig.armR.add(fiddlerBowPivot);
 
-      // Briar Tobacco Pipe in Fiddler's Right Hand (visible during his 1-minute break on the Navajo rug)
+      // Briar Pipe for the Fiddler's 1-Minute Break on the Navajo Rug
       fiddlerPipeGroup = new THREE.Group();
-      fiddlerPipeGroup.position.set(0, -0.47, -0.07);
+      fiddlerPipeGroup.position.set(0, -0.47, -0.08);
       fiddlerPipeGroup.visible = false;
+      const fPipeStem = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.12), darkIronMat);
+      fPipeStem.position.set(0, 0, -0.05);
       const fPipeBowl = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.024, 0.019, 0.058, 10),
+        new THREE.CylinderGeometry(0.026, 0.020, 0.058, 9),
         new THREE.MeshLambertMaterial({ color: 0x5c2410 })
       );
-      fPipeBowl.position.set(0, -0.01, -0.075);
-      const fPipeStem = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.085), darkIronMat);
-      fPipeStem.position.set(0, 0.01, -0.035);
-      fPipeStem.rotation.x = 0.24;
+      fPipeBowl.position.set(0, 0.018, -0.11);
       fiddlerPipeEmber = new THREE.Mesh(
-        new THREE.SphereGeometry(0.016, 6, 5),
-        new THREE.MeshBasicMaterial({ color: 0xff6b24 })
+        new THREE.CylinderGeometry(0.020, 0.020, 0.008, 8),
+        new THREE.MeshBasicMaterial({ color: 0xff621a })
       );
-      fiddlerPipeEmber.position.set(0, 0.02, -0.075);
-      fiddlerPipeGroup.add(fPipeBowl, fPipeStem, fiddlerPipeEmber);
+      fiddlerPipeEmber.position.set(0, 0.048, -0.11);
+      fiddlerPipeGroup.add(fPipeStem, fPipeBowl, fiddlerPipeEmber);
       metisFiddlerRig.armR.add(fiddlerPipeGroup);
+    }
 
-      // Open Wooden Fiddle Case & Cedar Stool beside him
-      const caseGrp = new THREE.Group();
-      caseGrp.position.set(11.15, 0, -15.05);
-      caseGrp.rotation.y = -0.38;
-      const caseBottom = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.09, 0.30), darkTimberMat);
-      caseBottom.position.y = 0.045;
-      const caseLining = new THREE.Mesh(
-        new THREE.BoxGeometry(0.68, 0.02, 0.24),
-        new THREE.MeshLambertMaterial({ color: 0x8c1d1b })
-      );
-      caseLining.position.y = 0.092;
-      const caseLid = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.05, 0.30), darkTimberMat);
-      caseLid.position.set(0, 0.21, -0.14);
-      caseLid.rotation.x = -1.25;
-      caseGrp.add(caseBottom, caseLining, caseLid);
-      scene.add(caseGrp);
+    // Large Plaque-Mounted Trophy Buffalo Head on the North Wall behind the Métis Fiddle Stage
+    {
+      const buffaloMountGrp = new THREE.Group();
+      buffaloMountGrp.position.set(10.6, 3.45, LODGE_NORTH_Z + 0.28);
 
-      const fiddlerStool = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.52, 10), cedarMat);
-      fiddlerStool.position.set(9.35, 0.26, -15.65);
-      scene.add(fiddlerStool);
+      const bisonWoolMat = new THREE.MeshLambertMaterial({ color: 0x3b2314 });
+      const bisonManeMat = new THREE.MeshLambertMaterial({ color: 0x24140a });
+      const bisonHornMat = new THREE.MeshLambertMaterial({ color: 0x4a433d });
+      const bisonHornTipMat = new THREE.MeshLambertMaterial({ color: 0x1e1b18 });
+
+      const plaqueOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.74, 0.10, 10), darkTimberMat);
+      plaqueOuter.rotation.x = Math.PI / 2;
+      plaqueOuter.scale.set(1.05, 1.0, 1.16);
+      const plaqueInner = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.64, 0.05, 10), cedarMat);
+      plaqueInner.rotation.x = Math.PI / 2;
+      plaqueInner.scale.set(1.05, 1.0, 1.16);
+      plaqueInner.position.z = 0.05;
+
+      const shoulderHump = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.86, 0.50), bisonManeMat);
+      shoulderHump.position.set(0, 0.02, 0.28);
+      const bisonHead = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.62), bisonWoolMat);
+      bisonHead.position.set(0, -0.02, 0.58);
+      const curlyForehead = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 0.26), bisonManeMat);
+      curlyForehead.position.set(0, 0.24, 0.84);
+      const snoutBlock = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.34), bisonHornMat);
+      snoutBlock.position.set(0, -0.18, 0.94);
+      const chinBeard = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 6), bisonManeMat);
+      chinBeard.rotation.x = Math.PI;
+      chinBeard.position.set(0, -0.52, 0.84);
+
+      buffaloMountGrp.add(plaqueOuter, plaqueInner, shoulderHump);
+
+      // Conical buffalo horns sweeping outward and upward
+      [-1, 1].forEach((side) => {
+        const hornGrp = new THREE.Group();
+        hornGrp.position.set(side * 0.32, 0.18, 0.72);
+
+        const hornBase = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.098, 0.28, 8), bisonHornMat);
+        hornBase.rotation.z = -side * 1.15;
+        hornBase.position.set(side * 0.13, 0.05, 0.04);
+
+        const hornTip = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.28, 8), bisonHornTipMat);
+        hornTip.position.set(side * 0.31, 0.19, 0.08);
+        hornTip.rotation.z = -side * 0.46;
+        hornTip.rotation.x = 0.22;
+
+        hornGrp.add(hornBase, hornTip);
+        buffaloMountGrp.add(hornGrp);
+      });
+
+      buffaloMountGrp.add(bisonHead, curlyForehead, snoutBlock, chinBeard);
+      scene.add(buffaloMountGrp);
     }
 
     /* -------------------------------------------------------------------------
-       E) NORTHEAST CORNER CIRCULAR TABLE + SOUTHEAST PIPE & CIGAR SMOKING CORNER
+       E) GUEST OUTERWEAR & WINTER HAT GENERATOR (BACKCOUNTRY & SKI MANNEQUIN
+          OUTFITS + LOWER CHANCE OF RANDOM HOCKEY SWEATER + VARIED WINTER HATS)
+       ------------------------------------------------------------------------- */
+    const guestBackcountryAndSkiOutfits = (function buildGuestOutfitPool() {
+      // 1) Backcountry Outfitter Coats
+      const inuitAnorakTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#d9cbb4';
+        g.fillRect(0, 0, cw, ch);
+        g.fillStyle = '#1b365d';
+        g.fillRect(0, ch * 0.16, cw, 12);
+        g.fillRect(0, ch * 0.74, cw, 12);
+        g.fillStyle = '#b82523';
+        for (let x = 6; x < cw; x += 18) {
+          g.fillRect(x, ch * 0.19, 9, 6);
+          g.fillRect(x, ch * 0.77, 9, 6);
+        }
+        // Braided wool sash
+        g.fillStyle = '#b82523';
+        g.fillRect(0, ch * 0.56, cw, 12);
+        g.fillStyle = '#f2b718';
+        g.fillRect(0, ch * 0.60, cw, 4);
+      }, 128, 128);
+
+      const pointBlanketCapoteTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#efe6d5';
+        g.fillRect(0, 0, cw, ch);
+        // Classic multi-stripe wool trade blanket bands
+        g.fillStyle = '#1e5c3a';
+        g.fillRect(0, ch * 0.16, cw, 10);
+        g.fillStyle = '#b82523';
+        g.fillRect(0, ch * 0.26, cw, 10);
+        g.fillStyle = '#e0a81e';
+        g.fillRect(0, ch * 0.36, cw, 10);
+        g.fillStyle = '#192c6b';
+        g.fillRect(0, ch * 0.46, cw, 12);
+        // Voyageur waist sash
+        g.fillStyle = '#b82523';
+        g.fillRect(0, ch * 0.64, cw, 14);
+      }, 128, 128);
+
+      const rangerQuiltedVestTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#8c2220';
+        g.fillRect(0, 0, cw, ch);
+        g.fillStyle = 'rgba(20, 24, 28, 0.45)';
+        for (let x = 0; x < cw; x += 24) g.fillRect(x, 0, 12, ch);
+        // Olive-tan quilted down utility vest torso
+        g.fillStyle = '#4b5c3b';
+        g.fillRect(cw * 0.14, 0, cw * 0.72, ch);
+        g.strokeStyle = '#334027';
+        g.lineWidth = 3;
+        for (let y = 18; y < ch; y += 22) {
+          g.beginPath();
+          g.moveTo(cw * 0.14, y);
+          g.lineTo(cw * 0.86, y);
+          g.stroke();
+        }
+        g.fillStyle = '#d4a64a';
+        [0.24, 0.44, 0.64, 0.82].forEach((ry) => {
+          g.beginPath();
+          g.arc(cw * 0.5, ch * ry, 3.2, 0, Math.PI * 2);
+          g.fill();
+        });
+      }, 128, 128);
+
+      const powerParka70sTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#142b54';
+        g.fillRect(0, 0, cw, ch);
+        g.fillStyle = '#f4f6f9';
+        g.fillRect(0, ch * 0.30, cw, 12);
+        g.fillStyle = '#e67e22';
+        g.fillRect(0, ch * 0.42, cw, 14);
+        g.fillStyle = '#ffd166';
+        g.fillRect(0, ch * 0.56, cw, 10);
+      }, 128, 128);
+
+      const alpineTimberCamoTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#e8eef3';
+        g.fillRect(0, 0, cw, ch);
+        const patches = [
+          [12, 16, 44, 26, '#8fa3b0'], [68, 10, 48, 30, '#364d42'],
+          [20, 56, 52, 28, '#26382e'], [78, 52, 42, 34, '#9eb0bc'],
+          [10, 92, 48, 28, '#4a6155'], [64, 94, 54, 26, '#26382e']
+        ];
+        patches.forEach(([px, py, pw, ph, col]) => {
+          g.fillStyle = col;
+          g.fillRect(px, py, pw, ph);
+        });
+      }, 128, 128);
+
+      return [
+        // Backcountry Catalogue Outerwear (6)
+        { coatTex: inuitAnorakTex, sleeveColor: 0xd9cbb4, pantsColor: 0x3b2a1e, furCollar: true },
+        { coatTex: pointBlanketCapoteTex, sleeveColor: 0xefe6d5, pantsColor: 0x1e2430 },
+        { coatTex: buffaloPlaidTex, sleeveColor: 0x9c211f, pantsColor: 0x26211c },
+        { coatTex: rangerQuiltedVestTex, sleeveColor: 0x8c2220, pantsColor: 0x2b3326 },
+        { coatTex: powerParka70sTex, sleeveColor: 0x142b54, pantsColor: 0x161b24 },
+        { coatTex: alpineTimberCamoTex, sleeveColor: 0xdbe4ec, pantsColor: 0x242c33 },
+        // Ski Mannequin Outerwear (5)
+        { coatTex: killy68KnitTex, sleeveColor: 0x14244b, pantsColor: 0x14244b },
+        { coatTex: norwegian30sSweaterTex, sleeveColor: 0x1e2533, pantsColor: 0x5c4938 },
+        { coatTex: calgary88SuitTex, sleeveColor: 0xe31837, pantsColor: 0xe31837 },
+        { coatTex: bognerMarigoldBandTex, sleeveColor: 0xf2a900, pantsColor: 0x1c1c1e },
+        { coatTex: neon80sBoltTex, sleeveColor: 0x0077ff, pantsColor: 0xff1e8a }
+      ];
+    })();
+
+    const GUEST_HAT_PRESETS = [
+      { hatStyle: 'POM_TOQUE', toqueColor: 0xb82523, toqueBrimColor: 0xf4efe4, pomColor: 0xf4efe4 },
+      { hatStyle: 'SANTA_BEANIE', toqueColor: 0xc8102e, toqueBrimColor: 0xf7f4ec, pomColor: 0xf7f4ec },
+      { hatStyle: 'FLIPPED_BEANIE', toqueColor: 0x1e4d38, toqueBrimColor: 0xd9a05b },
+      { hatStyle: 'LUMBERJACK_TRAPPER', plaidHat: true, furColor: 0x4a3222 },
+      { hatStyle: 'POM_TOQUE', toqueColor: 0x14244b, toqueBrimColor: 0xd9232e, pomColor: 0xf4f6f9 },
+      { hatStyle: 'NORDIC_HEADBAND', toqueColor: 0xa61c1c, toqueBrimColor: 0xeae4d7, hairColor: 0x3b2416 },
+      { hatStyle: 'FLIPPED_BEANIE', toqueColor: 0xd99b26, toqueBrimColor: 0x26170d },
+      { hatStyle: 'LUMBERJACK_TRAPPER', toqueColor: 0x3b4d38, furColor: 0x6e5844 },
+      { hatStyle: 'PEAKED_TWEED_CAP', toqueColor: 0x5c4938, toqueBrimColor: 0x3b2c20 }
+    ];
+
+    const FEMALE_HAIR_PALETTE = [0x4a2916, 0x8c4722, 0xc99649, 0x1c1816];
+
+    function buildGuestAppearance(slotIndex, isFemale = false) {
+      // Lower chance (~18%) of wearing a random vintage hockey sweater; otherwise Backcountry or Ski outerwear
+      const wearHockeyJersey = Math.random() < 0.18;
+      let outfitOpts;
+      if (wearHockeyJersey) {
+        const jSpec = JERSEY_COLLECTION[Math.floor(Math.random() * JERSEY_COLLECTION.length)];
+        outfitOpts = {
+          coatTex: makeJerseyTex(jSpec),
+          sleeveColor: jSpec.base,
+          pantsColor: jSpec.pants
+        };
+      } else {
+        const baseOutfit = guestBackcountryAndSkiOutfits[slotIndex % guestBackcountryAndSkiOutfits.length];
+        outfitOpts = Object.assign({}, baseOutfit);
+      }
+      const hatPreset = GUEST_HAT_PRESETS[(slotIndex + Math.floor(Math.random() * 2)) % GUEST_HAT_PRESETS.length];
+      const femaleOpts = isFemale
+        ? { isFemale: true, hairColor: FEMALE_HAIR_PALETTE[slotIndex % FEMALE_HAIR_PALETTE.length] }
+        : {};
+      return Object.assign({}, outfitOpts, hatPreset, femaleOpts);
+    }
+
+    /* -------------------------------------------------------------------------
+       E2) NORTHEAST CORNER CIRCULAR TABLE + SOUTHEAST PIPE & CIGAR SMOKING CORNER
           (NAVAJO PATTERN RUG, COFFEE TABLE & TWO LEATHER-BOUND CLUB CHAIRS)
        ------------------------------------------------------------------------- */
     const SMOKING_LOUNGE_CENTER = new THREE.Vector3(13.6, 0, 8.8);
@@ -4969,20 +6854,10 @@
       buildWoodenChairMesh(NE_TABLE_X, NE_TABLE_Z - chairOffset, Math.PI);
       buildWoodenChairMesh(NE_TABLE_X, NE_TABLE_Z + chairOffset, 0);
 
-      neGuestA = buildLodgePersonMesh({
-        coatColor: 0x154734,
-        pantsColor: 0x1e2430,
-        toqueColor: 0xd9a05b,
-        toqueBrimColor: 0x26170d
-      });
+      neGuestA = buildLodgePersonMesh(buildGuestAppearance(0, true));
       applySeatedPosture(neGuestA, NE_TABLE_X - chairOffset, NE_TABLE_Z, -Math.PI / 2);
 
-      neGuestB = buildLodgePersonMesh({
-        coatColor: 0x8c2633,
-        pantsColor: 0x181b22,
-        toqueColor: 0xf4efe4,
-        toqueBrimColor: 0x192c6b
-      });
+      neGuestB = buildLodgePersonMesh(buildGuestAppearance(1, false));
       applySeatedPosture(neGuestB, NE_TABLE_X + chairOffset, NE_TABLE_Z, Math.PI / 2);
 
       // 2) SOUTHEAST CORNER PIPE & CIGAR SMOKING LOUNGE
@@ -5228,20 +7103,19 @@
       // Leather Chair A (Northwest side of coffee table): Occupied by an NPC enjoying a hand-rolled cigar
       const NPC_CHAIR_X = 12.25;
       const NPC_CHAIR_Z = 7.65;
-      const NPC_CHAIR_YAW = -2.56; // Facing Southeast toward the coffee table & open chair
+      const NPC_CHAIR_YAW = -2.35; // Facing Southeast directly toward the coffee table & open chair
       buildLeatherClubChair(NPC_CHAIR_X, NPC_CHAIR_Z, NPC_CHAIR_YAW, true);
 
-      cigarSmokerNPC = buildLodgePersonMesh({
-        coatColor: 0x3b2416,
-        sleeveColor: 0x4d2f1d,
-        pantsColor: 0x1d222b,
-        toqueColor: 0x8c2633,
-        toqueBrimColor: 0xd9a05b,
+      cigarSmokerNPC = buildLodgePersonMesh(Object.assign(buildGuestAppearance(2, false), {
         mustache: true,
         mustacheColor: 0x5c4738
-      });
+      }));
       applySeatedPosture(cigarSmokerNPC, NPC_CHAIR_X, NPC_CHAIR_Z, NPC_CHAIR_YAW);
       cigarSmokerNPC.pelvis.position.set(0, 0.45, -0.02);
+      cigarSmokerNPC.legL.rotation.x = 1.42;
+      cigarSmokerNPC.legR.rotation.x = 1.42;
+      cigarSmokerNPC.kneeL.rotation.x = -1.42;
+      cigarSmokerNPC.kneeR.rotation.x = -1.42;
 
       // Give the NPC smoker a lit cigar in his right hand + subtle smoke emitter
       const npcCigarGrp = new THREE.Group();
@@ -5401,36 +7275,23 @@
        ========================================================================= */
     const lodgeNPCs = [];
     {
+      // 33% of Lodge NPCs (4 of 11 guests/servers) are female sprites with tailored forms & hairstyles
       const npcConfigs = [
-        {
-          coatColor: 0x1e4d38,
-          pantsColor: 0x222936,
-          toqueColor: 0xb82523,
-          toqueBrimColor: 0xf4efe4,
+        Object.assign(buildGuestAppearance(3, false), {
           waypoints: [[-3.8, 1.2], [-4.2, -5.6], [3.6, -5.8], [3.8, 1.4]]
-        },
-        {
-          coatColor: 0x8c2633,
-          pantsColor: 0x1b1d22,
-          toqueColor: 0x003876,
-          toqueBrimColor: 0xd9a05b,
+        }),
+        Object.assign(buildGuestAppearance(4, true), {
           waypoints: [[-9.2, 2.5], [-10.4, -2.2], [-9.2, -6.5], [-4.5, -6.8]]
-        },
-        {
-          coatColor: 0x3b235a,
-          pantsColor: 0x1f2328,
-          toqueColor: 0xf2b718,
-          toqueBrimColor: 0x141518,
+        }),
+        Object.assign(buildGuestAppearance(5, false), {
           waypoints: [[9.2, 2.2], [10.4, -2.2], [9.0, -6.4], [4.6, -6.6]]
-        },
-        {
-          coatColor: 0xc88a2b,
-          pantsColor: 0x242c38,
-          toqueColor: 0x154734,
-          toqueBrimColor: 0xf4efe4,
+        }),
+        Object.assign(buildGuestAppearance(6, false), {
           waypoints: [[2.4, -4.6], [3.1, -3.8]]
-        },
+        }),
         {
+          isFemale: true,
+          hairColor: 0x8c4722,
           coatColor: 0xf4efe4,
           apronColor: 0x7c1d1b,
           pantsColor: 0x1b1d22,
@@ -5483,9 +7344,9 @@
       });
 
       // Seated Lodge Diners enjoying soup & steak at the far North ends of the Dining Benches
-      diningGuestW = buildLodgePersonMesh({ x: -7.42, z: -2.75, yaw: -Math.PI / 2, coatColor: 0x4a2574, toqueColor: 0xd9a05b });
+      diningGuestW = buildLodgePersonMesh(buildGuestAppearance(7, true));
       applySeatedPosture(diningGuestW, -7.42, -2.75, -Math.PI / 2);
-      diningGuestE = buildLodgePersonMesh({ x: 7.42, z: -2.75, yaw: Math.PI / 2, coatColor: 0x8c2633, toqueColor: 0xf4efe4 });
+      diningGuestE = buildLodgePersonMesh(buildGuestAppearance(8, false));
       applySeatedPosture(diningGuestE, 7.42, -2.75, Math.PI / 2);
     }
 
@@ -5502,6 +7363,8 @@
     const proshopOverlayEl = document.getElementById('proshop-arrows');
     const proshopCounterBar = document.getElementById('proshop-bar');
     const skishopCounterBar = document.getElementById('skishop-bar');
+    const espressoCounterBar = document.getElementById('espresso-bar');
+    const cataloguePanelEl = document.getElementById('catalogue-panel');
     const lodgeWingSubEl = document.getElementById('lodge-wing-sub');
     const lodgeActionHintEl = document.getElementById('lodge-action-hint');
     const npcWhisperEl = document.getElementById('npc-whisper');
@@ -5525,7 +7388,7 @@
       "\"Nothing warms up a Rocky Mountain timber lodge like a French-Canadian fiddle reel echoing off the rafters.\"",
       "\"Funny how a Métis jig from the Red River feels right at home up here in the high Rockies—keeps everybody’s boots tapping!\"",
       // Grizzly-Bear puns
-      "\"Careful on Mount Ours—Grizzly Claw is bear-y steep, and the hot cider by the hearth is un-bear-ably good!\"",
+      "\"Careful on Mont-Ours—Grizzly Claw is bear-y steep, and the hot cider by the hearth is un-bear-ably good!\"",
       "\"I told the LodgeMaster my legs were sore from the moguls; he said I’d just have to grin and bear it.\"",
       "\"Be paws-itive out on the ridges today—nobody wants a grizzly situation before supper!\"",
       // The LodgeMaster and his dog
@@ -5542,7 +7405,7 @@
     ];
 
     const FIDDLER_ROUGAROU_WARNINGS = [
-      "\"Take a puff and listen close, voyageur... When the full moon hits the deep timber past Mount Ours, watch for L'rougarou—tall as a spruce with eyes like hearth embers. If you hear wolves howl twice and then dead silence in the pines, turn your sled straight back for the lodge!\"",
+      "\"Take a puff and listen close, voyageur... When the full moon hits the deep timber past Mont-Ours, watch for L'rougarou—tall as a spruce with eyes like hearth embers. If you hear wolves howl twice and then dead silence in the pines, turn your sled straight back for the lodge!\"",
       "\"My grandfather swore he saw L'rougarou's tracks in the crusted snow beyond the ice-fishing cove—upright, clawed, and fast as a winter gale. Stay near the lantern trails after dark, mon ami.\""
     ];
 
@@ -5586,6 +7449,20 @@
 
     let activeAmbientSpeaker = null;
 
+    function triggerAmbientWhisperForSpeaker(speaker) {
+      const pool = speaker.getPool();
+      if (!pool || pool.length === 0) return;
+      let idx = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && idx === speaker.lastIdx) {
+        idx = (idx + 1) % pool.length;
+      }
+      speaker.lastIdx = idx;
+      speaker.cooldown = 7.5;
+      npcWhisperTagEl.textContent = speaker.tag;
+      npcWhisperTextEl.textContent = pool[idx];
+      npcWhisperEl.classList.add('visible');
+    }
+
     const LODGEMASTER_INTRO_LINES = [
       'Welcome to the GrizDen Lodge, A Winter wonderland escape',
       'We have lots to do, Feel free to roam the lodge and our staff will help you get started on any of our outdoor adventures!',
@@ -5600,7 +7477,7 @@
       },
       {
         label: 'How do I hit the ski slopes?',
-        answer: 'Walk over to the West Wing Ski Rental desk in front of the 5 mannequins. Our former 1960s European downhill champion will fit you out — though mind his classic Nordic taste if you pick anything too bright! Then step out to Mount Ours and grab skis from the rack.',
+        answer: 'Walk over to the West Wing Ski Rental desk in front of the 5 mannequins. Our former 1960s European downhill champion will fit you out — though mind his classic Nordic taste if you pick anything too bright! Then step out to Mont-Ours and grab skis from the rack.',
         seriousPeer: false
       },
       {
@@ -5616,19 +7493,23 @@
       "Zese lodge guests — zero palate! Zey ski all day, stomp in wiz snow on zeir boots, and ask for ketchup near my au poivre! Putain de merde, c'est un restaurant étoilé ici, pas une cantine de bûcherons!"
     ];
 
-    const BACKCOUNTRY_MENU_OPTIONS = [
-      {
-        label: 'Snowshoe & Snowmobile Trails (room3.html)',
-        roomFile: LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_TRAILS
-      },
-      {
-        label: 'Snowmobile & Ice Fishing Cove (room4.html)',
-        roomFile: LODGE_ROOM_FILES.ROOM_4_ICE_FISHING_SLED
-      }
-    ];
+    const ESPRESSO_DAUGHTER_LINES = {
+      ESPRESSO: [
+        "One double shot of dark-roast espresso coming right up! Careful—my dad drinks about six of these a shift and still claims he's 'just checking on the lobby.'",
+        "Fresh pull from the brass group head! Honestly, Dad is my number-one customer—every three minutes he wanders over here pretending he needs to 'inspect the west foyer.'"
+      ],
+      CAPPUCCINO: [
+        "Steamed velvety microfoam cappuccino! Dad swears his cappuccinos keep him sharp for greeting guests, though I think he mostly comes over to steal my cinnamon biscotti.",
+        "One mountain cappuccino! Between you and me, Dad's my best customer—if his mug goes empty for three minutes, he's already strolling back across the floorboards."
+      ],
+      HOT_CHOCOLATE: [
+        "Rich dark-cocoa hot chocolate topped with whipped cream! Even Dad sneaks one of these between his espresso runs—best customer in GrizDen Lodge!",
+        "Warm Belgian-style hot chocolate! My dad keeps this espresso bar in business all by himself—watch the clock, he'll be back for a refill before you finish your cup."
+      ]
+    };
 
     const dialogueState = {
-      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_MENU' | 'CHEF_ANSWER' | 'FIDDLE_READOUT'
+      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_CATALOGUE' | 'CHEF_ANSWER' | 'FIDDLE_READOUT' | 'ESPRESSO_READOUT'
       introIndex: 0,
       menuIndex: 0,
       typewriterText: '',
@@ -5640,6 +7521,8 @@
     let lodgeMasterSeriousPeer = false;
     let lastApproachedMannequinKey = null;
     let lastChefRantIndex = -1;
+    let selectedDrinkType = 'ESPRESSO';
+    let lastDaughterDrinkIdx = -1;
 
     function startTypewriter(fullText, speed = 34) {
       dialogueState.typewriterText = fullText;
@@ -5691,18 +7574,32 @@
       popupEl.classList.add('visible');
     }
 
-    function openBackcountryClerkMenu() {
+    function serveHotBeverage(drinkType) {
       LodgeAudio.init();
-      LodgeAudio.playTalkBlip(false);
-      dialogueState.mode = 'BC_MENU';
-      dialogueState.menuIndex = 0;
-      dialogueState.typewriterActive = false;
+      LodgeAudio.playRackSlide();
+      selectedDrinkType = drinkType || 'ESPRESSO';
+      const lines = ESPRESSO_DAUGHTER_LINES[selectedDrinkType] || ESPRESSO_DAUGHTER_LINES.ESPRESSO;
+      let idx = Math.floor(Math.random() * lines.length);
+      if (lines.length > 1 && idx === lastDaughterDrinkIdx) {
+        idx = (idx + 1) % lines.length;
+      }
+      lastDaughterDrinkIdx = idx;
 
-      speakerEl.textContent = 'BACKCOUNTRY OUTFITTER';
-      stepBadgeEl.textContent = 'EAST CANTEEN';
-      bodyTextEl.textContent = 'Snowshoes, sleds, and ice augers are fueled up. Which trail are we heading out on?';
-      renderMenuOptions(BACKCOUNTRY_MENU_OPTIONS);
-      footerHintEl.textContent = '[Q/E] NAVIGATE • [ENTER] DEPART • [SPACE] CLOSE';
+      document.querySelectorAll('#espresso-bar .bar-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.drink === selectedDrinkType);
+      });
+
+      const drinkLabel = selectedDrinkType === 'CAPPUCCINO'
+        ? 'CAPPUCCINO'
+        : (selectedDrinkType === 'HOT_CHOCOLATE' ? 'HOT CHOCOLATE' : 'SHOT OF ESPRESSO');
+
+      dialogueState.mode = 'ESPRESSO_READOUT';
+      dialogueState.typewriterActive = false;
+      menuListEl.classList.remove('visible');
+      speakerEl.textContent = "LODGEMASTER'S DAUGHTER • ESPRESSO BAR";
+      stepBadgeEl.textContent = `SERVED: ${drinkLabel}`;
+      bodyTextEl.innerHTML = `<span class="hl">*Sips steaming ${drinkLabel.toLowerCase()}*</span><br>${lines[idx]}`;
+      footerHintEl.textContent = '[1/2/3 or Q/E] ORDER ANOTHER • [ENTER] SIP AGAIN';
       popupEl.classList.add('visible');
     }
 
@@ -5755,9 +7652,6 @@
         stepBadgeEl.textContent = chosen.seriousPeer ? '...' : 'CONCIERGE';
         startTypewriter(chosen.answer, chosen.seriousPeer ? 14 : 36);
         footerHintEl.textContent = '[Q/E] OTHER TOPICS • [ENTER] MENU • [SPACE] CLOSE';
-      } else if (dialogueState.mode === 'BC_MENU') {
-        const chosen = BACKCOUNTRY_MENU_OPTIONS[dialogueState.menuIndex] || BACKCOUNTRY_MENU_OPTIONS[0];
-        navigateToRoomFile(chosen.roomFile);
       }
     }
 
@@ -5788,7 +7682,7 @@
           return;
         }
         closeDialogue();
-      } else if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
+      } else if (dialogueState.mode === 'LM_MENU') {
         closeDialogue();
       }
     }
@@ -5826,7 +7720,7 @@
 
       bodyTextEl.innerHTML = bodyHtml;
       menuListEl.classList.remove('visible');
-      footerHintEl.textContent = '[◀/▶ or Q/E] BROWSE MANNEQUINS • [ENTER] HEAD TO MOUNT OURS';
+      footerHintEl.textContent = '[◀/▶ or Q/E] BROWSE MANNEQUINS • [ENTER] HEAD TO MONT-OURS';
     }
 
     function updateFiddlerSpeechReadout() {
@@ -5836,6 +7730,52 @@
       bodyTextEl.innerHTML = `<span class="hl">NOW PLAYING: ${tune.title}</span><br>${tune.description}`;
       menuListEl.classList.remove('visible');
       footerHintEl.textContent = 'LIVE AMBIENT SETLIST • BREAK ON THE NAVAJO RUG AFTER SONG 3';
+    }
+
+    function updateBackcountryClerkSpeechReadout() {
+      const activePage = BACKCOUNTRY_CATALOGUE_MAP[builderState.backcountryKit] || BACKCOUNTRY_CATALOGUE_PAGES[0];
+      const pageIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === activePage.key));
+
+      speakerEl.textContent = 'KNOWLEDGE KEEPER • BEAR TRACK BACKCOUNTRY';
+      stepBadgeEl.textContent = `CATALOG ${activePage.pageCode} / 06`;
+      bodyTextEl.innerHTML = `<span class="hl">${activePage.title}</span><br>"${activePage.clerkComment}"`;
+      menuListEl.classList.remove('visible');
+      footerHintEl.textContent = '[◀/▶ or Q/E] FLIP CATALOG • [ENTER] HEAD TO BACKCOUNTRY (room3.html)';
+    }
+
+    function syncBackcountryCatalogueAndUI() {
+      const activePage = BACKCOUNTRY_CATALOGUE_MAP[builderState.backcountryKit] || BACKCOUNTRY_CATALOGUE_PAGES[0];
+      const pageIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === activePage.key));
+      builderState.backcountryKit = activePage.key;
+
+      document.getElementById('cat-page-badge').textContent = `${activePage.pageCode} / 06`;
+      document.getElementById('cat-sled-name').textContent = activePage.sledName;
+      document.getElementById('cat-sled-desc').textContent = activePage.sledDesc;
+      document.getElementById('cat-wear-name').textContent = activePage.wearName;
+      document.getElementById('cat-wear-desc').textContent = activePage.wearDesc;
+      document.getElementById('cat-note').textContent = activePage.catalogNote;
+
+      document.querySelectorAll('#cat-page-pills .cat-page-btn[data-cat-idx]').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.catIdx) === pageIdx);
+      });
+
+      if (counterCatalogueRightPageMesh) {
+        counterCatalogueRightPageMesh.rotation.z = (pageIdx % 2 === 0) ? 0.04 : -0.04;
+      }
+
+      if (dialogueState.mode === 'BC_CATALOGUE') {
+        updateBackcountryClerkSpeechReadout();
+      }
+      saveBuilderState();
+    }
+
+    function stepBackcountryCatalogue(delta) {
+      LodgeAudio.init();
+      LodgeAudio.playRackSlide();
+      const curIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === builderState.backcountryKit));
+      const nextIdx = (curIdx + delta + BACKCOUNTRY_CATALOGUE_PAGES.length) % BACKCOUNTRY_CATALOGUE_PAGES.length;
+      builderState.backcountryKit = BACKCOUNTRY_CATALOGUE_PAGES[nextIdx].key;
+      syncBackcountryCatalogueAndUI();
     }
 
     /* =========================================================================
@@ -5966,6 +7906,8 @@
         eastGoalie: builderState.eastGoalieLivery,
         skiOutfit: builderState.skiOutfit,
         skiVariant: builderState.skiVariant,
+        backcountryKit: builderState.backcountryKit,
+        backcountryPreset: String(Math.max(1, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === builderState.backcountryKit) + 1)),
         freeSkaters: String(builderState.maxFreeSkaters ?? 2)
       });
       const targetUrl = `${roomFile}?${params.toString()}`;
@@ -5983,6 +7925,8 @@
       e.stopPropagation();
       if (isAtSkiRentalZone()) {
         stepSkiOutfitCarousel(-1);
+      } else if (isNearBackcountryDesk()) {
+        stepBackcountryCatalogue(-1);
       } else {
         stepJerseyCarousel(-1);
       }
@@ -5991,9 +7935,45 @@
       e.stopPropagation();
       if (isAtSkiRentalZone()) {
         stepSkiOutfitCarousel(1);
+      } else if (isNearBackcountryDesk()) {
+        stepBackcountryCatalogue(1);
       } else {
         stepJerseyCarousel(1);
       }
+    });
+
+    // Wire Espresso Bar Beverage Buttons
+    document.querySelectorAll('#espresso-bar .bar-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        serveHotBeverage(btn.dataset.drink);
+      });
+    });
+
+    // Wire Backcountry Trading Post 6-Page Outdoors Magazine Catalogue Controls
+    document.getElementById('btn-cat-prev').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      stepBackcountryCatalogue(-1);
+    });
+    document.getElementById('btn-cat-next').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      stepBackcountryCatalogue(1);
+    });
+    document.querySelectorAll('#cat-page-pills .cat-page-btn[data-cat-idx]').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.catIdx);
+        if (BACKCOUNTRY_CATALOGUE_PAGES[idx]) {
+          LodgeAudio.init();
+          LodgeAudio.playRackSlide();
+          builderState.backcountryKit = BACKCOUNTRY_CATALOGUE_PAGES[idx].key;
+          syncBackcountryCatalogueAndUI();
+        }
+      });
+    });
+    document.getElementById('btn-step-backcountry').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
     });
 
     // Wire Hockey Pro Shop Controls
@@ -6081,6 +8061,8 @@
         stepJerseyCarousel(e.deltaY > 0 ? 1 : -1);
       } else if (isAtSkiRentalZone()) {
         stepSkiOutfitCarousel(e.deltaY > 0 ? 1 : -1);
+      } else if (isNearBackcountryDesk()) {
+        stepBackcountryCatalogue(e.deltaY > 0 ? 1 : -1);
       }
     }, { passive: true });
 
@@ -6190,7 +8172,12 @@
     }
 
     function isNearLodgeMasterDesk() {
-      return Math.hypot(player.x - LODGEMASTER_DESK_POS.x, player.z - LODGEMASTER_DESK_POS.z) < 3.6;
+      return Math.hypot(player.x - LODGEMASTER_DESK_POS.x, player.z - LODGEMASTER_DESK_POS.z) < 3.6 &&
+             lodgeMasterCoffeeVisit.mode === 'AT_DESK';
+    }
+
+    function isNearEspressoBar() {
+      return Math.hypot(player.x - ESPRESSO_BAR_POS.x, player.z - ESPRESSO_BAR_POS.z) < 3.0;
     }
 
     function isNearStBernard() {
@@ -6216,21 +8203,6 @@
              Math.hypot(player.x - FIDDLE_PARLOUR_POS.x, player.z - FIDDLE_PARLOUR_POS.z) < 3.4;
     }
 
-    function triggerAmbientWhisperForSpeaker(sp) {
-      const pool = sp.getPool();
-      if (!pool || pool.length === 0) return;
-      let idx = Math.floor(Math.random() * pool.length);
-      if (pool.length > 1 && idx === sp.lastIdx) {
-        idx = (idx + 1) % pool.length;
-      }
-      sp.lastIdx = idx;
-      sp.cooldown = 12.0;
-      npcWhisperTagEl.textContent = sp.tag;
-      npcWhisperTextEl.textContent = pool[idx];
-      npcWhisperEl.classList.add('visible');
-      LodgeAudio.playTalkBlip(sp.id === 'METIS_FIDDLER');
-    }
-
     function handleEnterEngagement() {
       if (player.walkingIn) return;
 
@@ -6239,7 +8211,7 @@
         return;
       }
 
-      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
+      if (dialogueState.mode === 'LM_MENU') {
         confirmActiveMenuOption();
         return;
       }
@@ -6256,6 +8228,10 @@
         openLodgeMasterConversation();
         return;
       }
+      if (isNearEspressoBar()) {
+        serveHotBeverage(selectedDrinkType);
+        return;
+      }
       if (isNearBistroPass()) {
         openBistroChefConversation();
         return;
@@ -6269,7 +8245,7 @@
         return;
       }
       if (isNearBackcountryDesk()) {
-        openBackcountryClerkMenu();
+        navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
         return;
       }
 
@@ -6284,7 +8260,6 @@
       const modalOpen = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
-                        dialogueState.mode === 'BC_MENU' ||
                         dialogueState.mode === 'CHEF_ANSWER';
 
       if (e.code === 'Space') {
@@ -6306,9 +8281,9 @@
         return;
       }
 
-      // Navigate LodgeMaster & Backcountry conversation options using Q and E (without locking movement)
-      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
-        const list = dialogueState.mode === 'LM_MENU' ? LODGEMASTER_MENU_OPTIONS : BACKCOUNTRY_MENU_OPTIONS;
+      // Navigate LodgeMaster conversation options using Q and E (without locking movement)
+      if (dialogueState.mode === 'LM_MENU') {
+        const list = LODGEMASTER_MENU_OPTIONS;
         if (e.code === 'KeyQ') {
           e.preventDefault();
           dialogueState.menuIndex = (dialogueState.menuIndex - 1 + list.length) % list.length;
@@ -6363,6 +8338,35 @@
         if (e.code === 'KeyE') {
           e.preventDefault();
           stepSkiOutfitCarousel(1);
+          return;
+        }
+      }
+
+      if (isNearBackcountryDesk() && !modalOpen) {
+        if (e.code === 'KeyQ') {
+          e.preventDefault();
+          stepBackcountryCatalogue(-1);
+          return;
+        }
+        if (e.code === 'KeyE') {
+          e.preventDefault();
+          stepBackcountryCatalogue(1);
+          return;
+        }
+      }
+
+      if (isNearEspressoBar() && !modalOpen) {
+        const drinkKeys = ['ESPRESSO', 'CAPPUCCINO', 'HOT_CHOCOLATE'];
+        if (e.code === 'KeyQ') {
+          e.preventDefault();
+          const idx = (drinkKeys.indexOf(selectedDrinkType) - 1 + drinkKeys.length) % drinkKeys.length;
+          serveHotBeverage(drinkKeys[idx]);
+          return;
+        }
+        if (e.code === 'KeyE') {
+          e.preventDefault();
+          const idx = (drinkKeys.indexOf(selectedDrinkType) + 1) % drinkKeys.length;
+          serveHotBeverage(drinkKeys[idx]);
           return;
         }
       }
@@ -6471,6 +8475,7 @@
 
     syncCarouselAndProShopUI();
     syncSkiRentalMannequinsAndUI();
+    syncBackcountryCatalogueAndUI();
 
     /* =========================================================================
        11. MAIN LODGE SIMULATION & RENDER LOOP
@@ -6604,12 +8609,12 @@
           fiddlerBowPivot.visible = false;
           if (fiddlerPipeGroup) fiddlerPipeGroup.visible = true;
 
-          // Cross-legged seated posture on the woven Navajo rug
+          // Cross-legged seated posture on the woven Navajo rug (knees forward -Z, shins tucked inward)
           metisFiddlerRig.pelvis.position.set(0, 0.28, 0);
-          metisFiddlerRig.legL.rotation.set(-1.38, -0.45, 0.35);
-          metisFiddlerRig.legR.rotation.set(-1.38, 0.45, -0.35);
-          metisFiddlerRig.kneeL.rotation.x = 1.85;
-          metisFiddlerRig.kneeR.rotation.x = 1.85;
+          metisFiddlerRig.legL.rotation.set(1.38, 0.45, -0.35);
+          metisFiddlerRig.legR.rotation.set(1.38, -0.45, 0.35);
+          metisFiddlerRig.kneeL.rotation.x = -1.95;
+          metisFiddlerRig.kneeR.rotation.x = -1.95;
           metisFiddlerRig.armL.rotation.set(-0.55, 0, -0.18);
 
           // Automatic pipe puff cycle
@@ -7109,17 +9114,132 @@
       }
       const atSkiShopNow = !player.walkingIn && !player.sitting && isAtSkiRentalZone();
 
+      // 4A) LodgeMaster 3-Minute Coffee Visit to His Daughter's Island Espresso Bar
       {
-        const toPlayerX = player.x - lodgeMasterRig.root.position.x;
-        const toPlayerZ = player.z - lodgeMasterRig.root.position.z;
-        const nearLM = isNearLodgeMasterDesk();
-        const targetHeadYaw = nearLM
-          ? THREE.MathUtils.clamp(normalizeAngleDiff(Math.atan2(-toPlayerX, -toPlayerZ), lodgeMasterRig.root.rotation.y), -0.55, 0.55)
-          : Math.sin(t * 0.8) * 0.12;
-        lodgeMasterRig.headPivot.rotation.y = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.y, targetHeadYaw, dt * 5);
-        const targetHeadPitch = lodgeMasterSeriousPeer ? 0.26 : 0.0;
-        lodgeMasterRig.headPivot.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.x, targetHeadPitch, dt * 6);
-        lodgeMasterRig.torsoPivot.position.y = 0.08 + Math.sin(t * 1.8) * 0.01;
+        const lmVisit = lodgeMasterCoffeeVisit;
+        if (lmVisit.mode === 'AT_DESK') {
+          lmVisit.x = LODGEMASTER_HOME_POS.x;
+          lmVisit.z = LODGEMASTER_HOME_POS.z;
+          const toPlayerX = player.x - lmVisit.x;
+          const toPlayerZ = player.z - lmVisit.z;
+          const nearLM = isNearLodgeMasterDesk();
+          const targetHeadYaw = nearLM
+            ? THREE.MathUtils.clamp(normalizeAngleDiff(Math.atan2(-toPlayerX, -toPlayerZ), 0), -0.55, 0.55)
+            : Math.sin(t * 0.8) * 0.12;
+          lodgeMasterRig.root.position.set(lmVisit.x, 0, lmVisit.z);
+          lodgeMasterRig.root.rotation.y = THREE.MathUtils.lerp(lodgeMasterRig.root.rotation.y, 0, dt * 6);
+          lodgeMasterRig.pelvis.position.y = 0.88;
+          lodgeMasterRig.legL.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.legL.rotation.x, 0, dt * 8);
+          lodgeMasterRig.legR.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.legR.rotation.x, 0, dt * 8);
+          lodgeMasterRig.kneeL.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.kneeL.rotation.x, 0, dt * 8);
+          lodgeMasterRig.kneeR.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.kneeR.rotation.x, 0, dt * 8);
+          lodgeMasterRig.armL.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.armL.rotation.x, 0, dt * 8);
+          lodgeMasterRig.armR.rotation.x = THREE.MathUtils.lerp(
+            lodgeMasterRig.armR.rotation.x,
+            lodgeMasterCoffeeCup.visible ? -0.52 : 0,
+            dt * 8
+          );
+          lodgeMasterRig.headPivot.rotation.y = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.y, targetHeadYaw, dt * 5);
+          const targetHeadPitch = lodgeMasterSeriousPeer ? 0.26 : 0.0;
+          lodgeMasterRig.headPivot.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.x, targetHeadPitch, dt * 6);
+          lodgeMasterRig.torsoPivot.position.y = 0.08 + Math.sin(t * 1.8) * 0.01;
+
+          // Count down 3 minutes (180 seconds) between coffee visits
+          if (dialogueState.mode !== 'LM_INTRO' && dialogueState.mode !== 'LM_MENU' && dialogueState.mode !== 'LM_ANSWER') {
+            lmVisit.timer -= dt;
+            if (lmVisit.timer <= 0) {
+              lmVisit.mode = 'WALKING_TO_BAR';
+              lmVisit.wpIndex = 0;
+            }
+          }
+        } else if (lmVisit.mode === 'WALKING_TO_BAR' || lmVisit.mode === 'RETURNING_TO_DESK') {
+          const wps = lmVisit.mode === 'WALKING_TO_BAR' ? lmVisit.toBarWaypoints : lmVisit.toDeskWaypoints;
+          const target = wps[lmVisit.wpIndex];
+          const dx = target[0] - lmVisit.x;
+          const dz = target[1] - lmVisit.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (dist < 0.35) {
+            lmVisit.wpIndex += 1;
+            if (lmVisit.wpIndex >= wps.length) {
+              if (lmVisit.mode === 'WALKING_TO_BAR') {
+                lmVisit.mode = 'GETTING_COFFEE';
+                lmVisit.chatTimer = 7.5; // Short warm chat with his daughter
+              } else {
+                lmVisit.mode = 'AT_DESK';
+                lmVisit.timer = 180.0; // Reset 3-minute timer
+              }
+            }
+          } else {
+            const targetYaw = Math.atan2(-dx, -dz);
+            const diff = normalizeAngleDiff(targetYaw, lmVisit.yaw);
+            lmVisit.yaw += THREE.MathUtils.clamp(diff, -3.2 * dt, 3.2 * dt);
+            const walkSpd = 2.35;
+            lmVisit.x += -Math.sin(lmVisit.yaw) * walkSpd * dt;
+            lmVisit.z += -Math.cos(lmVisit.yaw) * walkSpd * dt;
+            lmVisit.stridePhase += dt * 7.6;
+
+            const swing = Math.sin(lmVisit.stridePhase) * 0.42;
+            lodgeMasterRig.legL.rotation.x = swing;
+            lodgeMasterRig.legR.rotation.x = -swing;
+            lodgeMasterRig.kneeL.rotation.x = Math.max(0, -swing) * 0.45;
+            lodgeMasterRig.kneeR.rotation.x = Math.max(0, swing) * 0.45;
+            lodgeMasterRig.armL.rotation.x = -swing * 0.72;
+            lodgeMasterRig.armR.rotation.x = lodgeMasterCoffeeCup.visible ? -0.68 : (swing * 0.72);
+            lodgeMasterRig.pelvis.position.y = 0.88 + Math.abs(Math.cos(lmVisit.stridePhase)) * 0.022;
+            lodgeMasterRig.headPivot.rotation.set(0, Math.sin(t * 1.4) * 0.14, 0);
+          }
+          lodgeMasterRig.root.position.set(lmVisit.x, 0, lmVisit.z);
+          lodgeMasterRig.root.rotation.y = lmVisit.yaw;
+        } else if (lmVisit.mode === 'GETTING_COFFEE') {
+          const faceBarYaw = Math.PI; // Facing South across the cafe island toward his daughter
+          const diff = normalizeAngleDiff(faceBarYaw, lmVisit.yaw);
+          lmVisit.yaw += THREE.MathUtils.clamp(diff, -3.5 * dt, 3.5 * dt);
+          lodgeMasterRig.root.position.set(lmVisit.x, 0, lmVisit.z);
+          lodgeMasterRig.root.rotation.y = lmVisit.yaw;
+          lodgeMasterRig.legL.rotation.x = 0;
+          lodgeMasterRig.legR.rotation.x = 0;
+          lodgeMasterRig.kneeL.rotation.x = 0;
+          lodgeMasterRig.kneeR.rotation.x = 0;
+          lodgeMasterRig.headPivot.rotation.set(0, Math.sin(t * 2.4) * 0.14, 0);
+          lodgeMasterRig.armR.rotation.x = -0.62 + Math.sin(t * 3.2) * 0.12;
+
+          lmVisit.chatTimer -= dt;
+          if (lmVisit.chatTimer <= 3.5) {
+            lodgeMasterCoffeeCup.visible = true;
+          }
+          if (lmVisit.chatTimer <= 0) {
+            lmVisit.mode = 'RETURNING_TO_DESK';
+            lmVisit.wpIndex = 0;
+          }
+        }
+      }
+
+      // Daughter Barista animation behind the Cafe Island (back to South entrance wall, facing North)
+      if (baristaDaughterRig) {
+        const chattingWithDad = lodgeMasterCoffeeVisit.mode === 'GETTING_COFFEE';
+        const nearBar = isNearEspressoBar();
+        if (chattingWithDad || nearBar) {
+          const targetObj = chattingWithDad ? lodgeMasterRig.root.position : player;
+          const bdx = targetObj.x - baristaDaughterRig.root.position.x;
+          const bdz = targetObj.z - baristaDaughterRig.root.position.z;
+          const lookYaw = THREE.MathUtils.clamp(
+            normalizeAngleDiff(Math.atan2(-bdx, -bdz), 0),
+            -0.65,
+            0.65
+          );
+          baristaDaughterRig.headPivot.rotation.y = THREE.MathUtils.lerp(baristaDaughterRig.headPivot.rotation.y, lookYaw, dt * 5);
+          baristaDaughterRig.armR.rotation.x = -0.58 + Math.sin(t * 3.6) * 0.16;
+          baristaDaughterRig.armL.rotation.x = -0.35 + Math.cos(t * 2.8) * 0.12;
+        } else {
+          // Tamping espresso & steaming milk pitcher behind the bar
+          baristaDaughterRig.headPivot.rotation.y = Math.sin(t * 0.9) * 0.22;
+          baristaDaughterRig.armR.rotation.x = -0.82 + Math.sin(t * 4.5) * 0.14;
+          baristaDaughterRig.armL.rotation.x = -0.74 - Math.cos(t * 3.8) * 0.10;
+        }
+      }
+
+      {
 
         if (skateSharpener.wheelMesh) {
           skateSharpener.wheelMesh.rotation.y += dt * (atProShopNow ? 5.0 : 28.0);
@@ -7253,15 +9373,18 @@
       const atProShop = atProShopNow;
       const atSkiShop = atSkiShopNow;
       const nearLMNow = !player.walkingIn && !player.sitting && isNearLodgeMasterDesk();
+      const nearEspressoNow = !player.walkingIn && !player.sitting && isNearEspressoBar();
       const nearChefNow = !player.walkingIn && !player.sitting && isNearBistroPass();
       const nearBCNow = !player.walkingIn && !player.sitting && isNearBackcountryDesk();
       const nearFiddlerNow = !player.walkingIn && !player.sitting && isNearFiddlerStage();
 
       if ((dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'LM_ANSWER') && !nearLMNow) {
         closeDialogue();
+      } else if (dialogueState.mode === 'ESPRESSO_READOUT' && !nearEspressoNow) {
+        closeDialogue();
       } else if (dialogueState.mode === 'CHEF_ANSWER' && !nearChefNow) {
         closeDialogue();
-      } else if (dialogueState.mode === 'BC_MENU' && !nearBCNow) {
+      } else if (dialogueState.mode === 'BC_CATALOGUE' && !nearBCNow) {
         closeDialogue();
       } else if (dialogueState.mode === 'PROSHOP_READOUT' && !atProShop) {
         closeDialogue();
@@ -7274,12 +9397,13 @@
       const modalBusy = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
-                        dialogueState.mode === 'BC_MENU' ||
                         dialogueState.mode === 'CHEF_ANSWER';
 
       proshopOverlayEl.classList.toggle('visible', (atProShop || atSkiShop) && !modalBusy);
       proshopCounterBar.classList.toggle('visible', atProShop && !modalBusy);
       skishopCounterBar.classList.toggle('visible', atSkiShop && !modalBusy);
+      espressoCounterBar.classList.toggle('visible', nearEspressoNow && !modalBusy);
+      cataloguePanelEl.classList.toggle('visible', nearBCNow && !modalBusy);
 
       if (atProShop && !modalBusy) {
         if (dialogueState.mode !== 'PROSHOP_READOUT') {
@@ -7295,6 +9419,13 @@
           updateSkiClerkSpeechReadout();
           popupEl.classList.add('visible');
         }
+      } else if (nearBCNow && !modalBusy) {
+        if (dialogueState.mode !== 'BC_CATALOGUE') {
+          dialogueState.mode = 'BC_CATALOGUE';
+          dialogueState.typewriterActive = false;
+          updateBackcountryClerkSpeechReadout();
+          popupEl.classList.add('visible');
+        }
       } else if (nearFiddlerNow && !modalBusy) {
         if (dialogueState.mode !== 'FIDDLE_READOUT') {
           dialogueState.mode = 'FIDDLE_READOUT';
@@ -7304,20 +9435,22 @@
         updateFiddlerSpeechReadout();
       }
 
-      if (player.x > 10.2 && player.z > 5.5) {
+      if (nearEspressoNow) {
+        lodgeWingSubEl.textContent = 'FOYER ISLAND • BEARS + BEAN CAFE';
+      } else if (player.x > 10.2 && player.z > 5.5) {
         lodgeWingSubEl.textContent = 'SOUTHEAST LOUNGE • PIPE & CIGAR CORNER';
       } else if (nearFiddlerNow || (player.x > 7.5 && player.z < -11.5)) {
         lodgeWingSubEl.textContent = 'NORTH-EAST PARLOUR • MÉTIS FIDDLE STAGE';
       } else if (player.z > 6.5 && player.x > -9.5) {
         lodgeWingSubEl.textContent = 'GRIZDEN SKI LODGE • HEARTH FOYER';
       } else if (player.x < -7.8 && player.z < -7.5) {
-        lodgeWingSubEl.textContent = 'NORTHWEST ALCOVE • GRIZDEN LODGE BISTRO';
+        lodgeWingSubEl.textContent = "NORTHWEST ALCOVE • LE BISTROT DE L'OURS";
       } else if (atProShop || player.z < -7.5) {
         lodgeWingSubEl.textContent = 'NORTH WING • HOCKEY PRO SHOP (ODR)';
       } else if (player.x < -9.0) {
         lodgeWingSubEl.textContent = 'WEST WING • MONT-OURS SKI RENTAL';
       } else if (player.x > 9.0) {
-        lodgeWingSubEl.textContent = 'EAST WING • BACKCOUNTRY ADVENTURES';
+        lodgeWingSubEl.textContent = 'EAST WING • BACKCOUNTRY TRADING POST';
       } else {
         lodgeWingSubEl.textContent = 'GRIZDEN SKI LODGE • GRAND DINING & DEN';
       }
@@ -7332,6 +9465,9 @@
         } else if (nearLMNow) {
           lodgeActionHintEl.textContent = '[ENTER] TALK TO LODGEMASTER';
           lodgeActionHintEl.classList.add('visible');
+        } else if (nearEspressoNow) {
+          lodgeActionHintEl.textContent = '[ENTER] ORDER HOT BEVERAGE AT BEARS + BEAN CAFE';
+          lodgeActionHintEl.classList.add('visible');
         } else if (nearChefNow) {
           lodgeActionHintEl.textContent = '[ENTER] SPEAK WITH HEAD CHEF';
           lodgeActionHintEl.classList.add('visible');
@@ -7340,10 +9476,10 @@
           lodgeActionHintEl.classList.add('visible');
         } else if (atSkiShop) {
           const activeSki = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
-          lodgeActionHintEl.textContent = `[ENTER] WEAR ${activeSki.plaqueLabel} ON MOUNT OURS (${LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI})`;
+          lodgeActionHintEl.textContent = `[ENTER] WEAR ${activeSki.plaqueLabel} ON MONT-OURS (${LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI})`;
           lodgeActionHintEl.classList.add('visible');
         } else if (nearBCNow) {
-          lodgeActionHintEl.textContent = '[ENTER] TALK TO BACKCOUNTRY CLERK';
+          lodgeActionHintEl.textContent = `[ENTER] HEAD INTO BACKCOUNTRY (${LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION})`;
           lodgeActionHintEl.classList.add('visible');
         } else if (nearbyBench) {
           lodgeActionHintEl.textContent = nearbyBench.bench.isPipeChair
@@ -7387,6 +9523,26 @@
       hearthFlames.forEach((f) => {
         f.mesh.scale.y = f.baseH * (0.88 + Math.sin(t * 14.0 + f.phase) * 0.16);
       });
+
+      // 8) Spatial Inside-Cabin Sound Ambience (Hearth, Skate Grinder, Chef French Chip-Bit Yells, Chatter & Pipe Crackle)
+      {
+        const distToHearth = Math.hypot(player.x - HEARTH_POS.x, player.z - HEARTH_POS.z);
+        const distToGrinder = Math.hypot(player.x - 0.67, player.z - (PROSHOP_DESK_POS.z - 0.08));
+        const distToBistro = Math.hypot(player.x - (-12.2), player.z - (-13.0));
+        const activePipeDraw = (player.sitting && player.smokingPipe && firstPersonPipeRig.cycleTime < 1.65)
+          ? Math.sin(Math.min(1, firstPersonPipeRig.cycleTime / 0.85) * Math.PI * 0.5)
+          : 0;
+        LodgeAudio.updateCabinAmbience(
+          dt,
+          t,
+          distToHearth,
+          distToGrinder,
+          !atProShopNow,
+          distToBistro,
+          player.sitting && player.smokingPipe,
+          activePipeDraw
+        );
+      }
 
       const walkNorm = player.sitting ? 0 : (player.walkingIn ? 0.75 : Math.min(1, Math.abs(player.speed) / 6.2));
       const headBob = Math.abs(Math.cos(player.walkPhase)) * 0.045 * walkNorm;
