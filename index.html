@@ -452,7 +452,7 @@
         plaqueLabel: "'68 GRENOBLE",
         title: "France: Jean-Claude Killy's 1968 Grenoble Tricolore Knit",
         era: 'FRANCE • 1968 ALPINE RACING',
-        lore: "Deep French navy dithered wool knit broken up by crisp vertical red-and-white tricolore racing stripes down the sleeves and legs, flared boot cuffs, an open-face rounded helmet with tinted rectangular visor goggles, and a stenciled '68 chest bib — built for sweeping triple alpine gold in Grenoble.",
+        lore: "Ah, Grenoble '68! I raced that very European circuit in the sixty-eight winter. Deep French navy wool knit, clean vertical tricolore stripes, and a stenciled '68 bib — respectable alpine tailoring, though I still say the Nordic weavers make a warmer sweater.",
         hasVariants: false
       },
       {
@@ -461,7 +461,7 @@
         plaqueLabel: "'30S NORWAY",
         title: '1920s–1930s: The Norwegian Knit Sweater & "Plus-Fours"',
         era: '1920S–1930S • SELBU KNIT & OAK PLANKS',
-        lore: "Eight-pointed Selbu roses, snowflakes, and geometric diamonds in off-white and crimson across a bulky ribbed-collar navy wool yoke, paired with ballooning tweed plus-fours breeches, knee-high wool socks, a peaked wool cap, and rigid varnished oak planks with curled wooden tips.",
+        lore: "Magnifique! Now THIS is true downhill soul. Classic Nordic Selbu roses in off-white and crimson, wool plus-fours, and honest varnished oak planks with curled tips. No synthetic flash, no loud neon — pure Scandinavian mastery.",
         hasVariants: false
       },
       {
@@ -470,7 +470,7 @@
         plaqueLabel: "'88 CALGARY",
         title: "1988 Calgary: The Red, White & Yellow Home-Snow Racing Kit",
         era: '1988 CALGARY • AERODYNAMIC SPEED SUIT',
-        lore: "Canadian scarlet, pure snow white, and Crazy Canuck canary yellow cut in aggressive late-'80s diagonal colour-blocks — a streamlined one-piece speed-suit with angled '88 snowflake shoulder pads, knee armor, a pixel maple leaf chest crest, and a full-shell aero helmet with a wraparound cylindrical visor.",
+        lore: "Hmph... far too flashy for a proper downhill run! Look at that bright canary yellow and aggressive spandex colour-blocking — back on the '60s European circuit we conquered the Alps without dressing like a warning beacon.",
         hasVariants: false
       },
       {
@@ -482,8 +482,8 @@
         hasVariants: true,
         variantALabel: 'ROYAL BLUE PUFFER',
         variantBLabel: 'MARIGOLD PUFFER',
-        lore: "High-gloss electric royal blue barrel-chested puffer ridges stacked for heavy down quilting with bold white-and-crimson horizontal chest stripes and metallic silver zippers, contrasted against razor-thin matte black stirrup stretch pants and a retro knit headband.",
-        loreB: "High-gloss marigold barrel-chested puffer ridges stacked for heavy down quilting with bold white-and-crimson horizontal chest stripes and metallic silver zippers, paired with razor-thin matte black stirrup stretch pants and a retro pom-pom beanie."
+        lore: "Look at the glossy sheen on that electric royal blue puffer — so bright you could spot it from the valley floor! Give me matte classic Nordic wool over glossy quilted flash any day.",
+        loreB: "Sacrebleu, that marigold puffer is loud enough to wake the bears! Glossy ridges, bright stripes, silver zippers — far too flashy when a good Norwegian knit does the job with dignity."
       },
       {
         key: 'NEON_90S_STREETWEAR',
@@ -494,8 +494,8 @@
         hasVariants: true,
         variantALabel: '80S NEON ONE-PIECE',
         variantBLabel: '90S OLIVE STREETWEAR',
-        lore: "Blinding '80s neon one-piece emblazoned with jagged geometric lightning bolts in hot pink, electric cyan, and acid lime, wide-stance baggy cargo pants with protruding thigh pockets, a draped hood, and a slouchy knit beanie instead of a helmet.",
-        loreB: "Mid-'90s muted snowboard streetwear colour-blocked in earth-tone olive and khaki with bold black contrast piping, oversized chest branding, an oversized pullover anorak with a draped hood, extra-wide cargo thigh pockets, and a slouchy beanie."
+        lore: "Mon Dieu, my eyes! Hot pink, electric cyan, and acid lime lightning bolts?! That is an assault on classic Nordic taste — you will blind every skier on Mount Ours!",
+        loreB: "At least this '90s olive and khaki kit tones down the neon glare, eh? Still oversized and baggy for my '60s downhill sensibilities, though vastly easier on the eyes than those bright lightning bolts."
       }
     ];
 
@@ -2070,8 +2070,8 @@
     skiWingLight.position.set(-13.5, 4.2, -2.5);
     scene.add(skiWingLight);
 
-    const skiMannequinGalleryLight = new THREE.PointLight(0xfff0d4, 1.25, 16);
-    skiMannequinGalleryLight.position.set(-13.4, 4.1, 4.2);
+    const skiMannequinGalleryLight = new THREE.PointLight(0xfff0d4, 1.3, 18);
+    skiMannequinGalleryLight.position.set(-13.2, 4.1, 5.8);
     scene.add(skiMannequinGalleryLight);
 
     const trailWingLight = new THREE.PointLight(0xffe8c8, 1.05, 16);
@@ -2116,14 +2116,23 @@
       scene.add(beam);
     }
 
-    // Perimeter Log Walls (North, West, East, and South Entrance Wall with Front Double-Door Opening)
+    // Perimeter Log Walls (North, East, West with recessed Bay Window opening at z = -2.8, and South Entrance Wall)
     const northWall = new THREE.Mesh(new THREE.BoxGeometry(36.6, 6.5, 0.5), logMat);
     northWall.position.set(0, 3.25, LODGE_NORTH_Z);
-    const westWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 31.6), logMat);
-    westWall.position.set(-LODGE_HALF_W, 3.25, -1.5);
     const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 31.6), logMat);
     eastWall.position.set(LODGE_HALF_W, 3.25, -1.5);
-    scene.add(northWall, westWall, eastWall);
+    scene.add(northWall, eastWall);
+
+    // West Log Wall segmented around the Large Protruding Bay Window (z in [-5.1, -0.5], y in [1.38, 4.12])
+    const westWallNorth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 12.2), logMat);
+    westWallNorth.position.set(-LODGE_HALF_W, 3.25, -11.2);
+    const westWallSouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 14.8), logMat);
+    westWallSouth.position.set(-LODGE_HALF_W, 3.25, 6.9);
+    const westWallBaySill = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.40, 4.6), logMat);
+    westWallBaySill.position.set(-LODGE_HALF_W, 0.70, -2.8);
+    const westWallBayHeader = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.40, 4.6), logMat);
+    westWallBayHeader.position.set(-LODGE_HALF_W, 5.30, -2.8);
+    scene.add(westWallNorth, westWallSouth, westWallBaySill, westWallBayHeader);
 
     // South Wall split around the 3.2m Front Entrance Foyer Doorway
     const southLeft = new THREE.Mesh(new THREE.BoxGeometry(16.4, 6.5, 0.5), logMat);
@@ -2544,12 +2553,78 @@
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, 7.2, -Math.PI / 2, liveBackcountryWin.tex, 3.6, 2.15);
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, -11.8, -Math.PI / 2, liveBackcountryWin.tex, 3.4, 2.10);
 
-    // West Mannequin Gallery High Window & South Foyer Windows
-    addAlpineWindow(-LODGE_HALF_W + 0.28, 3.45, 7.6, Math.PI / 2, liveMontOursSkiWin.tex, 3.6, 1.95);
+    // South Foyer Windows
     addAlpineWindow(-10.2, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
     addAlpineWindow(10.2, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
 
-    // Grand Protruding 3-Pane Lodge Bay Window Behind Mont-Ours Ski Rental (Overlooking Live Ski Hill!)
+    // Rocky Mountain-Core Carved Timber & Stone Sign on West Wall ("MONT OURS SKI RENTALS")
+    {
+      const mtnRentalBoardTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#2d190e';
+        g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = '#8c5a32';
+        g.lineWidth = 14;
+        g.strokeRect(7, 7, cw - 14, ch - 14);
+        g.strokeStyle = '#d9a05b';
+        g.lineWidth = 4;
+        g.strokeRect(18, 18, cw - 36, ch - 36);
+
+        // Rocky Mountain Silhouette & Pine Crest Emblem
+        g.fillStyle = '#dce8f2';
+        g.beginPath();
+        g.moveTo(34, ch - 30);
+        g.lineTo(74, 42);
+        g.lineTo(106, 94);
+        g.lineTo(132, 54);
+        g.lineTo(168, ch - 30);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#1b432c';
+        for (let px = 42; px <= 146; px += 24) {
+          g.beginPath();
+          g.moveTo(px, ch - 28);
+          g.lineTo(px + 10, ch - 62);
+          g.lineTo(px + 20, ch - 28);
+          g.closePath();
+          g.fill();
+        }
+
+        // Bold Canadiana Rocky Mountain Typography
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 20px "Courier New", monospace';
+        g.textAlign = 'left';
+        g.fillText('ROCKY MOUNTAIN OUTFITTERS • EST. 1968', 190, 62);
+        g.fillStyle = '#f7f0e2';
+        g.font = 'bold 36px "Courier New", monospace';
+        g.fillText('MONT OURS SKI RENTALS', 190, 108);
+        g.fillStyle = '#d9a05b';
+        g.font = 'bold 18px "Courier New", monospace';
+        g.fillText('CLASSIC NORDIC & ALPINE HERITAGE', 190, 144);
+      }, 680, 180);
+
+      const mtnSignGrp = new THREE.Group();
+      mtnSignGrp.position.set(-LODGE_HALF_W + 0.30, 3.65, 6.0);
+      mtnSignGrp.rotation.y = Math.PI / 2;
+
+      const stoneBacking = new THREE.Mesh(new THREE.BoxGeometry(4.45, 1.32, 0.14), stoneMat);
+      const timberPlank = new THREE.Mesh(
+        new THREE.BoxGeometry(4.25, 1.14, 0.10),
+        [darkTimberMat, darkTimberMat, cedarMat, darkTimberMat, new THREE.MeshLambertMaterial({ map: mtnRentalBoardTex }), darkTimberMat]
+      );
+      timberPlank.position.z = 0.08;
+      [-2.12, 2.12].forEach((bx) => {
+        [-0.56, 0.56].forEach((by) => {
+          const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 6), darkIronMat);
+          bolt.rotation.x = Math.PI / 2;
+          bolt.position.set(bx, by, 0.08);
+          mtnSignGrp.add(bolt);
+        });
+      });
+      mtnSignGrp.add(stoneBacking, timberPlank);
+      scene.add(mtnSignGrp);
+    }
+
+    // Grand Protruding 3-Pane Lodge Bay Window (Overlooking Live Mount Ours Ski Hill!)
     {
       const bayGrp = new THREE.Group();
       bayGrp.position.set(-LODGE_HALF_W + 0.25, 2.75, -2.8);
@@ -2860,30 +2935,6 @@
       const passTop = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.10, 1.14), darkTimberMat);
       passTop.position.set(BISTRO_PASS_POS.x, 1.09, BISTRO_PASS_POS.z);
       scene.add(passBase, passTop);
-
-      const menuBoardTex = makeCanvasTex((g, cw, ch) => {
-        g.fillStyle = '#1b241e';
-        g.fillRect(0, 0, cw, ch);
-        g.strokeStyle = '#8c5a32';
-        g.lineWidth = 14;
-        g.strokeRect(7, 7, cw - 14, ch - 14);
-        g.fillStyle = '#ffd166';
-        g.font = 'bold 22px "Courier New", monospace';
-        g.textAlign = 'center';
-        g.fillText('BISTRO HOT SPECIALS', cw * 0.5, 42);
-        g.fillStyle = '#f7f0e2';
-        g.font = 'bold 17px "Courier New", monospace';
-        g.fillText('• FRENCH ONION CROCK', cw * 0.5, 86);
-        g.fillText('• CURD & GRAVY POUTINE', cw * 0.5, 124);
-        g.fillText('• PEPPERCORN RIBEYE', cw * 0.5, 162);
-      }, 320, 200);
-      const menuMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(2.1, 1.32, 0.10),
-        [cedarMat, cedarMat, cedarMat, cedarMat, new THREE.MeshLambertMaterial({ map: menuBoardTex }), cedarMat]
-      );
-      menuMesh.position.set(-16.1, 2.55, -11.4);
-      menuMesh.rotation.y = 0.25;
-      scene.add(menuMesh);
 
       ['ONION_SOUP', 'POUTINE', 'STEAK'].forEach((kind, idx) => {
         const px = BISTRO_PASS_POS.x - 1.45 + idx * 1.45;
@@ -3243,8 +3294,8 @@
       spawnFramedAlpineArt(14.6, 2.95, LODGE_SOUTH_Z - 0.28, Math.PI, 1);
       spawnSplitFirewoodRack(-7.2, LODGE_SOUTH_Z - 0.65, 0);
 
-      spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.0, 11.4, Math.PI / 2, 1);
-      spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 3.85, 4.2, Math.PI / 2, true);
+      spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.0, 12.2, Math.PI / 2, 1);
+      spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 3.85, 1.8, Math.PI / 2, true);
       spawnBlanketTapestry(-LODGE_HALF_W + 0.28, 2.65, -9.2, Math.PI / 2);
 
       spawnFramedAlpineArt(LODGE_HALF_W - 0.28, 3.0, 11.4, -Math.PI / 2, 0);
@@ -3494,16 +3545,53 @@
     proShopClerkRig.root.position.set(0.55, 0, -12.68);
     proShopClerkRig.root.rotation.y = Math.PI;
 
+    const michelinChefCoatTex = makeCanvasTex((g, cw, ch) => {
+      g.fillStyle = '#f7f9fc';
+      g.fillRect(0, 0, cw, ch);
+      g.fillStyle = '#e2e7ef';
+      g.fillRect(cw * 0.32, 0, cw * 0.36, ch);
+      g.strokeStyle = '#c5cdd8';
+      g.lineWidth = 3;
+      g.strokeRect(cw * 0.32, 0, cw * 0.36, ch);
+      g.fillStyle = '#d4a64a';
+      [0.24, 0.44, 0.64, 0.84].forEach((ry) => {
+        g.beginPath();
+        g.arc(cw * 0.39, ch * ry, 3.5, 0, Math.PI * 2);
+        g.arc(cw * 0.61, ch * ry, 3.5, 0, Math.PI * 2);
+        g.fill();
+      });
+      g.fillStyle = '#14244b';
+      g.fillRect(0, 0, cw, 6);
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 6, cw, 5);
+      g.fillStyle = '#d9232e';
+      g.fillRect(0, 11, cw, 5);
+      g.fillStyle = '#c8102e';
+      g.beginPath();
+      g.arc(cw * 0.22, ch * 0.30, 6, 0, Math.PI * 2);
+      g.fill();
+    }, 128, 128);
+
     bistroChefRig = buildLodgePersonMesh({
-      coatColor: 0xf4f6f8,
-      apronColor: 0xb82523,
-      pantsColor: 0x1d2024,
+      coatTex: michelinChefCoatTex,
+      sleeveColor: 0xf4f6f8,
+      apronColor: 0xffffff,
+      pantsColor: 0x191c22,
       toqueColor: 0xffffff,
       toqueBrimColor: 0xe6e9ed,
       pomColor: 0xffffff,
       mustache: true,
-      mustacheColor: 0x3b2314
+      mustacheColor: 0x26170d
     });
+    // Burly haute-Michelin-star French Head Chef proportions & tall pleated toque
+    bistroChefRig.torsoPivot.scale.set(1.24, 1.04, 1.26);
+    bistroChefRig.headPivot.scale.set(0.84, 0.98, 0.82);
+    const tallToque = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.145, 0.32, 10),
+      new THREE.MeshLambertMaterial({ color: 0xffffff })
+    );
+    tallToque.position.y = 0.30;
+    bistroChefRig.headPivot.add(tallToque);
     bistroChefRig.root.position.set(-12.2, 0, -13.0);
     bistroChefRig.root.rotation.y = Math.PI;
 
@@ -3690,18 +3778,43 @@
       });
     }
 
-    // C) WEST WING: MONT-OURS SKI RENTAL SHOP + 5 ARTICULATED HERITAGE SKI MANNEQUINS
-    const SKI_DESK_POS = new THREE.Vector3(-13.4, 0, -2.8);
+    // C) WEST WING: MONT-OURS SKI RENTAL SHOP (Desk in front of the 5 Mannequins, freeing the Bay Window!)
+    const SKI_DESK_POS = new THREE.Vector3(-13.2, 0, 6.0);
+
+    const euroChampSweaterTex = makeCanvasTex((g, cw, ch) => {
+      // Classic 1960s European Circuit Downhill Champion Wool Knit Sweater
+      g.fillStyle = '#1b263b';
+      g.fillRect(0, 0, cw, ch);
+      g.fillStyle = '#f4efe4';
+      g.fillRect(0, 0, cw, 16);
+      g.fillRect(0, ch * 0.28, cw, 14);
+      g.fillStyle = '#b82523';
+      g.fillRect(0, ch * 0.42, cw, 12);
+      g.fillStyle = '#f4efe4';
+      g.fillRect(0, ch * 0.54, cw, 7);
+      // 1960s European Downhill Champion gold medal crest
+      g.fillStyle = '#ffd166';
+      g.beginPath();
+      g.arc(cw * 0.32, ch * 0.20, 7, 0, Math.PI * 2);
+      g.fill();
+    }, 128, 128);
+
     const skiClerkRig = buildLodgePersonMesh({
-      coatColor: 0x187bc4,
-      pantsColor: 0x1c2026,
-      toqueColor: 0xc8102e,
+      coatTex: euroChampSweaterTex,
+      sleeveColor: 0x1b263b,
+      pantsColor: 0x181a20,
+      toqueColor: 0xb82523,
       toqueBrimColor: 0xf4efe4,
-      pomColor: 0xf4efe4,
-      mustache: true
+      willyBeanie: true,
+      mustache: true,
+      mustacheColor: 0xcfd4dc
     });
-    skiClerkRig.root.position.set(-14.6, 0, -2.8);
+    skiClerkRig.root.position.set(-14.15, 0, 6.0);
     skiClerkRig.root.rotation.y = -Math.PI * 0.5;
+
+    const skiWaxingStation = {
+      waxHandGrp: null
+    };
 
     const skiMannequinEntries = [];
     const bognerVariantMaterials = {
@@ -4115,24 +4228,73 @@
     }
 
     {
-      const skiCounter = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.06, 4.4), cedarMat);
+      // Rental Desk positioned in front of the 5 Mannequins (leaving the large Bay Window at z = -2.8 wide open!)
+      const skiCounter = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.06, 5.6), cedarMat);
       skiCounter.position.set(SKI_DESK_POS.x, 0.53, SKI_DESK_POS.z);
-      const skiTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 4.6), darkTimberMat);
+      const skiTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 5.8), darkTimberMat);
       skiTop.position.set(SKI_DESK_POS.x, 1.09, SKI_DESK_POS.z);
 
       scene.add(skiCounter, skiTop);
-      addCollider(SKI_DESK_POS.x - 2.1, SKI_DESK_POS.x + 0.65, SKI_DESK_POS.z - 2.4, SKI_DESK_POS.z + 2.4);
+      addCollider(SKI_DESK_POS.x - 1.65, SKI_DESK_POS.x + 0.65, SKI_DESK_POS.z - 2.95, SKI_DESK_POS.z + 2.95);
 
-      // Wall-mounted Ski Racks behind the rental counter
+      // Ski-Waxing Tuning Vise, Base-Up Alpine Skis & Wax/Cork Blocks on the Rental Desk
+      {
+        const waxBenchGrp = new THREE.Group();
+        waxBenchGrp.position.set(SKI_DESK_POS.x - 0.12, 1.14, SKI_DESK_POS.z);
+
+        [-0.72, 0.72].forEach((vz) => {
+          const vise = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.14), darkIronMat);
+          vise.position.set(0, 0.08, vz);
+          waxBenchGrp.add(vise);
+        });
+
+        const baseMat = new THREE.MeshLambertMaterial({ color: 0x1c2026 });
+        const woodSideMat = new THREE.MeshLambertMaterial({ color: 0x8c5828 });
+        [-0.10, 0.10].forEach((sx) => {
+          const skiFlat = new THREE.Mesh(
+            new THREE.BoxGeometry(0.11, 0.03, 1.95),
+            [woodSideMat, woodSideMat, baseMat, woodSideMat, woodSideMat, woodSideMat]
+          );
+          skiFlat.position.set(sx, 0.175, 0);
+          const tipCurl = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.03, 0.22), woodSideMat);
+          tipCurl.position.set(sx, 0.13, -1.04);
+          tipCurl.rotation.x = 0.45;
+          waxBenchGrp.add(skiFlat, tipCurl);
+        });
+
+        const waxBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 0.04, 0.08),
+          new THREE.MeshLambertMaterial({ color: 0xf2b718 })
+        );
+        waxBlock.position.set(0.24, 0.02, 1.25);
+        const corkBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.055, 0.09),
+          new THREE.MeshLambertMaterial({ color: 0xb8844c })
+        );
+        corkBlock.position.set(0.22, 0.028, 1.46);
+        waxBenchGrp.add(waxBlock, corkBlock);
+
+        const activeWaxBar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.05, 0.07),
+          new THREE.MeshLambertMaterial({ color: 0xd9232e })
+        );
+        activeWaxBar.position.set(-0.08, 0.21, 0);
+        waxBenchGrp.add(activeWaxBar);
+        skiWaxingStation.waxHandGrp = activeWaxBar;
+
+        scene.add(waxBenchGrp);
+      }
+
+      // Wall-mounted Ski Racks on the North-West wall flank (Clear of the Large Bay Window at z = -2.8!)
       const skiPalette = [0x14244b, 0x8c5828, 0xe31837, 0x0055bf, 0xff1e8a, 0x4b5335];
-      [-5.65, 0.15].forEach((rackZ) => {
+      [-6.15, -8.55].forEach((rackZ) => {
         const rackBack = new THREE.Mesh(new THREE.BoxGeometry(0.20, 2.25, 1.85), darkTimberMat);
         rackBack.position.set(-17.55, 1.28, rackZ);
         scene.add(rackBack);
       });
 
       skiPalette.forEach((col, i) => {
-        const sz = i < 3 ? (-6.2 + i * 0.55) : (-0.40 + (i - 3) * 0.55);
+        const sz = i < 3 ? (-6.7 + i * 0.55) : (-9.1 + (i - 3) * 0.55);
         const skiMat = new THREE.MeshLambertMaterial({ color: col });
         [-0.08, 0.08].forEach((dz) => {
           const ski = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.95, 0.12), skiMat);
@@ -4144,7 +4306,7 @@
         });
       });
 
-      // 5 Heritage Ski Outfit Mannequins arranged in an interactive gallery showcase in the West Wing
+      // 5 Heritage Ski Outfit Mannequins lined up behind the Ski Rental Desk
       const mannequinPlacements = [
         { x: -16.2, z: 1.6, rotY: Math.PI * 0.42 },
         { x: -16.2, z: 3.8, rotY: Math.PI * 0.46 },
@@ -4367,13 +4529,28 @@
       },
       {
         label: 'How do I hit the ski slopes?',
-        answer: 'Walk over to the West Wing Ski Rental desk and inspect our 5 heritage mannequin outfits. Pick your alpine kit with the Ski Rental Clerk, then step out to Mount Ours and grab skis from the rack outside the lodge!',
+        answer: 'Walk over to the West Wing Ski Rental desk in front of the 5 mannequins. Our former 1960s European downhill champion will fit you out — though mind his classic Nordic taste if you pick anything too bright! Then step out to Mount Ours and grab skis from the rack.',
         seriousPeer: false
       },
       {
         label: 'Are there bears in the woods?',
         answer: 'Bears, among others...',
         seriousPeer: true
+      }
+    ];
+
+    const BISTRO_CHEF_MENU_OPTIONS = [
+      {
+        label: 'Ask about the bistro dishes',
+        answer: "Zis French Onion crock? Simmered six hours wiz caramelized shallots and aged Gruyère! Zen zey ask me to drown crispy frites in brown gravy and squeaky curds... Sacrebleu, quel massacre de la gastronomie!"
+      },
+      {
+        label: 'Ask about the dining servers',
+        answer: "Regardez les serveurs! Zey march across ze lodge like zey are carrying firewood instead of a three-star Michelin ribeye! 'Doucement, mon ami, ze peppercorn jus is an emulsion, not pond water!'"
+      },
+      {
+        label: 'Ask about the lodge guests',
+        answer: "Zese lodge guests — zero palate! Zey ski all day, stomp in wiz snow on zeir boots, and ask for ketchup near my au poivre! Putain de merde, c'est un restaurant étoilé ici, pas une cantine de bûcherons!"
       }
     ];
 
@@ -4389,7 +4566,7 @@
     ];
 
     const dialogueState = {
-      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_MENU'
+      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_MENU' | 'CHEF_MENU' | 'CHEF_ANSWER'
       introIndex: 0,
       menuIndex: 0,
       typewriterText: '',
@@ -4466,6 +4643,21 @@
       popupEl.classList.add('visible');
     }
 
+    function openBistroChefConversation() {
+      LodgeAudio.init();
+      LodgeAudio.playTalkBlip(true);
+      dialogueState.mode = 'CHEF_MENU';
+      dialogueState.menuIndex = 0;
+      dialogueState.typewriterActive = false;
+
+      speakerEl.textContent = 'CHEF HENRI • HAUTE-MICHELIN KITCHEN';
+      stepBadgeEl.textContent = '★★★ BISTRO';
+      bodyTextEl.textContent = 'Qu’est-ce que c’est?! You interrupt a three-star Michelin service for what, mon ami?';
+      renderMenuOptions(BISTRO_CHEF_MENU_OPTIONS);
+      footerHintEl.textContent = '[▲/▼] SELECT • [ENTER] ASK CHEF • [SPACE] CLOSE';
+      popupEl.classList.add('visible');
+    }
+
     function renderMenuOptions(options) {
       menuListEl.innerHTML = '';
       options.forEach((opt, idx) => {
@@ -4498,6 +4690,15 @@
       } else if (dialogueState.mode === 'BC_MENU') {
         const chosen = BACKCOUNTRY_MENU_OPTIONS[dialogueState.menuIndex] || BACKCOUNTRY_MENU_OPTIONS[0];
         navigateToRoomFile(chosen.roomFile);
+      } else if (dialogueState.mode === 'CHEF_MENU') {
+        const chosen = BISTRO_CHEF_MENU_OPTIONS[dialogueState.menuIndex] || BISTRO_CHEF_MENU_OPTIONS[0];
+        dialogueState.mode = 'CHEF_ANSWER';
+        menuListEl.classList.remove('visible');
+        LodgeAudio.playTalkBlip(true);
+        speakerEl.textContent = 'CHEF HENRI • HAUTE-MICHELIN KITCHEN';
+        stepBadgeEl.textContent = '★★★ BISTRO';
+        startTypewriter(chosen.answer, 36);
+        footerHintEl.textContent = 'PRESS [SPACE] TO CONTINUE';
       }
     }
 
@@ -4521,14 +4722,14 @@
           saveBuilderState();
           closeDialogue();
         }
-      } else if (dialogueState.mode === 'LM_ANSWER') {
+      } else if (dialogueState.mode === 'LM_ANSWER' || dialogueState.mode === 'CHEF_ANSWER') {
         if (dialogueState.typewriterActive) {
           dialogueState.typewriterActive = false;
           bodyTextEl.textContent = dialogueState.typewriterText;
           return;
         }
         closeDialogue();
-      } else if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
+      } else if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU' || dialogueState.mode === 'CHEF_MENU') {
         closeDialogue();
       }
     }
@@ -4561,7 +4762,7 @@
         ? ` — <span class="hl">${useVarB ? activeSpec.variantBLabel : activeSpec.variantALabel}</span>`
         : '';
 
-      speakerEl.textContent = 'SKI RENTAL CLERK • MONT-OURS OUTFITTER';
+      speakerEl.textContent = "FORMER '60S EURO DOWNHILL CHAMP • SKI RENTAL DESK";
       stepBadgeEl.textContent = `MANNEQUIN ${activeIdx + 1} / ${SKI_OUTFIT_COLLECTION.length}`;
 
       bodyTextEl.innerHTML = `<span class="hl">${activeSpec.title}</span>${variantTag}<br>"${loreText}"`;
@@ -4952,7 +5153,13 @@
     }
 
     function isNearMontOursDesk() {
-      return Math.hypot(player.x - SKI_DESK_POS.x, player.z - SKI_DESK_POS.z) < 3.6;
+      return Math.abs(player.x - SKI_DESK_POS.x) < 3.4 &&
+             Math.abs(player.z - SKI_DESK_POS.z) < 4.2;
+    }
+
+    function isNearBistroPass() {
+      return Math.abs(player.x - BISTRO_PASS_POS.x) < 3.6 &&
+             Math.abs(player.z - BISTRO_PASS_POS.z) < 3.2;
     }
 
     function findNearbySkiMannequin() {
@@ -4985,17 +5192,21 @@
         return;
       }
 
-      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
+      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU' || dialogueState.mode === 'CHEF_MENU') {
         confirmActiveMenuOption();
         return;
       }
-      if (dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_ANSWER') {
+      if (dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_ANSWER' || dialogueState.mode === 'CHEF_ANSWER') {
         handleSpaceDialogueAdvance();
         return;
       }
 
       if (isNearLodgeMasterDesk()) {
         openLodgeMasterConversation();
+        return;
+      }
+      if (isNearBistroPass()) {
+        openBistroChefConversation();
         return;
       }
       if (isAtProShopDesk()) {
@@ -5022,7 +5233,9 @@
       const modalOpen = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
-                        dialogueState.mode === 'BC_MENU';
+                        dialogueState.mode === 'BC_MENU' ||
+                        dialogueState.mode === 'CHEF_MENU' ||
+                        dialogueState.mode === 'CHEF_ANSWER';
 
       if (e.code === 'Space') {
         if (player.sitting) {
@@ -5043,8 +5256,10 @@
         return;
       }
 
-      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
-        const list = dialogueState.mode === 'LM_MENU' ? LODGEMASTER_MENU_OPTIONS : BACKCOUNTRY_MENU_OPTIONS;
+      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU' || dialogueState.mode === 'CHEF_MENU') {
+        const list = dialogueState.mode === 'LM_MENU'
+          ? LODGEMASTER_MENU_OPTIONS
+          : (dialogueState.mode === 'CHEF_MENU' ? BISTRO_CHEF_MENU_OPTIONS : BACKCOUNTRY_MENU_OPTIONS);
         if (e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
           e.preventDefault();
           dialogueState.menuIndex = (dialogueState.menuIndex - 1 + list.length) % list.length;
@@ -5254,7 +5469,9 @@
         const modalPaused = dialogueState.mode === 'LM_INTRO' ||
                             dialogueState.mode === 'LM_MENU' ||
                             dialogueState.mode === 'LM_ANSWER' ||
-                            dialogueState.mode === 'BC_MENU';
+                            dialogueState.mode === 'BC_MENU' ||
+                            dialogueState.mode === 'CHEF_MENU' ||
+                            dialogueState.mode === 'CHEF_ANSWER';
 
         const MAX_WALK_SPEED = 6.2;
         let moveInput = 0;
@@ -5485,7 +5702,7 @@
           }
         }
 
-        // Ski Rental Clerk tracks the player when browsing the Ski Rental desk or mannequins
+        // Former 1960s European Circuit Downhill Champion: waxes skis when unengaged, turns to greet when approached!
         if (atSkiShopNow) {
           const sx = player.x - skiClerkRig.root.position.x;
           const sz = player.z - skiClerkRig.root.position.z;
@@ -5494,11 +5711,26 @@
             -0.65,
             0.65
           );
+          skiClerkRig.torsoPivot.rotation.x = THREE.MathUtils.lerp(skiClerkRig.torsoPivot.rotation.x, 0.0, dt * 6);
+          skiClerkRig.headPivot.rotation.x = THREE.MathUtils.lerp(skiClerkRig.headPivot.rotation.x, 0.0, dt * 6);
           skiClerkRig.headPivot.rotation.y = THREE.MathUtils.lerp(skiClerkRig.headPivot.rotation.y, lookYaw, dt * 6);
-          skiClerkRig.armR.rotation.x = THREE.MathUtils.lerp(skiClerkRig.armR.rotation.x, -0.35 + Math.sin(t * 3.0) * 0.08, dt * 5);
+          skiClerkRig.armL.rotation.set(THREE.MathUtils.lerp(skiClerkRig.armL.rotation.x, -0.18, dt * 6), 0, 0.06);
+          skiClerkRig.armR.rotation.set(THREE.MathUtils.lerp(skiClerkRig.armR.rotation.x, -0.35 + Math.sin(t * 3.0) * 0.08, dt * 5), 0, -0.06);
+          if (skiWaxingStation.waxHandGrp) {
+            skiWaxingStation.waxHandGrp.visible = false;
+          }
         } else {
-          skiClerkRig.headPivot.rotation.y = Math.sin(t * 0.85 + 2.4) * 0.16;
-          skiClerkRig.armR.rotation.x = THREE.MathUtils.lerp(skiClerkRig.armR.rotation.x, 0, dt * 5);
+          const waxStroke = Math.sin(t * 3.4);
+          skiClerkRig.torsoPivot.rotation.x = THREE.MathUtils.lerp(skiClerkRig.torsoPivot.rotation.x, 0.24, dt * 6);
+          skiClerkRig.headPivot.rotation.x = THREE.MathUtils.lerp(skiClerkRig.headPivot.rotation.x, 0.30, dt * 6);
+          skiClerkRig.headPivot.rotation.y = THREE.MathUtils.lerp(skiClerkRig.headPivot.rotation.y, waxStroke * 0.28, dt * 6);
+          skiClerkRig.armL.rotation.set(-0.98 + waxStroke * 0.16, 0, 0.22 + waxStroke * 0.18);
+          skiClerkRig.armR.rotation.set(-0.98 - waxStroke * 0.16, 0, -0.22 + waxStroke * 0.18);
+          if (skiWaxingStation.waxHandGrp) {
+            skiWaxingStation.waxHandGrp.visible = true;
+            skiWaxingStation.waxHandGrp.position.z = waxStroke * 0.56;
+            skiWaxingStation.waxHandGrp.position.x = -0.10 + Math.sin(t * 1.7) * 0.10;
+          }
         }
 
         backcountryClerkRig.headPivot.rotation.y = Math.sin(t * 0.82 + 3.6) * 0.16;
@@ -5510,7 +5742,9 @@
       const modalBusy = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
-                        dialogueState.mode === 'BC_MENU';
+                        dialogueState.mode === 'BC_MENU' ||
+                        dialogueState.mode === 'CHEF_MENU' ||
+                        dialogueState.mode === 'CHEF_ANSWER';
 
       proshopOverlayEl.classList.toggle('visible', (atProShop || atSkiShop) && !modalBusy);
       proshopCounterBar.classList.toggle('visible', atProShop && !modalBusy);
@@ -5556,6 +5790,9 @@
         } else if (isNearLodgeMasterDesk()) {
           lodgeActionHintEl.textContent = '[ENTER] TALK TO LODGEMASTER';
           lodgeActionHintEl.classList.add('visible');
+        } else if (isNearBistroPass()) {
+          lodgeActionHintEl.textContent = '[ENTER] SPEAK WITH HEAD CHEF';
+          lodgeActionHintEl.classList.add('visible');
         } else if (atProShop) {
           lodgeActionHintEl.textContent = `[ENTER] STEP ONTO FROZEN POND (${LODGE_ROOM_FILES.ROOM_1_HOCKEY_ODR})`;
           lodgeActionHintEl.classList.add('visible');
@@ -5575,6 +5812,7 @@
       } else {
         lodgeActionHintEl.classList.remove('visible');
       }
+
       // 6) Smooth Back-Wall Stacked Jersey Pop-Out & Ski Rental Mannequin Pull-Out Showcase
       for (let i = 0; i < hangingJerseyMeshes.length; i++) {
         const h = hangingJerseyMeshes[i];
@@ -5592,7 +5830,7 @@
       for (let i = 0; i < skiMannequinEntries.length; i++) {
         const m = skiMannequinEntries[i];
         const isSel = m.spec.key === builderState.skiOutfit;
-        const targetX = isSel ? (m.baseX + 0.58) : m.baseX;
+        const targetX = isSel ? (m.baseX + 0.50) : m.baseX;
         const targetScale = isSel ? 1.07 : 0.96;
         m.root.position.x = THREE.MathUtils.lerp(m.root.position.x, targetX, Math.min(1, dt * 10));
         m.figure.rotation.y = isSel ? Math.sin(t * 1.6) * 0.14 : 0;
