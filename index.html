@@ -95,11 +95,11 @@
       display: block;
     }
 
-    /* Top-Screen Retro RPG Speech & Menu Box (LodgeMaster & Pro Shop Old-Timer) */
+    /* Top-Screen Retro RPG Speech & Menu Box (LodgeMaster, Pro Shop Old-Timer & Ski Rental Clerk) */
     .speech-popup {
       pointer-events: auto;
       flex: 1 1 380px;
-      max-width: 580px;
+      max-width: 610px;
       background: var(--panel);
       border: 2px solid var(--gold);
       border-radius: 8px;
@@ -176,7 +176,7 @@
       text-align: right;
     }
 
-    /* Pro Shop Pull-Out Carousel Arrows Overlay */
+    /* Pro Shop & Ski Rental Pull-Out Carousel Arrows Overlay */
     .proshop-arrows {
       position: fixed;
       top: 50%;
@@ -211,7 +211,7 @@
       transform: scale(0.94);
     }
 
-    /* Pro Shop Counter Customization Bar (Handiness, Team/NPC Tab, Opponent ON/OFF) */
+    /* Counter Customization Bars (Hockey Pro Shop & Mont-Ours Ski Rental) */
     .proshop-bar {
       pointer-events: auto;
       align-self: center;
@@ -233,6 +233,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      flex-wrap: wrap;
     }
     .bar-lbl {
       font-size: 10px;
@@ -263,6 +264,17 @@
     }
     .launch-ice-btn {
       background: linear-gradient(180deg, #c92e2b 0%, #8f1d1b 100%);
+      border: 2px solid var(--gold);
+      border-radius: 5px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .launch-ski-btn {
+      background: linear-gradient(180deg, #1b6ca8 0%, #10436b 100%);
       border: 2px solid var(--gold);
       border-radius: 5px;
       color: #ffffff;
@@ -334,8 +346,10 @@
 </head>
 <body>
 
+  <!-- 3D WebGL Lodge Viewport -->
   <div id="webgl-container"></div>
 
+  <!-- Rustic Cabin-Canadiana Lodge HUD -->
   <div id="hud">
     <div class="hud-top">
       <div class="lodge-sign">
@@ -344,7 +358,7 @@
         <div class="lodge-action-hint" id="lodge-action-hint"></div>
       </div>
 
-      <!-- Top-Screen Dialogue & Pro Shop Clerk Readout Box -->
+      <!-- Top-Screen Dialogue, Pro Shop Clerk & Ski Rental Clerk Readout Box -->
       <div class="speech-popup" id="speech-popup" role="dialog" aria-live="polite">
         <div class="speech-header">
           <span class="speech-speaker" id="speech-speaker">LODGEMASTER</span>
@@ -356,13 +370,14 @@
       </div>
     </div>
 
-    <!-- Pro Shop Carousel Pull-Out Arrows -->
+    <!-- Shared Pro Shop & Ski Rental Carousel Pull-Out Arrows -->
     <div class="proshop-arrows" id="proshop-arrows">
-      <button class="rack-arrow-btn" id="btn-rack-prev" type="button" aria-label="Previous Jersey">◀</button>
-      <button class="rack-arrow-btn" id="btn-rack-next" type="button" aria-label="Next Jersey">▶</button>
+      <button class="rack-arrow-btn" id="btn-rack-prev" type="button" aria-label="Previous Selection">◀</button>
+      <button class="rack-arrow-btn" id="btn-rack-next" type="button" aria-label="Next Selection">▶</button>
     </div>
 
     <div class="hud-bottom">
+      <!-- Hockey Pro Shop Counter Customization Bar -->
       <div class="proshop-bar" id="proshop-bar">
         <div class="bar-group">
           <span class="bar-lbl">EDITING:</span>
@@ -376,6 +391,23 @@
         </div>
         <button class="bar-btn on" id="btn-npc-toggle" type="button">OPPONENT: ON</button>
         <button class="launch-ice-btn" id="btn-step-ice" type="button">HIT THE ICE ▶</button>
+      </div>
+
+      <!-- Mont-Ours Ski Rental Desk 5-Mannequin Outfit Selection Bar -->
+      <div class="proshop-bar" id="skishop-bar">
+        <div class="bar-group" id="ski-preset-pills">
+          <span class="bar-lbl">SKI KIT:</span>
+          <button class="bar-btn active" data-ski-key="KILLY_68_TRICOLORE" type="button">1 • '68 GRENOBLE</button>
+          <button class="bar-btn" data-ski-key="NORWEGIAN_30S_KNIT" type="button">2 • '30S NORWAY</button>
+          <button class="bar-btn" data-ski-key="CALGARY_88_RACING" type="button">3 • '88 CALGARY</button>
+          <button class="bar-btn" data-ski-key="BOGNER_70S_PUFFER" type="button">4 • '70S BOGNER</button>
+          <button class="bar-btn" data-ski-key="NEON_90S_STREETWEAR" type="button">5 • '80S/'90S</button>
+        </div>
+        <div class="bar-group" id="ski-variant-group" style="display:none;">
+          <span class="bar-lbl">STYLE:</span>
+          <button class="bar-btn on" id="btn-ski-variant" type="button">VARIANT A</button>
+        </div>
+        <button class="launch-ski-btn" id="btn-step-slopes" type="button">HIT THE SLOPES ▶</button>
       </div>
 
       <div style="display:flex; align-items:flex-end; gap:8px; margin-left:auto;">
@@ -395,13 +427,14 @@
     </div>
   </div>
 
+  <!-- Room Exit Transition Fade -->
   <div id="door-fade"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     /* =========================================================================
-       1. REPOSITORY ROOM ROUTING & 22 VINTAGE HOCKEY SWEATER / GOALIE COLLECTION
-          Zero real-world team, city, or league names; synced with game.html
+       1. REPOSITORY ROOM ROUTING, 22 VINTAGE HOCKEY SWEATERS &
+          5 HERITAGE SKI RENTAL MANNEQUIN OUTFIT PRESETS (SYNCED WITH room2.html)
        ========================================================================= */
     const LODGE_ROOM_FILES = {
       ROOM_1_HOCKEY_ODR: 'game.html',
@@ -409,6 +442,66 @@
       ROOM_3_BACKCOUNTRY_TRAILS: 'room3.html',
       ROOM_4_ICE_FISHING_SLED: 'room4.html'
     };
+
+    /* 5 Pre-Selected Heritage Ski Rental Mannequin Outfits for Mount Ours (room2.html) */
+    const SKI_OUTFIT_COLLECTION = [
+      {
+        key: 'KILLY_68_TRICOLORE',
+        shortLabel: "1 • '68 GRENOBLE",
+        plaqueLabel: "'68 GRENOBLE",
+        title: "France: Jean-Claude Killy's 1968 Grenoble Tricolore Knit",
+        era: 'FRANCE • 1968 ALPINE RACING',
+        lore: "Deep French navy dithered wool knit broken up by crisp vertical red-and-white tricolore racing stripes down the sleeves and legs, flared boot cuffs, an open-face rounded helmet with tinted rectangular visor goggles, and a stenciled '68 chest bib — built for sweeping triple alpine gold in Grenoble.",
+        hasVariants: false
+      },
+      {
+        key: 'NORWEGIAN_30S_KNIT',
+        shortLabel: "2 • '30S NORWAY",
+        plaqueLabel: "'30S NORWAY",
+        title: '1920s–1930s: The Norwegian Knit Sweater & "Plus-Fours"',
+        era: '1920S–1930S • SELBU KNIT & OAK PLANKS',
+        lore: "Eight-pointed Selbu roses, snowflakes, and geometric diamonds in off-white and crimson across a bulky ribbed-collar navy wool yoke, paired with ballooning tweed plus-fours breeches, knee-high wool socks, a peaked wool cap, and rigid varnished oak planks with curled wooden tips.",
+        hasVariants: false
+      },
+      {
+        key: 'CALGARY_88_RACING',
+        shortLabel: "3 • '88 CALGARY",
+        plaqueLabel: "'88 CALGARY",
+        title: "1988 Calgary: The Red, White & Yellow Home-Snow Racing Kit",
+        era: '1988 CALGARY • AERODYNAMIC SPEED SUIT',
+        lore: "Canadian scarlet, pure snow white, and Crazy Canuck canary yellow cut in aggressive late-'80s diagonal colour-blocks — a streamlined one-piece speed-suit with angled '88 snowflake shoulder pads, knee armor, a pixel maple leaf chest crest, and a full-shell aero helmet with a wraparound cylindrical visor.",
+        hasVariants: false
+      },
+      {
+        key: 'BOGNER_70S_PUFFER',
+        shortLabel: "4 • '70S BOGNER",
+        plaqueLabel: "'70S BOGNER",
+        title: '1960s–1970s: Bogner Stretch Pants & Quilted Puffers',
+        era: '1960S–1970S • DOWN QUILT & STIRRUPS',
+        hasVariants: true,
+        variantALabel: 'ROYAL BLUE PUFFER',
+        variantBLabel: 'MARIGOLD PUFFER',
+        lore: "High-gloss electric royal blue barrel-chested puffer ridges stacked for heavy down quilting with bold white-and-crimson horizontal chest stripes and metallic silver zippers, contrasted against razor-thin matte black stirrup stretch pants and a retro knit headband.",
+        loreB: "High-gloss marigold barrel-chested puffer ridges stacked for heavy down quilting with bold white-and-crimson horizontal chest stripes and metallic silver zippers, paired with razor-thin matte black stirrup stretch pants and a retro pom-pom beanie."
+      },
+      {
+        key: 'NEON_90S_STREETWEAR',
+        shortLabel: "5 • '80S/'90S",
+        plaqueLabel: "'80S/'90S SHRED",
+        title: '1980s–1990s: Neon One-Pieces to Baggy Snowboard Streetwear',
+        era: '1980S–1990S • NEON BOLT & PARK STREETWEAR',
+        hasVariants: true,
+        variantALabel: '80S NEON ONE-PIECE',
+        variantBLabel: '90S OLIVE STREETWEAR',
+        lore: "Blinding '80s neon one-piece emblazoned with jagged geometric lightning bolts in hot pink, electric cyan, and acid lime, wide-stance baggy cargo pants with protruding thigh pockets, a draped hood, and a slouchy knit beanie instead of a helmet.",
+        loreB: "Mid-'90s muted snowboard streetwear colour-blocked in earth-tone olive and khaki with bold black contrast piping, oversized chest branding, an oversized pullover anorak with a draped hood, extra-wide cargo thigh pockets, and a slouchy beanie."
+      }
+    ];
+
+    const SKI_OUTFIT_MAP = {};
+    SKI_OUTFIT_COLLECTION.forEach((item) => {
+      SKI_OUTFIT_MAP[item.key] = item;
+    });
 
     const JERSEY_COLLECTION = [
       {
@@ -801,6 +894,8 @@
         npcLivery: 'ROYAL_BLUE_70S',
         westGoalieLivery: 'CLASSIC_RED',
         eastGoalieLivery: 'ROYAL_BLUE_70S',
+        skiOutfit: 'KILLY_68_TRICOLORE',
+        skiVariant: 'A',
         maxFreeSkaters: 2,
         lodgeMasterWelcomed: false
       };
@@ -829,6 +924,12 @@
               defaults.npcLivery = parsed.npcLivery;
               defaults.eastGoalieLivery = COLLECTION_MAP[parsed.npcLivery].goalieKey;
             }
+            if (SKI_OUTFIT_MAP[parsed.skiOutfit]) {
+              defaults.skiOutfit = parsed.skiOutfit;
+            }
+            if (parsed.skiVariant === 'A' || parsed.skiVariant === 'B') {
+              defaults.skiVariant = parsed.skiVariant;
+            }
           }
         }
       } catch (err) {
@@ -855,12 +956,16 @@
       stepTimer: 0,
 
       init() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Ignore browser autoplay restrictions
         }
       },
 
@@ -913,7 +1018,7 @@
     };
 
     /* =========================================================================
-       3. PROCEDURAL TEXTURES & VINTAGE JERSEY ARTWORK
+       3. PROCEDURAL TEXTURES, VINTAGE JERSEY ARTWORK & SKI OUTFIT PIXEL ART
        ========================================================================= */
     function makeCanvasTex(drawFn, w = 256, h = 256, repX = 1, repY = 1) {
       const c = document.createElement('canvas');
@@ -997,6 +1102,259 @@
       g.fillStyle = '#b82523';
       g.fillRect(0, h * 0.45, w, 12);
     }, 64, 256);
+
+    /* Procedural Pixel-Art Textures for the 5 Ski Rental Mannequins */
+    // 1) 1968 Grenoble Tricolore Knit (French Navy dithered knit + vertical red/white outer stripes + stencil bib)
+    const killyKnitTorsoTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#14244B';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1d3266';
+      for (let y = 0; y < h; y += 4) {
+        for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) {
+          g.fillRect(x, y, 2, 2);
+        }
+      }
+      g.fillStyle = '#0d1834';
+      g.fillRect(0, 0, w, 12);
+      g.fillRect(0, h - 10, w, 10);
+      g.fillStyle = '#F4F6F9';
+      g.fillRect(4, 0, 8, h);
+      g.fillRect(w - 12, 0, 8, h);
+      g.fillStyle = '#D9232E';
+      g.fillRect(12, 0, 7, h);
+      g.fillRect(w - 19, 0, 7, h);
+    }, 128, 128);
+
+    const killyLimbStripeTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#14244B';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1d3266';
+      for (let y = 0; y < h; y += 4) {
+        for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) {
+          g.fillRect(x, y, 2, 2);
+        }
+      }
+      g.fillStyle = '#F4F6F9';
+      g.fillRect(w * 0.36, 0, w * 0.14, h);
+      g.fillStyle = '#D9232E';
+      g.fillRect(w * 0.50, 0, w * 0.14, h);
+    }, 64, 128);
+
+    const killyBibTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#F4F6F9';
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#14244B';
+      g.lineWidth = 4;
+      g.strokeRect(3, 3, w - 6, h - 6);
+      g.fillStyle = '#D9232E';
+      g.fillRect(6, 8, w - 12, 7);
+      g.fillStyle = '#111317';
+      g.font = 'bold 42px "Courier New", monospace';
+      g.textAlign = 'center';
+      g.fillText('68', w * 0.5, h * 0.76);
+    }, 96, 96);
+
+    // 2) 1920s–1930s Norwegian Selbu Rose Knit, Herringbone Tweed Plus-Fours & Varnished Oak Skis
+    function drawPixelSelbuRose(g, cx, cy, p, col) {
+      const pts = [
+        [0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1],
+        [0, -2], [0, 2], [-2, 0], [2, 0],
+        [-2, -2], [2, -2], [-2, 2], [2, 2],
+        [-1, -3], [1, -3], [-1, 3], [1, 3], [-3, -1], [-3, 1], [3, -1], [3, 1]
+      ];
+      g.fillStyle = col;
+      for (let i = 0; i < pts.length; i++) {
+        g.fillRect(cx + pts[i][0] * p, cy + pts[i][1] * p, p, p);
+      }
+    }
+
+    const norwegianSweaterTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#1E2533';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#A61C1C';
+      g.fillRect(0, 14, w, 12);
+      g.fillRect(0, 72, w, 10);
+      g.fillRect(0, h - 16, w, 16);
+      g.fillStyle = '#EAE4D7';
+      for (let x = 0; x < w; x += 8) {
+        g.fillRect(x, 18, 4, 4);
+        g.fillRect(x + 4, 75, 4, 4);
+        g.fillRect(x, h - 12, 4, 6);
+      }
+      for (let rx = 20; rx < w; rx += 32) {
+        drawPixelSelbuRose(g, rx, 48, 3, '#EAE4D7');
+      }
+      for (let dx = 12; dx < w; dx += 16) {
+        g.fillStyle = (dx / 16) % 2 === 0 ? '#EAE4D7' : '#A61C1C';
+        g.fillRect(dx, 94, 4, 4);
+        g.fillRect(dx - 3, 98, 10, 4);
+        g.fillRect(dx, 102, 4, 4);
+      }
+    }, 128, 128);
+
+    const tweedPlusFoursTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#5C4938';
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 6) {
+        for (let x = 0; x < w; x += 8) {
+          g.fillStyle = ((x + y) % 12 === 0) ? '#6e5844' : '#4a3a2c';
+          g.fillRect(x, y, 4, 3);
+        }
+      }
+    }, 64, 64, 2, 2);
+
+    const oakWoodSkiTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#8C5828';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#70431b';
+      for (let x = 4; x < w; x += 9) {
+        g.fillRect(x, 0, 2, h);
+      }
+      g.fillStyle = '#a86e38';
+      g.fillRect(w * 0.44, 0, 4, h);
+    }, 64, 128);
+
+    // 3) 1988 Calgary Scarlet / Snow White / Canary Yellow Diagonal Speed-Suit + Pixel Maple Leaf & '88 Snowflake
+    const calgary88TorsoTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#E31837';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#FFFFFF';
+      g.beginPath();
+      g.moveTo(0, h * 0.16);
+      g.lineTo(w * 0.5, h * 0.44);
+      g.lineTo(w, h * 0.16);
+      g.lineTo(w, h * 0.42);
+      g.lineTo(w * 0.5, h * 0.70);
+      g.lineTo(0, h * 0.42);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = '#FFD100';
+      g.beginPath();
+      g.moveTo(0, h * 0.42);
+      g.lineTo(w * 0.5, h * 0.70);
+      g.lineTo(w, h * 0.42);
+      g.lineTo(w, h * 0.55);
+      g.lineTo(w * 0.5, h * 0.83);
+      g.lineTo(0, h * 0.55);
+      g.closePath();
+      g.fill();
+
+      g.strokeStyle = '#141518';
+      g.lineWidth = 3.5;
+      g.beginPath();
+      g.moveTo(0, h * 0.16);
+      g.lineTo(w * 0.5, h * 0.44);
+      g.lineTo(w, h * 0.16);
+      g.moveTo(0, h * 0.55);
+      g.lineTo(w * 0.5, h * 0.83);
+      g.lineTo(w, h * 0.55);
+      g.stroke();
+
+      const cx = w * 0.5;
+      const cy = h * 0.36;
+      g.fillStyle = '#E31837';
+      g.fillRect(cx - 4, cy - 16, 8, 22);
+      g.fillRect(cx - 14, cy - 8, 28, 10);
+      g.fillRect(cx - 10, cy - 13, 20, 6);
+      g.fillRect(cx - 2, cy + 6, 4, 8);
+    }, 128, 128);
+
+    const calgary88LimbTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#E31837';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(w * 0.52, 0, w * 0.22, h);
+      g.fillStyle = '#FFD100';
+      g.fillRect(w * 0.74, 0, w * 0.20, h);
+      g.fillStyle = '#141518';
+      g.fillRect(w * 0.48, 0, 3, h);
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(12, 18, 14, 3);
+      g.fillRect(17, 13, 4, 13);
+      g.fillStyle = '#FFD100';
+      g.fillRect(15, 16, 8, 7);
+    }, 64, 128);
+
+    // 4) 1960s–1970s Bogner High-Gloss Quilted Puffer (Variant A: Electric Royal Blue #0055BF, Variant B: Marigold #F2A900)
+    function makeBognerPufferBandTex(primaryHex) {
+      return makeCanvasTex((g, w, h) => {
+        g.fillStyle = primaryHex;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = '#FFFFFF';
+        g.fillRect(0, h * 0.22, w, h * 0.24);
+        g.fillStyle = '#C8102E';
+        g.fillRect(0, h * 0.46, w, h * 0.22);
+        g.fillStyle = 'rgba(255,255,255,0.22)';
+        g.fillRect(0, 2, w, 4);
+      }, 128, 64);
+    }
+    const bognerBlueBandTex = makeBognerPufferBandTex('#0055BF');
+    const bognerMarigoldBandTex = makeBognerPufferBandTex('#F2A900');
+
+    // 5) 1980s–1990s Sub-Variant A (80s Neon Lightning Bolts) & Sub-Variant B (90s Olive/Khaki Streetwear)
+    const neon80sBoltTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#191032';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#00E5FF';
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(w * 0.62, 0);
+      g.lineTo(w * 0.28, h * 0.56);
+      g.lineTo(0, h * 0.44);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#FF1E8A';
+      g.beginPath();
+      g.moveTo(w * 0.76, 0);
+      g.lineTo(w, 0);
+      g.lineTo(w * 0.58, h * 0.48);
+      g.lineTo(w * 0.84, h * 0.48);
+      g.lineTo(w * 0.24, h);
+      g.lineTo(w * 0.05, h);
+      g.lineTo(w * 0.48, h * 0.54);
+      g.lineTo(w * 0.26, h * 0.54);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#AEEA00';
+      g.beginPath();
+      g.moveTo(w * 0.14, h * 0.18);
+      g.lineTo(w * 0.88, h * 0.30);
+      g.lineTo(w * 0.54, h * 0.66);
+      g.lineTo(w * 0.96, h * 0.74);
+      g.lineTo(w * 0.88, h * 0.84);
+      g.lineTo(w * 0.36, h * 0.72);
+      g.lineTo(w * 0.66, h * 0.36);
+      g.lineTo(w * 0.08, h * 0.26);
+      g.closePath();
+      g.fill();
+    }, 128, 128);
+
+    const street90sAnorakTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#4B5335';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#C2B280';
+      g.fillRect(0, h * 0.26, w, h * 0.34);
+      g.fillStyle = '#141518';
+      g.fillRect(0, h * 0.23, w, 5);
+      g.fillRect(0, h * 0.60, w, 6);
+      g.fillStyle = '#141518';
+      g.fillRect(16, h * 0.32, w - 32, 24);
+      g.fillStyle = '#EAE4D7';
+      g.font = 'bold 17px "Courier New", monospace';
+      g.textAlign = 'center';
+      g.fillText('OURS•94', w * 0.5, h * 0.32 + 18);
+    }, 128, 128);
+
+    const street90sCargoTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#C2B280';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#4B5335';
+      g.fillRect(0, 0, w, 14);
+      g.fillStyle = '#141518';
+      g.fillRect(0, 14, w, 4);
+      g.fillRect(w * 0.46, 0, 3, h);
+    }, 64, 128);
 
     function drawVintageCrest(g, cx, cy, spec, scale = 1.0) {
       g.save();
@@ -1729,9 +2087,13 @@
     proShopLight.position.set(0, 4.4, -12.6);
     scene.add(proShopLight);
 
-    const skiWingLight = new THREE.PointLight(0xdceeff, 1.05, 16);
-    skiWingLight.position.set(-13.5, 4.2, -2.2);
+    const skiWingLight = new THREE.PointLight(0xdceeff, 1.15, 18);
+    skiWingLight.position.set(-13.5, 4.2, -2.5);
     scene.add(skiWingLight);
+
+    const skiMannequinGalleryLight = new THREE.PointLight(0xfff0d4, 1.25, 16);
+    skiMannequinGalleryLight.position.set(-13.4, 4.1, 4.2);
+    scene.add(skiMannequinGalleryLight);
 
     const trailWingLight = new THREE.PointLight(0xffe8c8, 1.05, 16);
     trailWingLight.position.set(13.5, 4.2, -2.2);
@@ -2027,9 +2389,9 @@
         }
 
         const skiers = [
-          { jacket: '#c8102e', offset: 0.0, lane: 0 },
-          { jacket: '#f2b718', offset: 0.37, lane: 1 },
-          { jacket: '#00838f', offset: 0.71, lane: -1 }
+          { jacket: '#14244B', offset: 0.0, lane: 0 },
+          { jacket: '#E31837', offset: 0.37, lane: 1 },
+          { jacket: '#0055BF', offset: 0.71, lane: -1 }
         ];
         skiers.forEach((sk, idx) => {
           const prog = (t * 0.19 + sk.offset) % 1.0;
@@ -2203,15 +2565,15 @@
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, 7.2, -Math.PI / 2, liveBackcountryWin.tex, 3.6, 2.15);
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, -11.8, -Math.PI / 2, liveBackcountryWin.tex, 3.4, 2.10);
 
-    // West Dining & South Foyer Windows
-    addAlpineWindow(-LODGE_HALF_W + 0.28, 3.15, 7.2, Math.PI / 2, liveMontOursSkiWin.tex, 3.6, 2.15);
+    // West Mannequin Gallery High Window & South Foyer Windows
+    addAlpineWindow(-LODGE_HALF_W + 0.28, 3.45, 7.6, Math.PI / 2, liveMontOursSkiWin.tex, 3.6, 1.95);
     addAlpineWindow(-10.2, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
     addAlpineWindow(10.2, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
 
     // Grand Protruding 3-Pane Lodge Bay Window Behind Mont-Ours Ski Rental (Overlooking Live Ski Hill!)
     {
       const bayGrp = new THREE.Group();
-      bayGrp.position.set(-LODGE_HALF_W + 0.25, 2.75, -2.2);
+      bayGrp.position.set(-LODGE_HALF_W + 0.25, 2.75, -2.8);
       bayGrp.rotation.y = Math.PI / 2;
 
       const bayMat = new THREE.MeshBasicMaterial({ map: liveMontOursSkiWin.tex });
@@ -2734,7 +3096,7 @@
 
       spawnWallTrophyMount('MOOSE', -5.6, 4.4, LODGE_SOUTH_Z - 0.3, Math.PI);
       spawnWallTrophyMount('MOOSE', 5.6, 4.4, LODGE_SOUTH_Z - 0.3, Math.PI);
-      spawnWallTrophyMount('STAG', -LODGE_HALF_W + 0.3, 4.3, 1.8, Math.PI / 2);
+      spawnWallTrophyMount('STAG', -LODGE_HALF_W + 0.3, 4.45, 1.8, Math.PI / 2);
       spawnWallTrophyMount('STAG', LODGE_HALF_W - 0.3, 4.3, 1.8, -Math.PI / 2);
       spawnWallTrophyMount('RAM', -LODGE_HALF_W + 0.3, 4.3, -10.8, Math.PI / 2);
       spawnWallTrophyMount('RAM', LODGE_HALF_W - 0.3, 4.3, -10.8, -Math.PI / 2);
@@ -2905,7 +3267,7 @@
       spawnSplitFirewoodRack(-7.2, LODGE_SOUTH_Z - 0.65, 0);
 
       spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.0, 11.4, Math.PI / 2, 1);
-      spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 2.9, 3.2, Math.PI / 2, true);
+      spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 3.85, 4.2, Math.PI / 2, true);
       spawnBlanketTapestry(-LODGE_HALF_W + 0.28, 2.65, -9.2, Math.PI / 2);
 
       spawnFramedAlpineArt(LODGE_HALF_W - 0.28, 3.0, 11.4, -Math.PI / 2, 0);
@@ -3316,17 +3678,429 @@
       });
     }
 
-    // C) WEST WING: MONT-OURS SKI RENTAL SHOP (Exits to room2.html / skiroom.html)
-    const SKI_DESK_POS = new THREE.Vector3(-13.4, 0, -2.2);
+    // C) WEST WING: MONT-OURS SKI RENTAL SHOP + 5 ARTICULATED HERITAGE SKI MANNEQUINS
+    const SKI_DESK_POS = new THREE.Vector3(-13.4, 0, -2.8);
     const skiClerkRig = buildLodgePersonMesh({
       coatColor: 0x187bc4,
       pantsColor: 0x1c2026,
       toqueColor: 0xc8102e,
       toqueBrimColor: 0xf4efe4,
-      pomColor: 0xf4efe4
+      pomColor: 0xf4efe4,
+      mustache: true
     });
-    skiClerkRig.root.position.set(-14.6, 0, -2.2);
+    skiClerkRig.root.position.set(-14.6, 0, -2.8);
     skiClerkRig.root.rotation.y = -Math.PI * 0.5;
+
+    const skiMannequinEntries = [];
+    const bognerVariantMaterials = {
+      A: new THREE.MeshPhongMaterial({ map: bognerBlueBandTex, shininess: 90, specular: 0xffffff }),
+      B: new THREE.MeshPhongMaterial({ map: bognerMarigoldBandTex, shininess: 90, specular: 0xffffff }),
+      solidA: new THREE.MeshPhongMaterial({ color: 0x0055bf, shininess: 90, specular: 0xffffff }),
+      solidB: new THREE.MeshPhongMaterial({ color: 0xf2a900, shininess: 90, specular: 0xffffff })
+    };
+    const neon90sVariantMaterials = {
+      torsoA: new THREE.MeshLambertMaterial({ map: neon80sBoltTex }),
+      limbA: new THREE.MeshLambertMaterial({ map: neon80sBoltTex }),
+      hoodA: new THREE.MeshLambertMaterial({ color: 0xff1e8a }),
+      beanieA: new THREE.MeshLambertMaterial({ color: 0x00e5ff }),
+      pocketA: new THREE.MeshLambertMaterial({ color: 0xaeea00 }),
+      torsoB: new THREE.MeshLambertMaterial({ map: street90sAnorakTex }),
+      limbB: new THREE.MeshLambertMaterial({ map: street90sCargoTex }),
+      hoodB: new THREE.MeshLambertMaterial({ color: 0x4b5335 }),
+      beanieB: new THREE.MeshLambertMaterial({ color: 0x141518 }),
+      pocketB: new THREE.MeshLambertMaterial({ color: 0x4b5335 })
+    };
+
+    function buildSkiMannequinDisplay(spec, worldX, worldZ, rotY) {
+      const root = new THREE.Group();
+      root.position.set(worldX, 0, worldZ);
+      root.rotation.y = rotY;
+      root.userData = { skiKey: spec.key };
+
+      // Cedar & Dark-Timber Display Pedestal + Selection Highlight Ring
+      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.72, 0.16, 12), darkTimberMat);
+      pedBase.position.y = 0.08;
+      const pedDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.62, 0.06, 12), cedarMat);
+      pedDeck.position.y = 0.19;
+      const glowRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.64, 0.75, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide })
+      );
+      glowRing.rotation.x = -Math.PI / 2;
+      glowRing.position.y = 0.025;
+      glowRing.visible = false;
+
+      // Brass/Wood Nameplate Plaque on front of pedestal
+      const plaqueTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#261409';
+        g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = '#d9a05b';
+        g.lineWidth = 6;
+        g.strokeRect(3, 3, cw - 6, ch - 6);
+        g.fillStyle = '#ffd166';
+        g.font = 'bold 24px "Courier New", monospace';
+        g.textAlign = 'center';
+        g.fillText(spec.plaqueLabel, cw * 0.5, 34);
+      }, 256, 52);
+      const plaqueMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.16, 0.04),
+        new THREE.MeshLambertMaterial({ map: plaqueTex })
+      );
+      plaqueMesh.position.set(0, 0.11, 0.66);
+
+      root.add(pedBase, pedDeck, glowRing, plaqueMesh);
+
+      const figure = new THREE.Group();
+      figure.position.y = 0.22;
+      root.add(figure);
+
+      const mannequinHeadMat = new THREE.MeshLambertMaterial({ color: 0xd8cfc2 });
+      const silverZipMat = new THREE.MeshPhongMaterial({ color: 0xd8e0e8, shininess: 110, specular: 0xffffff });
+      const variantRefs = {};
+
+      if (spec.key === 'KILLY_68_TRICOLORE') {
+        // 1. Jean-Claude Killy 1968 Grenoble Tricolore Knit
+        const torsoMat = new THREE.MeshLambertMaterial({ map: killyKnitTorsoTex });
+        const limbMat = new THREE.MeshLambertMaterial({ map: killyLimbStripeTex });
+        const bootShellMat = new THREE.MeshLambertMaterial({ color: 0x16181c });
+
+        // Sleek form-fitting torso + square white chest bib with '68 stencil
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.62, 0.26), torsoMat);
+        torso.position.y = 1.12;
+        const bib = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.28, 0.02),
+          new THREE.MeshLambertMaterial({ map: killyBibTex })
+        );
+        bib.position.set(0, 1.14, 0.14);
+
+        // Tapered legs with flared cuffs wrapping over chunky, boxy ski boots
+        [-0.13, 0.13].forEach((lx) => {
+          const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.17), limbMat);
+          upperLeg.position.set(lx, 0.54, 0);
+          const flaredCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.125, 0.24, 8), limbMat);
+          flaredCuff.position.set(lx, 0.22, 0.02);
+          const boxyBoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.32), bootShellMat);
+          boxyBoot.position.set(lx, 0.075, 0.05);
+          const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.025, 0.05), silverZipMat);
+          buckle.position.set(lx, 0.11, 0.12);
+          figure.add(upperLeg, flaredCuff, boxyBoot, buckle);
+        });
+
+        // Sleek striped knit sleeves
+        [-0.30, 0.30].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.14), limbMat);
+          arm.position.set(ax, 1.12, 0.04);
+          arm.rotation.z = idx === 0 ? 0.10 : -0.10;
+          arm.rotation.x = -0.16;
+          figure.add(arm);
+        });
+
+        // Head, open-face rounded helmet & rectangular tinted visor goggles
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
+        head.position.set(0, 1.58, 0);
+        const helmet = new THREE.Mesh(
+          new THREE.SphereGeometry(0.175, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.68),
+          new THREE.MeshPhongMaterial({ color: 0x14244b, shininess: 65 })
+        );
+        helmet.position.set(0, 1.60, -0.01);
+        const helmetStripe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.05, 0.18, 0.34),
+          new THREE.MeshLambertMaterial({ color: 0xd9232e })
+        );
+        helmetStripe.position.set(0, 1.69, 0);
+        const goggleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.10, 0.06), darkIronMat);
+        goggleFrame.position.set(0, 1.59, 0.12);
+        const goggleLens = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.075, 0.02),
+          new THREE.MeshPhongMaterial({ color: 0xff9f1c, shininess: 100 })
+        );
+        goggleLens.position.set(0, 1.59, 0.145);
+
+        figure.add(torso, bib, head, helmet, helmetStripe, goggleFrame, goggleLens);
+      } else if (spec.key === 'NORWEGIAN_30S_KNIT') {
+        // 2. 1920s–1930s Norwegian Knit Sweater & "Plus-Fours" + Oak Skis with Curled Tips
+        const sweaterMat = new THREE.MeshLambertMaterial({ map: norwegianSweaterTex });
+        const tweedMat = new THREE.MeshLambertMaterial({ map: tweedPlusFoursTex });
+        const sockMat = new THREE.MeshLambertMaterial({ color: 0xeae4d7 });
+        const sockBandMat = new THREE.MeshLambertMaterial({ color: 0xa61c1c });
+        const leatherBootMat = new THREE.MeshLambertMaterial({ color: 0x4a2c16 });
+        const oakMat = new THREE.MeshLambertMaterial({ map: oakWoodSkiTex });
+
+        // Bulky ribbed-collar sweater torso
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.32), sweaterMat);
+        torso.position.y = 1.12;
+        const ribbedCollar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.165, 0.11, 10),
+          new THREE.MeshLambertMaterial({ color: 0x1e2533 })
+        );
+        ribbedCollar.position.y = 1.46;
+
+        // Blocky wide-legged "plus-fours" breeches ballooning at thighs + knee-high wool socks
+        [-0.14, 0.14].forEach((lx) => {
+          const plusFour = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.25), tweedMat);
+          plusFour.position.set(lx, 0.62, 0);
+          const woolSock = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.32, 0.145), sockMat);
+          woolSock.position.set(lx, 0.28, 0);
+          const sockCuff = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.16), sockBandMat);
+          sockCuff.position.set(lx, 0.41, 0);
+          const teleBoot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.29), leatherBootMat);
+          teleBoot.position.set(lx, 0.065, 0.04);
+          figure.add(plusFour, woolSock, sockCuff, teleBoot);
+        });
+
+        // Bulky knit sleeves
+        [-0.34, 0.34].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.17), sweaterMat);
+          arm.position.set(ax, 1.12, 0.03);
+          arm.rotation.z = idx === 0 ? 0.12 : -0.12;
+          figure.add(arm);
+        });
+
+        // Head & Peaked Wool Cap
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
+        head.position.set(0, 1.60, 0);
+        const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.09, 10), tweedMat);
+        capCrown.position.set(0, 1.75, 0.01);
+        const capPeak = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.14), tweedMat);
+        capPeak.position.set(0, 1.71, 0.14);
+        capPeak.rotation.x = 0.22;
+
+        // Two rigid, plank-like varnished oak skis with curled tips standing beside the mannequin
+        [-0.48, -0.34].forEach((sx) => {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.72, 0.032), oakMat);
+          plank.position.set(sx, 0.86, 0.18);
+          plank.rotation.x = -0.06;
+          const curledTip = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.22, 0.032), oakMat);
+          curledTip.position.set(sx, 1.77, 0.24);
+          curledTip.rotation.x = 0.52;
+          figure.add(plank, curledTip);
+        });
+
+        figure.add(torso, ribbedCollar, head, capCrown, capPeak);
+      } else if (spec.key === 'CALGARY_88_RACING') {
+        // 3. 1988 Calgary Red, White & Yellow Home-Snow Racing Kit
+        const suitTorsoMat = new THREE.MeshPhongMaterial({ map: calgary88TorsoTex, shininess: 55 });
+        const suitLimbMat = new THREE.MeshPhongMaterial({ map: calgary88LimbTex, shininess: 55 });
+        const aeroPadMat = new THREE.MeshLambertMaterial({ color: 0x141518 });
+        const yellowTrimMat = new THREE.MeshLambertMaterial({ color: 0xffd100 });
+
+        // Streamlined one-piece speed-suit torso
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.64, 0.26), suitTorsoMat);
+        torso.position.y = 1.12;
+
+        // Angled aerodynamic shoulder pads
+        [-0.27, 0.27].forEach((sx, idx) => {
+          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.28), aeroPadMat);
+          pad.position.set(sx, 1.43, 0);
+          pad.rotation.z = idx === 0 ? 0.28 : -0.28;
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.29), yellowTrimMat);
+          stripe.position.set(sx, 1.46, 0);
+          stripe.rotation.z = idx === 0 ? 0.28 : -0.28;
+          figure.add(pad, stripe);
+        });
+
+        // Tapered racing legs + subtle knee-pad geometry + aero boots
+        [-0.13, 0.13].forEach((lx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.68, 0.165), suitLimbMat);
+          leg.position.set(lx, 0.48, 0);
+          const kneePad = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), aeroPadMat);
+          kneePad.position.set(lx, 0.50, 0.09);
+          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.30), aeroPadMat);
+          boot.position.set(lx, 0.07, 0.04);
+          figure.add(leg, kneePad, boot);
+        });
+
+        // Speed-suit arms
+        [-0.31, 0.31].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.14), suitLimbMat);
+          arm.position.set(ax, 1.10, 0.04);
+          arm.rotation.z = idx === 0 ? 0.12 : -0.12;
+          arm.rotation.x = -0.18;
+          figure.add(arm);
+        });
+
+        // Full-shell aero helmet with wraparound cylindrical visor
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.25, 0.24), mannequinHeadMat);
+        head.position.set(0, 1.58, 0);
+        const aeroShell = new THREE.Mesh(
+          new THREE.SphereGeometry(0.185, 12, 10),
+          new THREE.MeshPhongMaterial({ color: 0xe31837, shininess: 85 })
+        );
+        aeroShell.scale.set(1.0, 1.05, 1.16);
+        aeroShell.position.set(0, 1.60, -0.02);
+        const wrapVisor = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.182, 0.186, 0.105, 14, 1, true, -Math.PI * 0.42, Math.PI * 0.84),
+          new THREE.MeshPhongMaterial({ color: 0x1b263b, shininess: 120, specular: 0xffd100, side: THREE.DoubleSide })
+        );
+        wrapVisor.position.set(0, 1.59, 0.01);
+
+        figure.add(torso, head, aeroShell, wrapVisor);
+      } else if (spec.key === 'BOGNER_70S_PUFFER') {
+        // 4. 1960s–1970s Bogner Stretch Pants & Quilted Puffers (Royal Blue / Marigold + Silver Zippers)
+        const activeVar = builderState.skiVariant === 'B' ? 'B' : 'A';
+        const bandMat = bognerVariantMaterials[activeVar];
+        const solidMat = activeVar === 'B' ? bognerVariantMaterials.solidB : bognerVariantMaterials.solidA;
+        const stirrupMat = new THREE.MeshLambertMaterial({ color: 0x1c1c1e });
+
+        // Barrel-chested puffer jacket built from 5 stacked, beveled horizontal down-quilt ridges
+        const baffleMeshes = [];
+        for (let b = 0; b < 5; b++) {
+          const isChestBand = (b === 2 || b === 3);
+          const ridgeW = 0.56 + Math.sin((b / 4) * Math.PI) * 0.06;
+          const ridgeD = 0.36 + Math.sin((b / 4) * Math.PI) * 0.05;
+          const ridge = new THREE.Mesh(
+            new THREE.CylinderGeometry(ridgeW * 0.52, ridgeW * 0.54, 0.125, 12),
+            isChestBand ? bandMat : solidMat
+          );
+          ridge.scale.set(1.0, 1.0, ridgeD / ridgeW);
+          ridge.position.set(0, 0.88 + b * 0.125, 0);
+          figure.add(ridge);
+          baffleMeshes.push({ mesh: ridge, isChestBand });
+        }
+
+        // Metallic silver center zipper & side pocket zippers
+        const centerZip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.62, 0.025), silverZipMat);
+        centerZip.position.set(0, 1.13, 0.205);
+        [-0.17, 0.17].forEach((px) => {
+          const pktZip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.14, 0.02), silverZipMat);
+          pktZip.position.set(px, 0.96, 0.185);
+          pktZip.rotation.z = px < 0 ? 0.18 : -0.18;
+          figure.add(pktZip);
+        });
+
+        // Segmented quilted puffer sleeves
+        const sleeveSegs = [];
+        [-0.36, 0.36].forEach((ax, idx) => {
+          const armGrp = new THREE.Group();
+          armGrp.position.set(ax, 1.32, 0.02);
+          armGrp.rotation.z = idx === 0 ? 0.14 : -0.14;
+          for (let s = 0; s < 4; s++) {
+            const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.092, 0.12, 10), solidMat);
+            seg.position.y = -s * 0.12;
+            armGrp.add(seg);
+            sleeveSegs.push(seg);
+          }
+          figure.add(armGrp);
+        });
+
+        // Razor-thin matte black straight-leg stirrup pants
+        [-0.12, 0.12].forEach((lx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.72, 0.135), stirrupMat);
+          leg.position.set(lx, 0.46, 0);
+          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.13, 0.28), darkIronMat);
+          boot.position.set(lx, 0.065, 0.04);
+          const stirrupStrap = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.03, 0.04), stirrupMat);
+          stirrupStrap.position.set(lx, 0.02, 0.03);
+          figure.add(leg, boot, stirrupStrap);
+        });
+
+        // Head + Retro Knit Headband (Variant A) / Pom-Pom Beanie (Variant B)
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
+        head.position.set(0, 1.60, 0);
+        const hairCap = new THREE.Mesh(
+          new THREE.BoxGeometry(0.25, 0.09, 0.25),
+          new THREE.MeshLambertMaterial({ color: 0x3a2212 })
+        );
+        hairCap.position.set(0, 1.71, 0);
+        const headband = new THREE.Mesh(
+          new THREE.BoxGeometry(0.265, 0.075, 0.265),
+          bandMat
+        );
+        headband.position.set(0, 1.64, 0);
+        const pomPom = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.075, 0),
+          new THREE.MeshLambertMaterial({ color: 0xffffff })
+        );
+        pomPom.position.set(0, 1.80, 0);
+        pomPom.visible = activeVar === 'B';
+
+        figure.add(centerZip, head, hairCap, headband, pomPom);
+        variantRefs.bognerBaffles = baffleMeshes;
+        variantRefs.bognerSleeves = sleeveSegs;
+        variantRefs.bognerHeadband = headband;
+        variantRefs.bognerPom = pomPom;
+      } else {
+        // 5. 1980s–1990s: Neon One-Pieces to Baggy Snowboard Streetwear
+        const activeVar = builderState.skiVariant === 'B' ? 'B' : 'A';
+        const torsoMat = activeVar === 'B' ? neon90sVariantMaterials.torsoB : neon90sVariantMaterials.torsoA;
+        const limbMat = activeVar === 'B' ? neon90sVariantMaterials.limbB : neon90sVariantMaterials.limbA;
+        const hoodMat = activeVar === 'B' ? neon90sVariantMaterials.hoodB : neon90sVariantMaterials.hoodA;
+        const beanieMat = activeVar === 'B' ? neon90sVariantMaterials.beanieB : neon90sVariantMaterials.beanieA;
+        const pocketMat = activeVar === 'B' ? neon90sVariantMaterials.pocketB : neon90sVariantMaterials.pocketA;
+
+        // Oversized, boxy pullover anorak torso
+        const anorak = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.70, 0.36), torsoMat);
+        anorak.position.y = 1.10;
+
+        // Draped hood polygon behind the collar
+        const drapedHood = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.22), hoodMat);
+        drapedHood.position.set(0, 1.38, -0.22);
+        drapedHood.rotation.x = 0.42;
+
+        // Exaggerated wide-stance baggy cargo pants with protruding thigh-pocket geometry
+        const cargoLegs = [];
+        const cargoPockets = [];
+        [-0.17, 0.17].forEach((lx, idx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.25), limbMat);
+          leg.position.set(lx, 0.44, 0);
+          leg.rotation.z = idx === 0 ? -0.05 : 0.05;
+
+          const thighPocket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.16), pocketMat);
+          thighPocket.position.set(lx + (idx === 0 ? -0.14 : 0.14), 0.52, 0.01);
+
+          const boardBoot = new THREE.Mesh(
+            new THREE.BoxGeometry(0.20, 0.15, 0.31),
+            new THREE.MeshLambertMaterial({ color: 0x16181c })
+          );
+          boardBoot.position.set(lx, 0.075, 0.04);
+
+          figure.add(leg, thighPocket, boardBoot);
+          cargoLegs.push(leg);
+          cargoPockets.push(thighPocket);
+        });
+
+        // Oversized drop-shoulder sleeves
+        const baggyArms = [];
+        [-0.38, 0.38].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, 0.20), torsoMat);
+          arm.position.set(ax, 1.08, 0.03);
+          arm.rotation.z = idx === 0 ? 0.16 : -0.16;
+          figure.add(arm);
+          baggyArms.push(arm);
+        });
+
+        // Head + Slouchy Beanie instead of a helmet
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
+        head.position.set(0, 1.60, 0);
+        const beanieCuff = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.09, 0.27), beanieMat);
+        beanieCuff.position.set(0, 1.71, -0.01);
+        const beanieSlouch = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.29), beanieMat);
+        beanieSlouch.position.set(0, 1.78, -0.05);
+        beanieSlouch.rotation.x = -0.26;
+
+        figure.add(anorak, drapedHood, head, beanieCuff, beanieSlouch);
+        variantRefs.neonAnorak = anorak;
+        variantRefs.neonHood = drapedHood;
+        variantRefs.neonLegs = cargoLegs;
+        variantRefs.neonPockets = cargoPockets;
+        variantRefs.neonArms = baggyArms;
+        variantRefs.neonBeanieCuff = beanieCuff;
+        variantRefs.neonBeanieSlouch = beanieSlouch;
+      }
+
+      scene.add(root);
+      addCollider(worldX - 0.72, worldX + 0.72, worldZ - 0.72, worldZ + 0.72);
+
+      skiMannequinEntries.push({
+        spec,
+        root,
+        figure,
+        glowRing,
+        baseX: worldX,
+        baseZ: worldZ,
+        variantRefs
+      });
+    }
 
     {
       const skiCounter = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.06, 4.4), cedarMat);
@@ -3334,21 +4108,22 @@
       const skiTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 4.6), darkTimberMat);
       skiTop.position.set(SKI_DESK_POS.x, 1.09, SKI_DESK_POS.z);
 
-      const skiSign = makeWoodenSignMesh('DOWNHILL SKI RENTAL', 'MONT-OURS SLOPES', 4.4, 0.90);
-      skiSign.position.set(-12.6, 4.35, -2.2);
+      const skiSign = makeWoodenSignMesh('5 HERITAGE SKI KITS', 'MONT-OURS SKI RENTAL', 4.4, 0.90);
+      skiSign.position.set(-12.6, 4.35, -2.8);
       skiSign.rotation.y = Math.PI / 2;
       scene.add(skiCounter, skiTop, skiSign);
       addCollider(SKI_DESK_POS.x - 2.1, SKI_DESK_POS.x + 0.65, SKI_DESK_POS.z - 2.4, SKI_DESK_POS.z + 2.4);
 
-      const skiPalette = [0xc8102e, 0x187bc4, 0xf2b718, 0x00838f, 0xf74902, 0x4a2574];
-      [-5.15, 0.75].forEach((rackZ) => {
+      // Wall-mounted Ski Racks behind the rental counter
+      const skiPalette = [0x14244b, 0x8c5828, 0xe31837, 0x0055bf, 0xff1e8a, 0x4b5335];
+      [-5.65, 0.15].forEach((rackZ) => {
         const rackBack = new THREE.Mesh(new THREE.BoxGeometry(0.20, 2.25, 1.85), darkTimberMat);
         rackBack.position.set(-17.55, 1.28, rackZ);
         scene.add(rackBack);
       });
 
       skiPalette.forEach((col, i) => {
-        const sz = i < 3 ? (-5.7 + i * 0.55) : (0.20 + (i - 3) * 0.55);
+        const sz = i < 3 ? (-6.2 + i * 0.55) : (-0.40 + (i - 3) * 0.55);
         const skiMat = new THREE.MeshLambertMaterial({ color: col });
         [-0.08, 0.08].forEach((dz) => {
           const ski = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.95, 0.12), skiMat);
@@ -3360,12 +4135,25 @@
         });
       });
 
+      // 5 Heritage Ski Outfit Mannequins arranged in an interactive gallery showcase in the West Wing
+      const mannequinPlacements = [
+        { x: -16.2, z: 1.6, rotY: Math.PI * 0.42 },
+        { x: -16.2, z: 3.8, rotY: Math.PI * 0.46 },
+        { x: -16.2, z: 6.0, rotY: Math.PI * 0.50 },
+        { x: -16.2, z: 8.2, rotY: Math.PI * 0.56 },
+        { x: -16.2, z: 10.4, rotY: Math.PI * 0.62 }
+      ];
+      SKI_OUTFIT_COLLECTION.forEach((spec, idx) => {
+        const mp = mannequinPlacements[idx];
+        buildSkiMannequinDisplay(spec, mp.x, mp.z, mp.rotY);
+      });
+
       const skiExitFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.2, 2.4), cedarMat);
-      skiExitFrame.position.set(-LODGE_HALF_W + 0.28, 1.6, -6.6);
+      skiExitFrame.position.set(-LODGE_HALF_W + 0.28, 1.6, -7.2);
       const skiExitLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 2.0), darkTimberMat);
-      skiExitLeaf.position.set(-LODGE_HALF_W + 0.34, 1.5, -6.6);
+      skiExitLeaf.position.set(-LODGE_HALF_W + 0.34, 1.5, -7.2);
       const skiExitSign = makeWoodenSignMesh('EXIT TO LIFTS', 'MONT-OURS (ROOM 2)', 2.4, 0.62);
-      skiExitSign.position.set(-LODGE_HALF_W + 0.36, 3.55, -6.6);
+      skiExitSign.position.set(-LODGE_HALF_W + 0.36, 3.55, -7.2);
       skiExitSign.rotation.y = Math.PI / 2;
       scene.add(skiExitFrame, skiExitLeaf, skiExitSign);
     }
@@ -3550,7 +4338,7 @@
     }
 
     /* =========================================================================
-       8. LODGEMASTER CONVERSATION TREE, PRO SHOP CLERK READOUT & WING MENUS
+       8. LODGEMASTER CONVERSATION TREE, PRO SHOP CLERK & SKI RENTAL CLERK LORE
        ========================================================================= */
     const popupEl = document.getElementById('speech-popup');
     const speakerEl = document.getElementById('speech-speaker');
@@ -3561,6 +4349,7 @@
 
     const proshopOverlayEl = document.getElementById('proshop-arrows');
     const proshopCounterBar = document.getElementById('proshop-bar');
+    const skishopCounterBar = document.getElementById('skishop-bar');
     const lodgeWingSubEl = document.getElementById('lodge-wing-sub');
     const lodgeActionHintEl = document.getElementById('lodge-action-hint');
 
@@ -3577,8 +4366,8 @@
         seriousPeer: false
       },
       {
-        label: 'How do I warm up?',
-        answer: 'Whenever the lake wind gets nippy, just skate back up to the cabin dock and press Enter to step right back inside the GrizDen Lodge by the hearth.',
+        label: 'How do I hit the ski slopes?',
+        answer: 'Walk over to the West Wing Ski Rental desk and inspect our 5 heritage mannequin outfits. Pick your alpine kit with the Ski Rental Clerk, then step out to Mount Ours and grab skis from the rack outside the lodge!',
         seriousPeer: false
       },
       {
@@ -3600,7 +4389,7 @@
     ];
 
     const dialogueState = {
-      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'BC_MENU'
+      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_MENU'
       introIndex: 0,
       menuIndex: 0,
       typewriterText: '',
@@ -3610,6 +4399,7 @@
     };
 
     let lodgeMasterSeriousPeer = false;
+    let lastApproachedMannequinKey = null;
 
     function startTypewriter(fullText, speed = 34) {
       dialogueState.typewriterText = fullText;
@@ -3762,8 +4552,27 @@
       footerHintEl.textContent = '[◀/▶ or Q/E] BROWSE RACK • [ENTER] HEAD TO FROZEN POND';
     }
 
+    function updateSkiClerkSpeechReadout() {
+      const activeSpec = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
+      const activeIdx = Math.max(0, SKI_OUTFIT_COLLECTION.findIndex((s) => s.key === activeSpec.key));
+      const useVarB = activeSpec.hasVariants && builderState.skiVariant === 'B';
+      const loreText = useVarB && activeSpec.loreB ? activeSpec.loreB : activeSpec.lore;
+      const variantTag = activeSpec.hasVariants
+        ? ` — <span class="hl">${useVarB ? activeSpec.variantBLabel : activeSpec.variantALabel}</span>`
+        : '';
+
+      speakerEl.textContent = 'SKI RENTAL CLERK • MONT-OURS OUTFITTER';
+      stepBadgeEl.textContent = `MANNEQUIN ${activeIdx + 1} / ${SKI_OUTFIT_COLLECTION.length}`;
+
+      bodyTextEl.innerHTML = `<span class="hl">${activeSpec.title}</span>${variantTag}<br>"${loreText}"`;
+      menuListEl.classList.remove('visible');
+      footerHintEl.textContent = activeSpec.hasVariants
+        ? '[◀/▶ or Q/E] MANNEQUIN • [V] STYLE VARIANT • [ENTER] MOUNT OURS'
+        : '[◀/▶ or Q/E] BROWSE MANNEQUINS • [ENTER] HEAD TO MOUNT OURS';
+    }
+
     /* =========================================================================
-       9. PRO SHOP PULL-OUT CAROUSEL SYNC & ROOM NAVIGATION
+       9. PRO SHOP CAROUSEL & SKI RENTAL MANNEQUIN SYNC + ROOM NAVIGATION
        ========================================================================= */
     function syncCarouselAndProShopUI() {
       const userSpec = COLLECTION_MAP[builderState.playerLivery] || JERSEY_COLLECTION[0];
@@ -3797,6 +4606,66 @@
       saveBuilderState();
     }
 
+    function syncSkiRentalMannequinsAndUI() {
+      const activeSpec = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
+      builderState.skiOutfit = activeSpec.key;
+
+      // Highlight selected mannequin on its display pedestal & update sub-variant materials
+      const useVarB = builderState.skiVariant === 'B';
+      skiMannequinEntries.forEach((entry) => {
+        const isSelected = entry.spec.key === activeSpec.key;
+        entry.glowRing.visible = isSelected;
+
+        if (entry.spec.key === 'BOGNER_70S_PUFFER' && entry.variantRefs.bognerBaffles) {
+          const bandMat = useVarB ? bognerVariantMaterials.B : bognerVariantMaterials.A;
+          const solidMat = useVarB ? bognerVariantMaterials.solidB : bognerVariantMaterials.solidA;
+          entry.variantRefs.bognerBaffles.forEach((b) => {
+            b.mesh.material = b.isChestBand ? bandMat : solidMat;
+          });
+          entry.variantRefs.bognerSleeves.forEach((s) => {
+            s.material = solidMat;
+          });
+          entry.variantRefs.bognerHeadband.material = bandMat;
+          entry.variantRefs.bognerPom.visible = useVarB;
+        } else if (entry.spec.key === 'NEON_90S_STREETWEAR' && entry.variantRefs.neonAnorak) {
+          const v = entry.variantRefs;
+          v.neonAnorak.material = useVarB ? neon90sVariantMaterials.torsoB : neon90sVariantMaterials.torsoA;
+          v.neonHood.material = useVarB ? neon90sVariantMaterials.hoodB : neon90sVariantMaterials.hoodA;
+          v.neonLegs.forEach((l) => {
+            l.material = useVarB ? neon90sVariantMaterials.limbB : neon90sVariantMaterials.limbA;
+          });
+          v.neonPockets.forEach((p) => {
+            p.material = useVarB ? neon90sVariantMaterials.pocketB : neon90sVariantMaterials.pocketA;
+          });
+          v.neonArms.forEach((a) => {
+            a.material = useVarB ? neon90sVariantMaterials.torsoB : neon90sVariantMaterials.torsoA;
+          });
+          const bMat = useVarB ? neon90sVariantMaterials.beanieB : neon90sVariantMaterials.beanieA;
+          v.neonBeanieCuff.material = bMat;
+          v.neonBeanieSlouch.material = bMat;
+        }
+      });
+
+      // Update Ski Rental bottom bar pills
+      document.querySelectorAll('#ski-preset-pills .bar-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.skiKey === activeSpec.key);
+      });
+
+      const varGroup = document.getElementById('ski-variant-group');
+      const varBtn = document.getElementById('btn-ski-variant');
+      if (activeSpec.hasVariants) {
+        varGroup.style.display = 'flex';
+        varBtn.textContent = useVarB ? activeSpec.variantBLabel : activeSpec.variantALabel;
+      } else {
+        varGroup.style.display = 'none';
+      }
+
+      if (dialogueState.mode === 'SKISHOP_READOUT') {
+        updateSkiClerkSpeechReadout();
+      }
+      saveBuilderState();
+    }
+
     function stepJerseyCarousel(delta) {
       LodgeAudio.init();
       LodgeAudio.playRackSlide();
@@ -3814,6 +4683,34 @@
         builderState.npcLivery = nextKey;
       }
       syncCarouselAndProShopUI();
+    }
+
+    function stepSkiOutfitCarousel(delta) {
+      LodgeAudio.init();
+      LodgeAudio.playRackSlide();
+      const curIdx = Math.max(0, SKI_OUTFIT_COLLECTION.findIndex((s) => s.key === builderState.skiOutfit));
+      const nextIdx = (curIdx + delta + SKI_OUTFIT_COLLECTION.length) % SKI_OUTFIT_COLLECTION.length;
+      builderState.skiOutfit = SKI_OUTFIT_COLLECTION[nextIdx].key;
+      syncSkiRentalMannequinsAndUI();
+    }
+
+    function selectSkiOutfitDirect(key, playSound = true) {
+      if (!SKI_OUTFIT_MAP[key]) return;
+      if (playSound) {
+        LodgeAudio.init();
+        LodgeAudio.playRackSlide();
+      }
+      builderState.skiOutfit = key;
+      syncSkiRentalMannequinsAndUI();
+    }
+
+    function toggleSkiOutfitVariant() {
+      const activeSpec = SKI_OUTFIT_MAP[builderState.skiOutfit];
+      if (!activeSpec || !activeSpec.hasVariants) return;
+      LodgeAudio.init();
+      LodgeAudio.playRackSlide();
+      builderState.skiVariant = builderState.skiVariant === 'B' ? 'A' : 'B';
+      syncSkiRentalMannequinsAndUI();
     }
 
     function selectJerseyKeyDirect(key) {
@@ -3843,6 +4740,8 @@
         npcLivery: builderState.npcLivery,
         westGoalie: builderState.westGoalieLivery,
         eastGoalie: builderState.eastGoalieLivery,
+        skiOutfit: builderState.skiOutfit,
+        skiVariant: builderState.skiVariant,
         freeSkaters: String(builderState.maxFreeSkaters ?? 2)
       });
       const targetUrl = `${roomFile}?${params.toString()}`;
@@ -3855,15 +4754,25 @@
       }, 360);
     }
 
-    // Wire Pro Shop Carousel Buttons & Customizer Controls
+    // Wire Shared Carousel Arrows (Switches between Hockey Rack and Ski Mannequins based on active wing)
     document.getElementById('btn-rack-prev').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      stepJerseyCarousel(-1);
+      if (isAtSkiRentalZone()) {
+        stepSkiOutfitCarousel(-1);
+      } else {
+        stepJerseyCarousel(-1);
+      }
     });
     document.getElementById('btn-rack-next').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      stepJerseyCarousel(1);
+      if (isAtSkiRentalZone()) {
+        stepSkiOutfitCarousel(1);
+      } else {
+        stepJerseyCarousel(1);
+      }
     });
+
+    // Wire Hockey Pro Shop Controls
     document.getElementById('tab-user').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       activeTarget = 'USER';
@@ -3898,27 +4807,58 @@
       navigateToRoomFile(LODGE_ROOM_FILES.ROOM_1_HOCKEY_ODR);
     });
 
-    // Click Directly on Hanging Sweaters in the Pro Shop
+    // Wire Mont-Ours Ski Rental Controls (5 Mannequin Pills + Sub-Variant Button + Launch Slopes)
+    document.querySelectorAll('#ski-preset-pills .bar-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        selectSkiOutfitDirect(btn.dataset.skiKey, true);
+      });
+    });
+    document.getElementById('btn-ski-variant').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      toggleSkiOutfitVariant();
+    });
+    document.getElementById('btn-step-slopes').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      navigateToRoomFile(LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI);
+    });
+
+    // Click Directly on Hanging Sweaters OR Ski Rental Mannequins in 3D
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
+    const skiMannequinRoots = skiMannequinEntries.map((m) => m.root);
     renderer.domElement.addEventListener('pointerdown', (e) => {
       LodgeAudio.init();
       pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointerNDC, camera);
-      const hits = raycaster.intersectObjects(hangingJerseyMeshes, true);
-      if (hits.length > 0) {
-        let obj = hits[0].object;
+
+      const jerseyHits = raycaster.intersectObjects(hangingJerseyMeshes, true);
+      if (jerseyHits.length > 0) {
+        let obj = jerseyHits[0].object;
         while (obj && !obj.userData.jerseyKey) obj = obj.parent;
         if (obj && obj.userData.jerseyKey) {
           selectJerseyKeyDirect(obj.userData.jerseyKey);
+          return;
+        }
+      }
+
+      const skiHits = raycaster.intersectObjects(skiMannequinRoots, true);
+      if (skiHits.length > 0) {
+        let obj = skiHits[0].object;
+        while (obj && !obj.userData.skiKey) obj = obj.parent;
+        if (obj && obj.userData.skiKey) {
+          selectSkiOutfitDirect(obj.userData.skiKey, true);
         }
       }
     });
 
     window.addEventListener('wheel', (e) => {
-      if (isAtProShopDesk() && Math.abs(e.deltaY) > 4) {
+      if (Math.abs(e.deltaY) <= 4) return;
+      if (isAtProShopDesk()) {
         stepJerseyCarousel(e.deltaY > 0 ? 1 : -1);
+      } else if (isAtSkiRentalZone()) {
+        stepSkiOutfitCarousel(e.deltaY > 0 ? 1 : -1);
       }
     }, { passive: true });
 
@@ -4007,6 +4947,24 @@
       return Math.hypot(player.x - SKI_DESK_POS.x, player.z - SKI_DESK_POS.z) < 3.6;
     }
 
+    function findNearbySkiMannequin() {
+      let closest = null;
+      let bestDist = 2.65;
+      for (let i = 0; i < skiMannequinEntries.length; i++) {
+        const entry = skiMannequinEntries[i];
+        const d = Math.hypot(player.x - entry.baseX, player.z - entry.baseZ);
+        if (d < bestDist) {
+          bestDist = d;
+          closest = entry;
+        }
+      }
+      return closest;
+    }
+
+    function isAtSkiRentalZone() {
+      return isNearMontOursDesk() || Boolean(findNearbySkiMannequin());
+    }
+
     function isNearBackcountryDesk() {
       return Math.hypot(player.x - BACKCOUNTRY_DESK_POS.x, player.z - BACKCOUNTRY_DESK_POS.z) < 3.6;
     }
@@ -4036,7 +4994,7 @@
         navigateToRoomFile(LODGE_ROOM_FILES.ROOM_1_HOCKEY_ODR);
         return;
       }
-      if (isNearMontOursDesk()) {
+      if (isAtSkiRentalZone()) {
         navigateToRoomFile(LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI);
         return;
       }
@@ -4102,6 +5060,24 @@
         if (e.code === 'KeyE') {
           e.preventDefault();
           stepJerseyCarousel(1);
+          return;
+        }
+      }
+
+      if (isAtSkiRentalZone() && !modalOpen) {
+        if (e.code === 'KeyQ') {
+          e.preventDefault();
+          stepSkiOutfitCarousel(-1);
+          return;
+        }
+        if (e.code === 'KeyE') {
+          e.preventDefault();
+          stepSkiOutfitCarousel(1);
+          return;
+        }
+        if (e.code === 'KeyV' && !e.repeat) {
+          e.preventDefault();
+          toggleSkiOutfitVariant();
           return;
         }
       }
@@ -4209,11 +5185,13 @@
     });
 
     syncCarouselAndProShopUI();
+    syncSkiRentalMannequinsAndUI();
 
     /* =========================================================================
        11. MAIN LODGE SIMULATION & RENDER LOOP
        ========================================================================= */
     const clock = new THREE.Clock();
+    let loopStarted = false;
 
     function animate() {
       requestAnimationFrame(animate);
@@ -4421,6 +5399,19 @@
 
       // 4) LodgeMaster, Wing Clerks & Old-Timer Skate Sharpening Machine Animation
       const atProShopNow = !player.walkingIn && !player.sitting && isAtProShopDesk();
+      const nearMannequinNow = (!player.walkingIn && !player.sitting) ? findNearbySkiMannequin() : null;
+      const atSkiShopNow = !player.walkingIn && !player.sitting && (isNearMontOursDesk() || Boolean(nearMannequinNow));
+
+      // Automatically select mannequin & play Ski Rental Clerk lore when approaching any mannequin
+      if (nearMannequinNow) {
+        if (lastApproachedMannequinKey !== nearMannequinNow.spec.key) {
+          lastApproachedMannequinKey = nearMannequinNow.spec.key;
+          selectSkiOutfitDirect(nearMannequinNow.spec.key, true);
+        }
+      } else {
+        lastApproachedMannequinKey = null;
+      }
+
       {
         const toPlayerX = player.x - lodgeMasterRig.root.position.x;
         const toPlayerZ = player.z - lodgeMasterRig.root.position.z;
@@ -4486,19 +5477,36 @@
           }
         }
 
-        skiClerkRig.headPivot.rotation.y = Math.sin(t * 0.85 + 2.4) * 0.16;
+        // Ski Rental Clerk tracks the player when browsing the Ski Rental desk or mannequins
+        if (atSkiShopNow) {
+          const sx = player.x - skiClerkRig.root.position.x;
+          const sz = player.z - skiClerkRig.root.position.z;
+          const lookYaw = THREE.MathUtils.clamp(
+            normalizeAngleDiff(Math.atan2(-sx, -sz), skiClerkRig.root.rotation.y),
+            -0.65,
+            0.65
+          );
+          skiClerkRig.headPivot.rotation.y = THREE.MathUtils.lerp(skiClerkRig.headPivot.rotation.y, lookYaw, dt * 6);
+          skiClerkRig.armR.rotation.x = THREE.MathUtils.lerp(skiClerkRig.armR.rotation.x, -0.35 + Math.sin(t * 3.0) * 0.08, dt * 5);
+        } else {
+          skiClerkRig.headPivot.rotation.y = Math.sin(t * 0.85 + 2.4) * 0.16;
+          skiClerkRig.armR.rotation.x = THREE.MathUtils.lerp(skiClerkRig.armR.rotation.x, 0, dt * 5);
+        }
+
         backcountryClerkRig.headPivot.rotation.y = Math.sin(t * 0.82 + 3.6) * 0.16;
       }
 
-      // 5) Contextual Desk Proximity Pop-Ups, Clerk Jersey Readout & Top-Left Lodge Sign
+      // 5) Contextual Desk & Mannequin Proximity Pop-Ups, Clerk Readouts & Top-Left Lodge Sign
       const atProShop = atProShopNow;
+      const atSkiShop = atSkiShopNow;
       const modalBusy = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
                         dialogueState.mode === 'BC_MENU';
 
-      proshopOverlayEl.classList.toggle('visible', atProShop && !modalBusy);
+      proshopOverlayEl.classList.toggle('visible', (atProShop || atSkiShop) && !modalBusy);
       proshopCounterBar.classList.toggle('visible', atProShop && !modalBusy);
+      skishopCounterBar.classList.toggle('visible', atSkiShop && !modalBusy);
 
       if (atProShop && !modalBusy) {
         if (dialogueState.mode !== 'PROSHOP_READOUT') {
@@ -4507,11 +5515,18 @@
           updateProShopClerkSpeechReadout();
           popupEl.classList.add('visible');
         }
-      } else if (dialogueState.mode === 'PROSHOP_READOUT') {
+      } else if (atSkiShop && !modalBusy) {
+        if (dialogueState.mode !== 'SKISHOP_READOUT') {
+          dialogueState.mode = 'SKISHOP_READOUT';
+          dialogueState.typewriterActive = false;
+          updateSkiClerkSpeechReadout();
+          popupEl.classList.add('visible');
+        }
+      } else if (dialogueState.mode === 'PROSHOP_READOUT' || dialogueState.mode === 'SKISHOP_READOUT') {
         closeDialogue();
       }
 
-      if (player.z > 6.5) {
+      if (player.z > 6.5 && player.x > -9.5) {
         lodgeWingSubEl.textContent = 'GRIZDEN SKI LODGE • HEARTH FOYER';
       } else if (player.x < -7.8 && player.z < -7.5) {
         lodgeWingSubEl.textContent = 'NORTHWEST ALCOVE • GRIZDEN LODGE BISTRO';
@@ -4536,8 +5551,9 @@
         } else if (atProShop) {
           lodgeActionHintEl.textContent = `[ENTER] STEP ONTO FROZEN POND (${LODGE_ROOM_FILES.ROOM_1_HOCKEY_ODR})`;
           lodgeActionHintEl.classList.add('visible');
-        } else if (isNearMontOursDesk()) {
-          lodgeActionHintEl.textContent = `[ENTER] MONT-OURS SKI SLOPES (${LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI})`;
+        } else if (atSkiShop) {
+          const activeSki = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
+          lodgeActionHintEl.textContent = `[ENTER] WEAR ${activeSki.plaqueLabel} ON MOUNT OURS (${LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI})`;
           lodgeActionHintEl.classList.add('visible');
         } else if (isNearBackcountryDesk()) {
           lodgeActionHintEl.textContent = '[ENTER] TALK TO BACKCOUNTRY CLERK';
@@ -4552,7 +5568,7 @@
         lodgeActionHintEl.classList.remove('visible');
       }
 
-      // 6) Smooth 3D Carousel Jersey Rack Slide & Forward Pull-Out Animation
+      // 6) Smooth 3D Carousel Jersey Rack Slide & Ski Rental Mannequin Pull-Out Showcase
       rackCarouselGroup.position.x = THREE.MathUtils.lerp(rackCarouselGroup.position.x, rackTargetGroupX, Math.min(1, dt * 10));
       for (let i = 0; i < hangingJerseyMeshes.length; i++) {
         const h = hangingJerseyMeshes[i];
@@ -4563,6 +5579,17 @@
         const curScale = h.scale.x;
         const nextScale = THREE.MathUtils.lerp(curScale, h.userData.targetScale, Math.min(1, dt * 11));
         h.scale.setScalar(nextScale);
+      }
+
+      for (let i = 0; i < skiMannequinEntries.length; i++) {
+        const m = skiMannequinEntries[i];
+        const isSel = m.spec.key === builderState.skiOutfit;
+        const targetX = isSel ? (m.baseX + 0.58) : m.baseX;
+        const targetScale = isSel ? 1.07 : 0.96;
+        m.root.position.x = THREE.MathUtils.lerp(m.root.position.x, targetX, Math.min(1, dt * 10));
+        m.figure.rotation.y = isSel ? Math.sin(t * 1.6) * 0.14 : 0;
+        const nextS = THREE.MathUtils.lerp(m.figure.scale.x, targetScale, Math.min(1, dt * 10));
+        m.figure.scale.setScalar(nextS);
       }
 
       // 7) Central Hearth Fire Flicker & Camera Head-Bob
@@ -4588,9 +5615,16 @@
       renderer.render(scene, camera);
     }
 
-    window.onload = function () {
+    function startSimulation() {
+      if (loopStarted) return;
+      loopStarted = true;
       animate();
-    };
+    }
+
+    window.addEventListener('load', startSimulation);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      startSimulation();
+    }
   </script>
 </body>
 </html>
