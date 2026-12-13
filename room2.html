@@ -236,7 +236,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     /* =========================================================================
-       1. SKI RENTAL SHOP OUTFIT LOADER (5 HERITAGE SKI OUTFITS + VARIANTS FROM index.html)
+       1. SKI RENTAL SHOP OUTFIT LOADER (5 HERITAGE SKI OUTFITS FROM index.html)
        ========================================================================= */
     const SKI_RENTAL_OUTFITS = {
       KILLY_68_TRICOLORE: {
@@ -284,47 +284,40 @@
         skiTip: 0xffd100
       },
       BOGNER_70S_PUFFER: {
-        name: '1960s–70s Bogner Quilted Puffer',
+        name: '1960s–70s Bogner Yellow Quilted Puffer',
         pattern: 'BOGNER_70S',
         glossy: true,
         oakPlanks: false,
-        shell: '#0055BF',
-        shellB: '#F2A900',
+        shell: '#F2A900',
         stripeA: '#FFFFFF',
         stripeB: '#C8102E',
         cuff: '#1C1C1E',
         glove: '#1C1C1E',
         gloveTrim: '#D0D7DE',
-        skiTop: 0x0055bf,
-        skiTopB: 0xf2a900,
+        skiTop: 0xf2a900,
         skiTip: 0xffffff
       },
       NEON_90S_STREETWEAR: {
-        name: '1980s–90s Neon & Baggy Streetwear',
+        name: '1980s Fluorescent Belted One-Piece',
         pattern: 'NEON_90S',
-        glossy: false,
+        glossy: true,
         oakPlanks: false,
-        baseA: '#191032',
+        baseA: '#0077FF',
         pinkA: '#FF1E8A',
         cyanA: '#00E5FF',
         limeA: '#AEEA00',
-        oliveB: '#4B5335',
-        khakiB: '#C2B280',
-        pipingB: '#141518',
         cuff: '#141518',
         glove: '#141518',
-        gloveTrimA: '#FF1E8A',
-        gloveTrimB: '#C2B280',
+        gloveTrim: '#FF1E8A',
         skiTop: 0xff1e8a,
-        skiTopB: 0x4b5335,
-        skiTip: 0x00e5ff,
-        skiTipB: 0xc2b280
+        skiTip: 0xaeea00
       }
     };
 
+    const OUTFIT_PRESET_KEYS = Object.keys(SKI_RENTAL_OUTFITS);
+
     const skierSelection = (function loadRentalSkiOutfit() {
       let key = 'KILLY_68_TRICOLORE';
-      let variant = 'A';
       try {
         const raw = localStorage.getItem('odr_character_builder');
         if (raw) {
@@ -332,9 +325,8 @@
           const candidate = parsed && (parsed.skiOutfit || parsed.skiRentalOutfit || parsed.rentalOutfit);
           if (candidate && SKI_RENTAL_OUTFITS[candidate]) {
             key = candidate;
-          }
-          if (parsed && (parsed.skiVariant === 'A' || parsed.skiVariant === 'B')) {
-            variant = parsed.skiVariant;
+          } else if (parsed && typeof parsed.skiOutfitIndex === 'number') {
+            key = OUTFIT_PRESET_KEYS[Math.abs(parsed.skiOutfitIndex) % OUTFIT_PRESET_KEYS.length];
           }
         }
         const params = new URLSearchParams(window.location.search);
@@ -342,21 +334,15 @@
         if (paramKey && SKI_RENTAL_OUTFITS[paramKey]) {
           key = paramKey;
         }
-        const paramVar = params.get('skiVariant');
-        if (paramVar === 'A' || paramVar === 'B') {
-          variant = paramVar;
-        }
       } catch (err) {
-        // Fallback to 1968 Grenoble Tricolore Knit
+        // Safe fallback to 1968 Grenoble Tricolore Knit
       }
       return {
-        outfit: SKI_RENTAL_OUTFITS[key] || SKI_RENTAL_OUTFITS.KILLY_68_TRICOLORE,
-        variant
+        outfit: SKI_RENTAL_OUTFITS[key] || SKI_RENTAL_OUTFITS.KILLY_68_TRICOLORE
       };
     })();
 
     const skierOutfit = skierSelection.outfit;
-    const skierVariant = skierSelection.variant;
 
     function returnToGrizDenLodge() {
       const fade = document.getElementById('door-fade');
@@ -379,22 +365,18 @@
       carveCooldown: 0,
 
       init() {
-        try {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
-          if (this.ctx && !this.noiseBuf) {
-            const len = this.ctx.sampleRate * 1.0;
-            this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-            const data = this.noiseBuf.getChannelData(0);
-            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-          }
-        } catch (err) {
-          // Ignore audio initialization errors if blocked by browser autoplay policy
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        if (this.ctx && !this.noiseBuf) {
+          const len = this.ctx.sampleRate * 1.0;
+          this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         }
       },
 
@@ -513,7 +495,7 @@
     };
 
     /* =========================================================================
-       3. PROCEDURAL N64 TEXTURES (GROOMED SNOW, LOG TIMBER, LAKE ICE, HAY & PLAID)
+       3. PROCEDURAL N64 TEXTURES (GROOMED SNOW, LOG TIMBER, LAKE ICE, HAY & OUTFITS)
        ========================================================================= */
     function makeCanvasTex(drawFn, w = 256, h = 256, repX = 1, repY = 1) {
       const c = document.createElement('canvas');
@@ -529,6 +511,11 @@
         tex.repeat.set(repX, repY);
       }
       return tex;
+    }
+
+    function smoothStepRange(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
     }
 
     const groomedSnowTex = makeCanvasTex((g, w, h) => {
@@ -599,140 +586,97 @@
     }, 128, 128, 3, 1);
 
     const skiJacketSleeveTex = makeCanvasTex((g, w, h) => {
-      const useB = skierVariant === 'B';
       if (skierOutfit.pattern === 'KILLY_68') {
-        // Deep French navy dithered wool knit with vertical red & white racing stripes
         g.fillStyle = skierOutfit.base;
         g.fillRect(0, 0, w, h);
         g.fillStyle = skierOutfit.dither;
         for (let y = 0; y < h; y += 4) {
-          for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) {
-            g.fillRect(x, y, 2, 2);
-          }
+          for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) g.fillRect(x, y, 2, 2);
         }
         g.fillStyle = skierOutfit.stripeA;
-        g.fillRect(w * 0.28, 0, w * 0.16, h);
+        g.fillRect(0, 0, w * 0.16, h);
+        g.fillRect(w * 0.84, 0, w * 0.16, h);
         g.fillStyle = skierOutfit.stripeB;
-        g.fillRect(w * 0.44, 0, w * 0.16, h);
-        g.fillStyle = skierOutfit.cuff;
-        g.fillRect(0, 0, w, h * 0.14);
+        g.fillRect(w * 0.16, 0, w * 0.14, h);
+        g.fillRect(w * 0.70, 0, w * 0.14, h);
       } else if (skierOutfit.pattern === 'NORWEGIAN_30S') {
-        // Scandinavian Selbu rose & crimson/off-white pixel knit sweater sleeve
         g.fillStyle = skierOutfit.base;
         g.fillRect(0, 0, w, h);
-        g.fillStyle = skierOutfit.crimson;
-        g.fillRect(0, h * 0.18, w, h * 0.12);
-        g.fillRect(0, h * 0.68, w, h * 0.12);
         g.fillStyle = skierOutfit.rose;
-        for (let x = 2; x < w; x += 12) {
-          g.fillRect(x + 2, h * 0.40, 4, 4);
-          g.fillRect(x, h * 0.44, 8, 4);
-          g.fillRect(x + 2, h * 0.48, 4, 4);
-          g.fillRect(x, h * 0.21, 5, 5);
+        g.fillRect(0, h * 0.22, w, 6);
+        g.fillRect(0, h * 0.56, w, 6);
+        g.fillStyle = skierOutfit.crimson;
+        g.fillRect(0, h * 0.30, w, 8);
+        for (let rx = 12; rx < w; rx += 20) {
+          g.fillStyle = skierOutfit.rose;
+          g.fillRect(rx - 5, h * 0.43 - 1, 10, 3);
+          g.fillRect(rx - 1, h * 0.43 - 5, 3, 10);
         }
-        g.fillStyle = skierOutfit.cuff;
-        g.fillRect(0, 0, w, h * 0.15);
       } else if (skierOutfit.pattern === 'CALGARY_88') {
-        // 1988 Calgary Scarlet, Pure Snow White & Canary Yellow diagonal blocks + black trim
         g.fillStyle = skierOutfit.red;
         g.fillRect(0, 0, w, h);
         g.fillStyle = skierOutfit.white;
         g.beginPath();
-        g.moveTo(0, h * 0.22);
+        g.moveTo(0, h * 0.18);
         g.lineTo(w, h * 0.38);
-        g.lineTo(w, h * 0.58);
+        g.lineTo(w, h * 0.62);
         g.lineTo(0, h * 0.42);
         g.closePath();
         g.fill();
         g.fillStyle = skierOutfit.yellow;
         g.beginPath();
         g.moveTo(0, h * 0.42);
-        g.lineTo(w, h * 0.58);
-        g.lineTo(w, h * 0.72);
-        g.lineTo(0, h * 0.56);
+        g.lineTo(w, h * 0.62);
+        g.lineTo(w, h * 0.78);
+        g.lineTo(0, h * 0.58);
         g.closePath();
         g.fill();
-        g.fillStyle = skierOutfit.trim;
-        g.fillRect(0, 0, w, h * 0.13);
       } else if (skierOutfit.pattern === 'BOGNER_70S') {
-        // High-gloss barrel-quilted down puffer baffles + white & crimson stripes + silver zipper
-        const primaryCol = useB ? skierOutfit.shellB : skierOutfit.shell;
-        g.fillStyle = primaryCol;
+        g.fillStyle = skierOutfit.shell;
         g.fillRect(0, 0, w, h);
-        g.fillStyle = 'rgba(0, 0, 0, 0.26)';
-        for (let y = 12; y < h; y += 14) {
-          g.fillRect(0, y, w, 3);
-          g.fillStyle = 'rgba(255, 255, 255, 0.24)';
-          g.fillRect(0, y + 3, w, 2);
-          g.fillStyle = 'rgba(0, 0, 0, 0.26)';
-        }
+        g.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        for (let y = 12; y < h; y += 16) g.fillRect(0, y, w, 3);
         g.fillStyle = skierOutfit.stripeA;
-        g.fillRect(0, h * 0.30, w, h * 0.11);
+        g.fillRect(0, h * 0.30, w, 7);
         g.fillStyle = skierOutfit.stripeB;
-        g.fillRect(0, h * 0.41, w, h * 0.10);
-        g.fillStyle = '#D0D7DE';
-        g.fillRect(w * 0.46, 0, 4, h * 0.25);
-        g.fillStyle = skierOutfit.cuff;
-        g.fillRect(0, 0, w, h * 0.13);
-      } else if (useB) {
-        // 1990s Muted Olive & Khaki Streetwear Anorak with black contrast piping
-        g.fillStyle = skierOutfit.oliveB;
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = skierOutfit.khakiB;
-        g.fillRect(0, h * 0.26, w, h * 0.36);
-        g.fillStyle = skierOutfit.pipingB;
-        g.fillRect(0, h * 0.23, w, 4);
-        g.fillRect(0, h * 0.62, w, 4);
-        g.fillRect(0, 0, w, h * 0.14);
+        g.fillRect(0, h * 0.37, w, 7);
       } else {
-        // 1980s Neon Lightning Bolts in Hot Pink, Cyan & Acid Lime
         g.fillStyle = skierOutfit.baseA;
         g.fillRect(0, 0, w, h);
-        g.fillStyle = skierOutfit.cyanA;
+        g.fillStyle = skierOutfit.pinkA;
         g.beginPath();
-        g.moveTo(0, h * 0.16);
-        g.lineTo(w, h * 0.34);
-        g.lineTo(w * 0.45, h * 0.52);
+        g.moveTo(0, h * 0.12);
+        g.lineTo(w, h * 0.36);
+        g.lineTo(w, h * 0.68);
         g.lineTo(0, h * 0.44);
         g.closePath();
         g.fill();
-        g.fillStyle = skierOutfit.pinkA;
-        g.beginPath();
-        g.moveTo(w, h * 0.34);
-        g.lineTo(w, h * 0.62);
-        g.lineTo(0, h * 0.78);
-        g.lineTo(w * 0.45, h * 0.52);
-        g.closePath();
-        g.fill();
         g.fillStyle = skierOutfit.limeA;
-        g.fillRect(0, h * 0.56, w, 6);
-        g.fillStyle = skierOutfit.cuff;
-        g.fillRect(0, 0, w, h * 0.14);
+        g.fillRect(0, h * 0.52, w, 6);
       }
+      g.fillStyle = skierOutfit.cuff;
+      g.fillRect(0, 0, w, h * 0.14);
     }, 64, 64);
 
     const skiGloveTex = makeCanvasTex((g, w, h) => {
-      const trimCol = (skierVariant === 'B' && skierOutfit.gloveTrimB)
-        ? skierOutfit.gloveTrimB
-        : (skierOutfit.gloveTrimA || skierOutfit.gloveTrim || '#d9a05b');
       g.fillStyle = skierOutfit.glove;
       g.fillRect(0, 0, w, h);
-      g.fillStyle = trimCol;
+      g.fillStyle = skierOutfit.gloveTrim;
       g.fillRect(0, h * 0.68, w, h * 0.16);
       g.fillStyle = 'rgba(255,255,255,0.14)';
       g.fillRect(w * 0.18, h * 0.14, w * 0.64, h * 0.36);
     }, 64, 64);
 
     const oakSkiPlankTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#8C5828';
+      g.fillStyle = '#8c5828';
       g.fillRect(0, 0, w, h);
-      g.fillStyle = '#70431b';
-      for (let x = 4; x < w; x += 9) {
+      g.fillStyle = '#6e411a';
+      for (let x = 3; x < w; x += 6) {
         g.fillRect(x, 0, 2, h);
       }
-      g.fillStyle = '#a86e38';
-      g.fillRect(w * 0.44, 0, 4, h);
-    }, 64, 128);
+      g.fillStyle = '#a66b35';
+      g.fillRect(w * 0.25, 0, 3, h);
+    }, 32, 128);
 
     /* =========================================================================
        4. THREE.JS SCENE: MOUNT OURS ROCKY MOUNTAIN ALPINE VALLEY
@@ -758,7 +702,7 @@
     scene.add(valleyFill);
 
     /* =========================================================================
-       5. MOUNT OURS TOPOGRAPHY (4X LENGTH: 1,625m LONG), TRAIL-EDGE SNOW RIDGES,
+       5. MOUNT OURS TOPOGRAPHY (1,625m LONG), TRAIL-EDGE SNOW RIDGES,
           SUMMIT TIMBERLINE WALL & TERRAIN PARK KICKERS
        ========================================================================= */
     const MTN_MIN_X = -255;
@@ -788,12 +732,6 @@
       { id: 'GRIZZLY_CLAW', zMin: -1370, zMax: -340, halfW: 15, centerFn: (z) => -168 + Math.sin(z * 0.012) * 6 }
     ];
 
-    function smoothStepRange(val, edge0, edge1) {
-      const t = THREE.MathUtils.clamp((val - edge0) / (edge1 - edge0), 0, 1);
-      return t * t * (3 - 2 * t);
-    }
-
-    // Smoothly sculpted elevation model of Mount Ours (1,625m longitudinal slope span)
     function getMountainHeight(x, z) {
       const u = THREE.MathUtils.clamp((255 - z) / 1625, -0.05, 1.08);
 
@@ -817,11 +755,11 @@
       h += grizzlyCrown + kodiakCrown;
 
       const ephraimBowl = -6.2 * Math.exp(-Math.pow((x + 102) / 36, 2)) *
-                          smoothStepRange(z, -1290, -1040) *
-                          (1 - smoothStepRange(z, -360, -240));
+                          smoothStepRange(-1290, -1040, z) *
+                          (1 - smoothStepRange(-360, -240, z));
       const centralBowl = -4.6 * Math.exp(-Math.pow((x - 24) / 48, 2)) *
-                          smoothStepRange(z, -1220, -960) *
-                          (1 - smoothStepRange(z, 60, 195));
+                          smoothStepRange(-1220, -960, z) *
+                          (1 - smoothStepRange(60, 195, z));
       const hibernationShoulder = 5.4 * Math.exp(-Math.pow((x - 128) / 44, 2)) * Math.max(0, Math.min(1, u * 1.25));
       const edgeWall = Math.pow(Math.max(0, (Math.abs(x) - 208) / 46), 2) * 16.0;
 
@@ -884,20 +822,20 @@
     const pineDarkMat = new THREE.MeshLambertMaterial({ color: 0x1b432c });
     const pineMidMat = new THREE.MeshLambertMaterial({ color: 0x26583b });
 
-    // Build Mount Ours Terrain Mesh
+    // Build Mount Ours Terrain Mesh & Instanced Trail-Edge Snow Berms
     {
       const segX = 116;
       const segZ = 330;
       const w = MTN_MAX_X - MTN_MIN_X;
       const d = MTN_MAX_Z - MTN_MIN_Z;
-      const centerOffsetZ = (MTN_MIN_Z + MTN_MAX_Z) * 0.5;
       const mtnGeo = new THREE.PlaneGeometry(w, d, segX, segZ);
       mtnGeo.rotateX(-Math.PI / 2);
 
       const pos = mtnGeo.attributes.position;
+      const zCenterOffset = (MTN_MIN_Z + MTN_MAX_Z) * 0.5;
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
-        const vz = pos.getZ(i) + centerOffsetZ;
+        const vz = pos.getZ(i) + zCenterOffset;
         pos.setXYZ(i, vx, getMountainHeight(vx, vz), vz);
       }
       pos.needsUpdate = true;
@@ -909,28 +847,27 @@
       );
       scene.add(mtnMesh);
 
-      // Cedar marker posts & pine bough tufts on terrain park jump lips
       const cedarMarkerMat = new THREE.MeshLambertMaterial({ color: 0x6e3f1d });
       const pineBoughTipMat = new THREE.MeshLambertMaterial({ color: 0x1e4d32 });
-      const lipPostGeo = new THREE.CylinderGeometry(0.05, 0.06, 1.35, 5);
-      const lipTuftGeo = new THREE.ConeGeometry(0.18, 0.42, 5);
+      const sharedPostGeo = new THREE.CylinderGeometry(0.05, 0.06, 1.35, 5);
+      const sharedTuftGeo = new THREE.ConeGeometry(0.18, 0.42, 5);
       terrainJumps.forEach((jp) => {
         const lipZ = jp.z + jp.len * 0.33;
         [-1, 1].forEach((s) => {
           const px = jp.x + s * (jp.halfW * 0.82);
           const py = getMountainHeight(px, lipZ);
-          const post = new THREE.Mesh(lipPostGeo, cedarMarkerMat);
+          const post = new THREE.Mesh(sharedPostGeo, cedarMarkerMat);
           post.position.set(px, py + 0.65, lipZ);
-          const tuft = new THREE.Mesh(lipTuftGeo, pineBoughTipMat);
+          const tuft = new THREE.Mesh(sharedTuftGeo, pineBoughTipMat);
           tuft.position.set(px, py + 1.38, lipZ);
           scene.add(post, tuft);
         });
       });
 
-      // Multi-layered wind-drifted snow berms along trail edges (GPU InstancedMesh)
-      const snowDriftUpperMat = new THREE.MeshLambertMaterial({ color: 0xf4f9fe });
-      const snowDriftShadowMat = new THREE.MeshLambertMaterial({ color: 0xd0e1f0 });
-      const bermPlacements = [];
+      const baseBermMatrices = [];
+      const crestBermMatrices = [];
+      const dummyBerm = new THREE.Object3D();
+
       TRAIL_CORRIDORS.forEach((tc, idx) => {
         for (let rz = tc.zMin + 24; rz <= tc.zMax - 24; rz += 26) {
           if (rz > -332 && rz < -248) continue;
@@ -942,52 +879,44 @@
           [-1, 1].forEach((sideSign) => {
             const bx = cx + sideSign * (tc.halfW + 2.4 + Math.sin(rz * 0.05 + idx) * 1.2);
             const by = getMountainHeight(bx, rz);
-            bermPlacements.push({ bx, by, rz, segYaw, sideSign });
+
+            dummyBerm.position.set(bx, by + 0.32, rz);
+            dummyBerm.rotation.set(0, segYaw + (sideSign * 0.08), 0);
+            dummyBerm.scale.set(0.85, 0.75, 3.6);
+            dummyBerm.updateMatrix();
+            baseBermMatrices.push(dummyBerm.matrix.clone());
+
+            dummyBerm.position.set(bx - sideSign * 0.45, by + 0.62, rz + 1.2);
+            dummyBerm.rotation.set(0, segYaw, 0);
+            dummyBerm.scale.set(0.72, 0.72, 3.3);
+            dummyBerm.updateMatrix();
+            crestBermMatrices.push(dummyBerm.matrix.clone());
           });
         }
       });
 
-      if (bermPlacements.length > 0) {
-        const baseBermGeo = new THREE.ConeGeometry(3.4, 1.65, 5);
-        const crestBermGeo = new THREE.ConeGeometry(2.3, 1.25, 5);
-        const baseBermInst = new THREE.InstancedMesh(baseBermGeo, snowDriftShadowMat, bermPlacements.length);
-        const crestBermInst = new THREE.InstancedMesh(crestBermGeo, snowDriftUpperMat, bermPlacements.length);
-        baseBermInst.frustumCulled = false;
-        crestBermInst.frustumCulled = false;
-
-        const bermDummy = new THREE.Object3D();
-        for (let i = 0; i < bermPlacements.length; i++) {
-          const bp = bermPlacements[i];
-          bermDummy.position.set(bp.bx, bp.by + 0.32, bp.rz);
-          bermDummy.rotation.set(0, bp.segYaw + bp.sideSign * 0.08, 0);
-          bermDummy.scale.set(0.85, 0.75, 3.6);
-          bermDummy.updateMatrix();
-          baseBermInst.setMatrixAt(i, bermDummy.matrix);
-
-          bermDummy.position.set(bp.bx - bp.sideSign * 0.45, bp.by + 0.62, bp.rz + 1.2);
-          bermDummy.rotation.set(0, bp.segYaw, 0);
-          bermDummy.scale.set(0.72, 0.72, 3.3);
-          bermDummy.updateMatrix();
-          crestBermInst.setMatrixAt(i, bermDummy.matrix);
-        }
-        baseBermInst.instanceMatrix.needsUpdate = true;
-        crestBermInst.instanceMatrix.needsUpdate = true;
-        scene.add(baseBermInst, crestBermInst);
-      }
+      const snowDriftUpperMat = new THREE.MeshLambertMaterial({ color: 0xf4f9fe });
+      const snowDriftShadowMat = new THREE.MeshLambertMaterial({ color: 0xd0e1f0 });
+      const baseBermInst = new THREE.InstancedMesh(new THREE.ConeGeometry(3.4, 1.65, 5), snowDriftShadowMat, baseBermMatrices.length);
+      const crestBermInst = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3, 1.25, 5), snowDriftUpperMat, crestBermMatrices.length);
+      for (let i = 0; i < baseBermMatrices.length; i++) baseBermInst.setMatrixAt(i, baseBermMatrices[i]);
+      for (let i = 0; i < crestBermMatrices.length; i++) crestBermInst.setMatrixAt(i, crestBermMatrices[i]);
+      baseBermInst.instanceMatrix.needsUpdate = true;
+      crestBermInst.instanceMatrix.needsUpdate = true;
+      scene.add(baseBermInst, crestBermInst);
     }
 
     /* =========================================================================
        6. BASE LODGE EXTERIOR, FROZEN SKATING LAKE & HAY-BALE ODR VALLEY
        ========================================================================= */
-    const obstacleColliders = [];
     const COLLIDER_CELL_SIZE = 16;
     const colliderSpatialGrid = new Map();
+    const obstacleColliders = [];
 
-    function addObstacleCollider(x, z, r, kind) {
-      const ob = { x, z, r, kind };
+    function registerObstacleCollider(ob) {
       obstacleColliders.push(ob);
-      const cx = Math.floor(x / COLLIDER_CELL_SIZE);
-      const cz = Math.floor(z / COLLIDER_CELL_SIZE);
+      const cx = Math.floor(ob.x / COLLIDER_CELL_SIZE);
+      const cz = Math.floor(ob.z / COLLIDER_CELL_SIZE);
       const key = `${cx},${cz}`;
       let bucket = colliderSpatialGrid.get(key);
       if (!bucket) {
@@ -1018,17 +947,19 @@
       scene.add(lakeIceMesh);
 
       const hayMat = new THREE.MeshLambertMaterial({ map: hayBaleTex });
+      const sideBaleGeo = new THREE.BoxGeometry(3.4, 0.78, 1.15);
+      const endBaleGeo = new THREE.BoxGeometry(1.15, 0.78, 3.4);
       [-16, 16].forEach((offZ) => {
         for (let bx = -28; bx <= 28; bx += 3.6) {
           if (Math.abs(bx) < 2.6) continue;
-          const bale = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 1.15), hayMat);
+          const bale = new THREE.Mesh(sideBaleGeo, hayMat);
           bale.position.set(bx, 11.82, LAKE_CENTER_Z + offZ);
           scene.add(bale);
         }
       });
       [-31, 31].forEach((endX) => {
         for (let bz = -14; bz <= 14; bz += 3.6) {
-          const bale = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.78, 3.4), hayMat);
+          const bale = new THREE.Mesh(endBaleGeo, hayMat);
           bale.position.set(endX, 11.82, LAKE_CENTER_Z + bz);
           scene.add(bale);
         }
@@ -1151,7 +1082,7 @@
       lodgeGrp.add(mainHall, roof, roofSnow, deckPorch, doorFrame, lodgeBanner);
       scene.add(lodgeGrp);
 
-      addObstacleCollider(0, 256, 7.4, 'LODGE');
+      registerObstacleCollider({ x: 0, z: 256, r: 7.4, kind: 'LODGE' });
       lodgeDoorWorldPos.set(0, lodgeY, 249.6);
 
       // Exterior Cedar Ski & Pole Rack outside GrizDen Lodge
@@ -1182,85 +1113,18 @@
         });
       });
       scene.add(rackGrp);
-      addObstacleCollider(skiRackWorldPos.x, skiRackWorldPos.z, 0.95, 'RACK');
+      registerObstacleCollider({ x: skiRackWorldPos.x, z: skiRackWorldPos.z, r: 0.95, kind: 'RACK' });
     }
 
     /* =========================================================================
-       7. ALPINE PINE FORESTS, SUMMIT TIMBERLINE WALL & WOODEN TRAIL POST SIGNS
+       7. GPU-INSTANCED ALPINE PINE FORESTS, SUMMIT WALL & WOODEN TRAIL SIGNS
        ========================================================================= */
-    const pendingPineTrees = [];
+    const treePlacements = [];
 
-    function spawnAlpineFir(px, pz, scale = 1.0) {
+    function queueAlpineFir(px, pz, scale = 1.0) {
       const py = getMountainHeight(px, pz);
-      pendingPineTrees.push({ x: px, y: py, z: pz, scale });
-      addObstacleCollider(px, pz, 0.65 * scale, 'TREE');
-    }
-
-    function buildInstancedPineForest() {
-      const count = pendingPineTrees.length;
-      if (count === 0) return;
-
-      const trunkGeo = new THREE.CylinderGeometry(0.24, 0.36, 2.2, 5);
-      const tier0Geo = new THREE.ConeGeometry(2.3, 3.2, 6);
-      const cap0Geo = new THREE.ConeGeometry(2.3 * 0.72, 3.2 * 0.45, 6);
-      const tier1Geo = new THREE.ConeGeometry(1.75, 2.7, 6);
-      const cap1Geo = new THREE.ConeGeometry(1.75 * 0.72, 2.7 * 0.45, 6);
-      const tier2Geo = new THREE.ConeGeometry(1.15, 2.2, 6);
-      const cap2Geo = new THREE.ConeGeometry(1.15 * 0.72, 2.2 * 0.45, 6);
-
-      const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
-      const tier0Inst = new THREE.InstancedMesh(tier0Geo, pineDarkMat, count);
-      const cap0Inst = new THREE.InstancedMesh(cap0Geo, snowCapMat, count);
-      const tier1Inst = new THREE.InstancedMesh(tier1Geo, pineMidMat, count);
-      const cap1Inst = new THREE.InstancedMesh(cap1Geo, snowCapMat, count);
-      const tier2Inst = new THREE.InstancedMesh(tier2Geo, pineDarkMat, count);
-      const cap2Inst = new THREE.InstancedMesh(cap2Geo, snowCapMat, count);
-
-      const allInst = [trunkInst, tier0Inst, cap0Inst, tier1Inst, cap1Inst, tier2Inst, cap2Inst];
-      allInst.forEach((im) => {
-        im.frustumCulled = false;
-      });
-
-      const dummy = new THREE.Object3D();
-      for (let i = 0; i < count; i++) {
-        const tr = pendingPineTrees[i];
-        const s = tr.scale;
-        dummy.rotation.set(0, (i * 1.618) % (Math.PI * 2), 0);
-        dummy.scale.set(s, s, s);
-
-        dummy.position.set(tr.x, tr.y + 1.1 * s, tr.z);
-        dummy.updateMatrix();
-        trunkInst.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.set(tr.x, tr.y + 2.8 * s, tr.z);
-        dummy.updateMatrix();
-        tier0Inst.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.set(tr.x, tr.y + (2.8 + 3.2 * 0.28) * s, tr.z);
-        dummy.updateMatrix();
-        cap0Inst.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.set(tr.x, tr.y + 4.6 * s, tr.z);
-        dummy.updateMatrix();
-        tier1Inst.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.set(tr.x, tr.y + (4.6 + 2.7 * 0.28) * s, tr.z);
-        dummy.updateMatrix();
-        cap1Inst.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.set(tr.x, tr.y + 6.1 * s, tr.z);
-        dummy.updateMatrix();
-        tier2Inst.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.set(tr.x, tr.y + (6.1 + 2.2 * 0.28) * s, tr.z);
-        dummy.updateMatrix();
-        cap2Inst.setMatrixAt(i, dummy.matrix);
-      }
-
-      allInst.forEach((im) => {
-        im.instanceMatrix.needsUpdate = true;
-        scene.add(im);
-      });
+      treePlacements.push({ x: px, y: py, z: pz, scale });
+      registerObstacleCollider({ x: px, z: pz, r: 0.65 * scale, kind: 'TREE' });
     }
 
     const LIFT_CORRIDORS = [
@@ -1306,12 +1170,12 @@
         const jitterX = wx + ((row % 2) * 1.7) + Math.sin(wx * 0.37 + row) * 0.55;
         const jitterZ = wz + Math.cos(wx * 0.29 + row) * 0.65;
         const sc = 1.32 + ((Math.abs(Math.round(wx)) + row) % 4) * 0.22;
-        spawnAlpineFir(jitterX, jitterZ, sc);
+        queueAlpineFir(jitterX, jitterZ, sc);
       }
     }
     for (let bz = -1388; bz <= -1180; bz += 4.2) {
       [-248, -243, 243, 248].forEach((bx, rIdx) => {
-        spawnAlpineFir(bx + (rIdx % 2) * 1.5, bz, 1.38);
+        queueAlpineFir(bx + (rIdx % 2) * 1.5, bz, 1.38);
       });
     }
 
@@ -1335,15 +1199,70 @@
         const hash = Math.abs(Math.sin(jx * 12.9898 + jz * 78.233));
         if (minEdgeDist < 24 || hash < 0.65) {
           const sc = 0.95 + (Math.floor(hash * 10) % 6) * 0.16;
-          spawnAlpineFir(jx, jz, sc);
+          queueAlpineFir(jx, jz, sc);
         }
       }
     }
 
-    // Batch all spawned alpine fir trees into 7 GPU InstancedMeshes
-    buildInstancedPineForest();
+    // Build all queued Alpine Firs in 7 GPU InstancedMesh draw calls
+    {
+      const count = treePlacements.length;
+      const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.36, 2.2, 5), trunkMat, count);
+      const cone1Inst = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3, 3.2, 6), pineDarkMat, count);
+      const cap1Inst  = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3 * 0.72, 3.2 * 0.45, 6), snowCapMat, count);
+      const cone2Inst = new THREE.InstancedMesh(new THREE.ConeGeometry(1.75, 2.7, 6), pineMidMat, count);
+      const cap2Inst  = new THREE.InstancedMesh(new THREE.ConeGeometry(1.75 * 0.72, 2.7 * 0.45, 6), snowCapMat, count);
+      const cone3Inst = new THREE.InstancedMesh(new THREE.ConeGeometry(1.15, 2.2, 6), pineDarkMat, count);
+      const cap3Inst  = new THREE.InstancedMesh(new THREE.ConeGeometry(1.15 * 0.72, 2.2 * 0.45, 6), snowCapMat, count);
+
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < count; i++) {
+        const tp = treePlacements[i];
+        const s = tp.scale;
+        dummy.scale.set(s, s, s);
+        dummy.rotation.set(0, (i * 1.37) % (Math.PI * 2), 0);
+
+        dummy.position.set(tp.x, tp.y + 1.1 * s, tp.z);
+        dummy.updateMatrix();
+        trunkInst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(tp.x, tp.y + 2.8 * s, tp.z);
+        dummy.updateMatrix();
+        cone1Inst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(tp.x, tp.y + (2.8 + 3.2 * 0.28) * s, tp.z);
+        dummy.updateMatrix();
+        cap1Inst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(tp.x, tp.y + 4.6 * s, tp.z);
+        dummy.updateMatrix();
+        cone2Inst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(tp.x, tp.y + (4.6 + 2.7 * 0.28) * s, tp.z);
+        dummy.updateMatrix();
+        cap2Inst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(tp.x, tp.y + 6.1 * s, tp.z);
+        dummy.updateMatrix();
+        cone3Inst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(tp.x, tp.y + (6.1 + 2.2 * 0.28) * s, tp.z);
+        dummy.updateMatrix();
+        cap3Inst.setMatrixAt(i, dummy.matrix);
+      }
+
+      [trunkInst, cone1Inst, cap1Inst, cone2Inst, cap2Inst, cone3Inst, cap3Inst].forEach((inst) => {
+        inst.instanceMatrix.needsUpdate = true;
+        scene.add(inst);
+      });
+    }
 
     // 3) CLASSIC WOODEN-POST TRAIL MARKER SIGNS
+    const sharedSignPoleGeo = new THREE.CylinderGeometry(0.10, 0.12, 2.35, 6);
+    const sharedSignCapGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.06, 6);
+    const sharedSignBraceGeo = new THREE.BoxGeometry(0.14, 0.14, 0.24);
+    const sharedSignBoardGeo = new THREE.BoxGeometry(2.85, 0.54, 0.10);
+
     function spawnTrailSign(label, diff, x, z, rotY = 0, arrowDir = '') {
       const signTex = makeCanvasTex((g, cw, ch) => {
         g.fillStyle = '#4a2a14';
@@ -1391,70 +1310,21 @@
       post.position.set(x, getMountainHeight(x, z), z);
       post.rotation.y = rotY;
 
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 2.35, 6), darkTimberMat);
+      const pole = new THREE.Mesh(sharedSignPoleGeo, darkTimberMat);
       pole.position.y = 1.15;
-      const postCapSnow = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 6), snowCapMat);
+      const postCapSnow = new THREE.Mesh(sharedSignCapGeo, snowCapMat);
       postCapSnow.position.y = 2.35;
-      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.24), cedarMat);
+      const brace = new THREE.Mesh(sharedSignBraceGeo, cedarMat);
       brace.position.set(0, 1.98, 0.04);
 
       const board = new THREE.Mesh(
-        new THREE.BoxGeometry(2.85, 0.54, 0.10),
+        sharedSignBoardGeo,
         [cedarMat, cedarMat, snowCapMat, darkTimberMat, new THREE.MeshLambertMaterial({ map: signTex }), cedarMat]
       );
       board.position.set(0, 1.98, 0.12);
       post.add(pole, postCapSnow, brace, board);
       scene.add(post);
-      addObstacleCollider(x, z, 0.28, 'SIGNPOST');
-    }
-
-    const pendingMarkerStakes = [];
-
-    function spawnWoodenTrailMarkerStake(x, z, diff) {
-      pendingMarkerStakes.push({ x, y: getMountainHeight(x, z), z, diff });
-    }
-
-    function buildInstancedTrailMarkerStakes() {
-      const count = pendingMarkerStakes.length;
-      if (count === 0) return;
-      const postGeo = new THREE.CylinderGeometry(0.055, 0.065, 1.55, 5);
-      const bandGeo = new THREE.CylinderGeometry(0.062, 0.062, 0.24, 5);
-      const postInst = new THREE.InstancedMesh(postGeo, cedarMat, count);
-      postInst.frustumCulled = false;
-
-      const byDiff = { GREEN: [], BLUE: [], BLACK: [] };
-      const dummy = new THREE.Object3D();
-      for (let i = 0; i < count; i++) {
-        const st = pendingMarkerStakes[i];
-        dummy.position.set(st.x, st.y + 0.77, st.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        postInst.setMatrixAt(i, dummy.matrix);
-        (byDiff[st.diff] || byDiff.GREEN).push(st);
-      }
-      postInst.instanceMatrix.needsUpdate = true;
-      scene.add(postInst);
-
-      const bandColors = { GREEN: 0x2d9e57, BLUE: 0x246da3, BLACK: 0x141518 };
-      Object.keys(byDiff).forEach((diffKey) => {
-        const list = byDiff[diffKey];
-        if (list.length === 0) return;
-        const bandInst = new THREE.InstancedMesh(
-          bandGeo,
-          new THREE.MeshLambertMaterial({ color: bandColors[diffKey] }),
-          list.length
-        );
-        bandInst.frustumCulled = false;
-        for (let i = 0; i < list.length; i++) {
-          const st = list[i];
-          dummy.position.set(st.x, st.y + 1.38, st.z);
-          dummy.updateMatrix();
-          bandInst.setMatrixAt(i, dummy.matrix);
-        }
-        bandInst.instanceMatrix.needsUpdate = true;
-        scene.add(bandInst);
-      });
+      registerObstacleCollider({ x, z, r: 0.28, kind: 'SIGNPOST' });
     }
 
     spawnTrailSign('HUCKLEBERRY RUN', 'GREEN', -14, -255, 0, '↓');
@@ -1478,24 +1348,55 @@
     spawnTrailSign('GRIZZLY CLAW', 'BLACK', -154, -1340, 0.25, '↙');
     spawnTrailSign('GRIZZLY CLAW', 'BLACK', -168, -840, 0.1, '↓');
 
-    [
-      { tc: TRAIL_CORRIDORS[0], diff: 'GREEN' },
-      { tc: TRAIL_CORRIDORS[1], diff: 'BLUE' },
-      { tc: TRAIL_CORRIDORS[2], diff: 'BLUE' },
-      { tc: TRAIL_CORRIDORS[4], diff: 'GREEN' },
-      { tc: TRAIL_CORRIDORS[5], diff: 'BLACK' },
-      { tc: TRAIL_CORRIDORS[7], diff: 'BLUE' },
-      { tc: TRAIL_CORRIDORS[8], diff: 'BLACK' }
-    ].forEach(({ tc, diff }) => {
-      for (let sz = tc.zMin + 80; sz <= tc.zMax - 60; sz += 135) {
-        if (sz > -335 && sz < -245) continue;
-        const cx = tc.centerFn(sz);
-        spawnWoodenTrailMarkerStake(cx - tc.halfW + 1.2, sz, diff);
-        spawnWoodenTrailMarkerStake(cx + tc.halfW - 1.2, sz, diff);
-      }
-    });
+    // Batch all wooden trail-edge marker stakes into InstancedMeshes
+    {
+      const stakeGroups = { GREEN: [], BLUE: [], BLACK: [] };
+      const allStakes = [];
+      [
+        { tc: TRAIL_CORRIDORS[0], diff: 'GREEN' },
+        { tc: TRAIL_CORRIDORS[1], diff: 'BLUE' },
+        { tc: TRAIL_CORRIDORS[2], diff: 'BLUE' },
+        { tc: TRAIL_CORRIDORS[4], diff: 'GREEN' },
+        { tc: TRAIL_CORRIDORS[5], diff: 'BLACK' },
+        { tc: TRAIL_CORRIDORS[7], diff: 'BLUE' },
+        { tc: TRAIL_CORRIDORS[8], diff: 'BLACK' }
+      ].forEach(({ tc, diff }) => {
+        for (let sz = tc.zMin + 80; sz <= tc.zMax - 60; sz += 135) {
+          if (sz > -335 && sz < -245) continue;
+          const cx = tc.centerFn(sz);
+          [cx - tc.halfW + 1.2, cx + tc.halfW - 1.2].forEach((sx) => {
+            const sy = getMountainHeight(sx, sz);
+            allStakes.push({ x: sx, y: sy, z: sz });
+            stakeGroups[diff].push({ x: sx, y: sy, z: sz });
+          });
+        }
+      });
 
-    buildInstancedTrailMarkerStakes();
+      const dummyStake = new THREE.Object3D();
+      const postInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.065, 1.55, 5), cedarMat, allStakes.length);
+      allStakes.forEach((st, idx) => {
+        dummyStake.position.set(st.x, st.y + 0.77, st.z);
+        dummyStake.updateMatrix();
+        postInst.setMatrixAt(idx, dummyStake.matrix);
+      });
+      postInst.instanceMatrix.needsUpdate = true;
+      scene.add(postInst);
+
+      const bandColors = { GREEN: 0x2d9e57, BLUE: 0x246da3, BLACK: 0x141518 };
+      const bandGeo = new THREE.CylinderGeometry(0.062, 0.062, 0.24, 5);
+      Object.keys(stakeGroups).forEach((diff) => {
+        const list = stakeGroups[diff];
+        if (!list.length) return;
+        const bandInst = new THREE.InstancedMesh(bandGeo, new THREE.MeshLambertMaterial({ color: bandColors[diff] }), list.length);
+        list.forEach((st, idx) => {
+          dummyStake.position.set(st.x, st.y + 1.38, st.z);
+          dummyStake.updateMatrix();
+          bandInst.setMatrixAt(idx, dummyStake.matrix);
+        });
+        bandInst.instanceMatrix.needsUpdate = true;
+        scene.add(bandInst);
+      });
+    }
 
     /* =========================================================================
        8. MULTI-LAYERED INTERACTIVE CHAIRLIFTS (CUB'S PAW, KODIAK & SILVERBACK)
@@ -1642,6 +1543,9 @@
         const upCablePts = [new THREE.Vector3(cfg.botX + rightX * cableGauge, botY + 3.5, cfg.botZ + rightZ * cableGauge)];
         const downCablePts = [new THREE.Vector3(cfg.botX - rightX * cableGauge, botY + 3.5, cfg.botZ - rightZ * cableGauge)];
 
+        const mastGeo = new THREE.CylinderGeometry(0.24, 0.34, 9.2, 6);
+        const crossArmGeo = new THREE.BoxGeometry(cableGauge * 2.5, 0.24, 0.32);
+
         for (let k = 1; k < towerCount; k++) {
           const u = k / towerCount;
           const tx = THREE.MathUtils.lerp(cfg.botX, cfg.topX, u);
@@ -1649,9 +1553,9 @@
           const groundY = getMountainHeight(tx, tz);
           const towerH = 9.2;
 
-          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, towerH, 6), steelTowerMat);
+          const mast = new THREE.Mesh(mastGeo, steelTowerMat);
           mast.position.set(tx, groundY + towerH * 0.5, tz);
-          const crossArm = new THREE.Mesh(new THREE.BoxGeometry(cableGauge * 2.5, 0.24, 0.32), steelTowerMat);
+          const crossArm = new THREE.Mesh(crossArmGeo, steelTowerMat);
           crossArm.position.set(tx, groundY + towerH, tz);
           crossArm.rotation.y = lineYaw;
           scene.add(mast, crossArm);
@@ -1673,6 +1577,10 @@
 
         const chairMat = new THREE.MeshLambertMaterial({ color: cfg.colorHex });
         const seatPadMat = new THREE.MeshLambertMaterial({ color: 0x1c1e22 });
+        const hangerGeo = new THREE.CylinderGeometry(0.03, 0.03, 2.35, 5);
+        const seatGeo = new THREE.BoxGeometry(1.75, 0.14, 0.58);
+        const backrestGeo = new THREE.BoxGeometry(1.75, 0.62, 0.12);
+        const footBarGeo = new THREE.BoxGeometry(1.55, 0.05, 0.05);
         const chairs = [];
 
         for (let c = 0; c < cfg.chairCount; c++) {
@@ -1680,13 +1588,13 @@
           const isUp = c % 2 === 0;
           const chairGrp = new THREE.Group();
 
-          const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.35, 5), steelTowerMat);
+          const hanger = new THREE.Mesh(hangerGeo, steelTowerMat);
           hanger.position.y = -1.18;
-          const seat = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 0.58), seatPadMat);
+          const seat = new THREE.Mesh(seatGeo, seatPadMat);
           seat.position.y = -2.35;
-          const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.62, 0.12), chairMat);
+          const backrest = new THREE.Mesh(backrestGeo, chairMat);
           backrest.position.set(0, -2.02, 0.26);
-          const footBar = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.05, 0.05), steelTowerMat);
+          const footBar = new THREE.Mesh(footBarGeo, steelTowerMat);
           footBar.position.set(0, -2.85, -0.32);
 
           chairGrp.add(hanger, seat, backrest, footBar);
@@ -1720,25 +1628,18 @@
     skiModeRig.visible = false;
     camera.add(skiModeRig);
 
-    const activeSkiTopHex = (skierVariant === 'B' && skierOutfit.skiTopB !== undefined)
-      ? skierOutfit.skiTopB
-      : skierOutfit.skiTop;
-    const activeSkiTipHex = (skierVariant === 'B' && skierOutfit.skiTipB !== undefined)
-      ? skierOutfit.skiTipB
-      : (skierOutfit.skiTip || 0xf7f0e2);
-
     const skiGloveMat = new THREE.MeshLambertMaterial({ map: skiGloveTex });
     const skiSleeveMat = skierOutfit.glossy
-      ? new THREE.MeshPhongMaterial({ map: skiJacketSleeveTex, shininess: 85, specular: 0xffffff })
+      ? new THREE.MeshPhongMaterial({ map: skiJacketSleeveTex, shininess: 85 })
       : new THREE.MeshLambertMaterial({ map: skiJacketSleeveTex });
     const skiShellMat = skierOutfit.oakPlanks
       ? new THREE.MeshLambertMaterial({ map: oakSkiPlankTex })
-      : new THREE.MeshLambertMaterial({ color: activeSkiTopHex });
+      : new THREE.MeshLambertMaterial({ color: skierOutfit.skiTop });
     const skiTipMat = skierOutfit.oakPlanks
       ? new THREE.MeshLambertMaterial({ map: oakSkiPlankTex })
-      : new THREE.MeshLambertMaterial({ color: activeSkiTipHex });
+      : new THREE.MeshLambertMaterial({ color: skierOutfit.skiTip || 0xf7f0e2 });
     const poleShaftMat = new THREE.MeshLambertMaterial({ color: skierOutfit.oakPlanks ? 0x6e4726 : 0x262b33 });
-    const poleBasketMat = new THREE.MeshLambertMaterial({ color: skierOutfit.oakPlanks ? 0xeae4d7 : 0xf2b718 });
+    const poleBasketMat = new THREE.MeshLambertMaterial({ color: skierOutfit.oakPlanks ? 0x2b180c : 0xf2b718 });
 
     const skiPairViewGrp = new THREE.Group();
     const skiIndividualPivots = [];
@@ -1746,17 +1647,11 @@
       const singleSkiPivot = new THREE.Group();
       singleSkiPivot.position.set(sx, -1.28, -0.95);
 
-      const skiBoard = new THREE.Mesh(
-        new THREE.BoxGeometry(skierOutfit.oakPlanks ? 0.12 : 0.11, 0.022, 1.35),
-        skiShellMat
-      );
+      const skiBoard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 1.35), skiShellMat);
       skiBoard.position.set(0, 0, 0);
-      const skiTip = new THREE.Mesh(
-        new THREE.BoxGeometry(skierOutfit.oakPlanks ? 0.115 : 0.105, 0.024, skierOutfit.oakPlanks ? 0.28 : 0.24),
-        skiTipMat
-      );
-      skiTip.position.set(0, skierOutfit.oakPlanks ? 0.065 : 0.05, -0.73);
-      skiTip.rotation.x = skierOutfit.oakPlanks ? 0.56 : 0.42;
+      const skiTip = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.024, 0.24), skiTipMat);
+      skiTip.position.set(0, skierOutfit.oakPlanks ? 0.068 : 0.05, -0.73);
+      skiTip.rotation.x = skierOutfit.oakPlanks ? 0.58 : 0.42;
 
       singleSkiPivot.add(skiBoard, skiTip);
       skiPairViewGrp.add(singleSkiPivot);
@@ -1813,13 +1708,11 @@
     const bootLeftArm = buildBootForearm(-1);
     const bootRightArm = buildBootForearm(1);
 
-    // Snowball held in the right ski glove once packed
     const heldSnowballMesh = new THREE.Mesh(snowballGeo, snowballMat);
     heldSnowballMesh.position.set(-0.02, 0.03, -0.11);
     heldSnowballMesh.visible = false;
     bootRightArm.add(heldSnowballMesh);
 
-    // Snowball being packed between both hands during the 1.5s bend-down animation
     const packingSnowballMesh = new THREE.Mesh(snowballGeo, snowballMat);
     packingSnowballMesh.position.set(0, -0.34, -0.56);
     packingSnowballMesh.visible = false;
@@ -1925,7 +1818,7 @@
           targetSpeed: opts.targetSpeed || 13.5,
           carvePhase: Math.random() * Math.PI * 2,
           carveFreq: 1.3 + Math.random() * 0.7,
-          state: 'ACTIVE', // 'ACTIVE' | 'RAGDOLL' | 'GETUP'
+          state: 'ACTIVE',
           ragdollTimer: 0,
           ragdollRoll: 0,
           ragdollPitch: 0,
@@ -1933,7 +1826,6 @@
         });
       }
 
-      // 14 Downhill NPC Skiers distributed across Mount Ours trails (including lower runs into Base Plaza)
       const skierSpawns = [
         { tc: TRAIL_CORRIDORS[0], z: 95, spd: 12.0 },
         { tc: TRAIL_CORRIDORS[0], z: -95, spd: 13.5 },
@@ -1965,7 +1857,6 @@
         });
       });
 
-      // 4 Base Plaza & Mid-Mountain NPC Visitors walking in winter boots
       [
         { x: 6.5, z: 233.0, r: 10 },
         { x: -14.5, z: 231.0, r: 11 },
@@ -1986,7 +1877,7 @@
     }
 
     /* =========================================================================
-       10. SKIING, CROUCH TUCK, JUMP, EDGE-CARVING & CHAIRLIFT PHYSICS
+       10. SKIING, CROUCH TUCK, JUMP, EDGE-CARVING, SNOWBALLS & CHAIRLIFT PHYSICS
        ========================================================================= */
     const player = {
       x: 0,
@@ -2009,7 +1900,6 @@
       balanceStrain: 0,
       state: 'ACTIVE',
       wipeoutTimer: 0,
-      wipeoutMax: 3.0,
       fallRoll: 0,
       fallPitch: 0,
       fallSpin: 0,
@@ -2122,22 +2012,108 @@
       SkiAudio.playSnowCarve(0.85, 1.25);
     }
 
-    function triggerWipeout(rollSign = 1, duration = 3.0, impactStrength = 10.0) {
+    function triggerWipeout(rollSign = 1, keepMomentum = false, impactVx = 0, impactVz = 0) {
       if (player.state === 'WIPEOUT') return;
       player.state = 'WIPEOUT';
-      player.wipeoutTimer = duration;
-      player.wipeoutMax = duration;
+      player.wipeoutTimer = 3.0;
       player.crouching = false;
-      player.makingSnowball = false;
-      player.chargingThrow = false;
-      packingSnowballMesh.visible = false;
       player.balanceStrain = 0;
-      const severity = THREE.MathUtils.clamp(impactStrength / 12.0, 0.75, 1.35);
-      player.fallRoll = rollSign * (1.05 + 0.25 * severity);
-      player.fallPitch = 0.24 * severity;
-      player.fallSpin = rollSign * (1.6 + 1.4 * severity);
-      SkiAudio.playSnowLanding(Math.min(1.25, 0.75 + severity * 0.35));
-      spawnSnowBurst(player.x, player.y + 0.4, player.z, 12, player.vx * 0.08, player.vz * 0.08);
+      player.makingSnowball = false;
+      player.snowballMakeTimer = 0;
+      player.chargingThrow = false;
+      player.throwCharge = 0;
+      packingSnowballMesh.visible = false;
+      player.fallRoll = rollSign * 1.22;
+      player.fallPitch = 0.28;
+      player.fallSpin = rollSign * 2.4;
+      if (keepMomentum) {
+        player.vx = player.vx * 0.65 + impactVx * 0.35;
+        player.vz = player.vz * 0.65 + impactVz * 0.35;
+      } else {
+        player.vx *= 0.48;
+        player.vz *= 0.48;
+      }
+      SkiAudio.playSnowLanding(1.1);
+      spawnSnowBurst(player.x, player.y, player.z, 10);
+    }
+
+    function knockDownNPC(npc, impactVx = 0, impactVz = 0) {
+      npc.state = 'RAGDOLL';
+      npc.ragdollTimer = 3.0;
+      npc.ragdollRoll = (Math.random() < 0.5 ? -1 : 1) * (1.28 + Math.random() * 0.3);
+      npc.ragdollPitch = (Math.random() - 0.3) * 0.85;
+      npc.ragdollSpin = (Math.random() - 0.5) * 4.2;
+      npc.vx += impactVx * 0.35;
+      npc.vz += impactVz * 0.35;
+      SkiAudio.playSnowSplat();
+      spawnSnowBurst(npc.x, npc.y + 0.9, npc.z, 12, impactVx * 0.08, impactVz * 0.08);
+    }
+
+    function resolvePlayerNPCCollisions() {
+      if (player.state === 'RIDING_LIFT') return;
+      const pRad = 0.55;
+      const npcRad = 0.55;
+      const minDist = pRad + npcRad;
+      const minDistSq = minDist * minDist;
+
+      for (let i = 0; i < mountainNPCs.length; i++) {
+        const npc = mountainNPCs[i];
+        const dx = npc.x - player.x;
+        const dz = npc.z - player.z;
+        const dSq = dx * dx + dz * dz;
+        if (dSq >= minDistSq) continue;
+        if (Math.abs(npc.y - player.y) > 1.75) continue;
+
+        const d = Math.sqrt(dSq) || 0.001;
+        const nx = dx / d;
+        const nz = dz / d;
+        const overlap = minDist - d;
+
+        player.x -= nx * overlap * 0.52;
+        player.z -= nz * overlap * 0.52;
+        npc.x += nx * overlap * 0.52;
+        npc.z += nz * overlap * 0.52;
+
+        const rvx = player.vx - npc.vx;
+        const rvz = player.vz - npc.vz;
+        const closingSpeed = rvx * nx + rvz * nz;
+        const relSpeed = Math.hypot(rvx, rvz);
+
+        if (closingSpeed <= 0) continue;
+
+        const pMass = player.skiMode ? 1.15 : 1.0;
+        const nMass = npc.isSkier ? 1.15 : 1.0;
+        const restitution = 0.35;
+        const jImpulse = (-(1 + restitution) * closingSpeed) / (1 / pMass + 1 / nMass);
+
+        const prePlayerVx = player.vx;
+        const prePlayerVz = player.vz;
+        const preNpcVx = npc.vx;
+        const preNpcVz = npc.vz;
+
+        player.vx += (jImpulse / pMass) * nx;
+        player.vz += (jImpulse / pMass) * nz;
+        npc.vx -= (jImpulse / nMass) * nx;
+        npc.vz -= (jImpulse / nMass) * nz;
+
+        if (relSpeed > 3.5) {
+          const pSpeed = Math.hypot(prePlayerVx, prePlayerVz);
+          const nSpeed = Math.hypot(preNpcVx, preNpcVz);
+          const sideSign = (nx * Math.cos(player.yaw) - nz * Math.sin(player.yaw)) >= 0 ? -1 : 1;
+
+          if (npc.state !== 'RAGDOLL' && (relSpeed > 4.2 || pSpeed >= nSpeed * 0.8)) {
+            knockDownNPC(npc, prePlayerVx * 0.65, prePlayerVz * 0.65);
+          }
+
+          if (player.state === 'ACTIVE' && (relSpeed > 4.6 || nSpeed >= pSpeed * 0.85)) {
+            triggerWipeout(sideSign, true, preNpcVx * 0.65, preNpcVz * 0.65);
+          } else {
+            SkiAudio.playSnowLanding(0.35);
+          }
+        } else {
+          SkiAudio.playBootCrunch();
+        }
+      }
     }
 
     function handleEnterAction() {
@@ -2160,93 +2136,6 @@
       }
       if (isNearLodgeDoor()) {
         returnToGrizDenLodge();
-      }
-    }
-
-    function knockDownNPC(npc, impactVx = 0, impactVz = 0, duration = 3.0, severity = 1.0) {
-      const clampedSev = THREE.MathUtils.clamp(severity, 0.75, 1.4);
-      npc.state = 'RAGDOLL';
-      npc.ragdollTimer = duration;
-      npc.ragdollRoll = (Math.random() < 0.5 ? -1 : 1) * (1.22 + 0.28 * clampedSev);
-      npc.ragdollPitch = (Math.random() - 0.3) * 0.85 * clampedSev;
-      npc.ragdollSpin = (Math.random() - 0.5) * 4.4 * clampedSev;
-      // Preserve existing downhill velocity and transfer impact impulse
-      npc.vx += impactVx * 0.32;
-      npc.vz += impactVz * 0.32;
-      SkiAudio.playSnowSplat();
-      spawnSnowBurst(npc.x, npc.y + 0.9, npc.z, 12, impactVx * 0.08, impactVz * 0.08);
-    }
-
-    function resolvePlayerNPCCollisions() {
-      if (player.state === 'RIDING_LIFT') return;
-      const playerRad = 0.58;
-      const mPlayer = player.skiMode ? 1.15 : 1.0;
-
-      for (let i = 0; i < mountainNPCs.length; i++) {
-        const npc = mountainNPCs[i];
-        if (Math.abs(player.y - npc.y) > 1.85) continue;
-
-        const npcRad = npc.isSkier ? 0.54 : 0.46;
-        const minDist = playerRad + npcRad;
-        const dx = player.x - npc.x;
-        const dz = player.z - npc.z;
-        const dSq = dx * dx + dz * dz;
-        if (dSq >= minDist * minDist) continue;
-
-        const dist = Math.sqrt(dSq) || 0.001;
-        const nx = dx / dist;
-        const nz = dz / dist;
-        const overlap = minDist - dist;
-
-        // Separate player and NPC cleanly along collision normal
-        player.x += nx * (overlap * 0.52);
-        player.z += nz * (overlap * 0.52);
-        npc.x -= nx * (overlap * 0.48);
-        npc.z -= nz * (overlap * 0.48);
-
-        // Relative velocity and closing speed between player and NPC
-        const relVx = player.vx - npc.vx;
-        const relVz = player.vz - npc.vz;
-        const relSpeed = Math.hypot(relVx, relVz);
-        const closingSpeed = -(relVx * nx + relVz * nz);
-        const effectiveImpact = Math.max(closingSpeed, relSpeed * 0.62);
-
-        const mNpc = npc.isSkier ? 1.15 : 1.0;
-        const restitution = 0.42;
-        const j = ((1 + restitution) * Math.max(effectiveImpact, 1.4)) / (1 / mPlayer + 1 / mNpc);
-
-        // Conservation-of-momentum normal impulse + tangential momentum sweep
-        const prePlayerVx = player.vx;
-        const prePlayerVz = player.vz;
-        const preNpcVx = npc.vx;
-        const preNpcVz = npc.vz;
-
-        player.vx += (j / mPlayer) * nx + (preNpcVx - prePlayerVx) * 0.24;
-        player.vz += (j / mPlayer) * nz + (preNpcVz - prePlayerVz) * 0.24;
-        npc.vx -= (j / mNpc) * nx + (prePlayerVx - preNpcVx) * 0.26;
-        npc.vz -= (j / mNpc) * nz + (prePlayerVz - preNpcVz) * 0.26;
-
-        // Gentle brush vs brisk speed-based 3-second ragdoll fall
-        if (effectiveImpact > 3.5) {
-          const severity = THREE.MathUtils.clamp(effectiveImpact / 11.5, 0.75, 1.4);
-          const rollSign = (nx * Math.cos(player.yaw) - nz * Math.sin(player.yaw)) >= 0 ? 1 : -1;
-
-          if (npc.state !== 'RAGDOLL') {
-            knockDownNPC(npc, 0, 0, 3.0, severity);
-          } else {
-            npc.ragdollTimer = Math.max(npc.ragdollTimer, 2.2);
-            npc.ragdollSpin += (Math.random() - 0.5) * 3.0 * severity;
-          }
-
-          if (player.state !== 'WIPEOUT') {
-            triggerWipeout(rollSign, 3.0, effectiveImpact);
-          }
-        } else {
-          // Gentle shoulder brush / low-speed bump
-          player.balanceStrain = Math.min(1.0, player.balanceStrain + 0.22);
-          SkiAudio.playSnowLanding(0.26);
-          spawnSnowBurst((player.x + npc.x) * 0.5, player.y + 0.5, (player.z + npc.z) * 0.5, 4);
-        }
       }
     }
 
@@ -2435,22 +2324,20 @@
     }
 
     /* =========================================================================
-       11. SNOW SPRAY PARTICLES, FALLING SNOWFLAKES & MAIN SIMULATION LOOP
+       11. POOLED SNOW SPRAY PARTICLES, SNOWBALLS & MAIN SIMULATION LOOP
        ========================================================================= */
     const SNOW_POOL_SIZE = 96;
-    const snowPool = [];
+    const snowParticles = [];
     const chipGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
     const chipMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff });
-
     for (let i = 0; i < SNOW_POOL_SIZE; i++) {
       const m = new THREE.Mesh(chipGeo, chipMat);
       m.visible = false;
       scene.add(m);
-      snowPool.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
+      snowParticles.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
     }
     let snowPoolCursor = 0;
 
-    // Pooled Thrown Snowball Projectiles
     const SNOWBALL_POOL_SIZE = 12;
     const snowballPool = [];
     for (let i = 0; i < SNOWBALL_POOL_SIZE; i++) {
@@ -2478,7 +2365,7 @@
 
     function spawnSnowBurst(x, y, z, count = 4, dirX = 0, dirZ = 0) {
       for (let i = 0; i < count; i++) {
-        const p = snowPool[snowPoolCursor];
+        const p = snowParticles[snowPoolCursor];
         snowPoolCursor = (snowPoolCursor + 1) % SNOW_POOL_SIZE;
         p.mesh.position.set(x + (Math.random() - 0.5) * 0.55, y + 0.07, z + (Math.random() - 0.5) * 0.55);
         p.mesh.visible = true;
@@ -2511,7 +2398,6 @@
     });
 
     const clock = new THREE.Clock();
-    let loopStarted = false;
 
     function animate() {
       requestAnimationFrame(animate);
@@ -2569,7 +2455,6 @@
           npc.ragdollTimer -= dt;
           const norm = getTerrainNormal(npc.x, npc.z);
           const GRAV_SLOPE = 23.0;
-          // Downhill slope gravity carries tumbling skiers/walkers down the mountain
           npc.vx += GRAV_SLOPE * norm.y * norm.x * dt;
           npc.vz += GRAV_SLOPE * norm.y * norm.z * dt;
           const drag = Math.pow(0.985, dt * 60);
@@ -2606,7 +2491,6 @@
             if (npc.isSkier) npc.yaw = Math.PI;
           }
         } else if (npc.isSkier && npc.trail) {
-          // Downhill carving AI along the assigned trail corridor
           npc.carvePhase += dt * npc.carveFreq;
           const targetCenterX = npc.trail.centerFn(npc.z) + Math.sin(npc.carvePhase) * (npc.trail.halfW * 0.58);
           const desiredVx = THREE.MathUtils.clamp((targetCenterX - npc.x) * 1.4, -7.5, 7.5);
@@ -2617,7 +2501,6 @@
           npc.x += npc.vx * dt;
           npc.z += npc.vz * dt;
 
-          // Loop skier back up to the top of their trail once they reach the base plaza runout
           if (npc.z > npc.trail.zMax + 18) {
             npc.z = npc.trail.zMin + 14 + Math.random() * 24;
             npc.x = npc.trail.centerFn(npc.z) + (Math.random() - 0.5) * (npc.trail.halfW * 0.7);
@@ -2632,7 +2515,6 @@
           npc.bodyPivot.rotation.z = THREE.MathUtils.clamp(-npc.vx * 0.032, -0.22, 0.22);
           npc.bodyPivot.rotation.x = 0.08;
         } else {
-          // Base plaza / mid-mountain winter boot walker
           npc.carvePhase += dt * 0.55;
           const tx = npc.homeX + Math.cos(npc.carvePhase + i) * npc.wanderRadius;
           const tz = npc.homeZ + Math.sin(npc.carvePhase * 0.8 + i) * (npc.wanderRadius * 0.65);
@@ -2673,7 +2555,6 @@
         sb.z += sb.vz * dt;
         sb.mesh.position.set(sb.x, sb.y, sb.z);
 
-        // Check hit against mountain NPCs (skiers and walkers)
         let hitSomething = false;
         for (let n = 0; n < mountainNPCs.length; n++) {
           const npc = mountainNPCs[n];
@@ -2693,7 +2574,6 @@
           continue;
         }
 
-        // Check ground impact
         const groundY = getMountainHeight(sb.x, sb.z);
         if (sb.y <= groundY) {
           spawnSnowBurst(sb.x, groundY, sb.z, 7, sb.vx * 0.05, sb.vz * 0.05);
@@ -2703,7 +2583,6 @@
           continue;
         }
 
-        // Check tree / lodge / signpost impact via spatial hash grid
         const sCellX = Math.floor(sb.x / COLLIDER_CELL_SIZE);
         const sCellZ = Math.floor(sb.z / COLLIDER_CELL_SIZE);
         const cellBucket = colliderSpatialGrid.get(`${sCellX},${sCellZ}`);
@@ -2781,32 +2660,23 @@
           dismountChairlift();
         }
       } else if (player.state === 'WIPEOUT') {
-        player.wipeoutTimer -= dt;
-        // Pressing directional arrow keys after initial impact helps brace & push up faster
-        const hasGetupInput = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight;
-        if (hasGetupInput && player.wipeoutTimer < (player.wipeoutMax - 0.55)) {
-          player.wipeoutTimer -= dt * 0.85;
-        }
+        const recoveryInput = (keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight) ? 2.4 : 1.0;
+        player.wipeoutTimer -= dt * recoveryInput;
 
-        // Downhill slope gravity carries tumbling ragdoll player along the mountain
         const norm = getTerrainNormal(player.x, player.z);
         const GRAV_SLOPE = 21.5;
         player.vx += GRAV_SLOPE * norm.y * norm.x * dt;
         player.vz += GRAV_SLOPE * norm.y * norm.z * dt;
+        player.vx *= Math.pow(0.975, dt * 60);
+        player.vz *= Math.pow(0.975, dt * 60);
 
-        const slideDrag = Math.pow(0.975, dt * 60);
-        player.vx *= slideDrag;
-        player.vz *= slideDrag;
-
-        player.x = THREE.MathUtils.clamp(player.x + player.vx * dt, MTN_MIN_X + 10, MTN_MAX_X - 10);
-        player.z = THREE.MathUtils.clamp(player.z + player.vz * dt, SUMMIT_TREE_WALL_Z + 2.6, MTN_MAX_Z - 14);
+        player.x += player.vx * dt;
+        player.z += player.vz * dt;
         player.y = getMountainHeight(player.x, player.z);
         player.speed = Math.hypot(player.vx, player.vz);
+        player.yaw += player.fallSpin * dt * Math.min(1, player.speed / 4.0);
 
-        // Decaying ragdoll spin & snow spray while sliding downhill
-        player.yaw += (player.fallSpin || 0) * dt;
-        player.fallSpin = (player.fallSpin || 0) * Math.pow(0.92, dt * 60);
-        if (player.speed > 2.4 && Math.random() < 0.45) {
+        if (player.speed > 2.5 && Math.random() < 0.38) {
           spawnSnowBurst(player.x, player.y, player.z, 1, -player.vx * 0.05, -player.vz * 0.05);
         }
 
@@ -2819,7 +2689,12 @@
         player.wipeoutTimer -= dt;
         player.fallRoll = THREE.MathUtils.lerp(player.fallRoll, 0, Math.min(1, dt * 8));
         player.fallPitch = THREE.MathUtils.lerp(player.fallPitch, 0, Math.min(1, dt * 8));
+        player.vx *= Math.pow(0.90, dt * 60);
+        player.vz *= Math.pow(0.90, dt * 60);
+        player.x += player.vx * dt;
+        player.z += player.vz * dt;
         player.y = getMountainHeight(player.x, player.z);
+        player.speed = Math.hypot(player.vx, player.vz);
         if (player.wipeoutTimer <= 0) {
           player.state = 'ACTIVE';
           player.fallRoll = 0;
@@ -2991,9 +2866,7 @@
             }
 
             if (player.balanceStrain > 1.15) {
-              player.vx *= 0.65;
-              player.vz *= 0.65;
-              triggerWipeout(turnInput || 1, 3.0, 9.5);
+              triggerWipeout(turnInput || 1);
             }
 
             if (isDigCarving) {
@@ -3048,9 +2921,7 @@
               SkiAudio.playSnowLanding(Math.min(1.2, impactVel / 14));
               spawnSnowBurst(player.x, player.y, player.z, 7);
               if (impactVel > 16.5 && !player.crouching) {
-                player.vx *= 0.65;
-                player.vz *= 0.65;
-                triggerWipeout(Math.random() < 0.5 ? -1 : 1, 3.0, impactVel);
+                triggerWipeout(Math.random() < 0.5 ? -1 : 1);
               }
               player.airTime = 0;
             }
@@ -3058,11 +2929,11 @@
 
           player.speed = Math.hypot(player.vx, player.vz);
         }
+      }
 
-        // Resolve relative-speed collisions with mountain NPC skiers & boot walkers
+      if (player.state !== 'RIDING_LIFT') {
         resolvePlayerNPCCollisions();
 
-        // Mountain Boundary & Impassable Summit Timberline Wall Enforcement
         player.x = THREE.MathUtils.clamp(player.x, MTN_MIN_X + 10, MTN_MAX_X - 10);
         if (player.z < SUMMIT_TREE_WALL_Z + 2.6) {
           player.z = SUMMIT_TREE_WALL_Z + 2.6;
@@ -3075,10 +2946,10 @@
         const pCellZ = Math.floor(player.z / COLLIDER_CELL_SIZE);
         for (let gx = pCellX - 1; gx <= pCellX + 1; gx++) {
           for (let gz = pCellZ - 1; gz <= pCellZ + 1; gz++) {
-            const bucket = colliderSpatialGrid.get(`${gx},${gz}`);
-            if (!bucket) continue;
-            for (let i = 0; i < bucket.length; i++) {
-              const ob = bucket[i];
+            const cell = colliderSpatialGrid.get(`${gx},${gz}`);
+            if (!cell) continue;
+            for (let i = 0; i < cell.length; i++) {
+              const ob = cell[i];
               const dx = player.x - ob.x;
               const dz = player.z - ob.z;
               const minD = pRad + ob.r;
@@ -3093,9 +2964,7 @@
                 const vn = player.vx * nx + player.vz * nz;
                 if (vn < 0) {
                   if (player.skiMode && Math.abs(vn) > 9.5) {
-                    player.vx *= 0.42;
-                    player.vz *= 0.42;
-                    triggerWipeout(nx >= 0 ? 1 : -1, 3.0, Math.abs(vn));
+                    triggerWipeout(nx >= 0 ? 1 : -1);
                   } else {
                     player.vx -= 1.25 * vn * nx;
                     player.vz -= 1.25 * vn * nz;
@@ -3174,7 +3043,6 @@
           rightSki.rotation.z = carveCant - player.pizzaWedgeBlend * 0.18;
         }
 
-        // Firm, motionless arms tucked to the sides when crouched ([SPACE])
         const rawPoleSwing = (keys.ArrowUp && player.grounded) ? Math.sin(player.stridePhase) * 0.14 : 0;
         const poleSwing = rawPoleSwing * Math.max(0, 1.0 - player.crouchBlend * 1.35);
 
@@ -3189,10 +3057,8 @@
         rightPoleHand.position.set(handX, handY - poleSwing * 0.3, handZ + poleSwing * 0.4);
         rightPoleHand.rotation.set(tuckPitch - poleSwing * 0.5, -0.06 * player.crouchBlend, -0.10 * player.crouchBlend);
       } else {
-        // Boot-walking mode forearms & winter ski gloves animation
         bootModeRig.visible = player.state !== 'WIPEOUT' && player.state !== 'RIDING_LIFT';
         if (player.makingSnowball) {
-          // 1.5s forearms and hands packing & kneading snowball animation
           const knead = Math.sin(t * 22.0);
           const pat = Math.cos(t * 16.0);
           bootLeftArm.position.set(-0.14 + pat * 0.02, -0.34 + knead * 0.035, -0.54 - pat * 0.02);
@@ -3204,7 +3070,6 @@
           packingSnowballMesh.position.set(0, -0.34 + knead * 0.01, -0.60);
           packingSnowballMesh.rotation.y += dt * 7.0;
         } else if (player.chargingThrow) {
-          // Wind-up pose (pulling throwing arm back while aiming with left hand)
           const c = player.throwCharge;
           bootLeftArm.position.set(-0.34, -0.32 + c * 0.04, -0.62 - c * 0.06);
           bootLeftArm.rotation.set(0.15, -0.18, -0.08);
@@ -3212,7 +3077,6 @@
           bootRightArm.position.set(0.42 + c * 0.08, -0.28 + c * 0.18, -0.52 + c * 0.22);
           bootRightArm.rotation.set(-0.25 - c * 0.65, -0.12 * c, -0.18 * c);
         } else if (player.throwFollowTimer > 0) {
-          // Snappy forward throw follow-through
           const f = player.throwFollowTimer / 0.28;
           bootLeftArm.position.set(-0.42, -0.38, -0.48);
           bootLeftArm.rotation.set(-0.15 * f, 0, 0);
@@ -3220,7 +3084,6 @@
           bootRightArm.position.set(0.30, -0.26, -0.68);
           bootRightArm.rotation.set(0.48 * f, 0.22 * f, 0.12 * f);
         } else {
-          // Natural walking stride swing (holding snowball in right glove if packed)
           const walkSwing = (player.grounded && player.speed > 0.6) ? Math.sin(player.stridePhase) * 0.12 : 0;
           bootLeftArm.position.set(-0.42, -0.38 + walkSwing * 0.2, -0.52 - walkSwing * 0.3);
           bootLeftArm.rotation.set(walkSwing * 0.45, 0, 0);
@@ -3319,7 +3182,7 @@
 
       // 4) Update Pooled Snow Spray Chips & Local Falling Snowflakes
       for (let i = 0; i < SNOW_POOL_SIZE; i++) {
-        const p = snowPool[i];
+        const p = snowParticles[i];
         if (p.life <= 0) continue;
         p.life -= dt;
         if (p.life <= 0) {
@@ -3351,17 +3214,9 @@
       renderer.render(scene, camera);
     }
 
-    function startSimulation() {
-      if (loopStarted) return;
-      loopStarted = true;
+    window.onload = function () {
       animate();
-    }
-
-    window.addEventListener('load', startSimulation);
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      startSimulation();
-    }
+    };
   </script>
-  <!-- End Mount Ours Ski Slopes -->
 </body>
 </html>
