@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OutDoor Rink (ODR) — Bear Track Backcountry</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1722;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f4efe6;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top-Left Canadiana Timber Sign (Matches ODR / Mount Ours HUD Style) */
+    #odr-sign {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(44, 28, 17, 0.92) 0%, rgba(28, 17, 10, 0.94) 100%);
+      border: 2px solid #8c5a32;
+      border-radius: 12px;
+      padding: 10px 15px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 224, 180, 0.18);
+      max-width: min(360px, 64vw);
+      pointer-events: auto;
+    }
+
+    #odr-sign .sign-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #f7e6c4;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+      line-height: 1.15;
+    }
+
+    #odr-sign .sign-rig {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #d6b88d;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #cycle-rig-btn {
+      background: rgba(140, 90, 50, 0.35);
+      border: 1px solid rgba(214, 184, 141, 0.45);
+      color: #f7e6c4;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    #cycle-rig-btn:hover {
+      background: rgba(176, 116, 66, 0.55);
+    }
+
+    #hud-action-sub {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(214, 184, 141, 0.22);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffd166;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      min-height: 1.1em;
+    }
+
+    /* Top-Right Compact Backcountry Telemetry & Fish Creel Pill */
+    #creel-hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(22, 33, 45, 0.88) 0%, rgba(14, 22, 31, 0.92) 100%);
+      border: 1.5px solid rgba(148, 182, 212, 0.35);
+      border-radius: 12px;
+      padding: 9px 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      text-align: right;
+      font-size: 0.76rem;
+      pointer-events: none;
+    }
+
+    #mode-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      background: rgba(217, 119, 36, 0.25);
+      border: 1px solid rgba(245, 166, 86, 0.5);
+      color: #ffd166;
+      margin-bottom: 4px;
+    }
+
+    #creel-counts {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      font-weight: 700;
+      color: #e4eef7;
+    }
+
+    #creel-counts span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    #area-readout {
+      margin-top: 3px;
+      font-size: 0.68rem;
+      color: #9bb5cc;
+      font-weight: 600;
+    }
+
+    /* Center Status Toast (Non-blocking feedback) */
+    #toast-banner {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 25;
+      background: rgba(24, 17, 12, 0.92);
+      border: 1.5px solid #d49b54;
+      color: #fff6e5;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      text-align: center;
+      max-width: 88vw;
+    }
+
+    #toast-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Ice Auger 4-Second Hole Cutting Progress Ring */
+    #auger-hud {
+      position: fixed;
+      bottom: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      background: rgba(16, 26, 36, 0.92);
+      border: 2px solid #7cc4fa;
+      border-radius: 14px;
+      padding: 10px 18px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      min-width: 220px;
+    }
+
+    #auger-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #bae0ff;
+    }
+
+    #auger-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #auger-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a5f3fc);
+      border-radius: 999px;
+    }
+
+    /* Ice Fishing Bouncing Target Bar Meter */
+    #fishing-meter-hud {
+      position: fixed;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      background: linear-gradient(180deg, rgba(20, 32, 46, 0.95) 0%, rgba(12, 20, 30, 0.97) 100%);
+      border: 2px solid #fbbf24;
+      border-radius: 16px;
+      padding: 12px 20px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      min-width: min(340px, 88vw);
+    }
+
+    #fishing-bite-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+
+    #fishing-track {
+      position: relative;
+      width: 100%;
+      height: 22px;
+      background: #0b131d;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #fishing-target-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 38%;
+      width: 24%;
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.45), rgba(74, 222, 128, 0.85), rgba(34, 197, 94, 0.45));
+      border-left: 2px solid #86efac;
+      border-right: 2px solid #86efac;
+    }
+
+    #fishing-cursor {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      left: 50%;
+      width: 8px;
+      transform: translateX(-50%);
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 4px;
+      box-shadow: 0 0 10px #fbbf24;
+    }
+
+    #fishing-subhint {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    /* L'Rougarou Chase Vignette & Warning */
+    #rougarou-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      box-shadow: inset 0 0 0px rgba(185, 28, 28, 0);
+      transition: box-shadow 0.2s ease;
+    }
+
+    #rougarou-alert {
+      position: fixed;
+      top: 132px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 27;
+      background: rgba(69, 10, 10, 0.92);
+      border: 2px solid #ef4444;
+      color: #fecaca;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      display: none;
+      box-shadow: 0 0 28px rgba(220, 38, 38, 0.65);
+      text-align: center;
+    }
+
+    /* Responsive Touch Controls for Mobile / Tablet */
+    #touch-controls {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 22;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    @media (pointer: coarse), (max-width: 840px) {
+      #touch-controls {
+        display: flex;
+      }
+    }
+
+    .touch-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      background: rgba(24, 34, 46, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      active-scale: 0.95;
+    }
+
+    .touch-btn:active, .touch-btn.active {
+      background: rgba(217, 119, 36, 0.82);
+      border-color: #ffd166;
+    }
+
+    .touch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .touch-action-btn {
+      padding: 12px 16px;
+      min-width: 96px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Top-Left Timber Sign -->
+  <div id="odr-sign">
+    <div class="sign-title">BEAR TRACK BACKCOUNTRY</div>
+    <div class="sign-rig">
+      <span id="rig-preset-label">Loading Loadout...</span>
+      <button id="cycle-rig-btn" title="Switch Heritage Rig Preset">[RIG]</button>
+    </div>
+    <div id="hud-action-sub">[ENTER] DISEMBARK &amp; SNOWSHOE</div>
+  </div>
+
+  <!-- Top-Right Creel & Area Pill -->
+  <div id="creel-hud">
+    <div id="mode-badge">SLED / RIG</div>
+    <div id="creel-counts">
+      <span title="Northern Pike">🐟 Pike: <strong id="count-pike">0</strong></span>
+      <span title="Lake Trout">🐠 Trout: <strong id="count-trout">0</strong></span>
+      <span title="Golden Walleye">✨ Walleye: <strong id="count-walleye">0</strong></span>
+    </div>
+    <div id="area-readout">GrizDen Creek Valley • 00:00</div>
+  </div>
+
+  <!-- Center Non-Blocking Toast -->
+  <div id="toast-banner"></div>
+
+  <!-- 4-Second Ice Auger Cutting Bar -->
+  <div id="auger-hud">
+    <div id="auger-label">CUTTING ICE HOLE... 0.0s / 4.0s</div>
+    <div id="auger-bar-bg"><div id="auger-bar-fill"></div></div>
+  </div>
+
+  <!-- Ice Fishing Bouncing Target Bar Meter -->
+  <div id="fishing-meter-hud">
+    <div id="fishing-bite-title">FISH ON! PRESS [SPACE] IN TARGET ZONE</div>
+    <div id="fishing-track">
+      <div id="fishing-target-zone"></div>
+      <div id="fishing-cursor"></div>
+    </div>
+    <div id="fishing-subhint">Time your hookset before it shakes loose!</div>
+  </div>
+
+  <!-- L'Rougarou Chase Effects -->
+  <div id="rougarou-vignette"></div>
+  <div id="rougarou-alert">L'ROUGAROU PURSUIT — RETURN TO GRIZDEN LODGE!</div>
+
+  <!-- Mobile / Touch Controls -->
+  <div id="touch-controls">
+    <div class="touch-dpad">
+      <div></div>
+      <button class="touch-btn" data-key="ArrowUp">▲</button>
+      <div></div>
+      <button class="touch-btn" data-key="ArrowLeft">◀</button>
+      <button class="touch-btn" data-key="ArrowDown">▼</button>
+      <button class="touch-btn" data-key="ArrowRight">▶</button>
+    </div>
+    <div class="touch-actions">
+      <button class="touch-btn touch-action-btn" id="touch-enter-btn">ENTER</button>
+      <button class="touch-btn touch-action-btn" id="touch-space-btn">SPACE</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HERITAGE FLEET & OUTFITTERS CATALOG PRESETS (SYNCED WITH INDEX.HTML)
+    // =========================================================================
+    const BACKCOUNTRY_PRESETS = [
+      {
+        id: 'arctic_mail',
+        name: '01. The Arctic Mail Run',
+        rigName: 'Two-Dog Freight Toboggan',
+        outfitName: 'Inuit-Style Anorak',
+        maxSpeed: 17.5,
+        accel: 14.0,
+        turnSpeed: 1.85,
+        snowDrag: 0.94,
+        scareMult: 0.85, // Nearly silent dog team
+        audioType: 'DOGS',
+        sleeveColor: 0xd9cdb8,
+        cuffColor: 0x5c422c,
+        mittColor: 0x734625,
+        accentColor: 0x9e2a2b
+      },
+      {
+        id: 'fur_trade',
+        name: '02. The Fur-Trade Express',
+        rigName: 'Draft Trail Horse & Cutter',
+        outfitName: 'Point-Blanket Capote',
+        maxSpeed: 19.5,
+        accel: 15.0,
+        turnSpeed: 1.65,
+        snowDrag: 0.96,
+        scareMult: 1.15, // Rhythmic horse trot
+        audioType: 'HORSE',
+        sleeveColor: 0xf0ead6,
+        cuffColor: 0x1b4332,
+        mittColor: 0x59371c,
+        accentColor: 0xb5171e
+      },
+      {
+        id: 'timber_workhorse',
+        name: '03. The Timber-Line Workhorse',
+        rigName: '1940s Tracked Snow-Bus',
+        outfitName: 'Buffalo Plaid Mackinaw',
+        maxSpeed: 22.5,
+        accel: 16.5,
+        turnSpeed: 1.35,
+        snowDrag: 0.99, // Unstoppable half-track over deep drifts
+        scareMult: 2.25,
+        audioType: 'SNOWBUS',
+        sleeveColor: 0xb91c1c,
+        cuffColor: 0x171717,
+        mittColor: 0x854d27,
+        accentColor: 0xeab308
+      },
+      {
+        id: 'trailblazer',
+        name: '04. The Post-War Trailblazer',
+        rigName: '1950s Wooden-Slat Toboggan',
+        outfitName: 'Ranger Quilted Vest',
+        maxSpeed: 24.5,
+        accel: 19.0,
+        turnSpeed: 1.50,
+        snowDrag: 0.95,
+        scareMult: 2.05,
+        audioType: 'ELIASON',
+        sleeveColor: 0x991b1b,
+        cuffColor: 0x3f4e3c,
+        mittColor: 0x6b4423,
+        accentColor: 0xd97706
+      },
+      {
+        id: 'golden_sledder',
+        name: '05. The Golden-Era Sledder',
+        rigName: '1970s Yellow-Nose Sled',
+        outfitName: '70s Power Parka',
+        maxSpeed: 29.5,
+        accel: 25.0,
+        turnSpeed: 2.05,
+        snowDrag: 0.95,
+        scareMult: 2.55,
+        audioType: 'TWOSTROKE',
+        sleeveColor: 0x1d4ed8,
+        cuffColor: 0xfacc15,
+        mittColor: 0x1e293b,
+        accentColor: 0xdc2626
+      },
+      {
+        id: 'backcountry_pro',
+        name: '06. The Modern Backcountry Pro',
+        rigName: 'Deep-Snow Mountain Sled',
+        outfitName: 'Alpine Camo Shell',
+        maxSpeed: 34.0,
+        accel: 30.0,
+        turnSpeed: 2.25,
+        snowDrag: 0.985,
+        scareMult: 2.40,
+        audioType: 'MODERN',
+        sleeveColor: 0x475569,
+        cuffColor: 0x84cc16,
+        mittColor: 0x0f172a,
+        accentColor: 0x84cc16
+      }
+    ];
+
+    function loadSelectedPresetIndex() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qPreset = params.get('preset') || params.get('backcountry');
+        if (qPreset !== null) {
+          const idx = parseInt(qPreset, 10);
+          if (!isNaN(idx) && idx >= 0 && idx < BACKCOUNTRY_PRESETS.length) return idx;
+          const byId = BACKCOUNTRY_PRESETS.findIndex(p => p.id === qPreset);
+          if (byId >= 0) return byId;
+        }
+        const rawKeys = ['odr_backcountry_loadout', 'odr_backcountry_preset', 'odr_character_builder'];
+        for (const k of rawKeys) {
+          const val = localStorage.getItem(k);
+          if (!val) continue;
+          if (/^\d+$/.test(val.trim())) {
+            const idx = parseInt(val.trim(), 10);
+            if (idx >= 0 && idx < BACKCOUNTRY_PRESETS.length) return idx;
+          }
+          const parsed = JSON.parse(val);
+          const candidate = parsed.backcountryPreset ?? parsed.presetIndex ?? parsed.preset ?? parsed.backcountryId;
+          if (typeof candidate === 'number' && candidate >= 0 && candidate < BACKCOUNTRY_PRESETS.length) {
+            return candidate;
+          }
+          if (typeof candidate === 'string') {
+            const byId = BACKCOUNTRY_PRESETS.findIndex(p => p.id === candidate);
+            if (byId >= 0) return byId;
+          }
+        }
+      } catch (e) {
+        // Fallback to classic 1970s Golden-Era Sledder if standalone preview
+      }
+      return 4;
+    }
+
+    let activePresetIdx = loadSelectedPresetIndex();
+    let activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+
+    // =========================================================================
+    // 2. PROCEDURAL WEB AUDIO ENGINE (ENGINE/HOOVES/DOGS, SNOWSHOE, AUGER, WOLF/ROUGAROU)
+    // =========================================================================
+    const BackcountryAudio = {
+      ctx: null,
+      initialized: false,
+      windGain: null,
+      engineOsc: null,
+      engineGain: null,
+      stepTimer: 0,
+      augerTimer: 0,
+      heartbeatTimer: 0,
+
+      init() {
+        if (this.initialized) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.initialized = true;
+
+          // Subtle winter wind ambience
+          const bufferSize = this.ctx.sampleRate * 2;
+          const noiseBuf = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = noiseBuf;
+          noise.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 340;
+          filter.Q.value = 1.4;
+
+          this.windGain = this.ctx.createGain();
+          this.windGain.gain.value = 0.025;
+
+          noise.connect(filter);
+          filter.connect(this.windGain);
+          this.windGain.connect(this.ctx.destination);
+          noise.start();
+
+          // Continuous rig motor oscillator (for motorized sleds)
+          this.engineOsc = this.ctx.createOscillator();
+          this.engineOsc.type = 'sawtooth';
+          this.engineOsc.frequency.value = 48;
+          const engFilter = this.ctx.createBiquadFilter();
+          engFilter.type = 'lowpass';
+          engFilter.frequency.value = 190;
+          this.engineGain = this.ctx.createGain();
+          this.engineGain.gain.value = 0.0;
+          this.engineOsc.connect(engFilter);
+          engFilter.connect(this.engineGain);
+          this.engineGain.connect(this.ctx.destination);
+          this.engineOsc.start();
+        } catch (err) {
+          // Audio blocked until user gesture
+        }
+      },
+
+      resume() {
+        if (!this.initialized) this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      playTone(freq, duration, type = 'sine', vol = 0.08, endFreq = null) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      playSnowCrunch(vol = 0.06, pitch = 650) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const dur = 0.09;
+        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ch.length * 0.45));
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.value = pitch + Math.random() * 180;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.ctx.destination);
+        src.start(now);
+      },
+
+      playHowl(isRougarou = false) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isRougarou ? 'sawtooth' : 'triangle';
+        const base = isRougarou ? 145 : 290;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.linearRampToValueAtTime(base * 1.48, now + 0.55);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.72, now + 1.85);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(isRougarou ? 0.09 : 0.045, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.9);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.95);
+      },
+
+      update(dt, speed, mode, preset, isCuttingHole, chaseActive) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const absSpd = Math.abs(speed);
+
+        // Wind scales slightly with speed
+        if (this.windGain) {
+          this.windGain.gain.setTargetAtTime(0.02 + Math.min(0.05, absSpd * 0.0014), this.ctx.currentTime, 0.1);
+        }
+
+        // Rig engine / hooves / dog cadence
+        const isMotorized = ['SNOWBUS', 'ELIASON', 'TWOSTROKE', 'MODERN'].includes(preset.audioType);
+        if (mode === 'SLED' && isMotorized) {
+          const baseFreq = preset.audioType === 'TWOSTROKE' ? 58 : (preset.audioType === 'SNOWBUS' ? 40 : 48);
+          this.engineOsc.frequency.setTargetAtTime(baseFreq + absSpd * 3.1, this.ctx.currentTime, 0.08);
+          this.engineGain.gain.setTargetAtTime(0.028 + Math.min(0.045, absSpd * 0.0015), this.ctx.currentTime, 0.08);
+        } else {
+          this.engineGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.08);
+          if (mode === 'SLED' && absSpd > 1.2) {
+            this.stepTimer -= dt * (absSpd * 0.35);
+            if (this.stepTimer <= 0) {
+              this.stepTimer = 1.0;
+              if (preset.audioType === 'HORSE') {
+                this.playSnowCrunch(0.055, 310);
+              } else {
+                this.playSnowCrunch(0.04, 720);
+              }
+            }
+          }
+        }
+
+        // Snowshoe footsteps
+        if (mode === 'SNOWSHOE' && absSpd > 0.6) {
+          this.stepTimer -= dt * (absSpd * 0.55);
+          if (this.stepTimer <= 0) {
+            this.stepTimer = 1.0;
+            this.playSnowCrunch(0.055, 560);
+          }
+        }
+
+        // Ice auger grinding crunch
+        if (isCuttingHole) {
+          this.augerTimer -= dt;
+          if (this.augerTimer <= 0) {
+            this.augerTimer = 0.22;
+            this.playSnowCrunch(0.08, 920);
+          }
+        }
+
+        // L'Rougarou chase heartbeat
+        if (chaseActive) {
+          this.heartbeatTimer -= dt;
+          if (this.heartbeatTimer <= 0) {
+            this.heartbeatTimer = 0.42;
+            this.playTone(68, 0.14, 'sine', 0.12, 42);
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, CAMERA, RENDERER & LIGHTING
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = false; // Crisp N64 vertex/directional lighting + max 60fps performance
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xb8d4ea);
+    scene.fog = new THREE.FogExp2(0xc4dcef, 0.0021);
+
+    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.15, 950);
+    scene.add(camera);
+
+    const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x62778c, 0.88);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff5e4, 0.92);
+    sunLight.position.set(180, 290, 140);
+    scene.add(sunLight);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 4. BACKCOUNTRY TOPOGRAPHY MATH (CENTRAL LAKE, MEANDERING CREEK, LODGE, LEDGES)
+    // =========================================================================
+    const WORLD_HALF = 800;
+    const LAKE_CENTER_X = 0;
+    const LAKE_CENTER_Z = -55;
+    const ISLAND_X = -98;
+    const ISLAND_Z = -125;
+    const ISLAND_RADIUS = 29;
+    const LODGE_X = 0;
+    const LODGE_Z = 568;
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function getLakeAngleRadius(angle) {
+      return (
+        232 +
+        36 * Math.sin(angle * 2.0 + 0.4) +
+        24 * Math.cos(angle * 3.0 - 0.7) +
+        15 * Math.sin(angle * 5.0 + 1.2)
+      );
+    }
+
+    // Returns signed distance from Central Lake shoreline (< 0 means on Lake Ice!)
+    function getLakeSignedDist(x, z) {
+      const dx = x - LAKE_CENTER_X;
+      const dz = z - LAKE_CENTER_Z;
+      const dist = Math.hypot(dx, dz);
+      const angle = Math.atan2(dz, dx);
+      const shoreR = getLakeAngleRadius(angle);
+      const mainDist = dist - shoreR;
+
+      // Pine Island inside northwest bay raises terrain above ice
+      const islandDist = Math.hypot(x - ISLAND_X, z - ISLAND_Z) - ISLAND_RADIUS;
+      if (islandDist < 0) {
+        return -islandDist; // Positive (land) on island
+      }
+      return mainDist;
+    }
+
+    function isOnLakeIce(x, z) {
+      return getLakeSignedDist(x, z) < -1.5;
+    }
+
+    // Meandering Frozen Creek connecting GrizDen Lodge Valley (z=530) to Lake South Bay (z=165)
+    function getCreekCenterX(z) {
+      const t = z - 165;
+      return 28 * Math.sin(t * 0.015) + 13 * Math.cos(t * 0.032);
+    }
+
+    function getCreekSignedDist(x, z) {
+      if (z < 155 || z > 535) return 999;
+      const cx = getCreekCenterX(z);
+      const halfWidth = 10.5 + 2.2 * Math.sin(z * 0.04);
+      return Math.abs(x - cx) - halfWidth;
+    }
+
+    function isOnCreekIce(x, z) {
+      return getCreekSignedDist(x, z) < 0;
+    }
+
+    // Master continuous heightfield for the entire 1600m x 1600m backcountry
+    function getTerrainHeight(x, z) {
+      // 1. Central Frozen Lake Ice
+      const lakeSD = getLakeSignedDist(x, z);
+      if (lakeSD <= 0) {
+        // Check if on Northwest Pine Island
+        const islD = Math.hypot(x - ISLAND_X, z - ISLAND_Z);
+        if (islD < ISLAND_RADIUS) {
+          const f = 1 - islD / ISLAND_RADIUS;
+          return f * 5.8 + 0.6 * Math.sin(x * 0.25) * Math.cos(z * 0.25);
+        }
+        return 0.0;
+      }
+
+      // 2. Meandering Frozen Creek Ice
+      const creekSD = getCreekSignedDist(x, z);
+      if (creekSD <= 0) {
+        return 0.02;
+      }
+
+      // 3. Base Rolling Backcountry Hills & Thick Snow Banks
+      let h =
+        2.4 +
+        2.2 * Math.sin(x * 0.011 + 0.5) * Math.cos(z * 0.011 - 0.3) +
+        1.35 * Math.sin(x * 0.029 - z * 0.023) +
+        0.75 * Math.cos(x * 0.065 + z * 0.058); // Thick snow bank ripples
+
+      // 4. Rocky Granite Ledges in key backcountry sectors
+      // Northeast Granite Ledges
+      const neDist = Math.hypot(x - 295, z + 275);
+      if (neDist < 145) {
+        const t = 1 - neDist / 145;
+        h += Math.floor(t * 4.5) * 2.4 + t * 4.0;
+      }
+      // Northwest Timber & Cliff Ridge
+      const nwDist = Math.hypot(x + 320, z + 250);
+      if (nwDist < 150) {
+        const t = 1 - nwDist / 150;
+        h += smoothstep(0.1, 0.9, t) * 14.5;
+      }
+      // West Rocky Overlook
+      const wDist = Math.hypot(x + 365, z - 45);
+      if (wDist < 120) {
+        const t = 1 - wDist / 120;
+        h += Math.floor(t * 3.5) * 2.2 + t * 3.2;
+      }
+
+      // Smooth shoreline bank transition out of Central Lake & Creek
+      const lakeShoreBlend = smoothstep(0, 14, lakeSD);
+      const creekBankBlend = creekSD < 18 ? smoothstep(0, 12, creekSD) : 1.0;
+      h *= lakeShoreBlend * creekBankBlend;
+
+      // 5. GrizDen Lodge Outpost Plateau (x ~ 0, z ~ 565)
+      const lodgeDist = Math.hypot(x - LODGE_X, z - (LODGE_Z - 8));
+      if (lodgeDist < 58) {
+        const flatBlend = smoothstep(28, 58, lodgeDist);
+        h = 0.45 * (1 - flatBlend) + h * flatBlend;
+      }
+
+      // 6. Background Frozen Skating Lake (ODR) behind GrizDen Lodge (z ~ 648)
+      const odrDist = Math.hypot(x - 0, z - 648);
+      if (odrDist < 42) {
+        const odrBlend = smoothstep(32, 42, odrDist);
+        h = 0.15 * (1 - odrBlend) + h * odrBlend;
+      }
+
+      // 7. Background Mont-Ours Peak behind the Frozen Skating Lake (z > 685)
+      if (z > 675) {
+        const mtnT = smoothstep(675, 795, z);
+        const ridgeProfile = 1.0 - Math.min(1.0, Math.abs(x) / 520);
+        h += mtnT * (45 + 165 * ridgeProfile);
+      }
+
+      // 8. Thick Elevating Rising Outer Perimeter Bowl (r > 635m)
+      const radialDist = Math.hypot(x, z);
+      if (radialDist > 635 && z <= 675) {
+        const rimT = smoothstep(635, 790, radialDist);
+        h += rimT * rimT * 88;
+      }
+
+      return h;
+    }
+
+    function getTerrainNormal(x, z) {
+      const eps = 1.2;
+      const hL = getTerrainHeight(x - eps, z);
+      const hR = getTerrainHeight(x + eps, z);
+      const hD = getTerrainHeight(x, z - eps);
+      const hU = getTerrainHeight(x, z + eps);
+      return new THREE.Vector3(hL - hR, 2 * eps, hD - hU).normalize();
+    }
+
+    // =========================================================================
+    // 5. BUILD TERRAIN MESH WITH VERTEX BIOME COLORS
+    // =========================================================================
+    function buildBackcountryTerrain() {
+      const segs = 220;
+      const size = WORLD_HALF * 2;
+      const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const c = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vz = pos.getZ(i);
+        const vy = getTerrainHeight(vx, vz);
+        pos.setY(i, vy);
+
+        const onLake = getLakeSignedDist(vx, vz) <= 0 && Math.hypot(vx - ISLAND_X, vz - ISLAND_Z) >= ISLAND_RADIUS;
+        const onCreek = getCreekSignedDist(vx, vz) <= 0;
+        const onOdr = Math.hypot(vx, vz - 648) < 33;
+
+        if (onLake || onCreek || onOdr) {
+          // Crisp wind-swept blue-white pond ice with subtle depth variation
+          const streak = 0.04 * Math.sin(vx * 0.08 + vz * 0.05);
+          c.setRGB(0.76 + streak, 0.88 + streak, 0.96);
+        } else if (vy > 11.5 && vz <= 675) {
+          // Rocky granite ledges & cliffs with snow dusting
+          const rockMix = Math.min(1, (vy - 11.5) / 8);
+          c.setRGB(
+            0.93 * (1 - rockMix) + 0.44 * rockMix,
+            0.96 * (1 - rockMix) + 0.47 * rockMix,
+            0.99 * (1 - rockMix) + 0.52 * rockMix
+          );
+        } else {
+          // Layered backcountry snow & drifts
+          const shade = 0.035 * Math.cos(vx * 0.045) * Math.sin(vz * 0.045);
+          c.setRGB(0.92 + shade, 0.95 + shade, 0.99);
+        }
+
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshLambertMaterial({
+        vertexColors: true,
+        flatShading: true
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+    }
+
+    buildBackcountryTerrain();
+
+    // =========================================================================
+    // 6. SPATIAL HASH COLLIDER & GPU-BATCHED FOREST BARRICADES, ROCKS & SNOWBANKS
+    // =========================================================================
+    const CELL_SIZE = 20;
+    const spatialColliders = new Map();
+
+    function registerCollider(x, z, radius, kind = 'TREE') {
+      const cx = Math.floor(x / CELL_SIZE);
+      const cz = Math.floor(z / CELL_SIZE);
+      const key = `${cx},${cz}`;
+      if (!spatialColliders.has(key)) spatialColliders.set(key, []);
+      spatialColliders.get(key).push({ x, z, radius, kind });
+    }
+
+    function resolveCircleObstacles(posX, posZ, entityRadius) {
+      let x = posX;
+      let z = posZ;
+      let hit = false;
+      const cx = Math.floor(x / CELL_SIZE);
+      const cz = Math.floor(z / CELL_SIZE);
+
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oz = -1; oz <= 1; oz++) {
+          const list = spatialColliders.get(`${cx + ox},${cz + oz}`);
+          if (!list) continue;
+          for (let i = 0; i < list.length; i++) {
+            const obs = list[i];
+            const dx = x - obs.x;
+            const dz = z - obs.z;
+            const minDist = entityRadius + obs.radius;
+            const dSq = dx * dx + dz * dz;
+            if (dSq < minDist * minDist && dSq > 0.0001) {
+              const d = Math.sqrt(dSq);
+              const push = (minDist - d);
+              x += (dx / d) * push;
+              z += (dz / d) * push;
+              hit = true;
+            }
+          }
+        }
+      }
+
+      // Impassable Outer Perimeter Treeline Barrier (radial containment + south mountain wall)
+      const r = Math.hypot(x, z);
+      const maxR = 655;
+      if (r > maxR && z < 610) {
+        x = (x / r) * maxR;
+        z = (z / r) * maxR;
+        hit = true;
+      }
+      if (z > 602) {
+        z = 602;
+        hit = true;
+      }
+
+      return { x, z, hit };
+    }
+
+    function buildBackcountryWorldProps() {
+      // Deterministic PRNG so world layout is consistent
+      let seed = 1787;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      const treePositions = [];
+      const rockPositions = [];
+      const snowbankPositions = [];
+
+      // A. Forest Barricade Pockets & Scattered Backcountry Timber
+      const forestPocketCenters = [
+        { x: -195, z: 260, r: 65, count: 65 },
+        { x: 185, z: 245, r: 70, count: 70 },
+        { x: -290, z: 60, r: 85, count: 85 },
+        { x: 295, z: 35, r: 80, count: 80 },
+        { x: -275, z: -240, r: 90, count: 90 },
+        { x: 270, z: -260, r: 85, count: 85 },
+        { x: 0, z: -365, r: 95, count: 95 },
+        { x: -135, z: 420, r: 60, count: 55 },
+        { x: 145, z: 410, r: 60, count: 55 },
+        { x: ISLAND_X, z: ISLAND_Z, r: 22, count: 16 }
+      ];
+
+      for (const pocket of forestPocketCenters) {
+        for (let i = 0; i < pocket.count; i++) {
+          const a = rand() * Math.PI * 2;
+          const dist = Math.sqrt(rand()) * pocket.r;
+          const tx = pocket.x + Math.cos(a) * dist;
+          const tz = pocket.z + Math.sin(a) * dist;
+          if (getLakeSignedDist(tx, tz) < 4.5 && Math.hypot(tx - ISLAND_X, tz - ISLAND_Z) > ISLAND_RADIUS - 3) continue;
+          if (getCreekSignedDist(tx, tz) < 6.0) continue;
+          if (Math.hypot(tx - LODGE_X, tz - LODGE_Z) < 42) continue;
+          treePositions.push({ x: tx, z: tz, scale: 0.85 + rand() * 0.75 });
+        }
+      }
+
+      // B. General Scattered Backcountry Pines (leaving open snow meadows & trails)
+      for (let i = 0; i < 1650; i++) {
+        const tx = (rand() * 2 - 1) * 635;
+        const tz = (rand() * 2 - 1) * 600;
+        if (Math.hypot(tx, tz) > 640) continue;
+        if (getLakeSignedDist(tx, tz) < 7.5) continue;
+        if (getCreekSignedDist(tx, tz) < 8.5) continue;
+        if (Math.hypot(tx - LODGE_X, tz - (LODGE_Z - 12)) < 48) continue;
+        // Leave natural corridors so sleds can explore everywhere
+        const corridorWave = Math.sin(tx * 0.018 + tz * 0.014);
+        if (corridorWave > 0.55) continue;
+        treePositions.push({ x: tx, z: tz, scale: 0.8 + rand() * 0.85 });
+      }
+
+      // C. Thick, Elevating Impassable Outer Treeline Perimeter (r = 648 to 765)
+      for (let ring = 0; ring < 5; ring++) {
+        const baseR = 652 + ring * 22;
+        const circumference = 2 * Math.PI * baseR;
+        const count = Math.floor(circumference / 8.5);
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + rand() * 0.04;
+          const tx = Math.cos(a) * (baseR + (rand() - 0.5) * 10);
+          const tz = Math.sin(a) * (baseR + (rand() - 0.5) * 10);
+          if (tz > 605 && Math.abs(tx) < 70) continue; // Keep lodge & ODR lake view clear
+          treePositions.push({ x: tx, z: tz, scale: 1.25 + ring * 0.16 + rand() * 0.45, perimeter: true });
+        }
+      }
+
+      // D. Rocky Granite Outcrops & Ledge Boulders
+      for (let i = 0; i < 240; i++) {
+        const rx = (rand() * 2 - 1) * 610;
+        const rz = (rand() * 2 - 1) * 570;
+        if (getLakeSignedDist(rx, rz) < 6.0) continue;
+        if (getCreekSignedDist(rx, rz) < 7.0) continue;
+        if (Math.hypot(rx - LODGE_X, rz - (LODGE_Z - 10)) < 46) continue;
+        const h = getTerrainHeight(rx, rz);
+        if (h > 6.5 || rand() < 0.25) {
+          rockPositions.push({
+            x: rx,
+            z: rz,
+            sx: 1.8 + rand() * 3.4,
+            sy: 1.2 + rand() * 2.6,
+            sz: 1.8 + rand() * 3.4,
+            rot: rand() * Math.PI * 2
+          });
+        }
+      }
+
+      // E. Thick Layered Snow Banks / Wind Drifts
+      for (let i = 0; i < 320; i++) {
+        const sx = (rand() * 2 - 1) * 600;
+        const sz = (rand() * 2 - 1) * 560;
+        if (getLakeSignedDist(sx, sz) < 5.0) continue;
+        if (getCreekSignedDist(sx, sz) < 5.5) continue;
+        if (Math.hypot(sx - LODGE_X, sz - (LODGE_Z - 10)) < 44) continue;
+        snowbankPositions.push({
+          x: sx,
+          z: sz,
+          sx: 4.5 + rand() * 6.5,
+          sy: 0.9 + rand() * 1.4,
+          sz: 2.8 + rand() * 4.5,
+          rot: rand() * Math.PI
+        });
+      }
+
+      // GPU Instanced Meshes for Trees (Trunk + Lower Boughs + Upper Snow-Dusted Crown)
+      const totalTrees = treePositions.length;
+      const trunkGeo = new THREE.CylinderGeometry(0.24, 0.42, 2.6, 6);
+      const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4a3222, flatShading: true });
+      const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, totalTrees);
+
+      const lowerConeGeo = new THREE.ConeGeometry(2.35, 4.8, 7);
+      const lowerConeMat = new THREE.MeshLambertMaterial({ color: 0x1e4630, flatShading: true });
+      const lowerConeInst = new THREE.InstancedMesh(lowerConeGeo, lowerConeMat, totalTrees);
+
+      const upperConeGeo = new THREE.ConeGeometry(1.75, 4.2, 7);
+      const upperConeMat = new THREE.MeshLambertMaterial({ color: 0x2b5c40, flatShading: true });
+      const upperConeInst = new THREE.InstancedMesh(upperConeGeo, upperConeMat, totalTrees);
+
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < totalTrees; i++) {
+        const t = treePositions[i];
+        const y = getTerrainHeight(t.x, t.z);
+        const s = t.scale;
+
+        dummy.position.set(t.x, y + 1.2 * s, t.z);
+        dummy.rotation.set(0, (i * 1.7) % (Math.PI * 2), 0);
+        dummy.scale.set(s, s, s);
+        dummy.updateMatrix();
+        trunkInst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(t.x, y + 3.8 * s, t.z);
+        dummy.updateMatrix();
+        lowerConeInst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(t.x, y + 6.3 * s, t.z);
+        dummy.updateMatrix();
+        upperConeInst.setMatrixAt(i, dummy.matrix);
+
+        if (!t.perimeter) {
+          registerCollider(t.x, t.z, 0.95 * s, 'TREE');
+        }
+      }
+      scene.add(trunkInst, lowerConeInst, upperConeInst);
+
+      // GPU Instanced Granite Boulders / Ledges
+      const rockGeo = new THREE.DodecahedronGeometry(1.0, 0);
+      const rockMat = new THREE.MeshLambertMaterial({ color: 0x6b7280, flatShading: true });
+      const rockInst = new THREE.InstancedMesh(rockGeo, rockMat, rockPositions.length);
+      for (let i = 0; i < rockPositions.length; i++) {
+        const r = rockPositions[i];
+        const y = getTerrainHeight(r.x, r.z);
+        dummy.position.set(r.x, y + r.sy * 0.35, r.z);
+        dummy.rotation.set(0.15, r.rot, 0.1);
+        dummy.scale.set(r.sx, r.sy, r.sz);
+        dummy.updateMatrix();
+        rockInst.setMatrixAt(i, dummy.matrix);
+        registerCollider(r.x, r.z, Math.max(r.sx, r.sz) * 0.72, 'ROCK');
+      }
+      scene.add(rockInst);
+
+      // GPU Instanced Thick Snow Banks / Drifts
+      const bankGeo = new THREE.SphereGeometry(1.0, 7, 5);
+      const bankMat = new THREE.MeshLambertMaterial({ color: 0xf1f6fb, flatShading: true });
+      const bankInst = new THREE.InstancedMesh(bankGeo, bankMat, snowbankPositions.length);
+      for (let i = 0; i < snowbankPositions.length; i++) {
+        const b = snowbankPositions[i];
+        const y = getTerrainHeight(b.x, b.z);
+        dummy.position.set(b.x, y + b.sy * 0.15, b.z);
+        dummy.rotation.set(0, b.rot, 0);
+        dummy.scale.set(b.sx, b.sy, b.sz);
+        dummy.updateMatrix();
+        bankInst.setMatrixAt(i, dummy.matrix);
+      }
+      scene.add(bankInst);
+    }
+
+    buildBackcountryWorldProps();
+
+    // =========================================================================
+    // 7. GRIZDEN LODGE OUTPOST, FROZEN SKATING LAKE (ODR) & MONT-OURS BACKDROP
+    // =========================================================================
+    function buildLodgeAndBackground() {
+      const outpostGroup = new THREE.Group();
+      const baseH = getTerrainHeight(LODGE_X, LODGE_Z);
+      outpostGroup.position.set(LODGE_X, baseH, LODGE_Z);
+
+      // Main Timber Lodge & Backcountry Outpost Porch
+      const logMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21, flatShading: true });
+      const roofMat = new THREE.MeshLambertMaterial({ color: 0x2b3642, flatShading: true });
+      const snowRoofMat = new THREE.MeshLambertMaterial({ color: 0xf4f8fc, flatShading: true });
+      const winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffb74d });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(24, 7.5, 15), logMat);
+      body.position.set(0, 3.75, 0);
+      outpostGroup.add(body);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(18.5, 6.2, 4), roofMat);
+      roof.position.set(0, 10.4, 0);
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(1.15, 1, 0.85);
+      outpostGroup.add(roof);
+
+      const snowCap = new THREE.Mesh(new THREE.ConeGeometry(18.7, 5.8, 4), snowRoofMat);
+      snowCap.position.set(0, 10.65, 0);
+      snowCap.rotation.y = Math.PI / 4;
+      snowCap.scale.set(1.15, 1, 0.85);
+      outpostGroup.add(snowCap);
+
+      // Stone Chimney with rising hearth smoke
+      const chimney = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 13.5, 2.4),
+        new THREE.MeshLambertMaterial({ color: 0x646c75, flatShading: true })
+      );
+      chimney.position.set(8.2, 6.75, -3.5);
+      outpostGroup.add(chimney);
+
+      // North-facing Backcountry Trading Post Door & Warm Windows
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 4.2, 0.4),
+        new THREE.MeshLambertMaterial({ color: 0x3b2212 })
+      );
+      door.position.set(0, 2.1, -7.55);
+      outpostGroup.add(door);
+
+      for (const wx of [-6.8, -3.6, 3.6, 6.8]) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 0.3), winGlowMat);
+        win.position.set(wx, 3.6, -7.52);
+        outpostGroup.add(win);
+      }
+
+      // Cedar Deck Porch & Trailhead Signposts
+      const porch = new THREE.Mesh(
+        new THREE.BoxGeometry(26, 0.45, 5.5),
+        new THREE.MeshLambertMaterial({ color: 0x6e472b })
+      );
+      porch.position.set(0, 0.22, -10.0);
+      outpostGroup.add(porch);
+
+      scene.add(outpostGroup);
+      registerCollider(LODGE_X, LODGE_Z, 12.5, 'LODGE');
+
+      // Background Hay-Bale Pond Rink on the Frozen Skating Lake behind the Lodge (z ~ 648)
+      const baleMat = new THREE.MeshLambertMaterial({ color: 0xd4a338, flatShading: true });
+      for (let bx = -14; bx <= 14; bx += 4) {
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 1.1), baleMat);
+        b1.position.set(bx, 0.6, 636);
+        const b2 = b1.clone();
+        b2.position.set(bx, 0.6, 660);
+        scene.add(b1, b2);
+      }
+      // Two tiny hockey nets on the background ODR lake
+      const netMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+      const netL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.3, 2.2), netMat);
+      netL.position.set(-13, 0.8, 648);
+      const netR = netL.clone();
+      netR.position.set(13, 0.8, 648);
+      scene.add(netL, netR);
+
+      // Background Mont-Ours Chairlift Towers & Timberline
+      const towerMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      for (let t = 0; t < 4; t++) {
+        const tz = 695 + t * 24;
+        const ty = getTerrainHeight(-24, tz);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 11, 6), towerMat);
+        pole.position.set(-24, ty + 5.5, tz);
+        scene.add(pole);
+      }
+    }
+
+    buildLodgeAndBackground();
+
+    // =========================================================================
+    // 8. PLAYER RIG & SNOWSHOE STATE + 3D FIRST-PERSON & PARKED RIG MODELS
+    // =========================================================================
+    const player = {
+      x: 0,
+      y: getTerrainHeight(0, 536),
+      z: 536,
+      heading: Math.PI, // Facing North (into the backcountry along the meandering creek!)
+      speed: 0,
+      steerAngle: 0,
+      mode: 'SLED', // 'SLED' | 'SNOWSHOE' | 'FISHING'
+      bobPhase: 0
+    };
+
+    const parkedRig = {
+      x: 0,
+      y: getTerrainHeight(0, 536),
+      z: 536,
+      heading: Math.PI,
+      group: new THREE.Group()
+    };
+    scene.add(parkedRig.group);
+
+    // First-person cockpit / arms attached to camera
+    const fpRigGroup = new THREE.Group();
+    const fpSnowshoeArms = new THREE.Group();
+    const fpAugerGroup = new THREE.Group();
+    const fpFishingRodGroup = new THREE.Group();
+    camera.add(fpRigGroup, fpSnowshoeArms, fpAugerGroup, fpFishingRodGroup);
+
+    // Build 3D Exterior Parked Rig Mesh + First-Person Rig Cockpit for activePreset
+    function rebuildRigVisuals() {
+      // Clear previous children
+      while (parkedRig.group.children.length) parkedRig.group.remove(parkedRig.group.children[0]);
+      while (fpRigGroup.children.length) fpRigGroup.remove(fpRigGroup.children[0]);
+      while (fpSnowshoeArms.children.length) fpSnowshoeArms.remove(fpSnowshoeArms.children[0]);
+      while (fpAugerGroup.children.length) fpAugerGroup.remove(fpAugerGroup.children[0]);
+      while (fpFishingRodGroup.children.length) fpFishingRodGroup.remove(fpFishingRodGroup.children[0]);
+
+      const p = activePreset;
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0x7c4d2b, flatShading: true });
+      const darkSteelMat = new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true });
+      const chromeMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1, flatShading: true });
+      const sleeveMat = new THREE.MeshLambertMaterial({ color: p.sleeveColor, flatShading: true });
+      const cuffMat = new THREE.MeshLambertMaterial({ color: p.cuffColor, flatShading: true });
+      const mittMat = new THREE.MeshLambertMaterial({ color: p.mittColor, flatShading: true });
+      const accentMat = new THREE.MeshLambertMaterial({ color: p.accentColor, flatShading: true });
+
+      // --- A. First-Person Gloved Hands Helper ---
+      function makeArmPair(spreadX, handY, handZ) {
+        const g = new THREE.Group();
+        for (const side of [-1, 1]) {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.46), sleeveMat);
+          arm.position.set(side * (spreadX + 0.08), handY - 0.07, handZ + 0.22);
+          arm.rotation.set(0.28, -side * 0.22, 0);
+          const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.125, 0.09), cuffMat);
+          cuff.position.set(side * (spreadX + 0.02), handY - 0.01, handZ + 0.04);
+          const mitt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.15), mittMat);
+          mitt.position.set(side * spreadX, handY, handZ - 0.03);
+          g.add(arm, cuff, mitt);
+        }
+        return g;
+      }
+
+      // --- B. Rig-Specific First-Person View & Parked 3D Exterior Rig ---
+      if (p.id === 'arctic_mail') {
+        // First-Person: Curved ash toboggan bow + two trotting huskies ahead
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.08, 0.95), woodMat);
+        bow.position.set(0, -0.58, -0.85);
+        const pack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.26, 0.52),
+          new THREE.MeshLambertMaterial({ color: 0x9c8265, flatShading: true })
+        );
+        pack.position.set(0, -0.44, -0.78);
+        fpRigGroup.add(bow, pack, makeArmPair(0.24, -0.34, -0.45));
+
+        // Two Huskies out front in FP & Parked
+        for (const target of [fpRigGroup, parkedRig.group]) {
+          const isFP = target === fpRigGroup;
+          for (let d = 0; d < 2; d++) {
+            const dog = new THREE.Group();
+            const fur = new THREE.MeshLambertMaterial({ color: d === 0 ? 0x64748b : 0x334155, flatShading: true });
+            const belly = new THREE.MeshLambertMaterial({ color: 0xf1f5f9, flatShading: true });
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.72), fur);
+            torso.position.y = 0.42;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.32), belly);
+            head.position.set(0, 0.62, 0.42);
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.10), fur);
+            tail.position.set(0, 0.62, -0.40);
+            tail.rotation.x = -0.5;
+            dog.add(torso, head, tail);
+            dog.position.set(d === 0 ? -0.22 : 0.22, isFP ? -0.78 : 0.0, isFP ? -(2.1 + d * 1.15) : (1.8 + d * 1.15));
+            if (isFP) dog.rotation.y = Math.PI;
+            dog.userData.dogIdx = d;
+            target.add(dog);
+          }
+        }
+        // Parked toboggan bed
+        const sledBed = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 1.9), woodMat);
+        sledBed.position.set(0, 0.1, 0);
+        const sledPack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 1.1), accentMat);
+        sledPack.position.set(0, 0.34, -0.1);
+        parkedRig.group.add(sledBed, sledPack);
+      } else if (p.id === 'fur_trade') {
+        // First-Person: Burgundy wooden cutter dashboard + Draft Trail Horse
+        const dash = new THREE.Mesh(
+          new THREE.BoxGeometry(0.92, 0.46, 0.14),
+          new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true })
+        );
+        dash.position.set(0, -0.45, -0.72);
+        fpRigGroup.add(dash, makeArmPair(0.22, -0.32, -0.44));
+
+        for (const target of [fpRigGroup, parkedRig.group]) {
+          const isFP = target === fpRigGroup;
+          const horse = new THREE.Group();
+          const coat = new THREE.MeshLambertMaterial({ color: 0x5c3317, flatShading: true });
+          const mane = new THREE.MeshLambertMaterial({ color: 0x1c1917, flatShading: true });
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.76, 1.48), coat);
+          body.position.y = 1.15;
+          const neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.72, 0.42), coat);
+          neck.position.set(0, 1.62, 0.68);
+          neck.rotation.x = 0.45;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, 0.56), coat);
+          head.position.set(0, 1.92, 0.98);
+          const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.78, 0.14), mane);
+          tail.position.set(0, 1.05, -0.80);
+          horse.add(body, neck, head, tail);
+          for (const lx of [-0.22, 0.22]) {
+            for (const lz of [-0.48, 0.48]) {
+              const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.16), coat);
+              leg.position.set(lx, 0.42, lz);
+              horse.add(leg);
+            }
+          }
+          horse.position.set(0, isFP ? -1.15 : 0, isFP ? -2.45 : 2.15);
+          if (isFP) horse.rotation.y = Math.PI;
+          horse.userData.isHorse = true;
+          target.add(horse);
+        }
+        const cutterBody = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 0.65, 1.85),
+          new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true })
+        );
+        cutterBody.position.set(0, 0.45, -0.15);
+        parkedRig.group.add(cutterBody);
+      } else if (p.id === 'timber_workhorse') {
+        // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood & Windshield Frame
+        const busMat = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.38, 1.05), busMat);
+        hood.position.set(0, -0.44, -0.92);
+        const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), darkSteelMat);
+        frameL.position.set(-0.56, -0.05, -0.56);
+        const frameR = frameL.clone();
+        frameR.position.x = 0.56;
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.06), darkSteelMat);
+        topBar.position.set(0, 0.25, -0.56);
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 6, 14), darkSteelMat);
+        wheel.position.set(0, -0.28, -0.44);
+        wheel.rotation.x = -0.55;
+        fpRigGroup.add(hood, frameL, frameR, topBar, wheel, makeArmPair(0.19, -0.27, -0.42));
+
+        // Parked Snow-Bus
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.45, 3.1), busMat);
+        cabin.position.set(0, 0.98, 0);
+        const trackL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.46, 2.2), darkSteelMat);
+        trackL.position.set(-0.78, 0.24, -0.35);
+        const trackR = trackL.clone();
+        trackR.position.x = 0.78;
+        parkedRig.group.add(cabin, trackL, trackR);
+      } else if (p.id === 'trailblazer') {
+        // First-Person: 1950s Eliason Wooden-Slat Power Toboggan
+        const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.30, 0.96), woodMat);
+        cowl.position.set(0, -0.48, -0.86);
+        const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.28, 8), chromeMat);
+        motor.position.set(0, -0.30, -0.78);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.04), chromeMat);
+        bar.position.set(0, -0.25, -0.46);
+        fpRigGroup.add(cowl, motor, bar, makeArmPair(0.28, -0.25, -0.45));
+
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 2.45), woodMat);
+        deck.position.set(0, 0.22, 0);
+        const eng = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.48), chromeMat);
+        eng.position.set(0, 0.48, 0.25);
+        parkedRig.group.add(deck, eng);
+      } else if (p.id === 'golden_sledder') {
+        // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile
+        const yellowMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 1.05), yellowMat);
+        nose.position.set(0, -0.46, -0.88);
+        nose.rotation.x = 0.16;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.35, 1.06), darkSteelMat);
+        stripe.position.set(0, -0.45, -0.88);
+        stripe.rotation.x = 0.16;
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.04, 0.04), chromeMat);
+        bar.position.set(0, -0.24, -0.45);
+        fpRigGroup.add(nose, stripe, bar, makeArmPair(0.30, -0.24, -0.44));
+
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.46, 2.25), yellowMat);
+        chassis.position.set(0, 0.34, 0.08);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.95), darkSteelMat);
+        seat.position.set(0, 0.62, -0.42);
+        parkedRig.group.add(chassis, seat);
+      } else {
+        // Preset 06: Current-Gen Deep-Snow Mountain Sled
+        const sledHood = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 1.05), darkSteelMat);
+        sledHood.position.set(0, -0.46, -0.88);
+        sledHood.rotation.x = 0.22;
+        const limeTrim = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 0.96), accentMat);
+        limeTrim.position.set(0, -0.34, -0.86);
+        limeTrim.rotation.x = 0.22;
+        const riserBar = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.045, 0.045), darkSteelMat);
+        riserBar.position.set(0, -0.21, -0.44);
+        fpRigGroup.add(sledHood, limeTrim, riserBar, makeArmPair(0.33, -0.21, -0.43));
+
+        const tunnel = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.44, 2.45), darkSteelMat);
+        tunnel.position.set(0, 0.38, 0);
+        const accentSide = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.12, 1.95), accentMat);
+        accentSide.position.set(0, 0.48, 0.12);
+        parkedRig.group.add(tunnel, accentSide);
+      }
+
+      // Twin front skis for parked sleds (presets 2,3,4,5)
+      if (p.id !== 'arctic_mail' && p.id !== 'fur_trade') {
+        for (const sx of [-0.46, 0.46]) {
+          const ski = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 1.35), darkSteelMat);
+          ski.position.set(sx, 0.05, 1.05);
+          parkedRig.group.add(ski);
+        }
+      }
+
+      // --- C. First-Person Snowshoe Walking Arms ---
+      fpSnowshoeArms.add(makeArmPair(0.32, -0.34, -0.38));
+
+      // --- D. First-Person Hand Ice Auger (4-second hole cutting) ---
+      const augerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.95, 8), accentMat);
+      augerShaft.position.set(0, -0.35, -0.58);
+      const augerBlade = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 8), chromeMat);
+      augerBlade.position.set(0, -0.82, -0.58);
+      augerBlade.rotation.x = Math.PI;
+      const crankBar = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.035, 0.035), darkSteelMat);
+      crankBar.position.set(0, 0.08, -0.58);
+      fpAugerGroup.add(augerShaft, augerBlade, crankBar, makeArmPair(0.16, 0.08, -0.56));
+      fpAugerGroup.visible = false;
+
+      // --- E. First-Person Ice Fishing Jigging Rod ---
+      const rodHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.24, 8), woodMat);
+      rodHandle.rotation.x = Math.PI / 2 - 0.35;
+      rodHandle.position.set(0.18, -0.28, -0.44);
+      const rodBlank = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.016, 0.72, 6), darkSteelMat);
+      rodBlank.rotation.x = Math.PI / 2 - 0.35;
+      rodBlank.position.set(0.18, -0.14, -0.82);
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0.18, -0.02, -1.14),
+        new THREE.Vector3(0.18, -1.25, -1.14)
+      ]);
+      const fishLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xe2e8f0 }));
+      fishLine.name = 'fishingLine';
+      fpFishingRodGroup.add(rodHandle, rodBlank, fishLine, makeArmPair(0.18, -0.28, -0.40));
+      fpFishingRodGroup.visible = false;
+
+      document.getElementById('rig-preset-label').textContent = `${p.name} (${p.rigName})`;
+    }
+
+    rebuildRigVisuals();
+
+    document.getElementById('cycle-rig-btn').addEventListener('click', () => {
+      BackcountryAudio.resume();
+      activePresetIdx = (activePresetIdx + 1) % BACKCOUNTRY_PRESETS.length;
+      activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+      rebuildRigVisuals();
+      showToast(`Switched Rig: ${activePreset.name} — ${activePreset.rigName}`);
+    });
+
+    // =========================================================================
+    // 9. ICE FISHING HOLES, 3 FISH SPECIES & BOUNCING TARGET METER
+    // =========================================================================
+    const iceHoles = []; // { x, z, mesh }
+    const fishCreel = { Pike: 0, Trout: 0, Walleye: 0 };
+
+    const FISH_SPECIES = [
+      {
+        name: 'Northern Pike',
+        key: 'Pike',
+        weight: 0.55, // Common
+        zoneWidth: 0.27,
+        bounceSpeed: 1.45,
+        bodyColor: 0x3b6e3c,
+        bellyColor: 0xd9e2c8,
+        scale: 1.15
+      },
+      {
+        name: 'Lake Trout',
+        key: 'Trout',
+        weight: 0.30, // Mid
+        zoneWidth: 0.20,
+        bounceSpeed: 1.85,
+        bodyColor: 0x4b6375,
+        bellyColor: 0xf0c4b4,
+        scale: 1.0
+      },
+      {
+        name: 'Golden Walleye',
+        key: 'Walleye',
+        weight: 0.15, // Rare
+        zoneWidth: 0.14,
+        bounceSpeed: 2.35,
+        bodyColor: 0xc29225,
+        bellyColor: 0xfef3c7,
+        scale: 0.95
+      }
+    ];
+
+    const fishing = {
+      cuttingProgress: 0, // 0 to 4.0 seconds
+      isCutting: false,
+      activeHole: null,
+      state: 'READY', // 'READY' | 'WAITING' | 'BITING' | 'CAUGHT' | 'ESCAPED'
+      waitTimer: 0,
+      biteTimer: 0,
+      currentFish: null,
+      cursorPos: 0.5,
+      cursorDir: 1,
+      zoneLeft: 0.38,
+      caughtFishMesh: null,
+      caughtAnimTimer: 0
+    };
+
+    function createIceHole(hx, hz) {
+      const grp = new THREE.Group();
+      grp.position.set(hx, 0.015, hz);
+
+      // Dark freezing water circle
+      const waterMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(0.32, 16),
+        new THREE.MeshBasicMaterial({ color: 0x091926 })
+      );
+      waterMesh.rotation.x = -Math.PI / 2;
+      grp.add(waterMesh);
+
+      // Shaved white ice rim around the hole
+      const rimMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.31, 0.46, 16),
+        new THREE.MeshLambertMaterial({ color: 0xf1f7fc })
+      );
+      rimMesh.rotation.x = -Math.PI / 2;
+      rimMesh.position.y = 0.005;
+      grp.add(rimMesh);
+
+      scene.add(grp);
+      const holeObj = { x: hx, z: hz, mesh: grp };
+      iceHoles.push(holeObj);
+      return holeObj;
+    }
+
+    function findNearbyIceHole(px, pz, maxDist = 2.2) {
+      let best = null;
+      let bestD = maxDist;
+      for (const h of iceHoles) {
+        const d = Math.hypot(px - h.x, pz - h.z);
+        if (d < bestD) {
+          bestD = d;
+          best = h;
+        }
+      }
+      return best;
+    }
+
+    function spawnCaughtFishMesh(species, hx, hz) {
+      if (fishing.caughtFishMesh) {
+        scene.remove(fishing.caughtFishMesh);
+      }
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshLambertMaterial({ color: species.bodyColor, flatShading: true });
+      const bellyMat = new THREE.MeshLambertMaterial({ color: species.bellyColor, flatShading: true });
+      const finMat = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.56), bodyMat);
+      const belly = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.50), bellyMat);
+      belly.position.y = -0.06;
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 4), finMat);
+      tail.rotation.x = -Math.PI / 2;
+      tail.position.z = -0.34;
+      g.add(body, belly, tail);
+      g.scale.setScalar(species.scale);
+      g.position.set(hx, 0.1, hz);
+      scene.add(g);
+      fishing.caughtFishMesh = g;
+      fishing.caughtAnimTimer = 2.3;
+    }
+
+    function pickRandomFishSpecies() {
+      const r = Math.random();
+      let acc = 0;
+      for (const sp of FISH_SPECIES) {
+        acc += sp.weight;
+        if (r <= acc) return sp;
+      }
+      return FISH_SPECIES[0];
+    }
+
+    function enterFishingMode(hole) {
+      player.mode = 'FISHING';
+      player.speed = 0;
+      fishing.activeHole = hole;
+      fishing.state = 'READY';
+      // Face the hole cleanly
+      player.heading = Math.atan2(-(hole.x - player.x), -(hole.z - player.z));
+      document.getElementById('fishing-meter-hud').style.display = 'none';
+      showToast('Ice Hole Ready — Press [SPACE] to drop your line!');
+    }
+
+    function exitFishingMode() {
+      player.mode = 'SNOWSHOE';
+      fishing.state = 'READY';
+      fishing.activeHole = null;
+      document.getElementById('fishing-meter-hud').style.display = 'none';
+    }
+
+    // =========================================================================
+    // 10. BACKCOUNTRY WILDLIFE (ALL 7 LODGE PLAQUE SPECIES + SLED/SNOWSHOE SCARE)
+    // =========================================================================
+    const WILDLIFE_SPECS = [
+      { id: 'deer', name: 'White-Tailed Deer', count: 14, baseScare: 18, speed: 13.5, scale: 1.0, body: 0x9c7248, accent: 0xf8fafc, horns: 'antlers', habitat: 'any' },
+      { id: 'wolf', name: 'Timber Wolf', count: 8, baseScare: 20, speed: 14.5, scale: 0.92, body: 0x575d66, accent: 0xcbd5e1, horns: 'none', habitat: 'any' },
+      { id: 'black_bear', name: 'Black Bear', count: 7, baseScare: 19, speed: 12.0, scale: 1.15, body: 0x1c1917, accent: 0x8c6239, horns: 'none', habitat: 'forest' },
+      { id: 'bighorn', name: 'Bighorn Sheep', count: 5, baseScare: 17, speed: 13.0, scale: 0.98, body: 0x8c7f70, accent: 0xd6c7b2, horns: 'curled', habitat: 'rocky' },
+      { id: 'moose', name: 'Bull Moose', count: 3, baseScare: 16, speed: 13.5, scale: 1.55, body: 0x3b2718, accent: 0xd6c3a5, horns: 'palmate', habitat: 'creek' },
+      { id: 'buffalo', name: 'Woodland Buffalo', count: 3, baseScare: 15, speed: 12.5, scale: 1.65, body: 0x4a301d, accent: 0x291a0f, horns: 'bison', habitat: 'meadow' },
+      { id: 'grizzly', name: 'Grizzly Bear', count: 3, baseScare: 16, speed: 14.0, scale: 1.48, body: 0x5c3c24, accent: 0xa89279, horns: 'hump', habitat: 'forest' }
+    ];
+
+    const wildlifeList = [];
+
+    function buildAnimalMesh(spec) {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshLambertMaterial({ color: spec.body, flatShading: true });
+      const accMat = new THREE.MeshLambertMaterial({ color: spec.accent, flatShading: true });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 1.38), bodyMat);
+      torso.position.y = 0.98;
+      g.add(torso);
+
+      if (spec.horns === 'hump' || spec.horns === 'bison') {
+        const hump = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.65), accMat);
+        hump.position.set(0, 1.34, 0.34);
+        g.add(hump);
+      }
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.54), bodyMat);
+      head.position.set(0, 1.32, 0.84);
+      g.add(head);
+
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.26), accMat);
+      snout.position.set(0, 1.24, 1.14);
+      g.add(snout);
+
+      // Species-specific horns / antlers
+      if (spec.horns === 'antlers') {
+        for (const s of [-1, 1]) {
+          const ant = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.26), accMat);
+          ant.position.set(s * 0.18, 1.68, 0.78);
+          ant.rotation.z = -s * 0.35;
+          g.add(ant);
+        }
+      } else if (spec.horns === 'palmate') {
+        for (const s of [-1, 1]) {
+          const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.42), accMat);
+          paddle.position.set(s * 0.46, 1.68, 0.78);
+          paddle.rotation.z = -s * 0.25;
+          g.add(paddle);
+        }
+      } else if (spec.horns === 'curled' || spec.horns === 'bison') {
+        for (const s of [-1, 1]) {
+          const horn = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 5, 10, Math.PI * 1.2), accMat);
+          horn.position.set(s * 0.26, 1.48, 0.82);
+          horn.rotation.y = Math.PI / 2;
+          g.add(horn);
+        }
+      }
+
+      const legs = [];
+      for (const lx of [-0.22, 0.22]) {
+        for (const lz of [-0.46, 0.46]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.74, 0.16), bodyMat);
+          leg.position.set(lx, 0.37, lz);
+          g.add(leg);
+          legs.push(leg);
+        }
+      }
+
+      g.scale.setScalar(spec.scale);
+      g.userData.legs = legs;
+      return g;
+    }
+
+    function spawnAllWildlife() {
+      for (const spec of WILDLIFE_SPECS) {
+        for (let i = 0; i < spec.count; i++) {
+          let wx = 0, wz = 0;
+          for (let tries = 0; tries < 25; tries++) {
+            const a = Math.random() * Math.PI * 2;
+            const r = 245 + Math.random() * 350;
+            wx = Math.cos(a) * r;
+            wz = LAKE_CENTER_Z + Math.sin(a) * r;
+            if (wz > 505 || Math.hypot(wx, wz) > 620) continue;
+            if (getLakeSignedDist(wx, wz) < 8) continue;
+            const h = getTerrainHeight(wx, wz);
+            if (spec.habitat === 'rocky' && h < 6.5) continue;
+            break;
+          }
+
+          const mesh = buildAnimalMesh(spec);
+          mesh.position.set(wx, getTerrainHeight(wx, wz), wz);
+          scene.add(mesh);
+
+          wildlifeList.push({
+            spec,
+            mesh,
+            x: wx,
+            z: wz,
+            heading: Math.random() * Math.PI * 2,
+            state: 'WANDER', // 'WANDER' | 'FLEE'
+            timer: 2 + Math.random() * 5,
+            animPhase: Math.random() * 6
+          });
+        }
+      }
+    }
+
+    spawnAllWildlife();
+
+    // =========================================================================
+    // 11. THE LEGENDARY L'ROUGAROU (WEREWOLF CRYPTID — 5-MIN FLIP & CHASE)
+    // =========================================================================
+    const rougarou = {
+      x: -240,
+      z: -410,
+      heading: 0,
+      activeHunt: false, // Flips to true after 5 minutes (300s) in room3.html
+      revealed: false,
+      reactTimer: 0, // 1.0 second window once player sees L'Rougarou up close
+      chasing: false,
+      cooldownTimer: 0,
+      animPhase: 0,
+      group: new THREE.Group(),
+      wolfPoseBody: null,
+      uprightBody: null,
+      eyeL: null,
+      eyeR: null
+    };
+
+    function buildRougarouMesh() {
+      const furMat = new THREE.MeshLambertMaterial({ color: 0x3b3836, flatShading: true });
+      const darkFurMat = new THREE.MeshLambertMaterial({ color: 0x1f1c1a, flatShading: true });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+
+      // 1. Quadrupedal Wolf-Like Disguise Mesh (visible at distance so it mimics a Timber Wolf)
+      const wolfDisguise = new THREE.Group();
+      const wTorso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 1.45), furMat);
+      wTorso.position.y = 0.96;
+      const wHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.56), darkFurMat);
+      wHead.position.set(0, 1.28, 0.86);
+      const wTail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.65), darkFurMat);
+      wTail.position.set(0, 0.95, -0.88);
+      wolfDisguise.add(wTorso, wHead, wTail);
+      for (const lx of [-0.22, 0.22]) {
+        for (const lz of [-0.46, 0.46]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.74, 0.16), furMat);
+          leg.position.set(lx, 0.37, lz);
+          wolfDisguise.add(leg);
+        }
+      }
+      rougarou.wolfPoseBody = wolfDisguise;
+      rougarou.group.add(wolfDisguise);
+
+      // 2. Towering Bipedal Werewolf Form (reveals at close proximity!)
+      const upright = new THREE.Group();
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 0.68), darkFurMat);
+      chest.position.y = 1.78;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 0.66), furMat);
+      head.position.set(0, 2.58, 0.16);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.26, 0.38), darkFurMat);
+      snout.position.set(0, 2.48, 0.54);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.06), eyeMat);
+      eyeL.position.set(-0.14, 2.64, 0.49);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.14;
+      rougarou.eyeL = eyeL;
+      rougarou.eyeR = eyeR;
+
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.15, 0.24), furMat);
+      armL.position.set(-0.68, 1.65, 0.25);
+      armL.rotation.x = -0.55;
+      const armR = armL.clone();
+      armR.position.x = 0.68;
+
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.15, 0.28), darkFurMat);
+      legL.position.set(-0.28, 0.58, 0);
+      const legR = legL.clone();
+      legR.position.x = 0.28;
+
+      upright.add(chest, head, snout, eyeL, eyeR, armL, armR, legL, legR);
+      upright.visible = false;
+      rougarou.uprightBody = upright;
+      rougarou.group.add(upright);
+
+      rougarou.group.position.set(rougarou.x, getTerrainHeight(rougarou.x, rougarou.z), rougarou.z);
+      scene.add(rougarou.group);
+    }
+
+    buildRougarouMesh();
+
+    // =========================================================================
+    // 12. PARTICLE POOL (SNOW ROOST, ICE AUGER SHAVINGS & FISH SPLASHES)
+    // =========================================================================
+    const PARTICLE_COUNT = 90;
+    const particles = [];
+    const partGeo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
+    const partMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const m = new THREE.Mesh(partGeo, partMat);
+      m.visible = false;
+      scene.add(m);
+      particles.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+
+    let partIdx = 0;
+    function spawnSnowBurst(x, y, z, count = 4, speedScale = 3.0) {
+      for (let i = 0; i < count; i++) {
+        const p = particles[partIdx];
+        partIdx = (partIdx + 1) % PARTICLE_COUNT;
+        p.mesh.position.set(x + (Math.random() - 0.5) * 0.5, y + 0.15, z + (Math.random() - 0.5) * 0.5);
+        p.vx = (Math.random() - 0.5) * speedScale;
+        p.vy = 1.4 + Math.random() * speedScale * 0.8;
+        p.vz = (Math.random() - 0.5) * speedScale;
+        p.life = 0.45 + Math.random() * 0.3;
+        p.mesh.visible = true;
+      }
+    }
+
+    // =========================================================================
+    // 13. INPUT HANDLING (KEYBOARD, MOUSE LOOK & MOBILE TOUCH)
+    // =========================================================================
+    const keys = {};
+    let toastTimer = 0;
+
+    function showToast(msg, duration = 2.6) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.add('visible');
+      toastTimer = duration;
+    }
+
+    function handleEnterPress() {
+      BackcountryAudio.resume();
+
+      // 1. Check GrizDen Lodge Outpost Return Door
+      const distLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 11));
+      if (distLodge < 8.5) {
+        showToast('Returning inside GrizDen Lodge...', 1.5);
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 450);
+        return;
+      }
+
+      // 2. Exit Ice Fishing Mode back to Snowshoe Walking
+      if (player.mode === 'FISHING') {
+        exitFishingMode();
+        showToast('Packed up ice rod — Snowshoe Walking Mode');
+        return;
+      }
+
+      // 3. Disembark Sled -> Snowshoe Mode
+      if (player.mode === 'SLED') {
+        if (Math.abs(player.speed) > 4.5) {
+          showToast('Slow down before disembarking onto snowshoes!');
+          return;
+        }
+        player.speed = 0;
+        player.mode = 'SNOWSHOE';
+        parkedRig.x = player.x;
+        parkedRig.y = player.y;
+        parkedRig.z = player.z;
+        parkedRig.heading = player.heading;
+        parkedRig.group.position.set(parkedRig.x, parkedRig.y, parkedRig.z);
+        parkedRig.group.rotation.y = parkedRig.heading + Math.PI;
+        parkedRig.group.visible = true;
+
+        // Step slightly to the left of the parked rig
+        const sideX = Math.cos(player.heading) * 1.65;
+        const sideZ = -Math.sin(player.heading) * 1.65;
+        player.x += sideX;
+        player.z += sideZ;
+        showToast(`Disembarked ${activePreset.rigName} — Exploring on Snowshoes`);
+        return;
+      }
+
+      // 4. Re-board Parked Rig from Snowshoe Mode
+      if (player.mode === 'SNOWSHOE') {
+        const dRig = Math.hypot(player.x - parkedRig.x, player.z - parkedRig.z);
+        if (dRig < 4.5) {
+          player.mode = 'SLED';
+          player.x = parkedRig.x;
+          player.z = parkedRig.z;
+          player.heading = parkedRig.heading;
+          player.speed = 0;
+          parkedRig.group.visible = false;
+          showToast(`Mounted ${activePreset.rigName}`);
+        } else {
+          showToast('Walk closer to your parked rig to board, or explore on snowshoes!');
+        }
+      }
+    }
+
+    function handleSpacePressDown() {
+      BackcountryAudio.resume();
+
+      if (player.mode === 'FISHING') {
+        if (fishing.state === 'READY') {
+          fishing.state = 'WAITING';
+          fishing.waitTimer = 2.0 + Math.random() * 3.2;
+          BackcountryAudio.playTone(420, 0.14, 'sine', 0.06, 220);
+          showToast('Line dropped down the ice hole... Watch for a bite!');
+        } else if (fishing.state === 'BITING') {
+          // Evaluate bouncing target bar accuracy!
+          const zStart = fishing.zoneLeft;
+          const zEnd = fishing.zoneLeft + fishing.currentFish.zoneWidth;
+          document.getElementById('fishing-meter-hud').style.display = 'none';
+
+          if (fishing.cursorPos >= zStart && fishing.cursorPos <= zEnd) {
+            fishing.state = 'CAUGHT';
+            const sp = fishing.currentFish;
+            fishCreel[sp.key]++;
+            document.getElementById(`count-${sp.key.toLowerCase()}`).textContent = fishCreel[sp.key];
+            spawnCaughtFishMesh(sp, fishing.activeHole.x, fishing.activeHole.z);
+            spawnSnowBurst(fishing.activeHole.x, 0.05, fishing.activeHole.z, 12, 4.2);
+            BackcountryAudio.playTone(523, 0.14, 'triangle', 0.1, 784);
+            setTimeout(() => BackcountryAudio.playTone(784, 0.22, 'triangle', 0.1, 1046), 120);
+            showToast(`LANDED A ${sp.name.toUpperCase()}!`, 3.0);
+          } else {
+            fishing.state = 'ESCAPED';
+            fishing.waitTimer = 1.5;
+            BackcountryAudio.playTone(240, 0.25, 'sawtooth', 0.07, 110);
+            showToast('Missed the target zone — the fish shook free and got away!');
+          }
+        }
+        return;
+      }
+
+      if (player.mode === 'SNOWSHOE' && isOnLakeIce(player.x, player.z)) {
+        const nearHole = findNearbyIceHole(player.x, player.z, 2.3);
+        if (nearHole) {
+          enterFishingMode(nearHole);
+        } else {
+          fishing.isCutting = true;
+        }
+      }
+    }
+
+    function handleSpaceRelease() {
+      if (fishing.isCutting) {
+        fishing.isCutting = false;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) {
+        e.preventDefault();
+      }
+      BackcountryAudio.resume();
+      if (!keys[e.code]) {
+        keys[e.code] = true;
+        if (e.code === 'Enter') handleEnterPress();
+        if (e.code === 'Space') handleSpacePressDown();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'Space') handleSpaceRelease();
+    });
+
+    // Touch button bindings
+    document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
+      const k = btn.getAttribute('data-key');
+      btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        BackcountryAudio.resume();
+        keys[k] = true;
+        btn.classList.add('active');
+      });
+      btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        keys[k] = false;
+        btn.classList.remove('active');
+      });
+    });
+
+    const touchEnterBtn = document.getElementById('touch-enter-btn');
+    touchEnterBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handleEnterPress();
+    });
+
+    const touchSpaceBtn = document.getElementById('touch-space-btn');
+    touchSpaceBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handleSpacePressDown();
+    });
+    touchSpaceBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      handleSpaceRelease();
+    });
+
+    // =========================================================================
+    // 14. MAIN SIMULATION & RENDER LOOP (LOCKED 60 FPS)
+    // =========================================================================
+    let lastTime = performance.now();
+    let backcountryElapsed = 0; // Tracks 5-minute (300s) threshold for L'Rougarou!
+    let rougarouHowledAtFiveMin = false;
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePlayer(dt) {
+      const forwardInput = (keys['ArrowUp'] || keys['KeyW'] ? 1 : 0) - (keys['ArrowDown'] || keys['KeyS'] ? 1 : 0);
+      const turnInput = (keys['ArrowLeft'] || keys['KeyA'] ? 1 : 0) - (keys['ArrowRight'] || keys['KeyD'] ? 1 : 0);
+
+      // Cancel hole cutting if player starts walking
+      if (fishing.isCutting && (forwardInput !== 0 || turnInput !== 0 || player.mode !== 'SNOWSHOE')) {
+        fishing.isCutting = false;
+      }
+
+      // If in Fishing Mode, allow walking away with forward/back input
+      if (player.mode === 'FISHING') {
+        if (forwardInput !== 0) {
+          exitFishingMode();
+        } else {
+          return;
+        }
+      }
+
+      if (player.mode === 'SLED') {
+        // Sled / Heritage Rig Physics
+        const onIce = isOnLakeIce(player.x, player.z) || isOnCreekIce(player.x, player.z);
+        const h = getTerrainHeight(player.x, player.z);
+        const deepSnowPenalty = (!onIce && h > 3.2) ? activePreset.snowDrag : 1.0;
+        const effectiveMax = activePreset.maxSpeed * deepSnowPenalty;
+
+        if (forwardInput > 0) {
+          player.speed += activePreset.accel * dt;
+        } else if (forwardInput < 0) {
+          player.speed -= activePreset.accel * 0.85 * dt;
+        } else {
+          player.speed *= Math.pow(onIce ? 0.35 : 0.18, dt);
+        }
+
+        player.speed = Math.max(-effectiveMax * 0.35, Math.min(effectiveMax, player.speed));
+
+        const steerFactor = Math.min(1, Math.abs(player.speed) / 4.5 + 0.35);
+        const reverseSign = player.speed < -0.2 ? -1 : 1;
+        player.heading += turnInput * activePreset.turnSpeed * steerFactor * reverseSign * dt;
+        player.steerAngle = THREE.MathUtils.lerp(player.steerAngle, turnInput * 0.25, dt * 8);
+
+        const vx = -Math.sin(player.heading) * player.speed;
+        const vz = -Math.cos(player.heading) * player.speed;
+        const res = resolveCircleObstacles(player.x + vx * dt, player.z + vz * dt, 1.35);
+        player.x = res.x;
+        player.z = res.z;
+        if (res.hit) player.speed *= 0.45;
+
+        if (Math.abs(player.speed) > 4.0 && Math.random() < 0.45) {
+          spawnSnowBurst(player.x, player.y, player.z, 2, 2.8);
+        }
+      } else if (player.mode === 'SNOWSHOE') {
+        // Snowshoe Walking Physics (tight maneuverability through forest pockets & ledges)
+        const walkMax = 6.2;
+        if (forwardInput !== 0) {
+          player.speed = THREE.MathUtils.lerp(player.speed, forwardInput * walkMax, dt * 8);
+        } else {
+          player.speed = THREE.MathUtils.lerp(player.speed, 0, dt * 10);
+        }
+        player.heading += turnInput * 2.45 * dt;
+
+        const vx = -Math.sin(player.heading) * player.speed;
+        const vz = -Math.cos(player.heading) * player.speed;
+        const res = resolveCircleObstacles(player.x + vx * dt, player.z + vz * dt, 0.65);
+        player.x = res.x;
+        player.z = res.z;
+      }
+
+      // Ground height & Camera posture
+      const groundY = getTerrainHeight(player.x, player.z);
+      player.y = THREE.MathUtils.lerp(player.y, groundY, dt * 16);
+
+      const eyeHeight = player.mode === 'SLED' ? 1.52 : 1.68;
+      if (Math.abs(player.speed) > 0.4) {
+        player.bobPhase += dt * (player.mode === 'SLED' ? 14 : 9.5);
+      }
+      const bobOffset = Math.sin(player.bobPhase) * (player.mode === 'SLED' ? 0.025 : 0.055) * Math.min(1, Math.abs(player.speed) / 4);
+
+      camera.position.set(player.x, player.y + eyeHeight + bobOffset, player.z);
+
+      // Terrain slope pitch/roll for sled
+      const normal = getTerrainNormal(player.x, player.z);
+      const fwdX = -Math.sin(player.heading);
+      const fwdZ = -Math.cos(player.heading);
+      const rightX = Math.cos(player.heading);
+      const rightZ = -Math.sin(player.heading);
+      const slopePitch = player.mode === 'SLED' ? -(normal.x * fwdX + normal.z * fwdZ) * 0.55 : 0;
+      const slopeRoll = player.mode === 'SLED' ? (normal.x * rightX + normal.z * rightZ) * 0.45 - player.steerAngle * 0.22 : 0;
+
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.heading;
+      camera.rotation.x = slopePitch + (fishing.isCutting ? -0.38 : (player.mode === 'FISHING' ? -0.46 : 0));
+      camera.rotation.z = slopeRoll;
+
+      // Toggle First-Person Rig / Snowshoe / Auger / Fishing Rod Viewmodels
+      fpRigGroup.visible = player.mode === 'SLED';
+      fpSnowshoeArms.visible = player.mode === 'SNOWSHOE' && !fishing.isCutting;
+      fpAugerGroup.visible = fishing.isCutting;
+      fpFishingRodGroup.visible = player.mode === 'FISHING';
+
+      // Animate dogs / horse in first-person rig
+      fpRigGroup.children.forEach((child) => {
+        if (child.userData.dogIdx !== undefined || child.userData.isHorse) {
+          const trot = Math.sin(player.bobPhase * 1.3 + (child.userData.dogIdx || 0));
+          child.position.y = (child.userData.isHorse ? -1.15 : -0.78) + Math.abs(trot) * 0.045 * Math.min(1, Math.abs(player.speed) / 4);
+        }
+      });
+    }
+
+    function updateIceFishing(dt) {
+      const augerHud = document.getElementById('auger-hud');
+      const augerFill = document.getElementById('auger-bar-fill');
+      const augerLabel = document.getElementById('auger-label');
+
+      // 1. 4-Second Hole Cutting Animation
+      if (fishing.isCutting && player.mode === 'SNOWSHOE' && isOnLakeIce(player.x, player.z)) {
+        fishing.cuttingProgress += dt;
+        augerHud.style.display = 'flex';
+        const pct = Math.min(100, (fishing.cuttingProgress / 4.0) * 100);
+        augerFill.style.width = `${pct}%`;
+        augerLabel.textContent = `CUTTING ICE HOLE... ${Math.min(4.0, fishing.cuttingProgress).toFixed(1)}s / 4.0s`;
+
+        // Spin ice auger in first-person
+        fpAugerGroup.rotation.y += dt * 11.0;
+        fpAugerGroup.position.y = Math.sin(fishing.cuttingProgress * 18) * 0.03;
+
+        const holeX = player.x - Math.sin(player.heading) * 1.15;
+        const holeZ = player.z - Math.cos(player.heading) * 1.15;
+        if (Math.random() < 0.45) {
+          spawnSnowBurst(holeX, 0.02, holeZ, 2, 2.2);
+        }
+
+        if (fishing.cuttingProgress >= 4.0) {
+          fishing.isCutting = false;
+          fishing.cuttingProgress = 0;
+          augerHud.style.display = 'none';
+          const newHole = createIceHole(holeX, holeZ);
+          BackcountryAudio.playTone(300, 0.25, 'sine', 0.09, 140);
+          enterFishingMode(newHole);
+        }
+      } else {
+        fishing.cuttingProgress = Math.max(0, fishing.cuttingProgress - dt * 2.5);
+        if (fishing.cuttingProgress <= 0.01) {
+          augerHud.style.display = 'none';
+        }
+      }
+
+      // 2. Active Fishing Mode States
+      if (player.mode === 'FISHING') {
+        if (fishing.state === 'WAITING') {
+          fpFishingRodGroup.position.y = Math.sin(performance.now() * 0.005) * 0.015;
+          fishing.waitTimer -= dt;
+          if (fishing.waitTimer <= 0) {
+            fishing.state = 'BITING';
+            fishing.currentFish = pickRandomFishSpecies();
+            fishing.biteTimer = 5.5;
+            fishing.cursorPos = 0.1;
+            fishing.cursorDir = 1;
+            fishing.zoneLeft = 0.18 + Math.random() * (0.64 - fishing.currentFish.zoneWidth);
+
+            const meterHud = document.getElementById('fishing-meter-hud');
+            const zoneEl = document.getElementById('fishing-target-zone');
+            document.getElementById('fishing-bite-title').textContent = 'FISH ON! PRESS [SPACE] IN TARGET ZONE';
+            zoneEl.style.left = `${fishing.zoneLeft * 100}%`;
+            zoneEl.style.width = `${fishing.currentFish.zoneWidth * 100}%`;
+            meterHud.style.display = 'flex';
+
+            BackcountryAudio.playTone(620, 0.16, 'triangle', 0.1, 880);
+            if (fishing.activeHole) {
+              spawnSnowBurst(fishing.activeHole.x, 0.02, fishing.activeHole.z, 6, 2.4);
+            }
+          }
+        } else if (fishing.state === 'BITING') {
+          // Rod bends sharply + bouncing target cursor
+          fpFishingRodGroup.rotation.x = -0.22 + Math.sin(performance.now() * 0.03) * 0.04;
+          fishing.cursorPos += fishing.cursorDir * fishing.currentFish.bounceSpeed * dt;
+          if (fishing.cursorPos >= 0.98) {
+            fishing.cursorPos = 0.98;
+            fishing.cursorDir = -1;
+          } else if (fishing.cursorPos <= 0.02) {
+            fishing.cursorPos = 0.02;
+            fishing.cursorDir = 1;
+          }
+          document.getElementById('fishing-cursor').style.left = `${fishing.cursorPos * 100}%`;
+
+          fishing.biteTimer -= dt;
+          if (fishing.biteTimer <= 0) {
+            fishing.state = 'ESCAPED';
+            fishing.waitTimer = 1.5;
+            document.getElementById('fishing-meter-hud').style.display = 'none';
+            showToast('Too slow — the fish stole the bait!');
+          }
+        } else if (fishing.state === 'CAUGHT' || fishing.state === 'ESCAPED') {
+          fpFishingRodGroup.rotation.x = THREE.MathUtils.lerp(fpFishingRodGroup.rotation.x, 0, dt * 6);
+          fishing.waitTimer -= dt;
+          if (fishing.waitTimer <= 0) {
+            fishing.state = 'READY';
+          }
+        }
+      }
+
+      // Animate freshly caught 3D fish flopping beside the hole
+      if (fishing.caughtFishMesh && fishing.caughtAnimTimer > 0) {
+        fishing.caughtAnimTimer -= dt;
+        const arc = Math.sin(Math.min(1, (2.3 - fishing.caughtAnimTimer) * 2.2) * Math.PI);
+        fishing.caughtFishMesh.position.y = 0.12 + arc * 0.85;
+        fishing.caughtFishMesh.rotation.z = Math.sin(performance.now() * 0.028) * 0.65;
+        if (fishing.caughtAnimTimer <= 0) {
+          scene.remove(fishing.caughtFishMesh);
+          fishing.caughtFishMesh = null;
+        }
+      }
+    }
+
+    function updateWildlife(dt) {
+      // Sled noise & speed scares wildlife from much farther away than snowshoes!
+      const rigSpookMultiplier = player.mode === 'SLED'
+        ? activePreset.scareMult * (1.1 + Math.abs(player.speed) * 0.05)
+        : 0.72;
+
+      for (const w of wildlifeList) {
+        const dx = w.x - player.x;
+        const dz = w.z - player.z;
+        const distToPlayer = Math.hypot(dx, dz);
+        const scareRadius = w.spec.baseScare * rigSpookMultiplier;
+
+        if (distToPlayer < scareRadius) {
+          w.state = 'FLEE';
+          w.timer = 4.5 + Math.random() * 2.5;
+          w.heading = Math.atan2(dx, dz); // Run directly away from player
+        } else if (w.state === 'FLEE') {
+          w.timer -= dt;
+          if (w.timer <= 0) {
+            w.state = 'WANDER';
+            w.timer = 3 + Math.random() * 5;
+          }
+        } else {
+          w.timer -= dt;
+          if (w.timer <= 0) {
+            w.timer = 3 + Math.random() * 6;
+            w.heading += (Math.random() - 0.5) * 2.4;
+          }
+        }
+
+        const moveSpd = w.state === 'FLEE' ? w.spec.speed : 2.1;
+        const nx = w.x + Math.sin(w.heading) * moveSpd * dt;
+        const nz = w.z + Math.cos(w.heading) * moveSpd * dt;
+
+        // Keep wildlife out of central lake water/ice & inside valley
+        if (getLakeSignedDist(nx, nz) > 4.0 && Math.hypot(nx, nz) < 620 && nz < 515) {
+          const res = resolveCircleObstacles(nx, nz, 0.9 * w.spec.scale);
+          w.x = res.x;
+          w.z = res.z;
+          if (res.hit) w.heading += 1.4;
+        } else {
+          w.heading += Math.PI * 0.75;
+        }
+
+        const wy = getTerrainHeight(w.x, w.z);
+        w.mesh.position.set(w.x, wy, w.z);
+        w.mesh.rotation.y = w.heading;
+
+        // Leg stride animation
+        w.animPhase += dt * (w.state === 'FLEE' ? 16 : 5);
+        const swing = Math.sin(w.animPhase) * (w.state === 'FLEE' ? 0.55 : 0.25);
+        const legs = w.mesh.userData.legs;
+        if (legs && legs.length === 4) {
+          legs[0].rotation.x = swing;
+          legs[1].rotation.x = -swing;
+          legs[2].rotation.x = -swing;
+          legs[3].rotation.x = swing;
+        }
+      }
+    }
+
+    function updateRougarou(dt) {
+      const vig = document.getElementById('rougarou-vignette');
+      const alertBox = document.getElementById('rougarou-alert');
+
+      // Flip after 5 minutes (300 seconds) in the backcountry
+      if (!rougarou.activeHunt && backcountryElapsed >= 300) {
+        rougarou.activeHunt = true;
+        if (!rougarouHowledAtFiveMin) {
+          rougarouHowledAtFiveMin = true;
+          BackcountryAudio.playHowl(true);
+        }
+      }
+
+      if (rougarou.cooldownTimer > 0) {
+        rougarou.cooldownTimer -= dt;
+      }
+
+      const dxToPlayer = player.x - rougarou.x;
+      const dzToPlayer = player.z - rougarou.z;
+      const dist = Math.hypot(dxToPlayer, dzToPlayer);
+      const distToLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 10));
+
+      // Check if player escaped into the GrizDen Lodge safety zone!
+      if (rougarou.chasing && distToLodge < 26) {
+        rougarou.chasing = false;
+        rougarou.revealed = false;
+        rougarou.reactTimer = 0;
+        rougarou.cooldownTimer = 35;
+        // Retreat deep into northern timberline
+        rougarou.x = (Math.random() - 0.5) * 320;
+        rougarou.z = -460;
+        vig.style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
+        alertBox.style.display = 'none';
+        BackcountryAudio.playHowl(true);
+        showToast('You made it to GrizDen Lodge! L\'Rougarou retreated into the woods.', 4.0);
+        return;
+      }
+
+      if (!rougarou.activeHunt) {
+        // Elusive Phase (< 5 mins): stays deep in northern woods and slips away if approached
+        if (dist < 85) {
+          const awayAngle = Math.atan2(-dxToPlayer, -dzToPlayer);
+          rougarou.heading = awayAngle;
+          rougarou.x += Math.sin(awayAngle) * 11.5 * dt;
+          rougarou.z += Math.cos(awayAngle) * 11.5 * dt;
+        } else {
+          rougarou.heading += dt * 0.25;
+          rougarou.x += Math.sin(rougarou.heading) * 2.5 * dt;
+          rougarou.z += Math.cos(rougarou.heading) * 2.5 * dt;
+        }
+        rougarou.x = Math.max(-560, Math.min(560, rougarou.x));
+        rougarou.z = Math.max(-560, Math.min(-180, rougarou.z));
+      } else if (!rougarou.chasing) {
+        // Post-5-Minute Stalking Phase: slowly tracks player while disguised as a wolf at distance
+        if (rougarou.cooldownTimer <= 0 && distToLodge > 35) {
+          const stalkAngle = Math.atan2(dxToPlayer, dzToPlayer);
+          rougarou.heading = stalkAngle;
+          const stalkSpeed = dist > 45 ? 7.2 : 5.4;
+          rougarou.x += Math.sin(stalkAngle) * stalkSpeed * dt;
+          rougarou.z += Math.cos(stalkAngle) * stalkSpeed * dt;
+        }
+
+        // Close-Proximity Reveal (<= 26m): 1.0-second realization window to back up!
+        if (dist <= 26 && rougarou.cooldownTimer <= 0 && distToLodge > 32) {
+          if (!rougarou.revealed) {
+            rougarou.revealed = true;
+            rougarou.reactTimer = 1.0; // Exact 1.0 second window to realize and back up!
+            BackcountryAudio.playTone(110, 0.45, 'sawtooth', 0.12, 65);
+            showToast('Wait... THAT\'S NOT A WOLF! BACK UP!', 1.2);
+          }
+
+          rougarou.reactTimer -= dt;
+          vig.style.boxShadow = 'inset 0 0 65px rgba(220, 38, 38, 0.55)';
+
+          // If player didn't back away outside 31m within 1 second -> CHASE!
+          if (rougarou.reactTimer <= 0) {
+            rougarou.chasing = true;
+            BackcountryAudio.playHowl(true);
+            alertBox.style.display = 'block';
+          }
+        } else if (rougarou.revealed && dist > 31) {
+          // Player reacted within 1 second and backed up in time!
+          rougarou.revealed = false;
+          rougarou.reactTimer = 0;
+          rougarou.cooldownTimer = 14.0;
+          vig.style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
+          showToast('You backed away just in time before L\'Rougarou lunged!', 2.8);
+        }
+      } else {
+        // ACTIVE L'ROUGAROU CHASE! Only escape is getting back to GrizDen Lodge!
+        const chaseAngle = Math.atan2(dxToPlayer, dzToPlayer);
+        rougarou.heading = chaseAngle;
+        const chaseSpeed = isOnLakeIce(rougarou.x, rougarou.z) ? 24.5 : 22.0;
+        rougarou.x += Math.sin(chaseAngle) * chaseSpeed * dt;
+        rougarou.z += Math.cos(chaseAngle) * chaseSpeed * dt;
+
+        const pulse = 0.45 + 0.25 * Math.sin(performance.now() * 0.015);
+        vig.style.boxShadow = `inset 0 0 95px rgba(220, 38, 38, ${pulse.toFixed(2)})`;
+        alertBox.style.display = 'block';
+
+        // Caught by L'Rougarou -> scramble back to GrizDen Lodge Outpost!
+        if (dist < 2.4) {
+          rougarou.chasing = false;
+          rougarou.revealed = false;
+          rougarou.cooldownTimer = 45;
+          rougarou.x = -260;
+          rougarou.z = -440;
+          vig.style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
+          alertBox.style.display = 'none';
+
+          // Respawn player & rig safely on the GrizDen Lodge Outpost porch
+          player.mode = 'SLED';
+          player.speed = 0;
+          player.x = 0;
+          player.z = 542;
+          player.heading = Math.PI;
+          parkedRig.group.visible = false;
+          BackcountryAudio.playTone(95, 0.6, 'sawtooth', 0.14, 48);
+          showToast('L\'Rougarou caught up to you! You barely escaped back to GrizDen Lodge.', 4.5);
+        }
+      }
+
+      // Update L'Rougarou visual pose (Wolf-like at distance vs Towering Werewolf when revealed/chasing)
+      const showWerewolf = rougarou.revealed || rougarou.chasing;
+      rougarou.wolfPoseBody.visible = !showWerewolf;
+      rougarou.uprightBody.visible = showWerewolf;
+
+      const ry = getTerrainHeight(rougarou.x, rougarou.z);
+      rougarou.animPhase += dt * (rougarou.chasing ? 18 : 7);
+      const strideBounce = Math.abs(Math.sin(rougarou.animPhase)) * (rougarou.chasing ? 0.28 : 0.08);
+      rougarou.group.position.set(rougarou.x, ry + strideBounce, rougarou.z);
+      rougarou.group.rotation.y = rougarou.heading;
+    }
+
+    function updateParticles(dt) {
+      for (const p of particles) {
+        if (!p.mesh.visible) continue;
+        p.life -= dt;
+        if (p.life <= 0) {
+          p.mesh.visible = false;
+          continue;
+        }
+        p.vy -= 9.8 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+      }
+    }
+
+    function updateHUD(dt) {
+      if (toastTimer > 0) {
+        toastTimer -= dt;
+        if (toastTimer <= 0) {
+          document.getElementById('toast-banner').classList.remove('visible');
+        }
+      }
+
+      // Mode badge
+      const badge = document.getElementById('mode-badge');
+      badge.textContent = player.mode === 'SLED'
+        ? 'SLED / RIG'
+        : (player.mode === 'SNOWSHOE' ? 'SNOWSHOES' : 'ICE FISHING');
+
+      // Region readout + clock
+      let region = 'Backcountry Timber';
+      if (Math.hypot(player.x - LODGE_X, player.z - LODGE_Z) < 42) region = 'GrizDen Outpost';
+      else if (isOnLakeIce(player.x, player.z)) region = 'Great Frozen Lake';
+      else if (isOnCreekIce(player.x, player.z)) region = 'Frozen Creek';
+      else if (getTerrainHeight(player.x, player.z) > 10) region = 'Rocky Granite Ledges';
+
+      document.getElementById('area-readout').textContent = `${region} • ${formatClock(backcountryElapsed)}`;
+
+      // Contextual [ENTER] / [SPACE] Subtext inside Top-Left Sign
+      const sub = document.getElementById('hud-action-sub');
+      const distLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 11));
+      if (distLodge < 8.5) {
+        sub.textContent = '[ENTER] RETURN INSIDE GRIZDEN LODGE';
+      } else if (player.mode === 'SLED') {
+        sub.textContent = '[ENTER] DISEMBARK & SNOWSHOE';
+      } else if (player.mode === 'FISHING') {
+        sub.textContent = fishing.state === 'BITING'
+          ? '[SPACE] HOOK FISH IN TARGET ZONE!'
+          : '[SPACE] DROP LINE • [ENTER] STAND UP';
+      } else {
+        const dRig = Math.hypot(player.x - parkedRig.x, player.z - parkedRig.z);
+        if (dRig < 4.5) {
+          sub.textContent = `[ENTER] BOARD ${activePreset.rigName.toUpperCase()}`;
+        } else if (isOnLakeIce(player.x, player.z)) {
+          const hole = findNearbyIceHole(player.x, player.z, 2.3);
+          sub.textContent = hole
+            ? '[SPACE] FISH ICE HOLE'
+            : '[HOLD SPACE 4s] CUT ICE FISHING HOLE';
+        } else {
+          sub.textContent = 'EXPLORING ON SNOWSHOES';
+        }
+      }
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      backcountryElapsed += dt;
+
+      updatePlayer(dt);
+      updateIceFishing(dt);
+      updateWildlife(dt);
+      updateRougarou(dt);
+      updateParticles(dt);
+      updateHUD(dt);
+      BackcountryAudio.update(dt, player.speed, player.mode, activePreset, fishing.isCutting, rougarou.chasing);
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      showToast(`Bear Track Backcountry — ${activePreset.name} (${activePreset.rigName})`, 3.5);
+      animate(performance.now());
+    };
+  </script>
+</body>
+</html>
