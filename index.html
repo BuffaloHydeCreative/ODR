@@ -2055,19 +2055,19 @@
 
     scene.add(new THREE.AmbientLight(0xffdfba, 0.68));
     const hearthLight = new THREE.PointLight(0xff8c38, 2.05, 22);
-    hearthLight.position.set(0, 2.4, 4.2);
+    hearthLight.position.set(0, 2.4, -1.5);
     scene.add(hearthLight);
 
     const chandelierLight = new THREE.PointLight(0xfff0d0, 1.25, 24);
-    chandelierLight.position.set(0, 5.1, -1.6);
+    chandelierLight.position.set(0, 5.1, 4.8);
     scene.add(chandelierLight);
 
     const proShopLight = new THREE.PointLight(0xfff2dc, 1.15, 16);
     proShopLight.position.set(0, 4.4, -12.6);
     scene.add(proShopLight);
 
-    const skiWingLight = new THREE.PointLight(0xdceeff, 1.15, 18);
-    skiWingLight.position.set(-13.5, 4.2, -2.5);
+    const skiWingLight = new THREE.PointLight(0xdceeff, 1.05, 16);
+    skiWingLight.position.set(-13.5, 4.2, -2.8);
     scene.add(skiWingLight);
 
     const skiMannequinGalleryLight = new THREE.PointLight(0xfff0d4, 1.3, 18);
@@ -2116,14 +2116,14 @@
       scene.add(beam);
     }
 
-    // Perimeter Log Walls (North, East, West with recessed Bay Window opening at z = -2.8, and South Entrance Wall)
+    // Perimeter Log Walls (North, East, West segmented around the Large Bay Window, and South Entrance Wall)
     const northWall = new THREE.Mesh(new THREE.BoxGeometry(36.6, 6.5, 0.5), logMat);
     northWall.position.set(0, 3.25, LODGE_NORTH_Z);
     const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 31.6), logMat);
     eastWall.position.set(LODGE_HALF_W, 3.25, -1.5);
     scene.add(northWall, eastWall);
 
-    // West Log Wall segmented around the Large Protruding Bay Window (z in [-5.1, -0.5], y in [1.38, 4.12])
+    // West Log Wall segmented around the Large Protruding Bay Window (z in [-5.1, -0.5], y in [1.40, 4.10])
     const westWallNorth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 12.2), logMat);
     westWallNorth.position.set(-LODGE_HALF_W, 3.25, -11.2);
     const westWallSouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 14.8), logMat);
@@ -2143,7 +2143,7 @@
     southHeader.position.set(0, 4.85, LODGE_SOUTH_Z);
     scene.add(southLeft, southRight, southHeader);
 
-    // Front Timber Double Doors (Swing open as you walk in on load!)
+    // Front Timber Double Doors (Swing open as you walk in on load)
     const frontDoorL = new THREE.Group();
     frontDoorL.position.set(-1.55, 0, LODGE_SOUTH_Z);
     const doorLeafL = new THREE.Mesh(new THREE.BoxGeometry(1.52, 3.15, 0.14), cedarMat);
@@ -2377,9 +2377,9 @@
         }
 
         const skiers = [
-          { jacket: '#14244B', offset: 0.0, lane: 0 },
-          { jacket: '#E31837', offset: 0.37, lane: 1 },
-          { jacket: '#0055BF', offset: 0.71, lane: -1 }
+          { jacket: '#c8102e', offset: 0.0, lane: 0 },
+          { jacket: '#f2b718', offset: 0.37, lane: 1 },
+          { jacket: '#00838f', offset: 0.71, lane: -1 }
         ];
         skiers.forEach((sk, idx) => {
           const prog = (t * 0.19 + sk.offset) % 1.0;
@@ -2546,16 +2546,16 @@
     }
 
     // Pro Shop Windows (Live Frozen Lake & Pond Skaters)
-    addAlpineWindow(-6.4, 3.15, LODGE_NORTH_Z + 0.28, 0, liveProShopLakeWin.tex, 3.5, 2.15);
+    addAlpineWindow(-6.6, 3.15, LODGE_NORTH_Z + 0.28, 0, liveProShopLakeWin.tex, 3.5, 2.15);
     addAlpineWindow(10.2, 3.15, LODGE_NORTH_Z + 0.28, 0, liveProShopLakeWin.tex, 3.8, 2.15);
 
     // Backcountry Adventures Windows (Live Snowmobile, Shanty & Boreal Trail)
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, 7.2, -Math.PI / 2, liveBackcountryWin.tex, 3.6, 2.15);
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, -11.8, -Math.PI / 2, liveBackcountryWin.tex, 3.4, 2.10);
 
-    // South Foyer Windows
-    addAlpineWindow(-10.2, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
-    addAlpineWindow(10.2, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
+    // South Foyer Windows (Positioned clear of the West Ski Racks and East LodgeMaster Desk)
+    addAlpineWindow(-9.6, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
+    addAlpineWindow(10.4, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
 
     // Rocky Mountain-Core Carved Timber & Stone Sign on West Wall ("MONT OURS SKI RENTALS")
     {
@@ -2585,11 +2585,13 @@
           g.moveTo(px, ch - 28);
           g.lineTo(px + 10, ch - 62);
           g.lineTo(px + 20, ch - 28);
-          g.closePath();
-          g.fill();
+          ctxFill(g);
+        }
+        function ctxFill(ctx2) {
+          ctx2.closePath();
+          ctx2.fill();
         }
 
-        // Bold Canadiana Rocky Mountain Typography
         g.fillStyle = '#ffd166';
         g.font = 'bold 20px "Courier New", monospace';
         g.textAlign = 'left';
@@ -2624,7 +2626,7 @@
       scene.add(mtnSignGrp);
     }
 
-    // Grand Protruding 3-Pane Lodge Bay Window (Overlooking Live Mount Ours Ski Hill!)
+    // Grand Protruding 3-Pane Lodge Bay Window on West Wall (Unblocked view of Live Mont-Ours Ski Hill!)
     {
       const bayGrp = new THREE.Group();
       bayGrp.position.set(-LODGE_HALF_W + 0.25, 2.75, -2.8);
@@ -2661,16 +2663,16 @@
       scene.add(bayGrp);
     }
 
-    // Sittable Lodge Benches Registry (Hearth Bench + 4 Long Shared Dining Benches)
+    // Sittable Lodge Benches Registry (4 Long Shared Dining Benches)
     const sittableBenches = [];
     function registerSittableBench(label, x, minZ, maxZ, faceYaw, standOffsetX) {
       sittableBenches.push({ label, x, minZ, maxZ, faceYaw, standOffsetX });
     }
 
     /* -------------------------------------------------------------------------
-       CENTRAL FIRE HEARTH WAITING AREA (Walk-around 360° River-Stone Hearth)
+       CENTRAL FIRE HEARTH (Centered in the Lodge Room at Z = -1.5)
        ------------------------------------------------------------------------- */
-    const HEARTH_POS = new THREE.Vector3(0, 0, 4.2);
+    const HEARTH_POS = new THREE.Vector3(0, 0, -1.5);
     const hearthFlames = [];
     {
       const hearthGrp = new THREE.Group();
@@ -2722,25 +2724,6 @@
       scene.add(hearthGrp);
       addCollider(HEARTH_POS.x - 2.15, HEARTH_POS.x + 2.15, HEARTH_POS.z - 2.15, HEARTH_POS.z + 2.15);
 
-      // Long Sittable Split-Log Hearth Bench facing the Crackling Fire
-      {
-        const hbX = -3.75;
-        const hbZ = 4.2;
-        const hbLen = 4.2;
-        const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.12, hbLen), cedarMat);
-        benchSeat.position.set(hbX, 0.46, hbZ);
-        const benchBack = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.42, hbLen), darkTimberMat);
-        benchBack.position.set(hbX - 0.30, 0.74, hbZ);
-        [-1.65, 0, 1.65].forEach((dz) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.22), darkTimberMat);
-          leg.position.set(hbX, 0.22, hbZ + dz);
-          scene.add(leg);
-        });
-        scene.add(benchSeat, benchBack);
-        addCollider(hbX - 0.42, hbX + 0.38, hbZ - hbLen * 0.5, hbZ + hbLen * 0.5);
-        registerSittableBench('HEARTH BENCH', hbX + 0.06, hbZ - 1.75, hbZ + 1.75, -Math.PI / 2, 0.82);
-      }
-
       // Buffalo-Plaid Welcome Runner Mat inside the Front Door
       const welcomeMat = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.03, 2.2), plaidMat);
       welcomeMat.position.set(0, 0.015, 12.6);
@@ -2788,7 +2771,7 @@
         const curdMat = new THREE.MeshLambertMaterial({ color: 0xfaf5e8 });
         for (let f = 0; f < 7; f++) {
           const fry = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.022, 0.024), fryMat);
-          fry.position.set((Math.sin(f * 1.7) * 0.05), 0.078 + (f % 2) * 0.012, (Math.cos(f * 2.1) * 0.04));
+          fry.position.set(Math.sin(f * 1.7) * 0.05, 0.078 + (f % 2) * 0.012, Math.cos(f * 2.1) * 0.04);
           fry.rotation.y = f * 0.55;
           grp.add(fry);
         }
@@ -2920,8 +2903,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       GRIZDEN LODGE BISTRO & OPEN KITCHEN (NORTHWEST ALCOVE BETWEEN MONT-OURS
-       SKI RENTAL AND THE HOCKEY PRO SHOP)
+       GRIZDEN LODGE BISTRO & OPEN KITCHEN (NORTHWEST ALCOVE)
        ------------------------------------------------------------------------- */
     const BISTRO_PASS_POS = new THREE.Vector3(-12.2, 0, -11.4);
     let bistroChefRig = null;
@@ -2984,13 +2966,14 @@
     }
 
     /* -------------------------------------------------------------------------
-       CENTRAL GRAND DEN DECOR: LARGE BEAR RUG, ANTLER-CANDLE CHANDELIER,
-       MOUNTED WILDLIFE HEADS & ROCKY MOUNTAIN WALL ACCESSORIES
+       CENTRAL GRAND DEN DECOR: ENTRANCE-SIDE BEAR RUG (FACING WALK-IN USER),
+       ANTLER CHANDELIER, MOUNTED WILDLIFE HEADS & CLEANED-UP WALL ACCESSORIES
        ------------------------------------------------------------------------- */
     {
-      // 1) Large Grizzly Bear Rug in the Center of the Lodge Den
+      // 1) Large Grizzly Bear Rug on the Entrance Side of the Hearth (Bear Head Facing User Walking In)
       const bearRugGrp = new THREE.Group();
-      bearRugGrp.position.set(0, 0.02, -1.6);
+      bearRugGrp.position.set(0, 0.02, 3.65);
+      bearRugGrp.rotation.y = Math.PI;
 
       const furMat = new THREE.MeshLambertMaterial({ color: 0x3b2214 });
       const furTrimMat = new THREE.MeshLambertMaterial({ color: 0x26140b });
@@ -3034,9 +3017,9 @@
       bearRugGrp.add(bearHead, bearSnout, bearNose, earL, earR);
       scene.add(bearRugGrp);
 
-      // 2) Overhead Antler-Candle Chandelier
+      // 2) Overhead Antler-Candle Chandelier (Positioned over the Foyer/Bear Rug clear of the Central Hearth Chimney)
       const chandGrp = new THREE.Group();
-      chandGrp.position.set(0, 4.95, -1.6);
+      chandGrp.position.set(0, 4.95, 4.8);
 
       const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.45, 6), darkIronMat);
       chain.position.y = 0.72;
@@ -3122,12 +3105,11 @@
         scene.add(mount);
       }
 
-      spawnWallTrophyMount('MOOSE', -5.6, 4.4, LODGE_SOUTH_Z - 0.3, Math.PI);
-      spawnWallTrophyMount('MOOSE', 5.6, 4.4, LODGE_SOUTH_Z - 0.3, Math.PI);
-      spawnWallTrophyMount('STAG', -LODGE_HALF_W + 0.3, 4.45, 1.8, Math.PI / 2);
-      spawnWallTrophyMount('STAG', LODGE_HALF_W - 0.3, 4.3, 1.8, -Math.PI / 2);
-      spawnWallTrophyMount('RAM', -LODGE_HALF_W + 0.3, 4.3, -10.8, Math.PI / 2);
-      spawnWallTrophyMount('RAM', LODGE_HALF_W - 0.3, 4.3, -10.8, -Math.PI / 2);
+      spawnWallTrophyMount('MOOSE', -5.4, 4.45, LODGE_SOUTH_Z - 0.3, Math.PI);
+      spawnWallTrophyMount('MOOSE', 5.4, 4.45, LODGE_SOUTH_Z - 0.3, Math.PI);
+      spawnWallTrophyMount('STAG', LODGE_HALF_W - 0.3, 4.4, 1.8, -Math.PI / 2);
+      spawnWallTrophyMount('RAM', -LODGE_HALF_W + 0.3, 4.4, -14.8, Math.PI / 2);
+      spawnWallTrophyMount('RAM', LODGE_HALF_W - 0.3, 4.4, -15.0, -Math.PI / 2);
 
       // 4) Rocky Mountain Wall Accessories (Tapestries, Alpine Art, Crossed Gear, Fish Plaques, Sconces, Clock & Firewood)
       const woolTapestryTex = makeCanvasTex((g, cw, ch) => {
@@ -3287,26 +3269,26 @@
         }
         scene.add(grp);
       }
+      // South Entrance Wall Accessories (Spaced cleanly between Ski Racks, Windows, Doors & LodgeMaster Corner)
+      spawnBlanketTapestry(-3.8, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
+      spawnBlanketTapestry(3.8, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
+      spawnFramedAlpineArt(14.8, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, 1);
+      spawnSplitFirewoodRack(-6.5, LODGE_SOUTH_Z - 0.65, 0);
 
-      spawnBlanketTapestry(-4.6, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
-      spawnBlanketTapestry(4.6, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
-      spawnFramedAlpineArt(-14.6, 2.95, LODGE_SOUTH_Z - 0.28, Math.PI, 0);
-      spawnFramedAlpineArt(14.6, 2.95, LODGE_SOUTH_Z - 0.28, Math.PI, 1);
-      spawnSplitFirewoodRack(-7.2, LODGE_SOUTH_Z - 0.65, 0);
+      // West Wall Accessories (Clear of Bay Window, Ski Exit Door, Mannequins & Mont Ours Sign)
+      spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 2.95, 12.4, Math.PI / 2, true);
+      spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.05, -11.0, Math.PI / 2, 1);
 
-      spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.0, 12.2, Math.PI / 2, 1);
-      spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 3.85, 1.8, Math.PI / 2, true);
-      spawnBlanketTapestry(-LODGE_HALF_W + 0.28, 2.65, -9.2, Math.PI / 2);
+      // East Wall Accessories (Clear of Backcountry Windows, Exit Door & St. Bernard Corner)
+      spawnFramedAlpineArt(LODGE_HALF_W - 0.28, 3.15, 11.6, -Math.PI / 2, 0);
+      spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 3.25, 3.4, -Math.PI / 2);
+      spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 2.40, 3.4, -Math.PI / 2);
+      spawnBlanketTapestry(LODGE_HALF_W - 0.28, 2.65, -9.0, -Math.PI / 2);
+      spawnCrossedHeritageGear(LODGE_HALF_W - 0.28, 2.95, -15.2, -Math.PI / 2, true);
 
-      spawnFramedAlpineArt(LODGE_HALF_W - 0.28, 3.0, 11.4, -Math.PI / 2, 0);
-      spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 2.95, 3.4, -Math.PI / 2);
-      spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 2.15, 3.4, -Math.PI / 2);
-      spawnBlanketTapestry(LODGE_HALF_W - 0.28, 2.65, -9.2, -Math.PI / 2);
-      spawnCrossedHeritageGear(LODGE_HALF_W - 0.28, 3.0, -14.8, -Math.PI / 2, true);
-
-      spawnCrossedHeritageGear(-8.4, 3.1, LODGE_NORTH_Z + 0.28, 0, false);
-      spawnCrossedHeritageGear(14.6, 3.1, LODGE_NORTH_Z + 0.28, 0, false);
-      spawnTrophyFishPlaque(6.2, 4.65, LODGE_NORTH_Z + 0.28, 0);
+      // North Wall Accessories (Clear of Pro Shop Windows, Back-Wall Jersey Grid & Lake Exit Door)
+      spawnTrophyFishPlaque(7.1, 3.20, LODGE_NORTH_Z + 0.28, 0);
+      spawnCrossedHeritageGear(15.0, 3.05, LODGE_NORTH_Z + 0.28, 0, false);
 
       const clockTex = makeCanvasTex((g, cw, ch) => {
         g.fillStyle = '#f4ead5';
@@ -3330,17 +3312,17 @@
         [brassMat, new THREE.MeshLambertMaterial({ map: clockTex }), brassMat]
       );
       lodgeClock.rotation.x = Math.PI / 2;
-      lodgeClock.position.set(0, 4.55, LODGE_SOUTH_Z - 0.30);
+      lodgeClock.position.set(0, 4.65, LODGE_SOUTH_Z - 0.30);
       scene.add(lodgeClock);
 
       [
-        [-2.2, 2.6, LODGE_SOUTH_Z - 0.28, Math.PI],
-        [2.2, 2.6, LODGE_SOUTH_Z - 0.28, Math.PI],
-        [-7.8, 2.6, 5.1, Math.PI],
-        [7.8, 2.6, 5.1, Math.PI],
-        [-7.8, 2.6, -6.8, 0],
-        [7.8, 2.6, -6.8, 0],
-        [-LODGE_HALF_W + 0.28, 2.65, 1.8, Math.PI / 2],
+        [-2.1, 2.65, LODGE_SOUTH_Z - 0.28, Math.PI],
+        [2.1, 2.65, LODGE_SOUTH_Z - 0.28, Math.PI],
+        [-7.8, 2.65, 5.88, 0],
+        [7.8, 2.65, 5.88, 0],
+        [-7.8, 2.65, -6.82, 0],
+        [7.8, 2.65, -6.82, 0],
+        [-LODGE_HALF_W + 0.28, 2.65, 0.2, Math.PI / 2],
         [LODGE_HALF_W - 0.28, 2.65, 1.8, -Math.PI / 2]
       ].forEach(([sx, sy, sz, sr]) => spawnWallLanternSconce(sx, sy, sz, sr));
     }
@@ -3467,10 +3449,10 @@
     }
 
     /* =========================================================================
-       6. LODGEMASTER DESK (RIGHT OF FOYER) & THREE ADVENTURE WINGS
+       6. LODGEMASTER CONCIERGE DESK, LOYAL ST. BERNARD & THREE ADVENTURE WINGS
        ========================================================================= */
-    // A) LODGEMASTER'S QUAINT DESK (Immediately to the right upon entering!)
-    const LODGEMASTER_DESK_POS = new THREE.Vector3(3.65, 0, 9.4);
+    // A) LODGEMASTER'S CONCIERGE DESK (Back against South Entrance Wall, shifted East for Entrance Room)
+    const LODGEMASTER_DESK_POS = new THREE.Vector3(6.8, 0, 12.05);
     const lodgeMasterRig = buildLodgePersonMesh({
       coatTex: buffaloPlaidTex,
       sleeveColor: 0x9c211f,
@@ -3480,25 +3462,157 @@
       pomColor: 0xf4efe4,
       mustache: true
     });
-    lodgeMasterRig.root.position.set(4.55, 0, 9.4);
-    lodgeMasterRig.root.rotation.y = Math.PI * 0.5;
+    lodgeMasterRig.root.position.set(6.8, 0, 13.05);
+    lodgeMasterRig.root.rotation.y = 0;
 
     {
-      const deskBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.02, 2.7), cedarMat);
+      const deskBody = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.02, 1.15), cedarMat);
       deskBody.position.set(LODGEMASTER_DESK_POS.x, 0.51, LODGEMASTER_DESK_POS.z);
-      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.10, 2.9), darkTimberMat);
+      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.10, 1.32), darkTimberMat);
       deskTop.position.set(LODGEMASTER_DESK_POS.x, 1.06, LODGEMASTER_DESK_POS.z);
 
       const brassBell = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.08, 8), brassMat);
-      brassBell.position.set(LODGEMASTER_DESK_POS.x - 0.35, 1.15, LODGEMASTER_DESK_POS.z + 0.85);
+      brassBell.position.set(LODGEMASTER_DESK_POS.x - 0.85, 1.15, LODGEMASTER_DESK_POS.z - 0.35);
       const ledgerBook = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.06, 0.54),
+        new THREE.BoxGeometry(0.54, 0.06, 0.42),
         new THREE.MeshLambertMaterial({ color: 0x6b281c })
       );
-      ledgerBook.position.set(LODGEMASTER_DESK_POS.x - 0.15, 1.14, LODGEMASTER_DESK_POS.z - 0.35);
+      ledgerBook.position.set(LODGEMASTER_DESK_POS.x + 0.35, 1.14, LODGEMASTER_DESK_POS.z - 0.15);
 
       scene.add(deskBody, deskTop, brassBell, ledgerBook);
-      addCollider(LODGEMASTER_DESK_POS.x - 0.72, LODGEMASTER_DESK_POS.x + 1.4, LODGEMASTER_DESK_POS.z - 1.5, LODGEMASTER_DESK_POS.z + 1.5);
+      addCollider(LODGEMASTER_DESK_POS.x - 1.5, LODGEMASTER_DESK_POS.x + 1.5, LODGEMASTER_DESK_POS.z - 0.72, LODGEMASTER_DESK_POS.z + 1.55);
+    }
+
+    // A2) LODGEMASTER'S LOYAL COMPANION: LARGE ALPINE ST. BERNARD WITH COLLAR BARREL
+    const stBernardCompanion = {
+      root: new THREE.Group(),
+      headPivot: new THREE.Group(),
+      tailPivot: new THREE.Group(),
+      barrelPivot: new THREE.Group(),
+      chestMesh: null
+    };
+    {
+      const sbRoot = stBernardCompanion.root;
+      sbRoot.position.set(14.8, 0, 11.4);
+      sbRoot.rotation.y = Math.PI * 0.24;
+
+      const sbMahoganyMat = new THREE.MeshLambertMaterial({ color: 0x8c4322 });
+      const sbWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf5efe6 });
+      const sbMaskMat = new THREE.MeshLambertMaterial({ color: 0x2b170c });
+      const sbNoseMat = new THREE.MeshLambertMaterial({ color: 0x161414 });
+      const sbTongueMat = new THREE.MeshLambertMaterial({ color: 0xe06d7a });
+      const sbCollarMat = new THREE.MeshLambertMaterial({ color: 0x261409 });
+
+      // Broad, muscular St. Bernard torso & fluffy white chest bib
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.98), sbMahoganyMat);
+      torso.position.set(0, 0.64, 0);
+      const whiteBib = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.48, 0.24), sbWhiteMat);
+      whiteBib.position.set(0, 0.60, -0.44);
+      const whiteSaddle = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.16, 0.34), sbWhiteMat);
+      whiteSaddle.position.set(0, 0.84, -0.05);
+      sbRoot.add(torso, whiteBib, whiteSaddle);
+      stBernardCompanion.chestMesh = torso;
+
+      // Four sturdy legs with white lower paws
+      [
+        [-0.20, -0.34],
+        [0.20, -0.34],
+        [-0.20, 0.36],
+        [0.20, 0.36]
+      ].forEach(([lx, lz]) => {
+        const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.30, 0.17), sbMahoganyMat);
+        upperLeg.position.set(lx, 0.34, lz);
+        const lowerPaw = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.18, 0.21), sbWhiteMat);
+        lowerPaw.position.set(lx, 0.09, lz - 0.02);
+        sbRoot.add(upperLeg, lowerPaw);
+      });
+
+      // Wagging mahogany & white-tipped St. Bernard tail
+      const tailPivot = stBernardCompanion.tailPivot;
+      tailPivot.position.set(0, 0.78, 0.48);
+      const tailBase = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.34), sbMahoganyMat);
+      tailBase.position.set(0, -0.06, 0.16);
+      tailBase.rotation.x = -0.48;
+      const tailTip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.20), sbWhiteMat);
+      tailTip.position.set(0, -0.15, 0.36);
+      tailTip.rotation.x = -0.22;
+      tailPivot.add(tailBase, tailTip);
+      sbRoot.add(tailPivot);
+
+      // Thick leather rescue collar & small oak-and-brass brandy barrel under the chin
+      const collarRing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.14), sbCollarMat);
+      collarRing.position.set(0, 0.86, -0.48);
+      collarRing.rotation.x = -0.28;
+      const collarBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, 0.04), brassMat);
+      collarBuckle.position.set(0.18, 0.96, -0.50);
+      sbRoot.add(collarRing, collarBuckle);
+
+      const barrelTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#8c5226';
+        g.fillRect(0, 0, cw, ch);
+        g.fillStyle = '#6e3d19';
+        for (let y = 0; y < ch; y += 12) g.fillRect(0, y, cw, 3);
+        g.fillStyle = '#d4a64a';
+        g.fillRect(0, 10, cw, 7);
+        g.fillRect(0, ch - 17, cw, 7);
+        // Classic Alpine Rescue Cross emblem on the barrel
+        g.fillStyle = '#f4efe4';
+        g.fillRect(cw * 0.5 - 12, ch * 0.5 - 12, 24, 24);
+        g.fillStyle = '#c8102e';
+        g.fillRect(cw * 0.5 - 3, ch * 0.5 - 9, 6, 18);
+        g.fillRect(cw * 0.5 - 9, ch * 0.5 - 3, 18, 6);
+      }, 96, 96);
+
+      const barrelPivot = stBernardCompanion.barrelPivot;
+      barrelPivot.position.set(0, 0.68, -0.60);
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.04), sbCollarMat);
+      strap.position.set(0, -0.04, 0);
+      const barrelBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.28, 10),
+        new THREE.MeshLambertMaterial({ map: barrelTex })
+      );
+      barrelBody.rotation.z = Math.PI / 2;
+      barrelBody.position.set(0, -0.14, -0.02);
+      barrelPivot.add(strap, barrelBody);
+      sbRoot.add(barrelPivot);
+
+      // Expressive St. Bernard Head, Dark Mask, Floppy Ears, White Blaze & Panting Tongue
+      const headPivot = stBernardCompanion.headPivot;
+      headPivot.position.set(0, 0.98, -0.54);
+
+      const skull = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.38), sbMahoganyMat);
+      const maskL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.04), sbMaskMat);
+      maskL.position.set(-0.11, 0.02, -0.195);
+      const maskR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.04), sbMaskMat);
+      maskR.position.set(0.11, 0.02, -0.195);
+      const whiteBlaze = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.045), sbWhiteMat);
+      whiteBlaze.position.set(0, 0.04, -0.196);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.02), sbNoseMat);
+      eyeL.position.set(-0.10, 0.03, -0.215);
+      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.02), sbNoseMat);
+      eyeR.position.set(0.10, 0.03, -0.215);
+
+      const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.17, 0.22), sbWhiteMat);
+      muzzle.position.set(0, -0.07, -0.26);
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.05), sbNoseMat);
+      nose.position.set(0, -0.02, -0.37);
+      const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.10), sbTongueMat);
+      tongue.position.set(0.02, -0.14, -0.31);
+      tongue.rotation.x = 0.38;
+
+      [-0.21, 0.21].forEach((ex, idx) => {
+        const ear = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.18), sbMaskMat);
+        ear.position.set(ex, -0.02, -0.02);
+        ear.rotation.z = idx === 0 ? 0.18 : -0.18;
+        headPivot.add(ear);
+      });
+
+      headPivot.add(skull, maskL, maskR, whiteBlaze, eyeL, eyeR, muzzle, nose, tongue);
+      sbRoot.add(headPivot);
+
+      scene.add(sbRoot);
+      addCollider(14.0, 15.6, 10.6, 12.2);
     }
 
     // B) NORTH WING: HOCKEY PRO SHOP (Counter, Elder Old-Timer Clerk, Skate Sharpener, Carousel Rack & Exit)
@@ -4285,23 +4399,23 @@
         scene.add(waxBenchGrp);
       }
 
-      // Wall-mounted Ski Racks on the North-West wall flank (Clear of the Large Bay Window at z = -2.8!)
+      // Wall-mounted Ski Racks on the South Entrance Wall right beside the Mannequins
       const skiPalette = [0x14244b, 0x8c5828, 0xe31837, 0x0055bf, 0xff1e8a, 0x4b5335];
-      [-6.15, -8.55].forEach((rackZ) => {
-        const rackBack = new THREE.Mesh(new THREE.BoxGeometry(0.20, 2.25, 1.85), darkTimberMat);
-        rackBack.position.set(-17.55, 1.28, rackZ);
+      [-15.6, -13.2].forEach((rackX) => {
+        const rackBack = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.25, 0.20), darkTimberMat);
+        rackBack.position.set(rackX, 1.28, LODGE_SOUTH_Z - 0.35);
         scene.add(rackBack);
       });
 
       skiPalette.forEach((col, i) => {
-        const sz = i < 3 ? (-6.7 + i * 0.55) : (-9.1 + (i - 3) * 0.55);
+        const sx = i < 3 ? (-16.15 + i * 0.55) : (-13.75 + (i - 3) * 0.55);
         const skiMat = new THREE.MeshLambertMaterial({ color: col });
-        [-0.08, 0.08].forEach((dz) => {
-          const ski = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.95, 0.12), skiMat);
-          ski.position.set(-17.32, 1.12, sz + dz);
-          ski.rotation.z = -0.10;
-          const binding = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.26, 0.13), darkIronMat);
-          binding.position.set(-17.28, 1.05, sz + dz);
+        [-0.08, 0.08].forEach((dx) => {
+          const ski = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.95, 0.05), skiMat);
+          ski.position.set(sx + dx, 1.12, LODGE_SOUTH_Z - 0.56);
+          ski.rotation.x = -0.10;
+          const binding = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.26, 0.09), darkIronMat);
+          binding.position.set(sx + dx, 1.05, LODGE_SOUTH_Z - 0.60);
           scene.add(ski, binding);
         });
       });
@@ -4432,7 +4546,7 @@
           pantsColor: 0x242c38,
           toqueColor: 0x154734,
           toqueBrimColor: 0xf4efe4,
-          waypoints: [[2.4, -3.4], [2.8, -1.6]]
+          waypoints: [[3.5, -4.4], [3.6, 1.8]]
         },
         {
           coatColor: 0xf4efe4,
@@ -4539,19 +4653,10 @@
       }
     ];
 
-    const BISTRO_CHEF_MENU_OPTIONS = [
-      {
-        label: 'Ask about the bistro dishes',
-        answer: "Zis French Onion crock? Simmered six hours wiz caramelized shallots and aged Gruyère! Zen zey ask me to drown crispy frites in brown gravy and squeaky curds... Sacrebleu, quel massacre de la gastronomie!"
-      },
-      {
-        label: 'Ask about the dining servers',
-        answer: "Regardez les serveurs! Zey march across ze lodge like zey are carrying firewood instead of a three-star Michelin ribeye! 'Doucement, mon ami, ze peppercorn jus is an emulsion, not pond water!'"
-      },
-      {
-        label: 'Ask about the lodge guests',
-        answer: "Zese lodge guests — zero palate! Zey ski all day, stomp in wiz snow on zeir boots, and ask for ketchup near my au poivre! Putain de merde, c'est un restaurant étoilé ici, pas une cantine de bûcherons!"
-      }
+    const BISTRO_CHEF_RANTS = [
+      "Zis French Onion crock? Simmered six hours wiz caramelized shallots and aged Gruyère! Zen zey ask me to drown crispy frites in brown gravy and squeaky curds... Sacrebleu, quel massacre de la gastronomie!",
+      "Regardez les serveurs! Zey march across ze lodge like zey are carrying firewood instead of a three-star Michelin ribeye! 'Doucement, mon ami, ze peppercorn jus is an emulsion, not pond water!'",
+      "Zese lodge guests — zero palate! Zey ski all day, stomp in wiz snow on zeir boots, and ask for ketchup near my au poivre! Putain de merde, c'est un restaurant étoilé ici, pas une cantine de bûcherons!"
     ];
 
     const BACKCOUNTRY_MENU_OPTIONS = [
@@ -4566,7 +4671,7 @@
     ];
 
     const dialogueState = {
-      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_MENU' | 'CHEF_MENU' | 'CHEF_ANSWER'
+      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_MENU' | 'CHEF_ANSWER'
       introIndex: 0,
       menuIndex: 0,
       typewriterText: '',
@@ -4577,6 +4682,7 @@
 
     let lodgeMasterSeriousPeer = false;
     let lastApproachedMannequinKey = null;
+    let lastChefRantIndex = -1;
 
     function startTypewriter(fullText, speed = 34) {
       dialogueState.typewriterText = fullText;
@@ -4621,10 +4727,10 @@
       lodgeMasterSeriousPeer = false;
 
       speakerEl.textContent = 'LODGEMASTER';
-      stepBadgeEl.textContent = 'INFO DESK';
+      stepBadgeEl.textContent = 'CONCIERGE';
       bodyTextEl.textContent = 'Looking for something?';
       renderMenuOptions(LODGEMASTER_MENU_OPTIONS);
-      footerHintEl.textContent = '[▲/▼] SELECT • [ENTER] ASK • [SPACE] CLOSE';
+      footerHintEl.textContent = '[Q/E] NAVIGATE • [ENTER] ASK • [SPACE] CLOSE';
       popupEl.classList.add('visible');
     }
 
@@ -4639,22 +4745,27 @@
       stepBadgeEl.textContent = 'EAST CANTEEN';
       bodyTextEl.textContent = 'Snowshoes, sleds, and ice augers are fueled up. Which trail are we heading out on?';
       renderMenuOptions(BACKCOUNTRY_MENU_OPTIONS);
-      footerHintEl.textContent = '[▲/▼] SELECT • [ENTER] DEPART • [SPACE] CLOSE';
+      footerHintEl.textContent = '[Q/E] NAVIGATE • [ENTER] DEPART • [SPACE] CLOSE';
       popupEl.classList.add('visible');
     }
 
     function openBistroChefConversation() {
       LodgeAudio.init();
       LodgeAudio.playTalkBlip(true);
-      dialogueState.mode = 'CHEF_MENU';
-      dialogueState.menuIndex = 0;
-      dialogueState.typewriterActive = false;
+      dialogueState.mode = 'CHEF_ANSWER';
+      menuListEl.classList.remove('visible');
+      menuListEl.innerHTML = '';
+
+      let idx = Math.floor(Math.random() * BISTRO_CHEF_RANTS.length);
+      if (BISTRO_CHEF_RANTS.length > 1 && idx === lastChefRantIndex) {
+        idx = (idx + 1) % BISTRO_CHEF_RANTS.length;
+      }
+      lastChefRantIndex = idx;
 
       speakerEl.textContent = 'CHEF HENRI • HAUTE-MICHELIN KITCHEN';
       stepBadgeEl.textContent = '★★★ BISTRO';
-      bodyTextEl.textContent = 'Qu’est-ce que c’est?! You interrupt a three-star Michelin service for what, mon ami?';
-      renderMenuOptions(BISTRO_CHEF_MENU_OPTIONS);
-      footerHintEl.textContent = '[▲/▼] SELECT • [ENTER] ASK CHEF • [SPACE] CLOSE';
+      startTypewriter(BISTRO_CHEF_RANTS[idx], 36);
+      footerHintEl.textContent = '[ENTER] HEAR MORE • [SPACE] CLOSE';
       popupEl.classList.add('visible');
     }
 
@@ -4684,21 +4795,12 @@
         lodgeMasterSeriousPeer = Boolean(chosen.seriousPeer);
         LodgeAudio.playTalkBlip(chosen.seriousPeer);
         speakerEl.textContent = 'LODGEMASTER';
-        stepBadgeEl.textContent = chosen.seriousPeer ? '...' : 'INFO DESK';
+        stepBadgeEl.textContent = chosen.seriousPeer ? '...' : 'CONCIERGE';
         startTypewriter(chosen.answer, chosen.seriousPeer ? 14 : 36);
-        footerHintEl.textContent = 'PRESS [SPACE] TO CONTINUE';
+        footerHintEl.textContent = '[Q/E] OTHER TOPICS • [ENTER] MENU • [SPACE] CLOSE';
       } else if (dialogueState.mode === 'BC_MENU') {
         const chosen = BACKCOUNTRY_MENU_OPTIONS[dialogueState.menuIndex] || BACKCOUNTRY_MENU_OPTIONS[0];
         navigateToRoomFile(chosen.roomFile);
-      } else if (dialogueState.mode === 'CHEF_MENU') {
-        const chosen = BISTRO_CHEF_MENU_OPTIONS[dialogueState.menuIndex] || BISTRO_CHEF_MENU_OPTIONS[0];
-        dialogueState.mode = 'CHEF_ANSWER';
-        menuListEl.classList.remove('visible');
-        LodgeAudio.playTalkBlip(true);
-        speakerEl.textContent = 'CHEF HENRI • HAUTE-MICHELIN KITCHEN';
-        stepBadgeEl.textContent = '★★★ BISTRO';
-        startTypewriter(chosen.answer, 36);
-        footerHintEl.textContent = 'PRESS [SPACE] TO CONTINUE';
       }
     }
 
@@ -4720,7 +4822,7 @@
         } else {
           builderState.lodgeMasterWelcomed = true;
           saveBuilderState();
-          closeDialogue();
+          openLodgeMasterMenu();
         }
       } else if (dialogueState.mode === 'LM_ANSWER' || dialogueState.mode === 'CHEF_ANSWER') {
         if (dialogueState.typewriterActive) {
@@ -4729,7 +4831,7 @@
           return;
         }
         closeDialogue();
-      } else if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU' || dialogueState.mode === 'CHEF_MENU') {
+      } else if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
         closeDialogue();
       }
     }
@@ -5149,7 +5251,11 @@
     }
 
     function isNearLodgeMasterDesk() {
-      return Math.hypot(player.x - LODGEMASTER_DESK_POS.x, player.z - LODGEMASTER_DESK_POS.z) < 3.4;
+      return Math.hypot(player.x - LODGEMASTER_DESK_POS.x, player.z - LODGEMASTER_DESK_POS.z) < 3.6;
+    }
+
+    function isNearStBernard() {
+      return Math.hypot(player.x - 14.8, player.z - 11.4) < 3.4;
     }
 
     function isNearMontOursDesk() {
@@ -5192,11 +5298,15 @@
         return;
       }
 
-      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU' || dialogueState.mode === 'CHEF_MENU') {
+      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
         confirmActiveMenuOption();
         return;
       }
-      if (dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_ANSWER' || dialogueState.mode === 'CHEF_ANSWER') {
+      if (dialogueState.mode === 'LM_ANSWER') {
+        openLodgeMasterMenu();
+        return;
+      }
+      if (dialogueState.mode === 'LM_INTRO') {
         handleSpaceDialogueAdvance();
         return;
       }
@@ -5234,7 +5344,6 @@
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
                         dialogueState.mode === 'BC_MENU' ||
-                        dialogueState.mode === 'CHEF_MENU' ||
                         dialogueState.mode === 'CHEF_ANSWER';
 
       if (e.code === 'Space') {
@@ -5256,22 +5365,39 @@
         return;
       }
 
-      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU' || dialogueState.mode === 'CHEF_MENU') {
-        const list = dialogueState.mode === 'LM_MENU'
-          ? LODGEMASTER_MENU_OPTIONS
-          : (dialogueState.mode === 'CHEF_MENU' ? BISTRO_CHEF_MENU_OPTIONS : BACKCOUNTRY_MENU_OPTIONS);
-        if (e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      // Navigate LodgeMaster & Backcountry conversation options using Q and E (without locking movement)
+      if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
+        const list = dialogueState.mode === 'LM_MENU' ? LODGEMASTER_MENU_OPTIONS : BACKCOUNTRY_MENU_OPTIONS;
+        if (e.code === 'KeyQ') {
           e.preventDefault();
           dialogueState.menuIndex = (dialogueState.menuIndex - 1 + list.length) % list.length;
           renderMenuOptions(list);
           LodgeAudio.playRackSlide();
-        } else if (e.code === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          return;
+        }
+        if (e.code === 'KeyE') {
           e.preventDefault();
           dialogueState.menuIndex = (dialogueState.menuIndex + 1) % list.length;
           renderMenuOptions(list);
           LodgeAudio.playRackSlide();
+          return;
         }
-        return;
+      }
+
+      if (dialogueState.mode === 'LM_ANSWER') {
+        const list = LODGEMASTER_MENU_OPTIONS;
+        if (e.code === 'KeyQ') {
+          e.preventDefault();
+          dialogueState.menuIndex = (dialogueState.menuIndex - 1 + list.length) % list.length;
+          confirmActiveMenuOption();
+          return;
+        }
+        if (e.code === 'KeyE') {
+          e.preventDefault();
+          dialogueState.menuIndex = (dialogueState.menuIndex + 1) % list.length;
+          confirmActiveMenuOption();
+          return;
+        }
       }
 
       if (isAtProShopDesk() && !modalOpen) {
@@ -5466,23 +5592,15 @@
         player.doorOpenAmount = THREE.MathUtils.lerp(player.doorOpenAmount, 0, Math.min(1, dt * 3.2));
         player.y = THREE.MathUtils.lerp(player.y, 1.68, Math.min(1, dt * 10));
 
-        const modalPaused = dialogueState.mode === 'LM_INTRO' ||
-                            dialogueState.mode === 'LM_MENU' ||
-                            dialogueState.mode === 'LM_ANSWER' ||
-                            dialogueState.mode === 'BC_MENU' ||
-                            dialogueState.mode === 'CHEF_MENU' ||
-                            dialogueState.mode === 'CHEF_ANSWER';
-
+        // Player is never locked by conversation boxes — free to move and leave NPC proximity anytime
         const MAX_WALK_SPEED = 6.2;
         let moveInput = 0;
         let turnInput = 0;
 
-        if (!modalPaused) {
-          if (keys.ArrowUp) moveInput += 1;
-          if (keys.ArrowDown) moveInput -= 1;
-          if (keys.ArrowLeft) turnInput += 1;
-          if (keys.ArrowRight) turnInput -= 1;
-        }
+        if (keys.ArrowUp) moveInput += 1;
+        if (keys.ArrowDown) moveInput -= 1;
+        if (keys.ArrowLeft) turnInput += 1;
+        if (keys.ArrowRight) turnInput -= 1;
 
         const targetSpeed = moveInput * MAX_WALK_SPEED;
         player.speed = THREE.MathUtils.lerp(player.speed, targetSpeed, Math.min(1, dt * 10));
@@ -5642,12 +5760,28 @@
         const toPlayerZ = player.z - lodgeMasterRig.root.position.z;
         const nearLM = isNearLodgeMasterDesk();
         const targetHeadYaw = nearLM
-          ? THREE.MathUtils.clamp(Math.atan2(-toPlayerX, -toPlayerZ) - lodgeMasterRig.root.rotation.y, -0.55, 0.55)
+          ? THREE.MathUtils.clamp(normalizeAngleDiff(Math.atan2(-toPlayerX, -toPlayerZ), lodgeMasterRig.root.rotation.y), -0.55, 0.55)
           : Math.sin(t * 0.8) * 0.12;
         lodgeMasterRig.headPivot.rotation.y = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.y, targetHeadYaw, dt * 5);
         const targetHeadPitch = lodgeMasterSeriousPeer ? 0.26 : 0.0;
         lodgeMasterRig.headPivot.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.x, targetHeadPitch, dt * 6);
         lodgeMasterRig.torsoPivot.position.y = 0.08 + Math.sin(t * 1.8) * 0.01;
+
+        // Loyal Alpine St. Bernard tail wag, barrel sway & friendly head tracking
+        const nearDog = isNearStBernard();
+        const wagFreq = nearDog ? 9.5 : 4.2;
+        stBernardCompanion.tailPivot.rotation.y = Math.sin(t * wagFreq) * (nearDog ? 0.42 : 0.24);
+        stBernardCompanion.barrelPivot.rotation.z = Math.sin(t * 2.4) * 0.06;
+        if (stBernardCompanion.chestMesh) {
+          stBernardCompanion.chestMesh.position.y = 0.64 + Math.sin(t * 2.6) * 0.012;
+        }
+        const dogDx = player.x - stBernardCompanion.root.position.x;
+        const dogDz = player.z - stBernardCompanion.root.position.z;
+        const dogLookYaw = nearDog
+          ? THREE.MathUtils.clamp(normalizeAngleDiff(Math.atan2(-dogDx, -dogDz), stBernardCompanion.root.rotation.y), -0.65, 0.65)
+          : Math.sin(t * 0.7 + 1.1) * 0.16;
+        stBernardCompanion.headPivot.rotation.y = THREE.MathUtils.lerp(stBernardCompanion.headPivot.rotation.y, dogLookYaw, dt * 4.5);
+        stBernardCompanion.headPivot.rotation.z = nearDog ? Math.sin(t * 1.8) * 0.08 : 0.04;
 
         if (skateSharpener.wheelMesh) {
           skateSharpener.wheelMesh.rotation.y += dt * (atProShopNow ? 5.0 : 28.0);
@@ -5736,14 +5870,30 @@
         backcountryClerkRig.headPivot.rotation.y = Math.sin(t * 0.82 + 3.6) * 0.16;
       }
 
-      // 5) Contextual Desk & Mannequin Proximity Pop-Ups, Clerk Readouts & Top-Left Lodge Sign
+      // 5) Contextual Desk & Mannequin Proximity Pop-Ups, Auto-Clear on Walk-Away & Top-Left Lodge Sign
       const atProShop = atProShopNow;
       const atSkiShop = atSkiShopNow;
+      const nearLMNow = !player.walkingIn && !player.sitting && isNearLodgeMasterDesk();
+      const nearChefNow = !player.walkingIn && !player.sitting && isNearBistroPass();
+      const nearBCNow = !player.walkingIn && !player.sitting && isNearBackcountryDesk();
+
+      // Leaving the proximity of any NPC automatically clears their conversation text box
+      if ((dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'LM_ANSWER') && !nearLMNow) {
+        closeDialogue();
+      } else if (dialogueState.mode === 'CHEF_ANSWER' && !nearChefNow) {
+        closeDialogue();
+      } else if (dialogueState.mode === 'BC_MENU' && !nearBCNow) {
+        closeDialogue();
+      } else if (dialogueState.mode === 'PROSHOP_READOUT' && !atProShop) {
+        closeDialogue();
+      } else if (dialogueState.mode === 'SKISHOP_READOUT' && !atSkiShop) {
+        closeDialogue();
+      }
+
       const modalBusy = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
                         dialogueState.mode === 'BC_MENU' ||
-                        dialogueState.mode === 'CHEF_MENU' ||
                         dialogueState.mode === 'CHEF_ANSWER';
 
       proshopOverlayEl.classList.toggle('visible', (atProShop || atSkiShop) && !modalBusy);
@@ -5764,8 +5914,6 @@
           updateSkiClerkSpeechReadout();
           popupEl.classList.add('visible');
         }
-      } else if (dialogueState.mode === 'PROSHOP_READOUT' || dialogueState.mode === 'SKISHOP_READOUT') {
-        closeDialogue();
       }
 
       if (player.z > 6.5 && player.x > -9.5) {
@@ -5787,10 +5935,10 @@
         if (player.sitting) {
           lodgeActionHintEl.textContent = '[ENTER / ▲] STAND UP • [◀/▶] LOOK AROUND';
           lodgeActionHintEl.classList.add('visible');
-        } else if (isNearLodgeMasterDesk()) {
+        } else if (nearLMNow) {
           lodgeActionHintEl.textContent = '[ENTER] TALK TO LODGEMASTER';
           lodgeActionHintEl.classList.add('visible');
-        } else if (isNearBistroPass()) {
+        } else if (nearChefNow) {
           lodgeActionHintEl.textContent = '[ENTER] SPEAK WITH HEAD CHEF';
           lodgeActionHintEl.classList.add('visible');
         } else if (atProShop) {
@@ -5800,7 +5948,7 @@
           const activeSki = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
           lodgeActionHintEl.textContent = `[ENTER] WEAR ${activeSki.plaqueLabel} ON MOUNT OURS (${LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI})`;
           lodgeActionHintEl.classList.add('visible');
-        } else if (isNearBackcountryDesk()) {
+        } else if (nearBCNow) {
           lodgeActionHintEl.textContent = '[ENTER] TALK TO BACKCOUNTRY CLERK';
           lodgeActionHintEl.classList.add('visible');
         } else if (nearbyBench) {
