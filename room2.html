@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- OutDoor Rink (ODR) — Mount Ours Ski Slopes -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -235,65 +236,95 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     /* =========================================================================
-       1. SKI RENTAL SHOP OUTFIT LOADER (5 PRESET WINTER SKI OUTFITS FROM index.html)
+       1. SKI RENTAL SHOP OUTFIT LOADER (5 HERITAGE SKI OUTFITS + VARIANTS FROM index.html)
        ========================================================================= */
     const SKI_RENTAL_OUTFITS = {
-      ALPINE_CRIMSON: {
-        name: 'Canadiana Crimson Parka',
-        shell: '#b82523',
-        yoke: '#f4efe4',
-        stripe: '#192c6b',
-        cuff: '#23272e',
-        glove: '#1c2026',
-        gloveTrim: '#d9a05b',
-        skiTop: 0xb82523
+      KILLY_68_TRICOLORE: {
+        name: "1968 Grenoble Tricolore Knit",
+        pattern: 'KILLY_68',
+        glossy: false,
+        oakPlanks: false,
+        base: '#14244B',
+        dither: '#1d3266',
+        stripeA: '#F4F6F9',
+        stripeB: '#D9232E',
+        cuff: '#0d1834',
+        glove: '#14244B',
+        gloveTrim: '#D9232E',
+        skiTop: 0x14244b,
+        skiTip: 0xd9232e
       },
-      GLACIER_COBALT: {
-        name: 'Rocky Mountain Cobalt Anorak',
-        shell: '#145da0',
-        yoke: '#e8a822',
-        stripe: '#f7fbff',
-        cuff: '#1f2630',
-        glove: '#18202c',
-        gloveTrim: '#e8a822',
-        skiTop: 0x145da0
+      NORWEGIAN_30S_KNIT: {
+        name: '1920s–30s Norwegian Selbu Knit',
+        pattern: 'NORWEGIAN_30S',
+        glossy: false,
+        oakPlanks: true,
+        base: '#1E2533',
+        rose: '#EAE4D7',
+        crimson: '#A61C1C',
+        cuff: '#A61C1C',
+        glove: '#4a2c16',
+        gloveTrim: '#EAE4D7',
+        skiTop: 0x8c5828,
+        skiTip: 0x70431b
       },
-      PINE_TIMBER: {
-        name: 'Boreal Pine & Buckskin Shell',
-        shell: '#1b4d36',
-        yoke: '#c9965b',
-        stripe: '#d95d24',
-        cuff: '#241710',
-        glove: '#3b2314',
-        gloveTrim: '#c9965b',
-        skiTop: 0x1b4d36
-      },
-      NEON_90S_TEAL: {
-        name: '94 Glacier Teal & Violet Suit',
-        shell: '#007f8c',
-        yoke: '#4b2878',
-        stripe: '#f5b818',
-        cuff: '#181a1f',
-        glove: '#181a1f',
-        gloveTrim: '#00a8b5',
-        skiTop: 0x007f8c
-      },
-      SUMMIT_OCHRE: {
-        name: 'Kodiak Ochre Expedition Parka',
-        shell: '#d98a1c',
-        yoke: '#262930',
-        stripe: '#f5f2eb',
+      CALGARY_88_RACING: {
+        name: "1988 Calgary Home-Snow Racing Kit",
+        pattern: 'CALGARY_88',
+        glossy: true,
+        oakPlanks: false,
+        red: '#E31837',
+        white: '#FFFFFF',
+        yellow: '#FFD100',
+        trim: '#141518',
         cuff: '#141518',
-        glove: '#1c1e22',
-        gloveTrim: '#d98a1c',
-        skiTop: 0xd98a1c
+        glove: '#E31837',
+        gloveTrim: '#FFD100',
+        skiTop: 0xe31837,
+        skiTip: 0xffd100
+      },
+      BOGNER_70S_PUFFER: {
+        name: '1960s–70s Bogner Quilted Puffer',
+        pattern: 'BOGNER_70S',
+        glossy: true,
+        oakPlanks: false,
+        shell: '#0055BF',
+        shellB: '#F2A900',
+        stripeA: '#FFFFFF',
+        stripeB: '#C8102E',
+        cuff: '#1C1C1E',
+        glove: '#1C1C1E',
+        gloveTrim: '#D0D7DE',
+        skiTop: 0x0055bf,
+        skiTopB: 0xf2a900,
+        skiTip: 0xffffff
+      },
+      NEON_90S_STREETWEAR: {
+        name: '1980s–90s Neon & Baggy Streetwear',
+        pattern: 'NEON_90S',
+        glossy: false,
+        oakPlanks: false,
+        baseA: '#191032',
+        pinkA: '#FF1E8A',
+        cyanA: '#00E5FF',
+        limeA: '#AEEA00',
+        oliveB: '#4B5335',
+        khakiB: '#C2B280',
+        pipingB: '#141518',
+        cuff: '#141518',
+        glove: '#141518',
+        gloveTrimA: '#FF1E8A',
+        gloveTrimB: '#C2B280',
+        skiTop: 0xff1e8a,
+        skiTopB: 0x4b5335,
+        skiTip: 0x00e5ff,
+        skiTipB: 0xc2b280
       }
     };
 
-    const OUTFIT_PRESET_KEYS = Object.keys(SKI_RENTAL_OUTFITS);
-
-    const skierOutfit = (function loadRentalSkiOutfit() {
-      let key = 'ALPINE_CRIMSON';
+    const skierSelection = (function loadRentalSkiOutfit() {
+      let key = 'KILLY_68_TRICOLORE';
+      let variant = 'A';
       try {
         const raw = localStorage.getItem('odr_character_builder');
         if (raw) {
@@ -301,14 +332,9 @@
           const candidate = parsed && (parsed.skiOutfit || parsed.skiRentalOutfit || parsed.rentalOutfit);
           if (candidate && SKI_RENTAL_OUTFITS[candidate]) {
             key = candidate;
-          } else if (parsed && typeof parsed.skiOutfitIndex === 'number') {
-            key = OUTFIT_PRESET_KEYS[Math.abs(parsed.skiOutfitIndex) % OUTFIT_PRESET_KEYS.length];
-          } else if (parsed && parsed.playerLivery) {
-            let hash = 0;
-            for (let i = 0; i < parsed.playerLivery.length; i++) {
-              hash = (hash * 31 + parsed.playerLivery.charCodeAt(i)) | 0;
-            }
-            key = OUTFIT_PRESET_KEYS[Math.abs(hash) % OUTFIT_PRESET_KEYS.length];
+          }
+          if (parsed && (parsed.skiVariant === 'A' || parsed.skiVariant === 'B')) {
+            variant = parsed.skiVariant;
           }
         }
         const params = new URLSearchParams(window.location.search);
@@ -316,11 +342,21 @@
         if (paramKey && SKI_RENTAL_OUTFITS[paramKey]) {
           key = paramKey;
         }
+        const paramVar = params.get('skiVariant');
+        if (paramVar === 'A' || paramVar === 'B') {
+          variant = paramVar;
+        }
       } catch (err) {
-        // Fallback to Canadiana Crimson Parka
+        // Fallback to 1968 Grenoble Tricolore Knit
       }
-      return SKI_RENTAL_OUTFITS[key] || SKI_RENTAL_OUTFITS.ALPINE_CRIMSON;
+      return {
+        outfit: SKI_RENTAL_OUTFITS[key] || SKI_RENTAL_OUTFITS.KILLY_68_TRICOLORE,
+        variant
+      };
     })();
+
+    const skierOutfit = skierSelection.outfit;
+    const skierVariant = skierSelection.variant;
 
     function returnToGrizDenLodge() {
       const fade = document.getElementById('door-fade');
@@ -563,32 +599,140 @@
     }, 128, 128, 3, 1);
 
     const skiJacketSleeveTex = makeCanvasTex((g, w, h) => {
-      // Insulated quilted winter ski jacket sleeve (not a hockey jersey)
-      g.fillStyle = skierOutfit.shell;
-      g.fillRect(0, 0, w, h);
-      // Quilted baffle stitch lines
-      g.fillStyle = 'rgba(0, 0, 0, 0.18)';
-      for (let y = 10; y < h; y += 16) {
-        g.fillRect(0, y, w, 2);
+      const useB = skierVariant === 'B';
+      if (skierOutfit.pattern === 'KILLY_68') {
+        // Deep French navy dithered wool knit with vertical red & white racing stripes
+        g.fillStyle = skierOutfit.base;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = skierOutfit.dither;
+        for (let y = 0; y < h; y += 4) {
+          for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) {
+            g.fillRect(x, y, 2, 2);
+          }
+        }
+        g.fillStyle = skierOutfit.stripeA;
+        g.fillRect(w * 0.28, 0, w * 0.16, h);
+        g.fillStyle = skierOutfit.stripeB;
+        g.fillRect(w * 0.44, 0, w * 0.16, h);
+        g.fillStyle = skierOutfit.cuff;
+        g.fillRect(0, 0, w, h * 0.14);
+      } else if (skierOutfit.pattern === 'NORWEGIAN_30S') {
+        // Scandinavian Selbu rose & crimson/off-white pixel knit sweater sleeve
+        g.fillStyle = skierOutfit.base;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = skierOutfit.crimson;
+        g.fillRect(0, h * 0.18, w, h * 0.12);
+        g.fillRect(0, h * 0.68, w, h * 0.12);
+        g.fillStyle = skierOutfit.rose;
+        for (let x = 2; x < w; x += 12) {
+          g.fillRect(x + 2, h * 0.40, 4, 4);
+          g.fillRect(x, h * 0.44, 8, 4);
+          g.fillRect(x + 2, h * 0.48, 4, 4);
+          g.fillRect(x, h * 0.21, 5, 5);
+        }
+        g.fillStyle = skierOutfit.cuff;
+        g.fillRect(0, 0, w, h * 0.15);
+      } else if (skierOutfit.pattern === 'CALGARY_88') {
+        // 1988 Calgary Scarlet, Pure Snow White & Canary Yellow diagonal blocks + black trim
+        g.fillStyle = skierOutfit.red;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = skierOutfit.white;
+        g.beginPath();
+        g.moveTo(0, h * 0.22);
+        g.lineTo(w, h * 0.38);
+        g.lineTo(w, h * 0.58);
+        g.lineTo(0, h * 0.42);
+        g.closePath();
+        g.fill();
+        g.fillStyle = skierOutfit.yellow;
+        g.beginPath();
+        g.moveTo(0, h * 0.42);
+        g.lineTo(w, h * 0.58);
+        g.lineTo(w, h * 0.72);
+        g.lineTo(0, h * 0.56);
+        g.closePath();
+        g.fill();
+        g.fillStyle = skierOutfit.trim;
+        g.fillRect(0, 0, w, h * 0.13);
+      } else if (skierOutfit.pattern === 'BOGNER_70S') {
+        // High-gloss barrel-quilted down puffer baffles + white & crimson stripes + silver zipper
+        const primaryCol = useB ? skierOutfit.shellB : skierOutfit.shell;
+        g.fillStyle = primaryCol;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = 'rgba(0, 0, 0, 0.26)';
+        for (let y = 12; y < h; y += 14) {
+          g.fillRect(0, y, w, 3);
+          g.fillStyle = 'rgba(255, 255, 255, 0.24)';
+          g.fillRect(0, y + 3, w, 2);
+          g.fillStyle = 'rgba(0, 0, 0, 0.26)';
+        }
+        g.fillStyle = skierOutfit.stripeA;
+        g.fillRect(0, h * 0.30, w, h * 0.11);
+        g.fillStyle = skierOutfit.stripeB;
+        g.fillRect(0, h * 0.41, w, h * 0.10);
+        g.fillStyle = '#D0D7DE';
+        g.fillRect(w * 0.46, 0, 4, h * 0.25);
+        g.fillStyle = skierOutfit.cuff;
+        g.fillRect(0, 0, w, h * 0.13);
+      } else if (useB) {
+        // 1990s Muted Olive & Khaki Streetwear Anorak with black contrast piping
+        g.fillStyle = skierOutfit.oliveB;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = skierOutfit.khakiB;
+        g.fillRect(0, h * 0.26, w, h * 0.36);
+        g.fillStyle = skierOutfit.pipingB;
+        g.fillRect(0, h * 0.23, w, 4);
+        g.fillRect(0, h * 0.62, w, 4);
+        g.fillRect(0, 0, w, h * 0.14);
+      } else {
+        // 1980s Neon Lightning Bolts in Hot Pink, Cyan & Acid Lime
+        g.fillStyle = skierOutfit.baseA;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = skierOutfit.cyanA;
+        g.beginPath();
+        g.moveTo(0, h * 0.16);
+        g.lineTo(w, h * 0.34);
+        g.lineTo(w * 0.45, h * 0.52);
+        g.lineTo(0, h * 0.44);
+        g.closePath();
+        g.fill();
+        g.fillStyle = skierOutfit.pinkA;
+        g.beginPath();
+        g.moveTo(w, h * 0.34);
+        g.lineTo(w, h * 0.62);
+        g.lineTo(0, h * 0.78);
+        g.lineTo(w * 0.45, h * 0.52);
+        g.closePath();
+        g.fill();
+        g.fillStyle = skierOutfit.limeA;
+        g.fillRect(0, h * 0.56, w, 6);
+        g.fillStyle = skierOutfit.cuff;
+        g.fillRect(0, 0, w, h * 0.14);
       }
-      // Alpine shoulder/forearm color-block panel & storm trim
-      g.fillStyle = skierOutfit.yoke;
-      g.fillRect(0, h * 0.22, w, h * 0.18);
-      g.fillStyle = skierOutfit.stripe;
-      g.fillRect(0, h * 0.40, w, h * 0.07);
-      // Ribbed elastic snow-cuff at wrist
-      g.fillStyle = skierOutfit.cuff;
-      g.fillRect(0, 0, w, h * 0.16);
     }, 64, 64);
 
     const skiGloveTex = makeCanvasTex((g, w, h) => {
+      const trimCol = (skierVariant === 'B' && skierOutfit.gloveTrimB)
+        ? skierOutfit.gloveTrimB
+        : (skierOutfit.gloveTrimA || skierOutfit.gloveTrim || '#d9a05b');
       g.fillStyle = skierOutfit.glove;
       g.fillRect(0, 0, w, h);
-      g.fillStyle = skierOutfit.gloveTrim;
+      g.fillStyle = trimCol;
       g.fillRect(0, h * 0.68, w, h * 0.16);
       g.fillStyle = 'rgba(255,255,255,0.14)';
       g.fillRect(w * 0.18, h * 0.14, w * 0.64, h * 0.36);
     }, 64, 64);
+
+    const oakSkiPlankTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#8C5828';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#70431b';
+      for (let x = 4; x < w; x += 9) {
+        g.fillRect(x, 0, 2, h);
+      }
+      g.fillStyle = '#a86e38';
+      g.fillRect(w * 0.44, 0, 4, h);
+    }, 64, 128);
 
     /* =========================================================================
        4. THREE.JS SCENE: MOUNT OURS ROCKY MOUNTAIN ALPINE VALLEY
@@ -601,7 +745,7 @@
     const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 950);
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     container.appendChild(renderer.domElement);
 
     scene.add(new THREE.AmbientLight(0xdfe9f5, 0.78));
@@ -632,7 +776,6 @@
       { x: -130, z: -560, halfW: 7.0, len: 11.5, height: 2.45, name: 'Silverback Drop Lip' }
     ];
 
-    // Trail Spine Centerlines & Half-Widths for Layered Trail-Edge Snow Ridges & Dense Tree Dividers
     const TRAIL_CORRIDORS = [
       { id: 'HUCKLEBERRY', zMin: -285, zMax: 210, halfW: 19, centerFn: (z) => -20 + Math.sin(z * 0.012) * 5 },
       { id: 'TIMBER_BRUIN', zMin: -285, zMax: 205, halfW: 16, centerFn: (z) => -94 - (z + 265) * 0.045 },
@@ -645,12 +788,9 @@
       { id: 'GRIZZLY_CLAW', zMin: -1370, zMax: -340, halfW: 15, centerFn: (z) => -168 + Math.sin(z * 0.012) * 6 }
     ];
 
-    // Explicit smoothstep helper ensuring identical behavior across all Three.js builds
-    function smoothStepRange(val, min, max) {
-      if (val <= min) return 0;
-      if (val >= max) return 1;
-      const u = (val - min) / (max - min);
-      return u * u * (3 - 2 * u);
+    function smoothStepRange(val, edge0, edge1) {
+      const t = THREE.MathUtils.clamp((val - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
     }
 
     // Smoothly sculpted elevation model of Mount Ours (1,625m longitudinal slope span)
@@ -1580,12 +1720,25 @@
     skiModeRig.visible = false;
     camera.add(skiModeRig);
 
+    const activeSkiTopHex = (skierVariant === 'B' && skierOutfit.skiTopB !== undefined)
+      ? skierOutfit.skiTopB
+      : skierOutfit.skiTop;
+    const activeSkiTipHex = (skierVariant === 'B' && skierOutfit.skiTipB !== undefined)
+      ? skierOutfit.skiTipB
+      : (skierOutfit.skiTip || 0xf7f0e2);
+
     const skiGloveMat = new THREE.MeshLambertMaterial({ map: skiGloveTex });
-    const skiSleeveMat = new THREE.MeshLambertMaterial({ map: skiJacketSleeveTex });
-    const skiShellMat = new THREE.MeshLambertMaterial({ color: skierOutfit.skiTop });
-    const skiTipMat = new THREE.MeshLambertMaterial({ color: 0xf7f0e2 });
-    const poleShaftMat = new THREE.MeshLambertMaterial({ color: 0x262b33 });
-    const poleBasketMat = new THREE.MeshLambertMaterial({ color: 0xf2b718 });
+    const skiSleeveMat = skierOutfit.glossy
+      ? new THREE.MeshPhongMaterial({ map: skiJacketSleeveTex, shininess: 85, specular: 0xffffff })
+      : new THREE.MeshLambertMaterial({ map: skiJacketSleeveTex });
+    const skiShellMat = skierOutfit.oakPlanks
+      ? new THREE.MeshLambertMaterial({ map: oakSkiPlankTex })
+      : new THREE.MeshLambertMaterial({ color: activeSkiTopHex });
+    const skiTipMat = skierOutfit.oakPlanks
+      ? new THREE.MeshLambertMaterial({ map: oakSkiPlankTex })
+      : new THREE.MeshLambertMaterial({ color: activeSkiTipHex });
+    const poleShaftMat = new THREE.MeshLambertMaterial({ color: skierOutfit.oakPlanks ? 0x6e4726 : 0x262b33 });
+    const poleBasketMat = new THREE.MeshLambertMaterial({ color: skierOutfit.oakPlanks ? 0xeae4d7 : 0xf2b718 });
 
     const skiPairViewGrp = new THREE.Group();
     const skiIndividualPivots = [];
@@ -1593,11 +1746,17 @@
       const singleSkiPivot = new THREE.Group();
       singleSkiPivot.position.set(sx, -1.28, -0.95);
 
-      const skiBoard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 1.35), skiShellMat);
+      const skiBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(skierOutfit.oakPlanks ? 0.12 : 0.11, 0.022, 1.35),
+        skiShellMat
+      );
       skiBoard.position.set(0, 0, 0);
-      const skiTip = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.024, 0.24), skiTipMat);
-      skiTip.position.set(0, 0.05, -0.73);
-      skiTip.rotation.x = 0.42;
+      const skiTip = new THREE.Mesh(
+        new THREE.BoxGeometry(skierOutfit.oakPlanks ? 0.115 : 0.105, 0.024, skierOutfit.oakPlanks ? 0.28 : 0.24),
+        skiTipMat
+      );
+      skiTip.position.set(0, skierOutfit.oakPlanks ? 0.065 : 0.05, -0.73);
+      skiTip.rotation.x = skierOutfit.oakPlanks ? 0.56 : 0.42;
 
       singleSkiPivot.add(skiBoard, skiTip);
       skiPairViewGrp.add(singleSkiPivot);
@@ -3203,5 +3362,6 @@
       startSimulation();
     }
   </script>
+  <!-- End Mount Ours Ski Slopes -->
 </body>
 </html>
