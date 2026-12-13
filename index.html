@@ -402,13 +402,38 @@
           <button class="bar-btn" data-ski-key="NORWEGIAN_30S_KNIT" type="button">2 • '30S NORWAY</button>
           <button class="bar-btn" data-ski-key="CALGARY_88_RACING" type="button">3 • '88 CALGARY</button>
           <button class="bar-btn" data-ski-key="BOGNER_70S_PUFFER" type="button">4 • '70S BOGNER</button>
-          <button class="bar-btn" data-ski-key="NEON_90S_STREETWEAR" type="button">5 • '80S/'90S</button>
-        </div>
-        <div class="bar-group" id="ski-variant-group" style="display:none;">
-          <span class="bar-lbl">STYLE:</span>
-          <button class="bar-btn on" id="btn-ski-variant" type="button">VARIANT A</button>
+          <button class="bar-btn" data-ski-key="NEON_90S_STREETWEAR" type="button">5 • '80S FLUORO</button>
         </div>
         <button class="launch-ski-btn" id="btn-step-slopes" type="button">HIT THE SLOPES ▶</button>
+      </div>
+
+      <!-- Friendly Non-Betting 21 (Blackjack) Card Table Bar -->
+      <div class="proshop-bar" id="blackjack-bar" style="flex-direction:column; align-items:stretch; min-width:min(94vw, 520px); gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(217,160,91,0.35); padding-bottom:4px;">
+          <span class="bar-lbl" style="color:var(--gold); font-size:11px;">LODGE CARD TABLE • FRIENDLY 21 (NO BETTING)</span>
+          <span class="bar-lbl" id="bj-tally">YOU: 0 • DEALER: 0 • PUSH: 0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:11px;">
+          <div>
+            <span class="bar-lbl">DEALER (<span id="bj-dealer-total">?</span>):</span>
+            <div id="bj-dealer-cards" style="margin-top:3px; font-weight:bold; letter-spacing:1px; color:var(--cream);"></div>
+          </div>
+          <div>
+            <span class="bar-lbl">YOUR HAND (<span id="bj-player-total">0</span>):</span>
+            <div id="bj-player-cards" style="margin-top:3px; font-weight:bold; letter-spacing:1px; color:var(--gold);"></div>
+          </div>
+        </div>
+        <div id="bj-status" style="font-size:11px; color:var(--cream); background:rgba(56,32,16,0.75); padding:5px 8px; border-radius:4px; border:1px solid rgba(217,160,91,0.35);">
+          Dealer shuffles a fresh deck. Hit or Stand!
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div class="bar-group">
+            <button class="bar-btn active" id="btn-bj-hit" type="button">[H] HIT</button>
+            <button class="bar-btn on" id="btn-bj-stand" type="button">[S] STAND</button>
+            <button class="launch-ski-btn" id="btn-bj-deal" type="button" style="display:none;">[ENTER] NEW HAND</button>
+          </div>
+          <button class="bar-btn" id="btn-bj-leave" type="button">[SPACE] LEAVE TABLE</button>
+        </div>
       </div>
 
       <div style="display:flex; align-items:flex-end; gap:8px; margin-left:auto;">
@@ -477,25 +502,20 @@
         key: 'BOGNER_70S_PUFFER',
         shortLabel: "4 • '70S BOGNER",
         plaqueLabel: "'70S BOGNER",
-        title: '1960s–1970s: Bogner Stretch Pants & Quilted Puffers',
-        era: '1960S–1970S • DOWN QUILT & STIRRUPS',
-        hasVariants: true,
-        variantALabel: 'ROYAL BLUE PUFFER',
-        variantBLabel: 'MARIGOLD PUFFER',
-        lore: "Look at the glossy sheen on that electric royal blue puffer — so bright you could spot it from the valley floor! Give me matte classic Nordic wool over glossy quilted flash any day.",
-        loreB: "Sacrebleu, that marigold puffer is loud enough to wake the bears! Glossy ridges, bright stripes, silver zippers — far too flashy when a good Norwegian knit does the job with dignity."
+        title: '1960s–1970s: Bogner Stretch Pants & Yellow Quilted Puffer',
+        era: '1960S–1970S • MARIGOLD DOWN QUILT & STIRRUPS',
+        lore: "Sacrebleu, that glossy marigold puffer is loud enough to wake the bears! Stacked down quilting, white-and-crimson chest stripes, silver zippers, and razor-thin stirrup pants — far too flashy when a good Norwegian knit does the job with dignity.",
+        hasVariants: false
       },
       {
         key: 'NEON_90S_STREETWEAR',
-        shortLabel: "5 • '80S/'90S",
-        plaqueLabel: "'80S/'90S SHRED",
-        title: '1980s–1990s: Neon One-Pieces to Baggy Snowboard Streetwear',
-        era: '1980S–1990S • NEON BOLT & PARK STREETWEAR',
-        hasVariants: true,
-        variantALabel: '80S NEON ONE-PIECE',
-        variantBLabel: '90S OLIVE STREETWEAR',
-        lore: "Mon Dieu, my eyes! Hot pink, electric cyan, and acid lime lightning bolts?! That is an assault on classic Nordic taste — you will blind every skier on Mount Ours!",
-        loreB: "At least this '90s olive and khaki kit tones down the neon glare, eh? Still oversized and baggy for my '60s downhill sensibilities, though vastly easier on the eyes than those bright lightning bolts."
+        shortLabel: "5 • '80S FLUORO",
+        plaqueLabel: "'80S FLUORO",
+        title: '1980s: Fluorescent Belted One-Piece Ski Suit',
+        era: '1980S • FLUORESCENT YOUTH CULTURE',
+        lore: "Synthetic waterproofing sparked two contrasting eras of youth culture on the slopes. The 1980s exploded with belted, fluorescent one-piece ski suits in hot pink, electric blue, and lime green.",
+        clerkReaction: "Mon Dieu, my eyes! Far too bright for proper downhill skiing — back on the '60s European circuit we never needed neon to find our way down the mountain!",
+        hasVariants: false
       }
     ];
 
@@ -957,16 +977,12 @@
       stepTimer: 0,
 
       init() {
-        try {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
-        } catch (err) {
-          // Ignore browser autoplay restrictions
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
         }
       },
 
@@ -1019,7 +1035,7 @@
     };
 
     /* =========================================================================
-       3. PROCEDURAL TEXTURES, VINTAGE JERSEY ARTWORK & SKI OUTFIT PIXEL ART
+       3. PROCEDURAL TEXTURES & VINTAGE JERSEY / HERITAGE SKI OUTFIT ARTWORK
        ========================================================================= */
     function makeCanvasTex(drawFn, w = 256, h = 256, repX = 1, repY = 1) {
       const c = document.createElement('canvas');
@@ -1104,9 +1120,9 @@
       g.fillRect(0, h * 0.45, w, 12);
     }, 64, 256);
 
-    /* Procedural Pixel-Art Textures for the 5 Ski Rental Mannequins */
-    // 1) 1968 Grenoble Tricolore Knit (French Navy dithered knit + vertical red/white outer stripes + stencil bib)
-    const killyKnitTorsoTex = makeCanvasTex((g, w, h) => {
+    /* Procedural Textures for the 5 Heritage Ski Rental Mannequins */
+    // 1) Jean-Claude Killy 1968 Grenoble Tricolore Knit (Dithered French Navy #14244B + Red #D9232E & White #F4F6F9)
+    const killy68KnitTex = makeCanvasTex((g, w, h) => {
       g.fillStyle = '#14244B';
       g.fillRect(0, 0, w, h);
       g.fillStyle = '#1d3266';
@@ -1115,211 +1131,107 @@
           g.fillRect(x, y, 2, 2);
         }
       }
-      g.fillStyle = '#0d1834';
-      g.fillRect(0, 0, w, 12);
-      g.fillRect(0, h - 10, w, 10);
       g.fillStyle = '#F4F6F9';
-      g.fillRect(4, 0, 8, h);
-      g.fillRect(w - 12, 0, 8, h);
+      g.fillRect(0, 0, w * 0.14, h);
+      g.fillRect(w * 0.86, 0, w * 0.14, h);
       g.fillStyle = '#D9232E';
-      g.fillRect(12, 0, 7, h);
-      g.fillRect(w - 19, 0, 7, h);
+      g.fillRect(w * 0.14, 0, w * 0.12, h);
+      g.fillRect(w * 0.74, 0, w * 0.12, h);
     }, 128, 128);
 
-    const killyLimbStripeTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#14244B';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#1d3266';
-      for (let y = 0; y < h; y += 4) {
-        for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) {
-          g.fillRect(x, y, 2, 2);
-        }
-      }
-      g.fillStyle = '#F4F6F9';
-      g.fillRect(w * 0.36, 0, w * 0.14, h);
-      g.fillStyle = '#D9232E';
-      g.fillRect(w * 0.50, 0, w * 0.14, h);
-    }, 64, 128);
-
-    const killyBibTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#F4F6F9';
-      g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#14244B';
-      g.lineWidth = 4;
-      g.strokeRect(3, 3, w - 6, h - 6);
-      g.fillStyle = '#D9232E';
-      g.fillRect(6, 8, w - 12, 7);
-      g.fillStyle = '#111317';
-      g.font = 'bold 42px "Courier New", monospace';
-      g.textAlign = 'center';
-      g.fillText('68', w * 0.5, h * 0.76);
-    }, 96, 96);
-
-    // 2) 1920s–1930s Norwegian Selbu Rose Knit, Herringbone Tweed Plus-Fours & Varnished Oak Skis
-    function drawPixelSelbuRose(g, cx, cy, p, col) {
-      const pts = [
-        [0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1],
-        [0, -2], [0, 2], [-2, 0], [2, 0],
-        [-2, -2], [2, -2], [-2, 2], [2, 2],
-        [-1, -3], [1, -3], [-1, 3], [1, 3], [-3, -1], [-3, 1], [3, -1], [3, 1]
-      ];
-      g.fillStyle = col;
-      for (let i = 0; i < pts.length; i++) {
-        g.fillRect(cx + pts[i][0] * p, cy + pts[i][1] * p, p, p);
-      }
-    }
-
-    const norwegianSweaterTex = makeCanvasTex((g, w, h) => {
+    // 2) 1920s–1930s Norwegian Knit Sweater (Repeating 8-pointed Selbu roses in #EAE4D7 & #A61C1C)
+    const norwegian30sSweaterTex = makeCanvasTex((g, w, h) => {
       g.fillStyle = '#1E2533';
       g.fillRect(0, 0, w, h);
-      g.fillStyle = '#A61C1C';
-      g.fillRect(0, 14, w, 12);
-      g.fillRect(0, 72, w, 10);
-      g.fillRect(0, h - 16, w, 16);
       g.fillStyle = '#EAE4D7';
-      for (let x = 0; x < w; x += 8) {
-        g.fillRect(x, 18, 4, 4);
-        g.fillRect(x + 4, 75, 4, 4);
-        g.fillRect(x, h - 12, 4, 6);
-      }
-      for (let rx = 20; rx < w; rx += 32) {
-        drawPixelSelbuRose(g, rx, 48, 3, '#EAE4D7');
-      }
-      for (let dx = 12; dx < w; dx += 16) {
-        g.fillStyle = (dx / 16) % 2 === 0 ? '#EAE4D7' : '#A61C1C';
-        g.fillRect(dx, 94, 4, 4);
-        g.fillRect(dx - 3, 98, 10, 4);
-        g.fillRect(dx, 102, 4, 4);
-      }
-    }, 128, 128);
+      g.fillRect(0, 8, w, 8);
+      g.fillRect(0, h - 18, w, 8);
+      g.fillStyle = '#A61C1C';
+      g.fillRect(0, 18, w, 10);
+      g.fillRect(0, h - 30, w, 10);
 
-    const tweedPlusFoursTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#5C4938';
-      g.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 6) {
-        for (let x = 0; x < w; x += 8) {
-          g.fillStyle = ((x + y) % 12 === 0) ? '#6e5844' : '#4a3a2c';
-          g.fillRect(x, y, 4, 3);
+      for (let rx = 20; rx < w; rx += 34) {
+        for (let ry = 46; ry <= 86; ry += 40) {
+          g.fillStyle = '#EAE4D7';
+          g.fillRect(rx - 10, ry - 2, 20, 4);
+          g.fillRect(rx - 2, ry - 10, 4, 20);
+          g.fillRect(rx - 7, ry - 7, 5, 5);
+          g.fillRect(rx + 2, ry - 7, 5, 5);
+          g.fillRect(rx - 7, ry + 2, 5, 5);
+          g.fillRect(rx + 2, ry + 2, 5, 5);
+          g.fillStyle = '#A61C1C';
+          g.fillRect(rx - 3, ry - 3, 6, 6);
         }
       }
-    }, 64, 64, 2, 2);
-
-    const oakWoodSkiTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#8C5828';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#70431b';
-      for (let x = 4; x < w; x += 9) {
-        g.fillRect(x, 0, 2, h);
-      }
-      g.fillStyle = '#a86e38';
-      g.fillRect(w * 0.44, 0, 4, h);
-    }, 64, 128);
-
-    // 3) 1988 Calgary Scarlet / Snow White / Canary Yellow Diagonal Speed-Suit + Pixel Maple Leaf & '88 Snowflake
-    const calgary88TorsoTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#E31837';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#FFFFFF';
-      g.beginPath();
-      g.moveTo(0, h * 0.16);
-      g.lineTo(w * 0.5, h * 0.44);
-      g.lineTo(w, h * 0.16);
-      g.lineTo(w, h * 0.42);
-      g.lineTo(w * 0.5, h * 0.70);
-      g.lineTo(0, h * 0.42);
-      g.closePath();
-      g.fill();
-
-      g.fillStyle = '#FFD100';
-      g.beginPath();
-      g.moveTo(0, h * 0.42);
-      g.lineTo(w * 0.5, h * 0.70);
-      g.lineTo(w, h * 0.42);
-      g.lineTo(w, h * 0.55);
-      g.lineTo(w * 0.5, h * 0.83);
-      g.lineTo(0, h * 0.55);
-      g.closePath();
-      g.fill();
-
-      g.strokeStyle = '#141518';
-      g.lineWidth = 3.5;
-      g.beginPath();
-      g.moveTo(0, h * 0.16);
-      g.lineTo(w * 0.5, h * 0.44);
-      g.lineTo(w, h * 0.16);
-      g.moveTo(0, h * 0.55);
-      g.lineTo(w * 0.5, h * 0.83);
-      g.lineTo(w, h * 0.55);
-      g.stroke();
-
-      const cx = w * 0.5;
-      const cy = h * 0.36;
-      g.fillStyle = '#E31837';
-      g.fillRect(cx - 4, cy - 16, 8, 22);
-      g.fillRect(cx - 14, cy - 8, 28, 10);
-      g.fillRect(cx - 10, cy - 13, 20, 6);
-      g.fillRect(cx - 2, cy + 6, 4, 8);
     }, 128, 128);
 
-    const calgary88LimbTex = makeCanvasTex((g, w, h) => {
+    // 3) 1988 Calgary Red, White & Yellow Diagonal Racing Kit
+    const calgary88SuitTex = makeCanvasTex((g, w, h) => {
       g.fillStyle = '#E31837';
       g.fillRect(0, 0, w, h);
       g.fillStyle = '#FFFFFF';
-      g.fillRect(w * 0.52, 0, w * 0.22, h);
-      g.fillStyle = '#FFD100';
-      g.fillRect(w * 0.74, 0, w * 0.20, h);
-      g.fillStyle = '#141518';
-      g.fillRect(w * 0.48, 0, 3, h);
-      g.fillStyle = '#FFFFFF';
-      g.fillRect(12, 18, 14, 3);
-      g.fillRect(17, 13, 4, 13);
-      g.fillStyle = '#FFD100';
-      g.fillRect(15, 16, 8, 7);
-    }, 64, 128);
-
-    // 4) 1960s–1970s Bogner High-Gloss Quilted Puffer (Variant A: Electric Royal Blue #0055BF, Variant B: Marigold #F2A900)
-    function makeBognerPufferBandTex(primaryHex) {
-      return makeCanvasTex((g, w, h) => {
-        g.fillStyle = primaryHex;
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = '#FFFFFF';
-        g.fillRect(0, h * 0.22, w, h * 0.24);
-        g.fillStyle = '#C8102E';
-        g.fillRect(0, h * 0.46, w, h * 0.22);
-        g.fillStyle = 'rgba(255,255,255,0.22)';
-        g.fillRect(0, 2, w, 4);
-      }, 128, 64);
-    }
-    const bognerBlueBandTex = makeBognerPufferBandTex('#0055BF');
-    const bognerMarigoldBandTex = makeBognerPufferBandTex('#F2A900');
-
-    // 5) 1980s–1990s Sub-Variant A (80s Neon Lightning Bolts) & Sub-Variant B (90s Olive/Khaki Streetwear)
-    const neon80sBoltTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#191032';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#00E5FF';
       g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(w * 0.62, 0);
-      g.lineTo(w * 0.28, h * 0.56);
+      g.moveTo(0, h * 0.14);
+      g.lineTo(w, h * 0.42);
+      g.lineTo(w, h * 0.72);
       g.lineTo(0, h * 0.44);
       g.closePath();
       g.fill();
+      g.fillStyle = '#FFD100';
+      g.beginPath();
+      g.moveTo(0, h * 0.44);
+      g.lineTo(w, h * 0.72);
+      g.lineTo(w, h * 0.90);
+      g.lineTo(0, h * 0.62);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = '#141518';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(0, h * 0.14);
+      g.lineTo(w, h * 0.42);
+      g.moveTo(0, h * 0.62);
+      g.lineTo(w, h * 0.90);
+      g.stroke();
+    }, 128, 128);
+
+    // 4) 1960s–1970s Bogner Quilted Puffer Chest Band (Yellow #F2A900 with White & Crimson Horizontal Stripes)
+    function makeBognerPufferBandTex(baseHex) {
+      return makeCanvasTex((g, w, h) => {
+        g.fillStyle = baseHex;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = '#FFFFFF';
+        g.fillRect(0, h * 0.24, w, h * 0.22);
+        g.fillStyle = '#C8102E';
+        g.fillRect(0, h * 0.46, w, h * 0.22);
+        g.fillStyle = '#FFFFFF';
+        g.fillRect(0, h * 0.68, w, h * 0.10);
+      }, 128, 64);
+    }
+    const bognerMarigoldBandTex = makeBognerPufferBandTex('#F2A900');
+
+    // 5) 1980s Belted Fluorescent One-Piece Ski Suit (Hot Pink #FF1E8A, Electric Blue #0077FF & Lime Green #AEEA00)
+    const neon80sBoltTex = makeCanvasTex((g, w, h) => {
+      g.fillStyle = '#0077FF';
+      g.fillRect(0, 0, w, h);
       g.fillStyle = '#FF1E8A';
       g.beginPath();
-      g.moveTo(w * 0.76, 0);
-      g.lineTo(w, 0);
-      g.lineTo(w * 0.58, h * 0.48);
-      g.lineTo(w * 0.84, h * 0.48);
+      g.moveTo(0, 0);
+      g.lineTo(w * 0.72, 0);
+      g.lineTo(w * 0.34, h * 0.56);
+      g.lineTo(0, h * 0.44);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(w * 0.62, h * 0.48);
+      g.lineTo(w, h * 0.36);
+      g.lineTo(w, h);
       g.lineTo(w * 0.24, h);
-      g.lineTo(w * 0.05, h);
-      g.lineTo(w * 0.48, h * 0.54);
-      g.lineTo(w * 0.26, h * 0.54);
       g.closePath();
       g.fill();
       g.fillStyle = '#AEEA00';
       g.beginPath();
-      g.moveTo(w * 0.14, h * 0.18);
+      g.moveTo(w * 0.12, h * 0.18);
       g.lineTo(w * 0.88, h * 0.30);
       g.lineTo(w * 0.54, h * 0.66);
       g.lineTo(w * 0.96, h * 0.74);
@@ -1330,32 +1242,6 @@
       g.closePath();
       g.fill();
     }, 128, 128);
-
-    const street90sAnorakTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#4B5335';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#C2B280';
-      g.fillRect(0, h * 0.26, w, h * 0.34);
-      g.fillStyle = '#141518';
-      g.fillRect(0, h * 0.23, w, 5);
-      g.fillRect(0, h * 0.60, w, 6);
-      g.fillStyle = '#141518';
-      g.fillRect(16, h * 0.32, w - 32, 24);
-      g.fillStyle = '#EAE4D7';
-      g.font = 'bold 17px "Courier New", monospace';
-      g.textAlign = 'center';
-      g.fillText('OURS•94', w * 0.5, h * 0.32 + 18);
-    }, 128, 128);
-
-    const street90sCargoTex = makeCanvasTex((g, w, h) => {
-      g.fillStyle = '#C2B280';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#4B5335';
-      g.fillRect(0, 0, w, 14);
-      g.fillStyle = '#141518';
-      g.fillRect(0, 14, w, 4);
-      g.fillRect(w * 0.46, 0, 3, h);
-    }, 64, 128);
 
     function drawVintageCrest(g, cx, cy, spec, scale = 1.0) {
       g.save();
@@ -2116,14 +2002,14 @@
       scene.add(beam);
     }
 
-    // Perimeter Log Walls (North, East, West segmented around the Large Bay Window, and South Entrance Wall)
+    // Perimeter Log Walls (North, East, West with recessed Bay Window opening at z = -2.8, and South Entrance Wall)
     const northWall = new THREE.Mesh(new THREE.BoxGeometry(36.6, 6.5, 0.5), logMat);
     northWall.position.set(0, 3.25, LODGE_NORTH_Z);
     const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 31.6), logMat);
     eastWall.position.set(LODGE_HALF_W, 3.25, -1.5);
     scene.add(northWall, eastWall);
 
-    // West Log Wall segmented around the Large Protruding Bay Window (z in [-5.1, -0.5], y in [1.40, 4.10])
+    // West Log Wall segmented around the Large Protruding Bay Window (z in [-5.1, -0.5], y in [1.38, 4.12])
     const westWallNorth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 12.2), logMat);
     westWallNorth.position.set(-LODGE_HALF_W, 3.25, -11.2);
     const westWallSouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.5, 14.8), logMat);
@@ -2143,7 +2029,7 @@
     southHeader.position.set(0, 4.85, LODGE_SOUTH_Z);
     scene.add(southLeft, southRight, southHeader);
 
-    // Front Timber Double Doors (Swing open as you walk in on load)
+    // Front Timber Double Doors (Swing open as you walk in on load!)
     const frontDoorL = new THREE.Group();
     frontDoorL.position.set(-1.55, 0, LODGE_SOUTH_Z);
     const doorLeafL = new THREE.Mesh(new THREE.BoxGeometry(1.52, 3.15, 0.14), cedarMat);
@@ -2569,7 +2455,6 @@
         g.lineWidth = 4;
         g.strokeRect(18, 18, cw - 36, ch - 36);
 
-        // Rocky Mountain Silhouette & Pine Crest Emblem
         g.fillStyle = '#dce8f2';
         g.beginPath();
         g.moveTo(34, ch - 30);
@@ -2585,11 +2470,8 @@
           g.moveTo(px, ch - 28);
           g.lineTo(px + 10, ch - 62);
           g.lineTo(px + 20, ch - 28);
-          ctxFill(g);
-        }
-        function ctxFill(ctx2) {
-          ctx2.closePath();
-          ctx2.fill();
+          g.closePath();
+          g.fill();
         }
 
         g.fillStyle = '#ffd166';
@@ -2626,7 +2508,7 @@
       scene.add(mtnSignGrp);
     }
 
-    // Grand Protruding 3-Pane Lodge Bay Window on West Wall (Unblocked view of Live Mont-Ours Ski Hill!)
+    // Grand Protruding 3-Pane Lodge Bay Window in West Wing (Overlooking Live Mount Ours Ski Hill!)
     {
       const bayGrp = new THREE.Group();
       bayGrp.position.set(-LODGE_HALF_W + 0.25, 2.75, -2.8);
@@ -2663,10 +2545,10 @@
       scene.add(bayGrp);
     }
 
-    // Sittable Lodge Benches Registry (4 Long Shared Dining Benches)
+    // Sittable Lodge Benches & Chairs Registry (4 Long Shared Dining Benches + Circular Corner Table Chairs)
     const sittableBenches = [];
-    function registerSittableBench(label, x, minZ, maxZ, faceYaw, standOffsetX) {
-      sittableBenches.push({ label, x, minZ, maxZ, faceYaw, standOffsetX });
+    function registerSittableBench(label, x, minZ, maxZ, faceYaw, standOffsetX, standOffsetZ = 0, isCardSeat = false) {
+      sittableBenches.push({ label, x, minZ, maxZ, faceYaw, standOffsetX, standOffsetZ, isCardSeat });
     }
 
     /* -------------------------------------------------------------------------
@@ -2771,7 +2653,7 @@
         const curdMat = new THREE.MeshLambertMaterial({ color: 0xfaf5e8 });
         for (let f = 0; f < 7; f++) {
           const fry = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.022, 0.024), fryMat);
-          fry.position.set(Math.sin(f * 1.7) * 0.05, 0.078 + (f % 2) * 0.012, Math.cos(f * 2.1) * 0.04);
+          fry.position.set((Math.sin(f * 1.7) * 0.05), 0.078 + (f % 2) * 0.012, (Math.cos(f * 2.1) * 0.04));
           fry.rotation.y = f * 0.55;
           grp.add(fry);
         }
@@ -2903,7 +2785,8 @@
     }
 
     /* -------------------------------------------------------------------------
-       GRIZDEN LODGE BISTRO & OPEN KITCHEN (NORTHWEST ALCOVE)
+       GRIZDEN LODGE BISTRO & OPEN KITCHEN (NORTHWEST ALCOVE BETWEEN MONT-OURS
+       SKI RENTAL AND THE HOCKEY PRO SHOP)
        ------------------------------------------------------------------------- */
     const BISTRO_PASS_POS = new THREE.Vector3(-12.2, 0, -11.4);
     let bistroChefRig = null;
@@ -3017,7 +2900,7 @@
       bearRugGrp.add(bearHead, bearSnout, bearNose, earL, earR);
       scene.add(bearRugGrp);
 
-      // 2) Overhead Antler-Candle Chandelier (Positioned over the Foyer/Bear Rug clear of the Central Hearth Chimney)
+      // 2) Overhead Antler-Candle Chandelier
       const chandGrp = new THREE.Group();
       chandGrp.position.set(0, 4.95, 4.8);
 
@@ -3111,7 +2994,7 @@
       spawnWallTrophyMount('RAM', -LODGE_HALF_W + 0.3, 4.4, -14.8, Math.PI / 2);
       spawnWallTrophyMount('RAM', LODGE_HALF_W - 0.3, 4.4, -15.0, -Math.PI / 2);
 
-      // 4) Rocky Mountain Wall Accessories (Tapestries, Alpine Art, Crossed Gear, Fish Plaques, Sconces, Clock & Firewood)
+      // 4) Rocky Mountain Wall Accessories (Spaced cleanly clear of windows, doors, racks & desks)
       const woolTapestryTex = makeCanvasTex((g, cw, ch) => {
         g.fillStyle = '#efe6d5';
         g.fillRect(0, 0, cw, ch);
@@ -3269,24 +3152,25 @@
         }
         scene.add(grp);
       }
-      // South Entrance Wall Accessories (Spaced cleanly between Ski Racks, Windows, Doors & LodgeMaster Corner)
+
+      // South Entrance Wall Accessories
       spawnBlanketTapestry(-3.8, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
       spawnBlanketTapestry(3.8, 2.55, LODGE_SOUTH_Z - 0.28, Math.PI);
       spawnFramedAlpineArt(14.8, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, 1);
       spawnSplitFirewoodRack(-6.5, LODGE_SOUTH_Z - 0.65, 0);
 
-      // West Wall Accessories (Clear of Bay Window, Ski Exit Door, Mannequins & Mont Ours Sign)
+      // West Wall Accessories
       spawnCrossedHeritageGear(-LODGE_HALF_W + 0.28, 2.95, 12.4, Math.PI / 2, true);
       spawnFramedAlpineArt(-LODGE_HALF_W + 0.28, 3.05, -11.0, Math.PI / 2, 1);
 
-      // East Wall Accessories (Clear of Backcountry Windows, Exit Door & St. Bernard Corner)
+      // East Wall Accessories
       spawnFramedAlpineArt(LODGE_HALF_W - 0.28, 3.15, 11.6, -Math.PI / 2, 0);
       spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 3.25, 3.4, -Math.PI / 2);
       spawnTrophyFishPlaque(LODGE_HALF_W - 0.28, 2.40, 3.4, -Math.PI / 2);
       spawnBlanketTapestry(LODGE_HALF_W - 0.28, 2.65, -9.0, -Math.PI / 2);
       spawnCrossedHeritageGear(LODGE_HALF_W - 0.28, 2.95, -15.2, -Math.PI / 2, true);
 
-      // North Wall Accessories (Clear of Pro Shop Windows, Back-Wall Jersey Grid & Lake Exit Door)
+      // North Wall Accessories
       spawnTrophyFishPlaque(7.1, 3.20, LODGE_NORTH_Z + 0.28, 0);
       spawnCrossedHeritageGear(15.0, 3.05, LODGE_NORTH_Z + 0.28, 0, false);
 
@@ -3347,15 +3231,26 @@
       function makeLeg(ox) {
         const legPivot = new THREE.Group();
         legPivot.position.set(ox, -0.06, 0);
-        const legMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.68, 0.18), pantsMat);
-        legMesh.position.y = -0.34;
+        const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.18), pantsMat);
+        upperLeg.position.y = -0.18;
+
+        const kneePivot = new THREE.Group();
+        kneePivot.position.set(0, -0.35, 0);
+        const lowerLeg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.17), pantsMat);
+        lowerLeg.position.y = -0.17;
         const boot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.28), bootMat);
-        boot.position.set(0, -0.74, -0.03);
-        legPivot.add(legMesh, boot);
-        return legPivot;
+        boot.position.set(0, -0.37, -0.04);
+        kneePivot.add(lowerLeg, boot);
+
+        legPivot.add(upperLeg, kneePivot);
+        return { legPivot, kneePivot };
       }
-      const legL = makeLeg(-0.13);
-      const legR = makeLeg(0.13);
+      const leftLegParts = makeLeg(-0.13);
+      const rightLegParts = makeLeg(0.13);
+      const legL = leftLegParts.legPivot;
+      const legR = rightLegParts.legPivot;
+      const kneeL = leftLegParts.kneePivot;
+      const kneeR = rightLegParts.kneePivot;
       pelvis.add(legL, legR);
 
       const torsoPivot = new THREE.Group();
@@ -3445,7 +3340,19 @@
       torsoPivot.add(armL, armR);
 
       scene.add(root);
-      return { root, pelvis, torsoPivot, headPivot, legL, legR, armL, armR };
+      return { root, pelvis, torsoPivot, headPivot, legL, legR, kneeL, kneeR, armL, armR };
+    }
+
+    function applySeatedPosture(rig, seatX, seatZ, yaw) {
+      rig.root.position.set(seatX, 0, seatZ);
+      rig.root.rotation.y = yaw;
+      rig.pelvis.position.set(0, 0.50, 0.06);
+      rig.legL.rotation.x = -1.48;
+      rig.legR.rotation.x = -1.48;
+      rig.kneeL.rotation.x = 1.44;
+      rig.kneeR.rotation.x = 1.44;
+      rig.armL.rotation.x = -0.58;
+      rig.armR.rotation.x = -0.64;
     }
 
     /* =========================================================================
@@ -3483,18 +3390,36 @@
       addCollider(LODGEMASTER_DESK_POS.x - 1.5, LODGEMASTER_DESK_POS.x + 1.5, LODGEMASTER_DESK_POS.z - 0.72, LODGEMASTER_DESK_POS.z + 1.55);
     }
 
-    // A2) LODGEMASTER'S LOYAL COMPANION: LARGE ALPINE ST. BERNARD WITH COLLAR BARREL
+    // A2) LODGEMASTER'S LOYAL COMPANION: LARGE ALPINE ST. BERNARD (ROAMS LODGE & FOLLOWS FOOD-CARRYING SERVER)
     const stBernardCompanion = {
       root: new THREE.Group(),
       headPivot: new THREE.Group(),
       tailPivot: new THREE.Group(),
       barrelPivot: new THREE.Group(),
-      chestMesh: null
+      chestMesh: null,
+      legs: [],
+      x: 11.2,
+      z: 9.8,
+      vx: 0,
+      vz: 0,
+      yaw: Math.PI * 0.24,
+      stridePhase: 0,
+      waypoints: [
+        [10.8, 9.6],
+        [4.2, 7.6],
+        [-3.4, 5.2],
+        [-3.8, -5.2],
+        [3.6, -5.6],
+        [10.2, -5.4],
+        [10.6, 4.4]
+      ],
+      wpIndex: 1,
+      pauseTimer: 0.4
     };
     {
       const sbRoot = stBernardCompanion.root;
-      sbRoot.position.set(14.8, 0, 11.4);
-      sbRoot.rotation.y = Math.PI * 0.24;
+      sbRoot.position.set(stBernardCompanion.x, 0, stBernardCompanion.z);
+      sbRoot.rotation.y = stBernardCompanion.yaw;
 
       const sbMahoganyMat = new THREE.MeshLambertMaterial({ color: 0x8c4322 });
       const sbWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf5efe6 });
@@ -3503,7 +3428,6 @@
       const sbTongueMat = new THREE.MeshLambertMaterial({ color: 0xe06d7a });
       const sbCollarMat = new THREE.MeshLambertMaterial({ color: 0x261409 });
 
-      // Broad, muscular St. Bernard torso & fluffy white chest bib
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.98), sbMahoganyMat);
       torso.position.set(0, 0.64, 0);
       const whiteBib = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.48, 0.24), sbWhiteMat);
@@ -3513,21 +3437,23 @@
       sbRoot.add(torso, whiteBib, whiteSaddle);
       stBernardCompanion.chestMesh = torso;
 
-      // Four sturdy legs with white lower paws
       [
         [-0.20, -0.34],
         [0.20, -0.34],
         [-0.20, 0.36],
         [0.20, 0.36]
       ].forEach(([lx, lz]) => {
+        const legPivot = new THREE.Group();
+        legPivot.position.set(lx, 0.46, lz);
         const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.30, 0.17), sbMahoganyMat);
-        upperLeg.position.set(lx, 0.34, lz);
+        upperLeg.position.set(0, -0.13, 0);
         const lowerPaw = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.18, 0.21), sbWhiteMat);
-        lowerPaw.position.set(lx, 0.09, lz - 0.02);
-        sbRoot.add(upperLeg, lowerPaw);
+        lowerPaw.position.set(0, -0.37, -0.02);
+        legPivot.add(upperLeg, lowerPaw);
+        sbRoot.add(legPivot);
+        stBernardCompanion.legs.push(legPivot);
       });
 
-      // Wagging mahogany & white-tipped St. Bernard tail
       const tailPivot = stBernardCompanion.tailPivot;
       tailPivot.position.set(0, 0.78, 0.48);
       const tailBase = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.34), sbMahoganyMat);
@@ -3539,7 +3465,6 @@
       tailPivot.add(tailBase, tailTip);
       sbRoot.add(tailPivot);
 
-      // Thick leather rescue collar & small oak-and-brass brandy barrel under the chin
       const collarRing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.14), sbCollarMat);
       collarRing.position.set(0, 0.86, -0.48);
       collarRing.rotation.x = -0.28;
@@ -3555,12 +3480,6 @@
         g.fillStyle = '#d4a64a';
         g.fillRect(0, 10, cw, 7);
         g.fillRect(0, ch - 17, cw, 7);
-        // Classic Alpine Rescue Cross emblem on the barrel
-        g.fillStyle = '#f4efe4';
-        g.fillRect(cw * 0.5 - 12, ch * 0.5 - 12, 24, 24);
-        g.fillStyle = '#c8102e';
-        g.fillRect(cw * 0.5 - 3, ch * 0.5 - 9, 6, 18);
-        g.fillRect(cw * 0.5 - 9, ch * 0.5 - 3, 18, 6);
       }, 96, 96);
 
       const barrelPivot = stBernardCompanion.barrelPivot;
@@ -3576,7 +3495,6 @@
       barrelPivot.add(strap, barrelBody);
       sbRoot.add(barrelPivot);
 
-      // Expressive St. Bernard Head, Dark Mask, Floppy Ears, White Blaze & Panting Tongue
       const headPivot = stBernardCompanion.headPivot;
       headPivot.position.set(0, 0.98, -0.54);
 
@@ -3612,10 +3530,9 @@
       sbRoot.add(headPivot);
 
       scene.add(sbRoot);
-      addCollider(14.0, 15.6, 10.6, 12.2);
     }
 
-    // B) NORTH WING: HOCKEY PRO SHOP (Counter, Elder Old-Timer Clerk, Skate Sharpener, Carousel Rack & Exit)
+    // B) NORTH WING: HOCKEY PRO SHOP (Counter, Elder Old-Timer Clerk, Skate Sharpener, Back-Wall Stacked Jersey Grid & Exit)
     const PROSHOP_DESK_POS = new THREE.Vector3(0, 0, -11.6);
 
     const elderClerkSuspendersTex = makeCanvasTex((g, cw, ch) => {
@@ -3697,7 +3614,6 @@
       mustache: true,
       mustacheColor: 0x26170d
     });
-    // Burly haute-Michelin-star French Head Chef proportions & tall pleated toque
     bistroChefRig.torsoPivot.scale.set(1.24, 1.04, 1.26);
     bistroChefRig.headPivot.scale.set(0.84, 0.98, 0.82);
     const tallToque = new THREE.Mesh(
@@ -3802,12 +3718,10 @@
       scene.add(counterBase, counterTop, exitDoorFrame, exitDoorLeaf);
       addCollider(-2.65, 2.65, PROSHOP_DESK_POS.z - 0.65, PROSHOP_DESK_POS.z + 0.65);
 
-      // Warm display light illuminating the back-wall stacked jersey grid
-      const wallWashLight = new THREE.PointLight(0xfff0d4, 0.95, 11);
-      wallWashLight.position.set(WALL_JERSEY_CENTER_X, 3.6, WALL_JERSEY_Z + 2.2);
-      scene.add(wallWashLight);
+      const wallWash = new THREE.PointLight(0xfff0d4, 0.95, 11);
+      wallWash.position.set(WALL_JERSEY_CENTER_X, 3.6, WALL_JERSEY_Z + 2.2);
+      scene.add(wallWash);
 
-      // 3 Staggered Horizontal Wall-Mounted Display Rails on the Back Wall (8 + 7 + 7 = 22 Jerseys)
       const gridRows = [
         { count: 8, y: 3.88 },
         { count: 7, y: 2.90 },
@@ -3896,7 +3810,6 @@
     const SKI_DESK_POS = new THREE.Vector3(-13.2, 0, 6.0);
 
     const euroChampSweaterTex = makeCanvasTex((g, cw, ch) => {
-      // Classic 1960s European Circuit Downhill Champion Wool Knit Sweater
       g.fillStyle = '#1b263b';
       g.fillRect(0, 0, cw, ch);
       g.fillStyle = '#f4efe4';
@@ -3906,7 +3819,6 @@
       g.fillRect(0, ch * 0.42, cw, 12);
       g.fillStyle = '#f4efe4';
       g.fillRect(0, ch * 0.54, cw, 7);
-      // 1960s European Downhill Champion gold medal crest
       g.fillStyle = '#ffd166';
       g.beginPath();
       g.arc(cw * 0.32, ch * 0.20, 7, 0, Math.PI * 2);
@@ -3931,258 +3843,225 @@
     };
 
     const skiMannequinEntries = [];
-    const bognerVariantMaterials = {
-      A: new THREE.MeshPhongMaterial({ map: bognerBlueBandTex, shininess: 90, specular: 0xffffff }),
-      B: new THREE.MeshPhongMaterial({ map: bognerMarigoldBandTex, shininess: 90, specular: 0xffffff }),
-      solidA: new THREE.MeshPhongMaterial({ color: 0x0055bf, shininess: 90, specular: 0xffffff }),
-      solidB: new THREE.MeshPhongMaterial({ color: 0xf2a900, shininess: 90, specular: 0xffffff })
-    };
-    const neon90sVariantMaterials = {
-      torsoA: new THREE.MeshLambertMaterial({ map: neon80sBoltTex }),
-      limbA: new THREE.MeshLambertMaterial({ map: neon80sBoltTex }),
-      hoodA: new THREE.MeshLambertMaterial({ color: 0xff1e8a }),
-      beanieA: new THREE.MeshLambertMaterial({ color: 0x00e5ff }),
-      pocketA: new THREE.MeshLambertMaterial({ color: 0xaeea00 }),
-      torsoB: new THREE.MeshLambertMaterial({ map: street90sAnorakTex }),
-      limbB: new THREE.MeshLambertMaterial({ map: street90sCargoTex }),
-      hoodB: new THREE.MeshLambertMaterial({ color: 0x4b5335 }),
-      beanieB: new THREE.MeshLambertMaterial({ color: 0x141518 }),
-      pocketB: new THREE.MeshLambertMaterial({ color: 0x4b5335 })
-    };
+    const bognerYellowBandMat = new THREE.MeshPhongMaterial({ map: bognerMarigoldBandTex, shininess: 90, specular: 0xffffff });
+    const bognerYellowSolidMat = new THREE.MeshPhongMaterial({ color: 0xf2a900, shininess: 90, specular: 0xffffff });
 
     function buildSkiMannequinDisplay(spec, worldX, worldZ, rotY) {
       const root = new THREE.Group();
       root.position.set(worldX, 0, worldZ);
       root.rotation.y = rotY;
-      root.userData = { skiKey: spec.key };
 
-      // Cedar & Dark-Timber Display Pedestal + Selection Highlight Ring
-      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.72, 0.16, 12), darkTimberMat);
-      pedBase.position.y = 0.08;
-      const pedDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.62, 0.06, 12), cedarMat);
-      pedDeck.position.y = 0.19;
+      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.14, 12), cedarMat);
+      pedBase.position.y = 0.07;
+      const pedRim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.03, 6, 16), brassMat);
+      pedRim.rotation.x = Math.PI / 2;
+      pedRim.position.y = 0.14;
       const glowRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.64, 0.75, 20),
+        new THREE.RingGeometry(0.60, 0.72, 18),
         new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide })
       );
       glowRing.rotation.x = -Math.PI / 2;
-      glowRing.position.y = 0.025;
+      glowRing.position.y = 0.02;
       glowRing.visible = false;
-
-      // Brass/Wood Nameplate Plaque on front of pedestal
-      const plaqueTex = makeCanvasTex((g, cw, ch) => {
-        g.fillStyle = '#261409';
-        g.fillRect(0, 0, cw, ch);
-        g.strokeStyle = '#d9a05b';
-        g.lineWidth = 6;
-        g.strokeRect(3, 3, cw - 6, ch - 6);
-        g.fillStyle = '#ffd166';
-        g.font = 'bold 24px "Courier New", monospace';
-        g.textAlign = 'center';
-        g.fillText(spec.plaqueLabel, cw * 0.5, 34);
-      }, 256, 52);
-      const plaqueMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.76, 0.16, 0.04),
-        new THREE.MeshLambertMaterial({ map: plaqueTex })
-      );
-      plaqueMesh.position.set(0, 0.11, 0.66);
-
-      root.add(pedBase, pedDeck, glowRing, plaqueMesh);
+      root.add(pedBase, pedRim, glowRing);
 
       const figure = new THREE.Group();
-      figure.position.y = 0.22;
+      figure.position.y = 0.14;
       root.add(figure);
 
-      const mannequinHeadMat = new THREE.MeshLambertMaterial({ color: 0xd8cfc2 });
-      const silverZipMat = new THREE.MeshPhongMaterial({ color: 0xd8e0e8, shininess: 110, specular: 0xffffff });
-      const variantRefs = {};
+      const mannequinHeadMat = new THREE.MeshLambertMaterial({ color: 0xdfd3c3 });
+      const silverZipMat = new THREE.MeshPhongMaterial({ color: 0xd0d7de, shininess: 95 });
 
       if (spec.key === 'KILLY_68_TRICOLORE') {
-        // 1. Jean-Claude Killy 1968 Grenoble Tricolore Knit
-        const torsoMat = new THREE.MeshLambertMaterial({ map: killyKnitTorsoTex });
-        const limbMat = new THREE.MeshLambertMaterial({ map: killyLimbStripeTex });
-        const bootShellMat = new THREE.MeshLambertMaterial({ color: 0x16181c });
+        const knitMat = new THREE.MeshLambertMaterial({ map: killy68KnitTex });
+        const navyMat = new THREE.MeshLambertMaterial({ color: 0x14244b });
+        const redStripeMat = new THREE.MeshLambertMaterial({ color: 0xd9232e });
+        const whiteStripeMat = new THREE.MeshLambertMaterial({ color: 0xf4f6f9 });
+        const bootBoxMat = new THREE.MeshLambertMaterial({ color: 0x1e222b });
 
-        // Sleek form-fitting torso + square white chest bib with '68 stencil
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.62, 0.26), torsoMat);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.64, 0.28), knitMat);
         torso.position.y = 1.12;
-        const bib = new THREE.Mesh(
-          new THREE.BoxGeometry(0.28, 0.28, 0.02),
-          new THREE.MeshLambertMaterial({ map: killyBibTex })
-        );
-        bib.position.set(0, 1.14, 0.14);
 
-        // Tapered legs with flared cuffs wrapping over chunky, boxy ski boots
-        [-0.13, 0.13].forEach((lx) => {
-          const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.17), limbMat);
-          upperLeg.position.set(lx, 0.54, 0);
-          const flaredCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.125, 0.24, 8), limbMat);
-          flaredCuff.position.set(lx, 0.22, 0.02);
-          const boxyBoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.32), bootShellMat);
-          boxyBoot.position.set(lx, 0.075, 0.05);
-          const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.025, 0.05), silverZipMat);
-          buckle.position.set(lx, 0.11, 0.12);
-          figure.add(upperLeg, flaredCuff, boxyBoot, buckle);
+        const bibTex = makeCanvasTex((g, cw, ch) => {
+          g.fillStyle = '#f4f6f9';
+          g.fillRect(0, 0, cw, ch);
+          g.strokeStyle = '#14244b';
+          g.lineWidth = 4;
+          g.strokeRect(2, 2, cw - 4, ch - 4);
+          g.fillStyle = '#141518';
+          g.font = 'bold 34px "Courier New", monospace';
+          g.textAlign = 'center';
+          g.fillText('68', cw * 0.5, 42);
+        }, 64, 56);
+        const chestBib = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.28, 0.24),
+          new THREE.MeshLambertMaterial({ map: bibTex })
+        );
+        chestBib.position.set(0, 1.15, 0.145);
+
+        [-0.13, 0.13].forEach((lx, idx) => {
+          const sideSign = idx === 0 ? -1 : 1;
+          const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.44, 0.16), navyMat);
+          thigh.position.set(lx, 0.62, 0);
+          const cuffFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.115, 0.30, 8), navyMat);
+          cuffFlare.position.set(lx, 0.27, 0);
+
+          const wStripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.68, 0.05), whiteStripeMat);
+          wStripe.position.set(lx + sideSign * 0.082, 0.48, -0.02);
+          const rStripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.68, 0.05), redStripeMat);
+          rStripe.position.set(lx + sideSign * 0.082, 0.48, 0.03);
+
+          const skiBoot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.30), bootBoxMat);
+          skiBoot.position.set(lx, 0.08, 0.04);
+          const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 0.04), silverZipMat);
+          buckle.position.set(lx, 0.13, 0.07);
+
+          figure.add(thigh, cuffFlare, wStripe, rStripe, skiBoot, buckle);
         });
 
-        // Sleek striped knit sleeves
-        [-0.30, 0.30].forEach((ax, idx) => {
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.14), limbMat);
-          arm.position.set(ax, 1.12, 0.04);
-          arm.rotation.z = idx === 0 ? 0.10 : -0.10;
-          arm.rotation.x = -0.16;
-          figure.add(arm);
-        });
-
-        // Head, open-face rounded helmet & rectangular tinted visor goggles
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
-        head.position.set(0, 1.58, 0);
-        const helmet = new THREE.Mesh(
-          new THREE.SphereGeometry(0.175, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.68),
-          new THREE.MeshPhongMaterial({ color: 0x14244b, shininess: 65 })
-        );
-        helmet.position.set(0, 1.60, -0.01);
-        const helmetStripe = new THREE.Mesh(
-          new THREE.BoxGeometry(0.05, 0.18, 0.34),
-          new THREE.MeshLambertMaterial({ color: 0xd9232e })
-        );
-        helmetStripe.position.set(0, 1.69, 0);
-        const goggleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.10, 0.06), darkIronMat);
-        goggleFrame.position.set(0, 1.59, 0.12);
-        const goggleLens = new THREE.Mesh(
-          new THREE.BoxGeometry(0.24, 0.075, 0.02),
-          new THREE.MeshPhongMaterial({ color: 0xff9f1c, shininess: 100 })
-        );
-        goggleLens.position.set(0, 1.59, 0.145);
-
-        figure.add(torso, bib, head, helmet, helmetStripe, goggleFrame, goggleLens);
-      } else if (spec.key === 'NORWEGIAN_30S_KNIT') {
-        // 2. 1920s–1930s Norwegian Knit Sweater & "Plus-Fours" + Oak Skis with Curled Tips
-        const sweaterMat = new THREE.MeshLambertMaterial({ map: norwegianSweaterTex });
-        const tweedMat = new THREE.MeshLambertMaterial({ map: tweedPlusFoursTex });
-        const sockMat = new THREE.MeshLambertMaterial({ color: 0xeae4d7 });
-        const sockBandMat = new THREE.MeshLambertMaterial({ color: 0xa61c1c });
-        const leatherBootMat = new THREE.MeshLambertMaterial({ color: 0x4a2c16 });
-        const oakMat = new THREE.MeshLambertMaterial({ map: oakWoodSkiTex });
-
-        // Bulky ribbed-collar sweater torso
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.32), sweaterMat);
-        torso.position.y = 1.12;
-        const ribbedCollar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.14, 0.165, 0.11, 10),
-          new THREE.MeshLambertMaterial({ color: 0x1e2533 })
-        );
-        ribbedCollar.position.y = 1.46;
-
-        // Blocky wide-legged "plus-fours" breeches ballooning at thighs + knee-high wool socks
-        [-0.14, 0.14].forEach((lx) => {
-          const plusFour = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.25), tweedMat);
-          plusFour.position.set(lx, 0.62, 0);
-          const woolSock = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.32, 0.145), sockMat);
-          woolSock.position.set(lx, 0.28, 0);
-          const sockCuff = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.16), sockBandMat);
-          sockCuff.position.set(lx, 0.41, 0);
-          const teleBoot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.29), leatherBootMat);
-          teleBoot.position.set(lx, 0.065, 0.04);
-          figure.add(plusFour, woolSock, sockCuff, teleBoot);
-        });
-
-        // Bulky knit sleeves
-        [-0.34, 0.34].forEach((ax, idx) => {
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.17), sweaterMat);
-          arm.position.set(ax, 1.12, 0.03);
+        [-0.31, 0.31].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.15), knitMat);
+          arm.position.set(ax, 1.12, 0.02);
           arm.rotation.z = idx === 0 ? 0.12 : -0.12;
           figure.add(arm);
         });
 
-        // Head & Peaked Wool Cap
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
         head.position.set(0, 1.60, 0);
-        const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.09, 10), tweedMat);
-        capCrown.position.set(0, 1.75, 0.01);
-        const capPeak = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.14), tweedMat);
-        capPeak.position.set(0, 1.71, 0.14);
+        const helmetShell = new THREE.Mesh(
+          new THREE.SphereGeometry(0.165, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65),
+          navyMat
+        );
+        helmetShell.position.set(0, 1.63, -0.01);
+        const visor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.25, 0.09, 0.05),
+          new THREE.MeshPhongMaterial({ color: 0xe68a2e, shininess: 100 })
+        );
+        visor.position.set(0, 1.59, 0.13);
+
+        figure.add(torso, chestBib, head, helmetShell, visor);
+      } else if (spec.key === 'NORWEGIAN_30S_KNIT') {
+        const sweaterMat = new THREE.MeshLambertMaterial({ map: norwegian30sSweaterTex });
+        const navyWoolMat = new THREE.MeshLambertMaterial({ color: 0x1e2533 });
+        const tweedMat = new THREE.MeshLambertMaterial({ color: 0x5c4938 });
+        const sockMat = new THREE.MeshLambertMaterial({ color: 0xeae4d7 });
+        const crimsonTrimMat = new THREE.MeshLambertMaterial({ color: 0xa61c1c });
+        const oakSkiMat = new THREE.MeshLambertMaterial({ color: 0x8c5828 });
+
+        const sweater = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.66, 0.34), sweaterMat);
+        sweater.position.y = 1.12;
+        const ribCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.11, 10), crimsonTrimMat);
+        ribCollar.position.set(0, 1.47, 0);
+
+        [-0.15, 0.15].forEach((lx) => {
+          const plusFour = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.36, 0.24), tweedMat);
+          plusFour.position.set(lx, 0.64, 0);
+          const kneeBand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.17), crimsonTrimMat);
+          kneeBand.position.set(lx, 0.44, 0);
+          const woolSock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.15), sockMat);
+          woolSock.position.set(lx, 0.26, 0);
+          const leatherBoot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.28), bootMat);
+          leatherBoot.position.set(lx, 0.075, 0.03);
+
+          const oakPlank = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 1.65), oakSkiMat);
+          oakPlank.position.set(lx, 0.012, 0.14);
+          const curledTip = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.024, 0.24), oakSkiMat);
+          curledTip.position.set(lx, 0.06, 1.02);
+          curledTip.rotation.x = -0.58;
+
+          figure.add(plusFour, kneeBand, woolSock, leatherBoot, oakPlank, curledTip);
+        });
+
+        [-0.35, 0.35].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.17), navyWoolMat);
+          arm.position.set(ax, 1.10, 0.03);
+          arm.rotation.z = idx === 0 ? 0.14 : -0.14;
+          figure.add(arm);
+        });
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
+        head.position.set(0, 1.60, 0);
+        const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.10, 10), tweedMat);
+        capCrown.position.set(0, 1.74, 0);
+        const capPeak = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.025, 0.14), tweedMat);
+        capPeak.position.set(0, 1.70, 0.16);
         capPeak.rotation.x = 0.22;
 
-        // Two rigid, plank-like varnished oak skis with curled tips standing beside the mannequin
-        [-0.48, -0.34].forEach((sx) => {
-          const plank = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.72, 0.032), oakMat);
-          plank.position.set(sx, 0.86, 0.18);
-          plank.rotation.x = -0.06;
-          const curledTip = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.22, 0.032), oakMat);
-          curledTip.position.set(sx, 1.77, 0.24);
-          curledTip.rotation.x = 0.52;
-          figure.add(plank, curledTip);
-        });
-
-        figure.add(torso, ribbedCollar, head, capCrown, capPeak);
+        figure.add(sweater, ribCollar, head, capCrown, capPeak);
       } else if (spec.key === 'CALGARY_88_RACING') {
-        // 3. 1988 Calgary Red, White & Yellow Home-Snow Racing Kit
-        const suitTorsoMat = new THREE.MeshPhongMaterial({ map: calgary88TorsoTex, shininess: 55 });
-        const suitLimbMat = new THREE.MeshPhongMaterial({ map: calgary88LimbTex, shininess: 55 });
-        const aeroPadMat = new THREE.MeshLambertMaterial({ color: 0x141518 });
-        const yellowTrimMat = new THREE.MeshLambertMaterial({ color: 0xffd100 });
+        const aeroSuitMat = new THREE.MeshPhongMaterial({ map: calgary88SuitTex, shininess: 70 });
+        const redMat = new THREE.MeshPhongMaterial({ color: 0xe31837, shininess: 70 });
+        const yellowMat = new THREE.MeshPhongMaterial({ color: 0xffd100, shininess: 70 });
+        const blackTrimMat = new THREE.MeshLambertMaterial({ color: 0x141518 });
 
-        // Streamlined one-piece speed-suit torso
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.64, 0.26), suitTorsoMat);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.64, 0.28), aeroSuitMat);
         torso.position.y = 1.12;
 
-        // Angled aerodynamic shoulder pads
         [-0.27, 0.27].forEach((sx, idx) => {
-          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.28), aeroPadMat);
-          pad.position.set(sx, 1.43, 0);
-          pad.rotation.z = idx === 0 ? 0.28 : -0.28;
-          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.29), yellowTrimMat);
-          stripe.position.set(sx, 1.46, 0);
-          stripe.rotation.z = idx === 0 ? 0.28 : -0.28;
-          figure.add(pad, stripe);
+          const shPad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.26), yellowMat);
+          shPad.position.set(sx, 1.43, 0);
+          shPad.rotation.z = idx === 0 ? 0.26 : -0.26;
+          figure.add(shPad);
         });
 
-        // Tapered racing legs + subtle knee-pad geometry + aero boots
+        const leafTex = makeCanvasTex((g, cw, ch) => {
+          g.fillStyle = '#E31837';
+          g.beginPath();
+          g.moveTo(cw * 0.5, 6);
+          g.lineTo(cw * 0.66, 24);
+          g.lineTo(cw * 0.86, 20);
+          g.lineTo(cw * 0.78, 38);
+          g.lineTo(cw * 0.92, 44);
+          g.lineTo(cw * 0.58, 48);
+          g.lineTo(cw * 0.55, 60);
+          g.lineTo(cw * 0.45, 60);
+          g.lineTo(cw * 0.42, 48);
+          g.lineTo(cw * 0.08, 44);
+          g.lineTo(cw * 0.22, 38);
+          g.lineTo(cw * 0.14, 20);
+          g.lineTo(cw * 0.34, 24);
+          g.closePath();
+          g.fill();
+        }, 64, 64);
+        const chestCrest = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.22, 0.22),
+          new THREE.MeshBasicMaterial({ map: leafTex, transparent: true })
+        );
+        chestCrest.position.set(0, 1.16, 0.145);
+
         [-0.13, 0.13].forEach((lx) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.68, 0.165), suitLimbMat);
-          leg.position.set(lx, 0.48, 0);
-          const kneePad = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), aeroPadMat);
-          kneePad.position.set(lx, 0.50, 0.09);
-          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.30), aeroPadMat);
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.70, 0.17), aeroSuitMat);
+          leg.position.set(lx, 0.45, 0);
+          const kneePad = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.13, 0.05), blackTrimMat);
+          kneePad.position.set(lx, 0.44, 0.09);
+          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.28), yellowMat);
           boot.position.set(lx, 0.07, 0.04);
           figure.add(leg, kneePad, boot);
         });
 
-        // Speed-suit arms
-        [-0.31, 0.31].forEach((ax, idx) => {
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.14), suitLimbMat);
-          arm.position.set(ax, 1.10, 0.04);
-          arm.rotation.z = idx === 0 ? 0.12 : -0.12;
-          arm.rotation.x = -0.18;
+        [-0.32, 0.32].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.54, 0.15), aeroSuitMat);
+          arm.position.set(ax, 1.10, 0.03);
+          arm.rotation.z = idx === 0 ? 0.14 : -0.14;
           figure.add(arm);
         });
 
-        // Full-shell aero helmet with wraparound cylindrical visor
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.25, 0.24), mannequinHeadMat);
-        head.position.set(0, 1.58, 0);
-        const aeroShell = new THREE.Mesh(
-          new THREE.SphereGeometry(0.185, 12, 10),
-          new THREE.MeshPhongMaterial({ color: 0xe31837, shininess: 85 })
-        );
-        aeroShell.scale.set(1.0, 1.05, 1.16);
-        aeroShell.position.set(0, 1.60, -0.02);
+        const aeroHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.175, 12, 10), redMat);
+        aeroHelmet.scale.set(0.95, 1.05, 1.14);
+        aeroHelmet.position.set(0, 1.61, -0.01);
         const wrapVisor = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.182, 0.186, 0.105, 14, 1, true, -Math.PI * 0.42, Math.PI * 0.84),
-          new THREE.MeshPhongMaterial({ color: 0x1b263b, shininess: 120, specular: 0xffd100, side: THREE.DoubleSide })
+          new THREE.CylinderGeometry(0.175, 0.175, 0.10, 12, 1, true, -Math.PI * 0.36, Math.PI * 0.72),
+          new THREE.MeshPhongMaterial({ color: 0x1a2230, shininess: 120, side: THREE.DoubleSide })
         );
         wrapVisor.position.set(0, 1.59, 0.01);
 
-        figure.add(torso, head, aeroShell, wrapVisor);
+        figure.add(torso, chestCrest, aeroHelmet, wrapVisor);
       } else if (spec.key === 'BOGNER_70S_PUFFER') {
-        // 4. 1960s–1970s Bogner Stretch Pants & Quilted Puffers (Royal Blue / Marigold + Silver Zippers)
-        const activeVar = builderState.skiVariant === 'B' ? 'B' : 'A';
-        const bandMat = bognerVariantMaterials[activeVar];
-        const solidMat = activeVar === 'B' ? bognerVariantMaterials.solidB : bognerVariantMaterials.solidA;
+        // 4. 1960s–1970s Bogner Stretch Pants & Yellow Quilted Puffer + Silver Zippers
+        const bandMat = bognerYellowBandMat;
+        const solidMat = bognerYellowSolidMat;
         const stirrupMat = new THREE.MeshLambertMaterial({ color: 0x1c1c1e });
 
-        // Barrel-chested puffer jacket built from 5 stacked, beveled horizontal down-quilt ridges
-        const baffleMeshes = [];
         for (let b = 0; b < 5; b++) {
           const isChestBand = (b === 2 || b === 3);
           const ridgeW = 0.56 + Math.sin((b / 4) * Math.PI) * 0.06;
@@ -4194,10 +4073,8 @@
           ridge.scale.set(1.0, 1.0, ridgeD / ridgeW);
           ridge.position.set(0, 0.88 + b * 0.125, 0);
           figure.add(ridge);
-          baffleMeshes.push({ mesh: ridge, isChestBand });
         }
 
-        // Metallic silver center zipper & side pocket zippers
         const centerZip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.62, 0.025), silverZipMat);
         centerZip.position.set(0, 1.13, 0.205);
         [-0.17, 0.17].forEach((px) => {
@@ -4207,8 +4084,6 @@
           figure.add(pktZip);
         });
 
-        // Segmented quilted puffer sleeves
-        const sleeveSegs = [];
         [-0.36, 0.36].forEach((ax, idx) => {
           const armGrp = new THREE.Group();
           armGrp.position.set(ax, 1.32, 0.02);
@@ -4217,12 +4092,10 @@
             const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.092, 0.12, 10), solidMat);
             seg.position.y = -s * 0.12;
             armGrp.add(seg);
-            sleeveSegs.push(seg);
           }
           figure.add(armGrp);
         });
 
-        // Razor-thin matte black straight-leg stirrup pants
         [-0.12, 0.12].forEach((lx) => {
           const leg = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.72, 0.135), stirrupMat);
           leg.position.set(lx, 0.46, 0);
@@ -4233,7 +4106,6 @@
           figure.add(leg, boot, stirrupStrap);
         });
 
-        // Head + Retro Knit Headband (Variant A) / Pom-Pom Beanie (Variant B)
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
         head.position.set(0, 1.60, 0);
         const hairCap = new THREE.Mesh(
@@ -4241,103 +4113,74 @@
           new THREE.MeshLambertMaterial({ color: 0x3a2212 })
         );
         hairCap.position.set(0, 1.71, 0);
-        const headband = new THREE.Mesh(
-          new THREE.BoxGeometry(0.265, 0.075, 0.265),
-          bandMat
-        );
+        const headband = new THREE.Mesh(new THREE.BoxGeometry(0.265, 0.075, 0.265), bandMat);
         headband.position.set(0, 1.64, 0);
         const pomPom = new THREE.Mesh(
           new THREE.DodecahedronGeometry(0.075, 0),
           new THREE.MeshLambertMaterial({ color: 0xffffff })
         );
         pomPom.position.set(0, 1.80, 0);
-        pomPom.visible = activeVar === 'B';
 
         figure.add(centerZip, head, hairCap, headband, pomPom);
-        variantRefs.bognerBaffles = baffleMeshes;
-        variantRefs.bognerSleeves = sleeveSegs;
-        variantRefs.bognerHeadband = headband;
-        variantRefs.bognerPom = pomPom;
       } else {
-        // 5. 1980s–1990s: Neon One-Pieces to Baggy Snowboard Streetwear
-        const activeVar = builderState.skiVariant === 'B' ? 'B' : 'A';
-        const torsoMat = activeVar === 'B' ? neon90sVariantMaterials.torsoB : neon90sVariantMaterials.torsoA;
-        const limbMat = activeVar === 'B' ? neon90sVariantMaterials.limbB : neon90sVariantMaterials.limbA;
-        const hoodMat = activeVar === 'B' ? neon90sVariantMaterials.hoodB : neon90sVariantMaterials.hoodA;
-        const beanieMat = activeVar === 'B' ? neon90sVariantMaterials.beanieB : neon90sVariantMaterials.beanieA;
-        const pocketMat = activeVar === 'B' ? neon90sVariantMaterials.pocketB : neon90sVariantMaterials.pocketA;
+        // 5. 1980s Belted Fluorescent One-Piece Ski Suit (Hot Pink, Electric Blue & Lime Green)
+        const suitMat = new THREE.MeshPhongMaterial({ map: neon80sBoltTex, shininess: 65 });
+        const pinkMat = new THREE.MeshLambertMaterial({ color: 0xff1e8a });
+        const electricBlueMat = new THREE.MeshLambertMaterial({ color: 0x0077ff });
+        const limeMat = new THREE.MeshLambertMaterial({ color: 0xaeea00 });
 
-        // Oversized, boxy pullover anorak torso
-        const anorak = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.70, 0.36), torsoMat);
-        anorak.position.y = 1.10;
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.66, 0.30), suitMat);
+        torso.position.y = 1.12;
 
-        // Draped hood polygon behind the collar
-        const drapedHood = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.22), hoodMat);
-        drapedHood.position.set(0, 1.38, -0.22);
-        drapedHood.rotation.x = 0.42;
+        const waistBelt = new THREE.Mesh(new THREE.BoxGeometry(0.53, 0.075, 0.33), limeMat);
+        waistBelt.position.set(0, 0.84, 0);
+        const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.04), electricBlueMat);
+        beltBuckle.position.set(0, 0.84, 0.175);
 
-        // Exaggerated wide-stance baggy cargo pants with protruding thigh-pocket geometry
-        const cargoLegs = [];
-        const cargoPockets = [];
-        [-0.17, 0.17].forEach((lx, idx) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.25), limbMat);
-          leg.position.set(lx, 0.44, 0);
-          leg.rotation.z = idx === 0 ? -0.05 : 0.05;
-
-          const thighPocket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.16), pocketMat);
-          thighPocket.position.set(lx + (idx === 0 ? -0.14 : 0.14), 0.52, 0.01);
-
-          const boardBoot = new THREE.Mesh(
-            new THREE.BoxGeometry(0.20, 0.15, 0.31),
-            new THREE.MeshLambertMaterial({ color: 0x16181c })
-          );
-          boardBoot.position.set(lx, 0.075, 0.04);
-
-          figure.add(leg, thighPocket, boardBoot);
-          cargoLegs.push(leg);
-          cargoPockets.push(thighPocket);
+        [-0.14, 0.14].forEach((lx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.19), suitMat);
+          leg.position.set(lx, 0.45, 0);
+          const legCuff = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.06, 0.20), limeMat);
+          legCuff.position.set(lx, 0.15, 0);
+          const skiBoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.30), electricBlueMat);
+          skiBoot.position.set(lx, 0.07, 0.04);
+          figure.add(leg, legCuff, skiBoot);
         });
 
-        // Oversized drop-shoulder sleeves
-        const baggyArms = [];
-        [-0.38, 0.38].forEach((ax, idx) => {
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, 0.20), torsoMat);
-          arm.position.set(ax, 1.08, 0.03);
-          arm.rotation.z = idx === 0 ? 0.16 : -0.16;
+        [-0.33, 0.33].forEach((ax, idx) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.54, 0.16), suitMat);
+          arm.position.set(ax, 1.10, 0.03);
+          arm.rotation.z = idx === 0 ? 0.14 : -0.14;
           figure.add(arm);
-          baggyArms.push(arm);
         });
 
-        // Head + Slouchy Beanie instead of a helmet
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), mannequinHeadMat);
         head.position.set(0, 1.60, 0);
-        const beanieCuff = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.09, 0.27), beanieMat);
-        beanieCuff.position.set(0, 1.71, -0.01);
-        const beanieSlouch = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.29), beanieMat);
-        beanieSlouch.position.set(0, 1.78, -0.05);
-        beanieSlouch.rotation.x = -0.26;
+        const hairCap = new THREE.Mesh(
+          new THREE.BoxGeometry(0.25, 0.09, 0.25),
+          new THREE.MeshLambertMaterial({ color: 0x3b2416 })
+        );
+        hairCap.position.set(0, 1.71, 0);
+        const neonBand = new THREE.Mesh(new THREE.BoxGeometry(0.265, 0.075, 0.265), pinkMat);
+        neonBand.position.set(0, 1.64, 0);
+        const neonGoggles = new THREE.Mesh(
+          new THREE.BoxGeometry(0.26, 0.085, 0.05),
+          new THREE.MeshPhongMaterial({ color: 0x00e5ff, shininess: 110 })
+        );
+        neonGoggles.position.set(0, 1.58, 0.13);
 
-        figure.add(anorak, drapedHood, head, beanieCuff, beanieSlouch);
-        variantRefs.neonAnorak = anorak;
-        variantRefs.neonHood = drapedHood;
-        variantRefs.neonLegs = cargoLegs;
-        variantRefs.neonPockets = cargoPockets;
-        variantRefs.neonArms = baggyArms;
-        variantRefs.neonBeanieCuff = beanieCuff;
-        variantRefs.neonBeanieSlouch = beanieSlouch;
+        figure.add(torso, waistBelt, beltBuckle, head, hairCap, neonBand, neonGoggles);
       }
 
       scene.add(root);
-      addCollider(worldX - 0.72, worldX + 0.72, worldZ - 0.72, worldZ + 0.72);
+      addCollider(worldX - 0.62, worldX + 0.62, worldZ - 0.62, worldZ + 0.62);
 
       skiMannequinEntries.push({
         spec,
         root,
         figure,
         glowRing,
-        baseX: worldX,
-        baseZ: worldZ,
-        variantRefs
+        baseX: worldX
       });
     }
 
@@ -4351,7 +4194,7 @@
       scene.add(skiCounter, skiTop);
       addCollider(SKI_DESK_POS.x - 1.65, SKI_DESK_POS.x + 0.65, SKI_DESK_POS.z - 2.95, SKI_DESK_POS.z + 2.95);
 
-      // Ski-Waxing Tuning Vise, Base-Up Alpine Skis & Wax/Cork Blocks on the Rental Desk
+      // Ski-Waxing Tuning Vise, Base-Up Alpine Skis & Wax Block on the Rental Desk
       {
         const waxBenchGrp = new THREE.Group();
         waxBenchGrp.position.set(SKI_DESK_POS.x - 0.12, 1.14, SKI_DESK_POS.z);
@@ -4400,7 +4243,7 @@
       }
 
       // Wall-mounted Ski Racks on the South Entrance Wall right beside the Mannequins
-      const skiPalette = [0x14244b, 0x8c5828, 0xe31837, 0x0055bf, 0xff1e8a, 0x4b5335];
+      const skiPalette = [0x14244b, 0x8c5828, 0xe31837, 0xf2a900, 0xff1e8a, 0x0077ff];
       [-15.6, -13.2].forEach((rackX) => {
         const rackBack = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.25, 0.20), darkTimberMat);
         rackBack.position.set(rackX, 1.28, LODGE_SOUTH_Z - 0.35);
@@ -4428,9 +4271,10 @@
         { x: -16.2, z: 8.2, rotY: Math.PI * 0.56 },
         { x: -16.2, z: 10.4, rotY: Math.PI * 0.62 }
       ];
+
       SKI_OUTFIT_COLLECTION.forEach((spec, idx) => {
-        const mp = mannequinPlacements[idx];
-        buildSkiMannequinDisplay(spec, mp.x, mp.z, mp.rotY);
+        const p = mannequinPlacements[idx];
+        buildSkiMannequinDisplay(spec, p.x, p.z, p.rotY);
       });
 
       const skiExitFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.2, 2.4), cedarMat);
@@ -4514,6 +4358,174 @@
       scene.add(bcExitFrame, bcExitLeaf);
     }
 
+    /* -------------------------------------------------------------------------
+       E) CIRCULAR LODGE TABLES WITH 4 CHAIRS IN THE CORNERS BESIDE BACKCOUNTRY
+          DESK + FRIENDLY NON-BETTING 21 (BLACKJACK) CARD TABLE
+       ------------------------------------------------------------------------- */
+    const CARD_TABLE_POS = new THREE.Vector3(13.8, 0, 8.8);
+    let cardDealerRig = null;
+
+    {
+      const cardFeltMat = new THREE.MeshLambertMaterial({ color: 0x1c5938 });
+      const cardFaceMat = new THREE.MeshLambertMaterial({ color: 0xf7f3ea });
+      const cardBackMat = new THREE.MeshLambertMaterial({ color: 0xb82523 });
+
+      function buildWoodenChairMesh(cx, cz, faceYaw) {
+        const chairGrp = new THREE.Group();
+        chairGrp.position.set(cx, 0, cz);
+        chairGrp.rotation.y = faceYaw;
+
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.44), cedarMat);
+        seat.position.y = 0.46;
+        const backPostL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.52, 0.055), darkTimberMat);
+        backPostL.position.set(-0.19, 0.72, 0.19);
+        const backPostR = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.52, 0.055), darkTimberMat);
+        backPostR.position.set(0.19, 0.72, 0.19);
+        const backSlatTop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.12, 0.05), cedarMat);
+        backSlatTop.position.set(0, 0.90, 0.19);
+        const backSlatMid = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.08, 0.045), darkTimberMat);
+        backSlatMid.position.set(0, 0.72, 0.19);
+
+        [
+          [-0.18, -0.17],
+          [0.18, -0.17],
+          [-0.18, 0.17],
+          [0.18, 0.17]
+        ].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.44, 0.055), darkTimberMat);
+          leg.position.set(lx, 0.22, lz);
+          chairGrp.add(leg);
+        });
+
+        chairGrp.add(seat, backPostL, backPostR, backSlatTop, backSlatMid);
+        scene.add(chairGrp);
+        return chairGrp;
+      }
+
+      function buildCircularCornerTable(tx, tz, isCardTable = false) {
+        const tGrp = new THREE.Group();
+        tGrp.position.set(tx, 0, tz);
+
+        const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.54, 0.10, 12), darkTimberMat);
+        pedBase.position.y = 0.05;
+        const pedCol = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.66, 10), darkTimberMat);
+        pedCol.position.y = 0.41;
+        const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.04, 1.04, 0.09, 18), cedarMat);
+        tableTop.position.y = 0.77;
+        const rimTrim = new THREE.Mesh(new THREE.TorusGeometry(1.03, 0.035, 6, 18), darkTimberMat);
+        rimTrim.rotation.x = Math.PI / 2;
+        rimTrim.position.y = 0.77;
+
+        tGrp.add(pedBase, pedCol, tableTop, rimTrim);
+
+        if (isCardTable) {
+          const feltInlay = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.015, 18), cardFeltMat);
+          feltInlay.position.y = 0.822;
+          const shoeBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.26), darkTimberMat);
+          shoeBox.position.set(0.46, 0.87, -0.34);
+          shoeBox.rotation.y = 0.35;
+          tGrp.add(feltInlay, shoeBox);
+
+          [
+            [-0.12, -0.44, true], [0.06, -0.44, false],
+            [-0.44, -0.06, true], [-0.44, 0.10, true],
+            [0.44, -0.08, true], [0.44, 0.08, true]
+          ].forEach(([cx, cz, faceUp], idx) => {
+            const card = new THREE.Mesh(
+              new THREE.BoxGeometry(0.12, 0.012, 0.17),
+              faceUp ? cardFaceMat : cardBackMat
+            );
+            card.position.set(cx, 0.836, cz);
+            card.rotation.y = (idx * 0.22) - 0.2;
+            tGrp.add(card);
+          });
+        } else {
+          const mugA = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.13, 8), brassMat);
+          mugA.position.set(-0.28, 0.88, -0.22);
+          const mugB = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.13, 8), brassMat);
+          mugB.position.set(0.32, 0.88, 0.24);
+          const dish = buildBistroDishMesh('POUTINE');
+          dish.position.set(0.05, 0.815, -0.08);
+          tGrp.add(mugA, mugB, dish);
+          spawnSteamEmitter(tx + 0.05, 0.96, tz - 0.08);
+        }
+
+        scene.add(tGrp);
+        addCollider(tx - 1.15, tx + 1.15, tz - 1.15, tz + 1.15);
+      }
+
+      // 1) NORTHEAST CORNER CIRCULAR TABLE (x = 13.8, z = -12.4) with 4 chairs & 2 seated NPC guests
+      const NE_TABLE_X = 13.8;
+      const NE_TABLE_Z = -12.4;
+      buildCircularCornerTable(NE_TABLE_X, NE_TABLE_Z, false);
+
+      const chairOffset = 1.06;
+      buildWoodenChairMesh(NE_TABLE_X - chairOffset, NE_TABLE_Z, -Math.PI / 2);
+      buildWoodenChairMesh(NE_TABLE_X + chairOffset, NE_TABLE_Z, Math.PI / 2);
+      buildWoodenChairMesh(NE_TABLE_X, NE_TABLE_Z - chairOffset, Math.PI);
+      buildWoodenChairMesh(NE_TABLE_X, NE_TABLE_Z + chairOffset, 0);
+
+      const neGuestA = buildLodgePersonMesh({
+        coatColor: 0x154734,
+        pantsColor: 0x1e2430,
+        toqueColor: 0xd9a05b,
+        toqueBrimColor: 0x26170d
+      });
+      applySeatedPosture(neGuestA, NE_TABLE_X - chairOffset, NE_TABLE_Z, -Math.PI / 2);
+
+      const neGuestB = buildLodgePersonMesh({
+        coatColor: 0x8c2633,
+        pantsColor: 0x181b22,
+        toqueColor: 0xf4efe4,
+        toqueBrimColor: 0x192c6b
+      });
+      applySeatedPosture(neGuestB, NE_TABLE_X + chairOffset, NE_TABLE_Z, Math.PI / 2);
+
+      // 2) SOUTHEAST CORNER CIRCULAR CARD TABLE (x = 13.8, z = 8.8) — 21 (Blackjack) with Open South Chair!
+      buildCircularCornerTable(CARD_TABLE_POS.x, CARD_TABLE_POS.z, true);
+
+      buildWoodenChairMesh(CARD_TABLE_POS.x, CARD_TABLE_POS.z - chairOffset, Math.PI);
+      buildWoodenChairMesh(CARD_TABLE_POS.x - chairOffset, CARD_TABLE_POS.z, -Math.PI / 2);
+      buildWoodenChairMesh(CARD_TABLE_POS.x + chairOffset, CARD_TABLE_POS.z, Math.PI / 2);
+      buildWoodenChairMesh(CARD_TABLE_POS.x, CARD_TABLE_POS.z + chairOffset, 0);
+
+      cardDealerRig = buildLodgePersonMesh({
+        coatColor: 0x1e4d38,
+        pantsColor: 0x1b1d22,
+        toqueColor: 0x26170d,
+        toqueBrimColor: 0xd9a05b,
+        mustache: true
+      });
+      applySeatedPosture(cardDealerRig, CARD_TABLE_POS.x, CARD_TABLE_POS.z - chairOffset, Math.PI);
+
+      const cardPlayerL = buildLodgePersonMesh({
+        coatColor: 0x003876,
+        pantsColor: 0x1d222b,
+        toqueColor: 0xb82523,
+        toqueBrimColor: 0xf4efe4
+      });
+      applySeatedPosture(cardPlayerL, CARD_TABLE_POS.x - chairOffset, CARD_TABLE_POS.z, -Math.PI / 2);
+
+      const cardPlayerR = buildLodgePersonMesh({
+        coatColor: 0x6e4726,
+        pantsColor: 0x22262e,
+        toqueColor: 0xf2b718,
+        toqueBrimColor: 0x141518
+      });
+      applySeatedPosture(cardPlayerR, CARD_TABLE_POS.x + chairOffset, CARD_TABLE_POS.z, Math.PI / 2);
+
+      registerSittableBench(
+        'CARD TABLE (PLAY 21)',
+        CARD_TABLE_POS.x,
+        CARD_TABLE_POS.z + chairOffset,
+        CARD_TABLE_POS.z + chairOffset,
+        0,
+        0,
+        0.78,
+        true
+      );
+    }
+
     /* =========================================================================
        7. ROAMING LODGE NPC GUESTS & BISTRO SERVERS (GENTLE BUMP, NO RAGDOLL)
        ========================================================================= */
@@ -4546,7 +4558,7 @@
           pantsColor: 0x242c38,
           toqueColor: 0x154734,
           toqueBrimColor: 0xf4efe4,
-          waypoints: [[3.5, -4.4], [3.6, 1.8]]
+          waypoints: [[2.4, -4.6], [3.1, -3.8]]
         },
         {
           coatColor: 0xf4efe4,
@@ -4568,13 +4580,14 @@
 
       npcConfigs.forEach((cfg, idx) => {
         const rig = buildLodgePersonMesh(cfg);
+        let trayDishMesh = null;
         if (cfg.isServer) {
           const trayGrp = new THREE.Group();
           trayGrp.position.set(0.04, -0.46, -0.18);
           const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.025, 12), brassMat);
-          const dish = buildBistroDishMesh(cfg.trayDish || 'POUTINE');
-          dish.position.y = 0.015;
-          trayGrp.add(platter, dish);
+          trayDishMesh = buildBistroDishMesh(cfg.trayDish || 'POUTINE');
+          trayDishMesh.position.y = 0.015;
+          trayGrp.add(platter, trayDishMesh);
           rig.armR.add(trayGrp);
         }
         const startPt = cfg.waypoints[0];
@@ -4582,6 +4595,8 @@
         lodgeNPCs.push({
           rig,
           isServer: Boolean(cfg.isServer),
+          carryingFood: Boolean(cfg.isServer),
+          trayDishMesh,
           x: startPt[0],
           z: startPt[1],
           vx: 0,
@@ -4603,18 +4618,12 @@
         { x: 7.42, z: -2.75, yaw: Math.PI / 2, coatColor: 0x8c2633, toqueColor: 0xf4efe4 }
       ].forEach((dinerCfg) => {
         const dRig = buildLodgePersonMesh(dinerCfg);
-        dRig.root.position.set(dinerCfg.x, 0, dinerCfg.z);
-        dRig.root.rotation.y = dinerCfg.yaw;
-        dRig.pelvis.position.y = 0.56;
-        dRig.legL.rotation.x = -1.35;
-        dRig.legR.rotation.x = -1.35;
-        dRig.armL.rotation.x = -0.65;
-        dRig.armR.rotation.x = -0.75;
+        applySeatedPosture(dRig, dinerCfg.x, dinerCfg.z, dinerCfg.yaw);
       });
     }
 
     /* =========================================================================
-       8. LODGEMASTER CONVERSATION TREE, PRO SHOP CLERK & SKI RENTAL CLERK LORE
+       8. LODGEMASTER CONVERSATION TREE, PRO SHOP CLERK, SKI RENTAL CLERK & CHEF
        ========================================================================= */
     const popupEl = document.getElementById('speech-popup');
     const speakerEl = document.getElementById('speech-speaker');
@@ -4626,6 +4635,7 @@
     const proshopOverlayEl = document.getElementById('proshop-arrows');
     const proshopCounterBar = document.getElementById('proshop-bar');
     const skishopCounterBar = document.getElementById('skishop-bar');
+    const blackjackBarEl = document.getElementById('blackjack-bar');
     const lodgeWingSubEl = document.getElementById('lodge-wing-sub');
     const lodgeActionHintEl = document.getElementById('lodge-action-hint');
 
@@ -4843,7 +4853,7 @@
       const activeIdx = Math.max(0, JERSEY_COLLECTION.findIndex((j) => j.key === activeKey));
 
       speakerEl.textContent = 'PRO SHOP OLD-TIMER • SKATE & SWEATER DESK';
-      stepBadgeEl.textContent = `RACK ${activeIdx + 1} / ${JERSEY_COLLECTION.length}`;
+      stepBadgeEl.textContent = `WALL ${activeIdx + 1} / ${JERSEY_COLLECTION.length}`;
 
       let clerkHtml = `"${activeSpec.lore}"`;
       if (builderState.npcEnabled) {
@@ -4852,30 +4862,28 @@
 
       bodyTextEl.innerHTML = clerkHtml;
       menuListEl.classList.remove('visible');
-      footerHintEl.textContent = '[◀/▶ or Q/E] BROWSE RACK • [ENTER] HEAD TO FROZEN POND';
+      footerHintEl.textContent = '[◀/▶ or Q/E] BROWSE WALL • [ENTER] HEAD TO FROZEN POND';
     }
 
     function updateSkiClerkSpeechReadout() {
       const activeSpec = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
       const activeIdx = Math.max(0, SKI_OUTFIT_COLLECTION.findIndex((s) => s.key === activeSpec.key));
-      const useVarB = activeSpec.hasVariants && builderState.skiVariant === 'B';
-      const loreText = useVarB && activeSpec.loreB ? activeSpec.loreB : activeSpec.lore;
-      const variantTag = activeSpec.hasVariants
-        ? ` — <span class="hl">${useVarB ? activeSpec.variantBLabel : activeSpec.variantALabel}</span>`
-        : '';
 
       speakerEl.textContent = "FORMER '60S EURO DOWNHILL CHAMP • SKI RENTAL DESK";
       stepBadgeEl.textContent = `MANNEQUIN ${activeIdx + 1} / ${SKI_OUTFIT_COLLECTION.length}`;
 
-      bodyTextEl.innerHTML = `<span class="hl">${activeSpec.title}</span>${variantTag}<br>"${loreText}"`;
+      let bodyHtml = `<span class="hl">${activeSpec.title}</span><br>"${activeSpec.lore}"`;
+      if (activeSpec.clerkReaction) {
+        bodyHtml += `<br><br>"${activeSpec.clerkReaction}"`;
+      }
+
+      bodyTextEl.innerHTML = bodyHtml;
       menuListEl.classList.remove('visible');
-      footerHintEl.textContent = activeSpec.hasVariants
-        ? '[◀/▶ or Q/E] MANNEQUIN • [V] STYLE VARIANT • [ENTER] MOUNT OURS'
-        : '[◀/▶ or Q/E] BROWSE MANNEQUINS • [ENTER] HEAD TO MOUNT OURS';
+      footerHintEl.textContent = '[◀/▶ or Q/E] BROWSE MANNEQUINS • [ENTER] HEAD TO MOUNT OURS';
     }
 
     /* =========================================================================
-       9. PRO SHOP CAROUSEL & SKI RENTAL MANNEQUIN SYNC + ROOM NAVIGATION
+       9. PRO SHOP BACK-WALL GRID & SKI RENTAL MANNEQUIN SYNC + ROOM NAVIGATION
        ========================================================================= */
     function syncCarouselAndProShopUI() {
       const userSpec = COLLECTION_MAP[builderState.playerLivery] || JERSEY_COLLECTION[0];
@@ -4921,55 +4929,13 @@
       const activeSpec = SKI_OUTFIT_MAP[builderState.skiOutfit] || SKI_OUTFIT_COLLECTION[0];
       builderState.skiOutfit = activeSpec.key;
 
-      // Highlight selected mannequin on its display pedestal & update sub-variant materials
-      const useVarB = builderState.skiVariant === 'B';
       skiMannequinEntries.forEach((entry) => {
-        const isSelected = entry.spec.key === activeSpec.key;
-        entry.glowRing.visible = isSelected;
-
-        if (entry.spec.key === 'BOGNER_70S_PUFFER' && entry.variantRefs.bognerBaffles) {
-          const bandMat = useVarB ? bognerVariantMaterials.B : bognerVariantMaterials.A;
-          const solidMat = useVarB ? bognerVariantMaterials.solidB : bognerVariantMaterials.solidA;
-          entry.variantRefs.bognerBaffles.forEach((b) => {
-            b.mesh.material = b.isChestBand ? bandMat : solidMat;
-          });
-          entry.variantRefs.bognerSleeves.forEach((s) => {
-            s.material = solidMat;
-          });
-          entry.variantRefs.bognerHeadband.material = bandMat;
-          entry.variantRefs.bognerPom.visible = useVarB;
-        } else if (entry.spec.key === 'NEON_90S_STREETWEAR' && entry.variantRefs.neonAnorak) {
-          const v = entry.variantRefs;
-          v.neonAnorak.material = useVarB ? neon90sVariantMaterials.torsoB : neon90sVariantMaterials.torsoA;
-          v.neonHood.material = useVarB ? neon90sVariantMaterials.hoodB : neon90sVariantMaterials.hoodA;
-          v.neonLegs.forEach((l) => {
-            l.material = useVarB ? neon90sVariantMaterials.limbB : neon90sVariantMaterials.limbA;
-          });
-          v.neonPockets.forEach((p) => {
-            p.material = useVarB ? neon90sVariantMaterials.pocketB : neon90sVariantMaterials.pocketA;
-          });
-          v.neonArms.forEach((a) => {
-            a.material = useVarB ? neon90sVariantMaterials.torsoB : neon90sVariantMaterials.torsoA;
-          });
-          const bMat = useVarB ? neon90sVariantMaterials.beanieB : neon90sVariantMaterials.beanieA;
-          v.neonBeanieCuff.material = bMat;
-          v.neonBeanieSlouch.material = bMat;
-        }
+        entry.glowRing.visible = entry.spec.key === activeSpec.key;
       });
 
-      // Update Ski Rental bottom bar pills
       document.querySelectorAll('#ski-preset-pills .bar-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.skiKey === activeSpec.key);
       });
-
-      const varGroup = document.getElementById('ski-variant-group');
-      const varBtn = document.getElementById('btn-ski-variant');
-      if (activeSpec.hasVariants) {
-        varGroup.style.display = 'flex';
-        varBtn.textContent = useVarB ? activeSpec.variantBLabel : activeSpec.variantALabel;
-      } else {
-        varGroup.style.display = 'none';
-      }
 
       if (dialogueState.mode === 'SKISHOP_READOUT') {
         updateSkiClerkSpeechReadout();
@@ -5015,15 +4981,6 @@
       syncSkiRentalMannequinsAndUI();
     }
 
-    function toggleSkiOutfitVariant() {
-      const activeSpec = SKI_OUTFIT_MAP[builderState.skiOutfit];
-      if (!activeSpec || !activeSpec.hasVariants) return;
-      LodgeAudio.init();
-      LodgeAudio.playRackSlide();
-      builderState.skiVariant = builderState.skiVariant === 'B' ? 'A' : 'B';
-      syncSkiRentalMannequinsAndUI();
-    }
-
     function selectJerseyKeyDirect(key) {
       if (!COLLECTION_MAP[key]) return;
       LodgeAudio.init();
@@ -5065,7 +5022,7 @@
       }, 360);
     }
 
-    // Wire Shared Carousel Arrows (Switches between Hockey Rack and Ski Mannequins based on active wing)
+    // Wire Shared Carousel Arrows (Pro Shop Wall & Ski Rental Mannequins)
     document.getElementById('btn-rack-prev').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       if (isAtSkiRentalZone()) {
@@ -5118,26 +5075,199 @@
       navigateToRoomFile(LODGE_ROOM_FILES.ROOM_1_HOCKEY_ODR);
     });
 
-    // Wire Mont-Ours Ski Rental Controls (5 Mannequin Pills + Sub-Variant Button + Launch Slopes)
+    // Wire Mont-Ours Ski Rental Controls (5 Mannequin Pills + Launch Slopes)
     document.querySelectorAll('#ski-preset-pills .bar-btn').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         selectSkiOutfitDirect(btn.dataset.skiKey, true);
       });
     });
-    document.getElementById('btn-ski-variant').addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      toggleSkiOutfitVariant();
-    });
     document.getElementById('btn-step-slopes').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       navigateToRoomFile(LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI);
+    });
+
+    /* =========================================================================
+       9B. HARMLESS, NON-BETTING 21 (BLACKJACK) MINI-GAME AT THE CARD TABLE
+       ========================================================================= */
+    const blackjackGame = {
+      deck: [],
+      playerHand: [],
+      dealerHand: [],
+      phase: 'IDLE', // 'IDLE' | 'PLAYER_TURN' | 'ROUND_OVER'
+      wins: 0,
+      losses: 0,
+      pushes: 0
+    };
+
+    function createShuffledDeck() {
+      const suits = ['♠', '♥', '♦', '♣'];
+      const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+      const deck = [];
+      for (let s = 0; s < suits.length; s++) {
+        for (let r = 0; r < ranks.length; r++) {
+          deck.push({ rank: ranks[r], suit: suits[s] });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = deck[i];
+        deck[i] = deck[j];
+        deck[j] = tmp;
+      }
+      return deck;
+    }
+
+    function evaluateHand21(hand) {
+      let total = 0;
+      let aces = 0;
+      for (let i = 0; i < hand.length; i++) {
+        const r = hand[i].rank;
+        if (r === 'A') {
+          aces += 1;
+          total += 11;
+        } else if (r === 'K' || r === 'Q' || r === 'J') {
+          total += 10;
+        } else {
+          total += parseInt(r, 10);
+        }
+      }
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces -= 1;
+      }
+      return total;
+    }
+
+    function formatCards21(hand, hideHole = false) {
+      return hand.map((c, idx) => {
+        if (hideHole && idx === 1) return '[🂠]';
+        return `[${c.rank}${c.suit}]`;
+      }).join(' ');
+    }
+
+    function renderBlackjackUI(statusMsg) {
+      const hideDealerHole = blackjackGame.phase === 'PLAYER_TURN';
+      const pTotal = evaluateHand21(blackjackGame.playerHand);
+      const dTotal = evaluateHand21(blackjackGame.dealerHand);
+
+      document.getElementById('bj-tally').textContent =
+        `YOU: ${blackjackGame.wins} • DEALER: ${blackjackGame.losses} • PUSH: ${blackjackGame.pushes}`;
+      document.getElementById('bj-player-total').textContent = String(pTotal);
+      document.getElementById('bj-dealer-total').textContent = hideDealerHole
+        ? String(evaluateHand21([blackjackGame.dealerHand[0]]))
+        : String(dTotal);
+      document.getElementById('bj-player-cards').textContent = formatCards21(blackjackGame.playerHand, false);
+      document.getElementById('bj-dealer-cards').textContent = formatCards21(blackjackGame.dealerHand, hideDealerHole);
+
+      if (statusMsg) {
+        document.getElementById('bj-status').textContent = statusMsg;
+      }
+
+      const inTurn = blackjackGame.phase === 'PLAYER_TURN';
+      document.getElementById('btn-bj-hit').style.display = inTurn ? 'inline-block' : 'none';
+      document.getElementById('btn-bj-stand').style.display = inTurn ? 'inline-block' : 'none';
+      document.getElementById('btn-bj-deal').style.display = inTurn ? 'none' : 'inline-block';
+    }
+
+    function startNewBlackjackHand() {
+      LodgeAudio.init();
+      LodgeAudio.playRackSlide();
+      if (blackjackGame.deck.length < 14) {
+        blackjackGame.deck = createShuffledDeck();
+      }
+      blackjackGame.playerHand = [blackjackGame.deck.pop(), blackjackGame.deck.pop()];
+      blackjackGame.dealerHand = [blackjackGame.deck.pop(), blackjackGame.deck.pop()];
+      blackjackGame.phase = 'PLAYER_TURN';
+
+      const pTotal = evaluateHand21(blackjackGame.playerHand);
+      const dTotal = evaluateHand21(blackjackGame.dealerHand);
+      if (pTotal === 21 || dTotal === 21) {
+        blackjackGame.phase = 'ROUND_OVER';
+        if (pTotal === 21 && dTotal === 21) {
+          blackjackGame.pushes += 1;
+          renderBlackjackUI('Double Natural 21! Friendly Push — nobody loses a dime.');
+        } else if (pTotal === 21) {
+          blackjackGame.wins += 1;
+          LodgeAudio.playTalkBlip(false);
+          renderBlackjackUI('21! Natural Blackjack! Card Dealer tips his toque.');
+        } else {
+          blackjackGame.losses += 1;
+          renderBlackjackUI('Card Dealer flips Natural 21! Good thing it’s just for fun.');
+        }
+      } else {
+        renderBlackjackUI('Card Dealer: "No chips on this table — Hit or Stand?"');
+      }
+    }
+
+    function blackjackHit() {
+      if (blackjackGame.phase !== 'PLAYER_TURN') return;
+      LodgeAudio.init();
+      LodgeAudio.playRackSlide();
+      blackjackGame.playerHand.push(blackjackGame.deck.pop());
+      const pTotal = evaluateHand21(blackjackGame.playerHand);
+
+      if (pTotal > 21) {
+        blackjackGame.phase = 'ROUND_OVER';
+        blackjackGame.losses += 1;
+        renderBlackjackUI(`Bust at ${pTotal}! Card Dealer grins: "Too greedy on that draw!"`);
+      } else if (pTotal === 21) {
+        blackjackStand();
+      } else {
+        renderBlackjackUI(`You drew to ${pTotal}. Hit again or Stand?`);
+      }
+    }
+
+    function blackjackStand() {
+      if (blackjackGame.phase !== 'PLAYER_TURN') return;
+      LodgeAudio.init();
+      LodgeAudio.playTalkBlip(false);
+
+      while (evaluateHand21(blackjackGame.dealerHand) < 17) {
+        blackjackGame.dealerHand.push(blackjackGame.deck.pop());
+      }
+
+      const pTotal = evaluateHand21(blackjackGame.playerHand);
+      const dTotal = evaluateHand21(blackjackGame.dealerHand);
+      blackjackGame.phase = 'ROUND_OVER';
+
+      if (dTotal > 21) {
+        blackjackGame.wins += 1;
+        renderBlackjackUI(`Card Dealer busts with ${dTotal}! You take the friendly hand!`);
+      } else if (pTotal > dTotal) {
+        blackjackGame.wins += 1;
+        renderBlackjackUI(`Your ${pTotal} beats the Dealer's ${dTotal}! Nice hand!`);
+      } else if (dTotal > pTotal) {
+        blackjackGame.losses += 1;
+        renderBlackjackUI(`Card Dealer's ${dTotal} edges your ${pTotal}. Deal another?`);
+      } else {
+        blackjackGame.pushes += 1;
+        renderBlackjackUI(`Push at ${pTotal}! Evenly matched.`);
+      }
+    }
+
+    document.getElementById('btn-bj-hit').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      blackjackHit();
+    });
+    document.getElementById('btn-bj-stand').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      blackjackStand();
+    });
+    document.getElementById('btn-bj-deal').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      startNewBlackjackHand();
+    });
+    document.getElementById('btn-bj-leave').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      standUpFromBench();
     });
 
     // Click Directly on Hanging Sweaters OR Ski Rental Mannequins in 3D
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
     const skiMannequinRoots = skiMannequinEntries.map((m) => m.root);
+
     renderer.domElement.addEventListener('pointerdown', (e) => {
       LodgeAudio.init();
       pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -5157,9 +5287,10 @@
       const skiHits = raycaster.intersectObjects(skiMannequinRoots, true);
       if (skiHits.length > 0) {
         let obj = skiHits[0].object;
-        while (obj && !obj.userData.skiKey) obj = obj.parent;
-        if (obj && obj.userData.skiKey) {
-          selectSkiOutfitDirect(obj.userData.skiKey, true);
+        while (obj && obj.parent !== scene) obj = obj.parent;
+        const found = skiMannequinEntries.find((m) => m.root === obj);
+        if (found) {
+          selectSkiOutfitDirect(found.spec.key, true);
         }
       }
     });
@@ -5188,6 +5319,7 @@
       walkingIn: true,
       doorOpenAmount: 1.0,
       sitting: false,
+      playingCards: false,
       seatX: 0,
       seatZ: 0,
       seatBaseYaw: 0,
@@ -5219,11 +5351,12 @@
 
     function sitOnBench(hit) {
       player.sitting = true;
+      player.playingCards = Boolean(hit.bench.isCardSeat);
       player.speed = 0;
       player.bumpVx = 0;
       player.bumpVz = 0;
-      player.standX = hit.bench.x + hit.bench.standOffsetX;
-      player.standZ = hit.seatZ;
+      player.standX = hit.bench.x + (hit.bench.standOffsetX || 0);
+      player.standZ = hit.seatZ + (hit.bench.standOffsetZ || 0);
       player.seatX = hit.seatX;
       player.seatZ = hit.seatZ;
       player.seatBaseYaw = hit.bench.faceYaw;
@@ -5232,11 +5365,19 @@
       player.yaw = hit.bench.faceYaw;
       LodgeAudio.init();
       LodgeAudio.playBootStep(0.82);
+
+      if (player.playingCards) {
+        closeDialogue();
+        blackjackBarEl.classList.add('visible');
+        startNewBlackjackHand();
+      }
     }
 
     function standUpFromBench() {
       if (!player.sitting) return;
       player.sitting = false;
+      player.playingCards = false;
+      blackjackBarEl.classList.remove('visible');
       player.x = player.standX;
       player.z = player.standZ;
       resolveCircleWallAndFurniture(player, 0.62);
@@ -5250,12 +5391,30 @@
              player.z > (PROSHOP_DESK_POS.z - 1.5);
     }
 
+    function isNearSkiMannequin() {
+      let closest = null;
+      let bestDist = 3.1;
+      for (let i = 0; i < skiMannequinEntries.length; i++) {
+        const m = skiMannequinEntries[i];
+        const d = Math.hypot(player.x - m.baseX, player.z - m.root.position.z);
+        if (d < bestDist) {
+          bestDist = d;
+          closest = m;
+        }
+      }
+      return closest;
+    }
+
+    function isAtSkiRentalZone() {
+      return isNearMontOursDesk() || Boolean(isNearSkiMannequin());
+    }
+
     function isNearLodgeMasterDesk() {
       return Math.hypot(player.x - LODGEMASTER_DESK_POS.x, player.z - LODGEMASTER_DESK_POS.z) < 3.6;
     }
 
     function isNearStBernard() {
-      return Math.hypot(player.x - 14.8, player.z - 11.4) < 3.4;
+      return Math.hypot(player.x - stBernardCompanion.x, player.z - stBernardCompanion.z) < 3.4;
     }
 
     function isNearMontOursDesk() {
@@ -5268,24 +5427,6 @@
              Math.abs(player.z - BISTRO_PASS_POS.z) < 3.2;
     }
 
-    function findNearbySkiMannequin() {
-      let closest = null;
-      let bestDist = 2.65;
-      for (let i = 0; i < skiMannequinEntries.length; i++) {
-        const entry = skiMannequinEntries[i];
-        const d = Math.hypot(player.x - entry.baseX, player.z - entry.baseZ);
-        if (d < bestDist) {
-          bestDist = d;
-          closest = entry;
-        }
-      }
-      return closest;
-    }
-
-    function isAtSkiRentalZone() {
-      return isNearMontOursDesk() || Boolean(findNearbySkiMannequin());
-    }
-
     function isNearBackcountryDesk() {
       return Math.hypot(player.x - BACKCOUNTRY_DESK_POS.x, player.z - BACKCOUNTRY_DESK_POS.z) < 3.6;
     }
@@ -5294,7 +5435,11 @@
       if (player.walkingIn) return;
 
       if (player.sitting) {
-        standUpFromBench();
+        if (player.playingCards && blackjackGame.phase !== 'PLAYER_TURN') {
+          startNewBlackjackHand();
+        } else {
+          standUpFromBench();
+        }
         return;
       }
 
@@ -5365,6 +5510,24 @@
         return;
       }
 
+      if (player.playingCards) {
+        if (e.code === 'KeyH' && !e.repeat) {
+          e.preventDefault();
+          blackjackHit();
+          return;
+        }
+        if (e.code === 'KeyS' && !e.repeat) {
+          e.preventDefault();
+          blackjackStand();
+          return;
+        }
+        if (e.code === 'KeyN' && !e.repeat && blackjackGame.phase !== 'PLAYER_TURN') {
+          e.preventDefault();
+          startNewBlackjackHand();
+          return;
+        }
+      }
+
       // Navigate LodgeMaster & Backcountry conversation options using Q and E (without locking movement)
       if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'BC_MENU') {
         const list = dialogueState.mode === 'LM_MENU' ? LODGEMASTER_MENU_OPTIONS : BACKCOUNTRY_MENU_OPTIONS;
@@ -5422,11 +5585,6 @@
         if (e.code === 'KeyE') {
           e.preventDefault();
           stepSkiOutfitCarousel(1);
-          return;
-        }
-        if (e.code === 'KeyV' && !e.repeat) {
-          e.preventDefault();
-          toggleSkiOutfitVariant();
           return;
         }
       }
@@ -5540,14 +5698,13 @@
        11. MAIN LODGE SIMULATION & RENDER LOOP
        ========================================================================= */
     const clock = new THREE.Clock();
-    let loopStarted = false;
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // 1) Typewriter text reveal for LodgeMaster speech box
+      // 1) Typewriter text reveal for LodgeMaster & Chef Henri speech boxes
       if (dialogueState.typewriterActive) {
         dialogueState.typewriterPos += dt * dialogueState.typewriterSpeed;
         const count = Math.floor(dialogueState.typewriterPos);
@@ -5592,7 +5749,6 @@
         player.doorOpenAmount = THREE.MathUtils.lerp(player.doorOpenAmount, 0, Math.min(1, dt * 3.2));
         player.y = THREE.MathUtils.lerp(player.y, 1.68, Math.min(1, dt * 10));
 
-        // Player is never locked by conversation boxes — free to move and leave NPC proximity anytime
         const MAX_WALK_SPEED = 6.2;
         let moveInput = 0;
         let turnInput = 0;
@@ -5640,6 +5796,10 @@
           npc.pauseTimer -= dt;
           npc.vx = THREE.MathUtils.lerp(npc.vx, 0, dt * 6);
           npc.vz = THREE.MathUtils.lerp(npc.vz, 0, dt * 6);
+          if (npc.isServer && npc.wpIndex === 1 && !npc.carryingFood && npc.pauseTimer < 0.4) {
+            npc.carryingFood = true;
+            if (npc.trayDishMesh) npc.trayDishMesh.visible = true;
+          }
         } else {
           const wp = npc.waypoints[npc.wpIndex];
           const dx = wp[0] - npc.x;
@@ -5647,7 +5807,17 @@
           const dist = Math.hypot(dx, dz);
           if (dist < 0.65) {
             npc.wpIndex = (npc.wpIndex + 1) % npc.waypoints.length;
-            npc.pauseTimer = npc.isServer ? (1.4 + Math.random() * 1.4) : (0.9 + Math.random() * 1.8);
+            if (npc.isServer) {
+              if (npc.wpIndex === 1) {
+                npc.carryingFood = false;
+                if (npc.trayDishMesh) npc.trayDishMesh.visible = false;
+                npc.pauseTimer = 2.4;
+              } else {
+                npc.pauseTimer = 1.2 + Math.random() * 1.1;
+              }
+            } else {
+              npc.pauseTimer = 0.9 + Math.random() * 1.8;
+            }
           } else {
             const targetYaw = Math.atan2(-dx, -dz);
             const diff = normalizeAngleDiff(targetYaw, npc.yaw);
@@ -5663,7 +5833,6 @@
         npc.z += npc.vz * dt;
         resolveCircleWallAndFurniture(npc, NPC_R);
 
-        // Gentle bump against player (no ragdoll)
         if (!player.sitting) {
           const pdx = npc.x - player.x;
           const pdz = npc.z - player.z;
@@ -5688,7 +5857,6 @@
           }
         }
 
-        // Gentle bump between roaming lodge NPCs
         for (let j = i + 1; j < lodgeNPCs.length; j++) {
           const other = lodgeNPCs[j];
           const ndx = other.x - npc.x;
@@ -5714,6 +5882,8 @@
         const swing = Math.sin(npc.stridePhase) * 0.44 * walkNorm;
         npc.rig.legL.rotation.x = swing;
         npc.rig.legR.rotation.x = -swing;
+        npc.rig.kneeL.rotation.x = Math.max(0, -swing) * 0.45;
+        npc.rig.kneeR.rotation.x = Math.max(0, swing) * 0.45;
         npc.rig.armL.rotation.x = -swing * 0.75;
         npc.rig.armR.rotation.x = npc.isServer ? (-1.05 + Math.sin(npc.stridePhase * 2) * 0.03) : (swing * 0.75);
         npc.rig.headPivot.rotation.y = Math.sin(t * 0.9 + i * 1.7) * 0.18 * (1 - walkNorm * 0.5);
@@ -5723,6 +5893,134 @@
         npc.rig.pelvis.position.y = 0.88 + Math.abs(Math.cos(npc.stridePhase)) * 0.022 * walkNorm;
         npc.rig.pelvis.rotation.x = npc.jostlePitch;
         npc.rig.pelvis.rotation.z = npc.jostleRoll;
+      }
+
+      // 3A) Loyal Alpine St. Bernard Roaming & Following Server Carrying Food
+      {
+        let foodServer = null;
+        let bestServerDist = Infinity;
+        for (let i = 0; i < lodgeNPCs.length; i++) {
+          const npc = lodgeNPCs[i];
+          if (npc.isServer && npc.carryingFood) {
+            const d = Math.hypot(npc.x - stBernardCompanion.x, npc.z - stBernardCompanion.z);
+            if (d < bestServerDist) {
+              bestServerDist = d;
+              foodServer = npc;
+            }
+          }
+        }
+
+        if (foodServer) {
+          const heelX = foodServer.x + Math.sin(foodServer.yaw) * 1.15;
+          const heelZ = foodServer.z + Math.cos(foodServer.yaw) * 1.15;
+          const dx = heelX - stBernardCompanion.x;
+          const dz = heelZ - stBernardCompanion.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (dist > 0.25) {
+            const targetYaw = Math.atan2(-dx, -dz);
+            const diff = normalizeAngleDiff(targetYaw, stBernardCompanion.yaw);
+            stBernardCompanion.yaw += THREE.MathUtils.clamp(diff, -3.4 * dt, 3.4 * dt);
+            const fX = -Math.sin(stBernardCompanion.yaw);
+            const fZ = -Math.cos(stBernardCompanion.yaw);
+            const desiredSpd = Math.min(2.75, dist * 2.4);
+            stBernardCompanion.vx = THREE.MathUtils.lerp(stBernardCompanion.vx, fX * desiredSpd, dt * 5.0);
+            stBernardCompanion.vz = THREE.MathUtils.lerp(stBernardCompanion.vz, fZ * desiredSpd, dt * 5.0);
+          } else {
+            const diff = normalizeAngleDiff(foodServer.yaw, stBernardCompanion.yaw);
+            stBernardCompanion.yaw += THREE.MathUtils.clamp(diff, -3.0 * dt, 3.0 * dt);
+            stBernardCompanion.vx = THREE.MathUtils.lerp(stBernardCompanion.vx, 0, dt * 6);
+            stBernardCompanion.vz = THREE.MathUtils.lerp(stBernardCompanion.vz, 0, dt * 6);
+          }
+        } else if (stBernardCompanion.pauseTimer > 0) {
+          stBernardCompanion.pauseTimer -= dt;
+          stBernardCompanion.vx = THREE.MathUtils.lerp(stBernardCompanion.vx, 0, dt * 6);
+          stBernardCompanion.vz = THREE.MathUtils.lerp(stBernardCompanion.vz, 0, dt * 6);
+        } else {
+          const wp = stBernardCompanion.waypoints[stBernardCompanion.wpIndex];
+          const dx = wp[0] - stBernardCompanion.x;
+          const dz = wp[1] - stBernardCompanion.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 0.70) {
+            stBernardCompanion.wpIndex = (stBernardCompanion.wpIndex + 1) % stBernardCompanion.waypoints.length;
+            stBernardCompanion.pauseTimer = 1.0 + Math.random() * 1.4;
+          } else {
+            const targetYaw = Math.atan2(-dx, -dz);
+            const diff = normalizeAngleDiff(targetYaw, stBernardCompanion.yaw);
+            stBernardCompanion.yaw += THREE.MathUtils.clamp(diff, -2.5 * dt, 2.5 * dt);
+            const fX = -Math.sin(stBernardCompanion.yaw);
+            const fZ = -Math.cos(stBernardCompanion.yaw);
+            stBernardCompanion.vx = THREE.MathUtils.lerp(stBernardCompanion.vx, fX * 2.05, dt * 4.5);
+            stBernardCompanion.vz = THREE.MathUtils.lerp(stBernardCompanion.vz, fZ * 2.05, dt * 4.5);
+          }
+        }
+
+        stBernardCompanion.x += stBernardCompanion.vx * dt;
+        stBernardCompanion.z += stBernardCompanion.vz * dt;
+        resolveCircleWallAndFurniture(stBernardCompanion, 0.56);
+
+        if (!player.sitting) {
+          const pdx = stBernardCompanion.x - player.x;
+          const pdz = stBernardCompanion.z - player.z;
+          const minD = 0.56 + 0.58;
+          const dSq = pdx * pdx + pdz * pdz;
+          if (dSq < minD * minD) {
+            const d = Math.sqrt(dSq) || 0.001;
+            const nx = pdx / d;
+            const nz = pdz / d;
+            const ov = minD - d;
+            player.x -= nx * ov * 0.4;
+            player.z -= nz * ov * 0.4;
+            stBernardCompanion.x += nx * ov * 0.6;
+            stBernardCompanion.z += nz * ov * 0.6;
+          }
+        }
+
+        const dogSpd = Math.hypot(stBernardCompanion.vx, stBernardCompanion.vz);
+        const dogWalkNorm = Math.min(1, dogSpd / 2.5);
+        stBernardCompanion.stridePhase += dt * (2.2 + dogWalkNorm * 7.5);
+        const legSwing = Math.sin(stBernardCompanion.stridePhase) * 0.42 * dogWalkNorm;
+        if (stBernardCompanion.legs.length === 4) {
+          stBernardCompanion.legs[0].rotation.x = legSwing;
+          stBernardCompanion.legs[1].rotation.x = -legSwing;
+          stBernardCompanion.legs[2].rotation.x = -legSwing;
+          stBernardCompanion.legs[3].rotation.x = legSwing;
+        }
+
+        stBernardCompanion.root.position.set(
+          stBernardCompanion.x,
+          Math.abs(Math.cos(stBernardCompanion.stridePhase)) * 0.025 * dogWalkNorm,
+          stBernardCompanion.z
+        );
+        stBernardCompanion.root.rotation.y = stBernardCompanion.yaw;
+
+        const nearDog = isNearStBernard();
+        const wagFreq = (foodServer || nearDog) ? 10.5 : 4.8;
+        stBernardCompanion.tailPivot.rotation.y = Math.sin(t * wagFreq) * ((foodServer || nearDog) ? 0.46 : 0.25);
+        stBernardCompanion.barrelPivot.rotation.z = Math.sin(t * 2.4 + stBernardCompanion.stridePhase * 0.5) * 0.08;
+        if (stBernardCompanion.chestMesh) {
+          stBernardCompanion.chestMesh.position.y = 0.64 + Math.sin(t * 2.6) * 0.012;
+        }
+
+        if (foodServer) {
+          stBernardCompanion.headPivot.rotation.y = THREE.MathUtils.lerp(stBernardCompanion.headPivot.rotation.y, 0, dt * 5);
+          stBernardCompanion.headPivot.rotation.x = THREE.MathUtils.lerp(stBernardCompanion.headPivot.rotation.x, 0.22, dt * 5);
+          stBernardCompanion.headPivot.rotation.z = Math.sin(t * 2.5) * 0.06;
+        } else {
+          const dogDx = player.x - stBernardCompanion.x;
+          const dogDz = player.z - stBernardCompanion.z;
+          const dogLookYaw = nearDog
+            ? THREE.MathUtils.clamp(normalizeAngleDiff(Math.atan2(-dogDx, -dogDz), stBernardCompanion.yaw), -0.65, 0.65)
+            : Math.sin(t * 0.7 + 1.1) * 0.16;
+          stBernardCompanion.headPivot.rotation.y = THREE.MathUtils.lerp(stBernardCompanion.headPivot.rotation.y, dogLookYaw, dt * 4.5);
+          stBernardCompanion.headPivot.rotation.x = THREE.MathUtils.lerp(stBernardCompanion.headPivot.rotation.x, 0, dt * 4.5);
+          stBernardCompanion.headPivot.rotation.z = nearDog ? Math.sin(t * 1.8) * 0.08 : 0.04;
+        }
+      }
+
+      if (cardDealerRig) {
+        cardDealerRig.headPivot.rotation.y = Math.sin(t * 0.85) * 0.22;
+        cardDealerRig.armR.rotation.x = -0.62 + Math.sin(t * 2.2) * 0.06;
       }
 
       // 3b) Update Live Animated Scenic Windows & Bistro Dish/Stockpot Steam Puffs
@@ -5740,20 +6038,18 @@
         bistroChefRig.armL.rotation.x = -0.35 - Math.cos(t * 3.1) * 0.10;
       }
 
-      // 4) LodgeMaster, Wing Clerks & Old-Timer Skate Sharpening Machine Animation
+      // 4) LodgeMaster, Wing Clerks & Old-Timer Skate Sharpening / Ski Waxing Animation
       const atProShopNow = !player.walkingIn && !player.sitting && isAtProShopDesk();
-      const nearMannequinNow = (!player.walkingIn && !player.sitting) ? findNearbySkiMannequin() : null;
-      const atSkiShopNow = !player.walkingIn && !player.sitting && (isNearMontOursDesk() || Boolean(nearMannequinNow));
-
-      // Automatically select mannequin & play Ski Rental Clerk lore when approaching any mannequin
-      if (nearMannequinNow) {
-        if (lastApproachedMannequinKey !== nearMannequinNow.spec.key) {
-          lastApproachedMannequinKey = nearMannequinNow.spec.key;
+      const nearMannequinNow = (!player.walkingIn && !player.sitting) ? isNearSkiMannequin() : null;
+      if (nearMannequinNow && nearMannequinNow.spec.key !== lastApproachedMannequinKey) {
+        lastApproachedMannequinKey = nearMannequinNow.spec.key;
+        if (builderState.skiOutfit !== nearMannequinNow.spec.key) {
           selectSkiOutfitDirect(nearMannequinNow.spec.key, true);
         }
-      } else {
+      } else if (!nearMannequinNow) {
         lastApproachedMannequinKey = null;
       }
+      const atSkiShopNow = !player.walkingIn && !player.sitting && isAtSkiRentalZone();
 
       {
         const toPlayerX = player.x - lodgeMasterRig.root.position.x;
@@ -5766,22 +6062,6 @@
         const targetHeadPitch = lodgeMasterSeriousPeer ? 0.26 : 0.0;
         lodgeMasterRig.headPivot.rotation.x = THREE.MathUtils.lerp(lodgeMasterRig.headPivot.rotation.x, targetHeadPitch, dt * 6);
         lodgeMasterRig.torsoPivot.position.y = 0.08 + Math.sin(t * 1.8) * 0.01;
-
-        // Loyal Alpine St. Bernard tail wag, barrel sway & friendly head tracking
-        const nearDog = isNearStBernard();
-        const wagFreq = nearDog ? 9.5 : 4.2;
-        stBernardCompanion.tailPivot.rotation.y = Math.sin(t * wagFreq) * (nearDog ? 0.42 : 0.24);
-        stBernardCompanion.barrelPivot.rotation.z = Math.sin(t * 2.4) * 0.06;
-        if (stBernardCompanion.chestMesh) {
-          stBernardCompanion.chestMesh.position.y = 0.64 + Math.sin(t * 2.6) * 0.012;
-        }
-        const dogDx = player.x - stBernardCompanion.root.position.x;
-        const dogDz = player.z - stBernardCompanion.root.position.z;
-        const dogLookYaw = nearDog
-          ? THREE.MathUtils.clamp(normalizeAngleDiff(Math.atan2(-dogDx, -dogDz), stBernardCompanion.root.rotation.y), -0.65, 0.65)
-          : Math.sin(t * 0.7 + 1.1) * 0.16;
-        stBernardCompanion.headPivot.rotation.y = THREE.MathUtils.lerp(stBernardCompanion.headPivot.rotation.y, dogLookYaw, dt * 4.5);
-        stBernardCompanion.headPivot.rotation.z = nearDog ? Math.sin(t * 1.8) * 0.08 : 0.04;
 
         if (skateSharpener.wheelMesh) {
           skateSharpener.wheelMesh.rotation.y += dt * (atProShopNow ? 5.0 : 28.0);
@@ -5836,7 +6116,7 @@
           }
         }
 
-        // Former 1960s European Circuit Downhill Champion: waxes skis when unengaged, turns to greet when approached!
+        // Former 1960s European Circuit Downhill Champion: waxes skis when unengaged, turns to greet when approached
         if (atSkiShopNow) {
           const sx = player.x - skiClerkRig.root.position.x;
           const sz = player.z - skiClerkRig.root.position.z;
@@ -5877,7 +6157,6 @@
       const nearChefNow = !player.walkingIn && !player.sitting && isNearBistroPass();
       const nearBCNow = !player.walkingIn && !player.sitting && isNearBackcountryDesk();
 
-      // Leaving the proximity of any NPC automatically clears their conversation text box
       if ((dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'LM_ANSWER') && !nearLMNow) {
         closeDialogue();
       } else if (dialogueState.mode === 'CHEF_ANSWER' && !nearChefNow) {
@@ -5933,7 +6212,9 @@
       if (!player.walkingIn && !modalBusy) {
         const nearbyBench = !player.sitting ? findNearestSittableBench() : null;
         if (player.sitting) {
-          lodgeActionHintEl.textContent = '[ENTER / ▲] STAND UP • [◀/▶] LOOK AROUND';
+          lodgeActionHintEl.textContent = player.playingCards
+            ? '[H] HIT • [S] STAND • [SPACE / ▲] LEAVE CARD TABLE'
+            : '[ENTER / ▲] STAND UP • [◀/▶] LOOK AROUND';
           lodgeActionHintEl.classList.add('visible');
         } else if (nearLMNow) {
           lodgeActionHintEl.textContent = '[ENTER] TALK TO LODGEMASTER';
@@ -5961,7 +6242,7 @@
         lodgeActionHintEl.classList.remove('visible');
       }
 
-      // 6) Smooth Back-Wall Stacked Jersey Pop-Out & Ski Rental Mannequin Pull-Out Showcase
+      // 6) Smooth Back-Wall Stacked Jersey Pop-Out & Ski Rental Mannequin Showcase
       for (let i = 0; i < hangingJerseyMeshes.length; i++) {
         const h = hangingJerseyMeshes[i];
         const isPopped = h.userData.targetScale > 0.85;
@@ -6009,17 +6290,9 @@
       renderer.render(scene, camera);
     }
 
-    function startSimulation() {
-      if (loopStarted) return;
-      loopStarted = true;
+    window.onload = function () {
       animate();
-    }
-
-    window.addEventListener('load', startSimulation);
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      startSimulation();
-    }
+    };
   </script>
-  <!-- End GrizDen Lodge -->
 </body>
 </html>
