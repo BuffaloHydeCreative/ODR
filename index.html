@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- GrizDen Lodge — OutDoor Rink (ODR) & Winter Pro Shop -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -2038,28 +2039,6 @@
       return tex;
     }
 
-    function makeWoodenSignMesh(subText, mainText, w = 4.6, h = 0.92) {
-      const tex = makeCanvasTex((g, cw, ch) => {
-        g.fillStyle = '#331d10';
-        g.fillRect(0, 0, cw, ch);
-        g.strokeStyle = '#d9a05b';
-        g.lineWidth = 10;
-        g.strokeRect(5, 5, cw - 10, ch - 10);
-        g.fillStyle = '#d9a05b';
-        g.font = 'bold 18px "Courier New", monospace';
-        g.textAlign = 'center';
-        g.fillText(subText, cw * 0.5, 34);
-        g.fillStyle = '#f7f0e2';
-        g.font = 'bold 30px "Courier New", monospace';
-        g.fillText(mainText, cw * 0.5, 72);
-      }, 512, 104);
-      const darkMat = new THREE.MeshLambertMaterial({ color: 0x261409 });
-      return new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, 0.14),
-        [darkMat, darkMat, darkMat, darkMat, new THREE.MeshLambertMaterial({ map: tex }), darkMat]
-      );
-    }
-
     /* =========================================================================
        4. THREE.JS GRIZDEN SKI LODGE ARCHITECTURE & OPEN-PLAN ADVENTURE WINGS
        ========================================================================= */
@@ -2880,9 +2859,7 @@
       passBase.position.set(BISTRO_PASS_POS.x, 0.53, BISTRO_PASS_POS.z);
       const passTop = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.10, 1.14), darkTimberMat);
       passTop.position.set(BISTRO_PASS_POS.x, 1.09, BISTRO_PASS_POS.z);
-      const bistroSign = makeWoodenSignMesh('SOUP • POUTINE • STEAK', 'GRIZDEN LODGE BISTRO', 4.8, 0.88);
-      bistroSign.position.set(BISTRO_PASS_POS.x, 4.35, BISTRO_PASS_POS.z - 0.1);
-      scene.add(passBase, passTop, bistroSign);
+      scene.add(passBase, passTop);
 
       const menuBoardTex = makeCanvasTex((g, cw, ch) => {
         g.fillStyle = '#1b241e';
@@ -3469,11 +3446,7 @@
       );
       ledgerBook.position.set(LODGEMASTER_DESK_POS.x - 0.15, 1.14, LODGEMASTER_DESK_POS.z - 0.35);
 
-      const deskSign = makeWoodenSignMesh('CHECK-IN & INFO', 'LODGEMASTER', 2.4, 0.62);
-      deskSign.position.set(LODGEMASTER_DESK_POS.x + 0.55, 2.75, LODGEMASTER_DESK_POS.z);
-      deskSign.rotation.y = -Math.PI * 0.5;
-
-      scene.add(deskBody, deskTop, brassBell, ledgerBook, deskSign);
+      scene.add(deskBody, deskTop, brassBell, ledgerBook);
       addCollider(LODGEMASTER_DESK_POS.x - 0.72, LODGEMASTER_DESK_POS.x + 1.4, LODGEMASTER_DESK_POS.z - 1.5, LODGEMASTER_DESK_POS.z + 1.5);
     }
 
@@ -3540,13 +3513,12 @@
       sparks: []
     };
 
-    const RACK_Z = -14.85;
-    const RACK_BAR_Y = 2.52;
-    const RACK_SPACING = 0.44;
-    const rackCarouselGroup = new THREE.Group();
-    scene.add(rackCarouselGroup);
+    // Stacked Front-Facing Back-Wall Jersey Grid in the Hockey Pro Shop
+    const WALL_JERSEY_Z = LODGE_NORTH_Z + 0.42;
+    const WALL_JERSEY_CENTER_X = -0.60;
+    const wallJerseyGridGroup = new THREE.Group();
+    scene.add(wallJerseyGridGroup);
     const hangingJerseyMeshes = [];
-    let rackTargetGroupX = 0;
 
     {
       const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.06, 0.96), cedarMat);
@@ -3620,61 +3592,101 @@
         }
       }
 
-      const proShopSign = makeWoodenSignMesh('FROZEN POND • ODR', 'HOCKEY PRO SHOP', 4.6, 0.92);
-      proShopSign.position.set(0, 4.35, -11.8);
-
       const exitDoorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.24), cedarMat);
       exitDoorFrame.position.set(4.6, 1.6, LODGE_NORTH_Z + 0.28);
       const exitDoorLeaf = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.9, 0.14), darkTimberMat);
       exitDoorLeaf.position.set(4.6, 1.5, LODGE_NORTH_Z + 0.34);
-      const exitSign = makeWoodenSignMesh('EXIT TO ICE', 'FROZEN LAKE (ODR)', 2.4, 0.62);
-      exitSign.position.set(4.6, 3.55, LODGE_NORTH_Z + 0.36);
 
-      scene.add(counterBase, counterTop, proShopSign, exitDoorFrame, exitDoorLeaf, exitSign);
+      scene.add(counterBase, counterTop, exitDoorFrame, exitDoorLeaf);
       addCollider(-2.65, 2.65, PROSHOP_DESK_POS.z - 0.65, PROSHOP_DESK_POS.z + 0.65);
 
-      const rackSpan = (JERSEY_COLLECTION.length + 1) * RACK_SPACING;
-      const rackRail = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, rackSpan, 8), darkIronMat);
-      rackRail.rotation.z = Math.PI / 2;
-      rackRail.position.set(0, RACK_BAR_Y, RACK_Z);
-      const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, RACK_BAR_Y, 8), darkIronMat);
-      postL.position.set(-rackSpan * 0.5, RACK_BAR_Y * 0.5, RACK_Z);
-      const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, RACK_BAR_Y, 8), darkIronMat);
-      postR.position.set(rackSpan * 0.5, RACK_BAR_Y * 0.5, RACK_Z);
-      rackCarouselGroup.add(rackRail, postL, postR);
+      // Warm display light illuminating the back-wall stacked jersey grid
+      const wallWashLight = new THREE.PointLight(0xfff0d4, 0.95, 11);
+      wallWashLight.position.set(WALL_JERSEY_CENTER_X, 3.6, WALL_JERSEY_Z + 2.2);
+      scene.add(wallWashLight);
 
-      JERSEY_COLLECTION.forEach((spec, idx) => {
-        const slotX = idx * RACK_SPACING;
-        const hangerGrp = new THREE.Group();
-        hangerGrp.position.set(slotX, 2.02, RACK_Z);
-        hangerGrp.rotation.y = 0.78;
-        hangerGrp.scale.setScalar(0.76);
-        hangerGrp.userData = {
-          jerseyKey: spec.key,
-          slotX,
-          targetZ: RACK_Z,
-          targetRotY: 0.78,
-          targetScale: 0.76
-        };
+      // 3 Staggered Horizontal Wall-Mounted Display Rails on the Back Wall (8 + 7 + 7 = 22 Jerseys)
+      const gridRows = [
+        { count: 8, y: 3.88 },
+        { count: 7, y: 2.90 },
+        { count: 7, y: 1.92 }
+      ];
+      const COL_SPACING = 0.85;
+      const railSpan = 7.1;
 
-        const hook = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.24, 0.036), darkIronMat);
-        hook.position.y = 0.44;
-        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.04), cedarMat);
-        crossbar.position.y = 0.34;
+      gridRows.forEach((rowInfo) => {
+        const railY = rowInfo.y + 0.28;
+        const railBar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, railSpan, 8), darkIronMat);
+        railBar.rotation.z = Math.PI / 2;
+        railBar.position.set(WALL_JERSEY_CENTER_X, railY, LODGE_NORTH_Z + 0.36);
+        wallJerseyGridGroup.add(railBar);
 
-        const jMat = new THREE.MeshLambertMaterial({ map: makeJerseyTex(spec) });
-        const sleeveMat = new THREE.MeshLambertMaterial({ color: spec.base });
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.78, 0.14), jMat);
-        const slvL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMat);
-        slvL.position.set(-0.44, 0.04, 0);
-        slvL.rotation.z = 0.16;
-        const slvR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMat);
-        slvR.position.set(0.44, 0.04, 0);
-        slvR.rotation.z = -0.16;
+        [-railSpan * 0.46, 0, railSpan * 0.46].forEach((bx) => {
+          const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.16), darkIronMat);
+          bracket.position.set(WALL_JERSEY_CENTER_X + bx, railY, LODGE_NORTH_Z + 0.29);
+          wallJerseyGridGroup.add(bracket);
+        });
+      });
 
-        hangerGrp.add(hook, crossbar, torso, slvL, slvR);
-        rackCarouselGroup.add(hangerGrp);
-        hangingJerseyMeshes.push(hangerGrp);
+      const haloGeo = new THREE.PlaneGeometry(1.18, 0.96);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0xffd166,
+        transparent: true,
+        opacity: 0.32,
+        side: THREE.DoubleSide
+      });
+
+      let jerseyCursor = 0;
+      gridRows.forEach((rowInfo) => {
+        const rowStartX = WALL_JERSEY_CENTER_X - ((rowInfo.count - 1) * COL_SPACING) * 0.5;
+        for (let c = 0; c < rowInfo.count && jerseyCursor < JERSEY_COLLECTION.length; c++) {
+          const spec = JERSEY_COLLECTION[jerseyCursor];
+          const slotX = rowStartX + c * COL_SPACING;
+          const slotY = rowInfo.y;
+          const slotZ = WALL_JERSEY_Z;
+
+          const hangerGrp = new THREE.Group();
+          hangerGrp.position.set(slotX, slotY, slotZ);
+          hangerGrp.rotation.y = 0;
+          hangerGrp.scale.setScalar(0.68);
+
+          const highlightHalo = new THREE.Mesh(haloGeo, haloMat);
+          highlightHalo.position.set(0, 0.02, -0.09);
+          highlightHalo.visible = false;
+
+          hangerGrp.userData = {
+            jerseyKey: spec.key,
+            baseX: slotX,
+            baseY: slotY,
+            baseZ: slotZ,
+            targetX: slotX,
+            targetY: slotY,
+            targetZ: slotZ,
+            targetRotY: 0,
+            targetScale: 0.68,
+            highlightHalo
+          };
+
+          const hook = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.24, 0.036), darkIronMat);
+          hook.position.y = 0.44;
+          const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.04), cedarMat);
+          crossbar.position.y = 0.34;
+
+          const jMat = new THREE.MeshLambertMaterial({ map: makeJerseyTex(spec) });
+          const sleeveMat = new THREE.MeshLambertMaterial({ color: spec.base });
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.78, 0.14), jMat);
+          const slvL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMat);
+          slvL.position.set(-0.44, 0.04, 0);
+          slvL.rotation.z = 0.16;
+          const slvR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMat);
+          slvR.position.set(0.44, 0.04, 0);
+          slvR.rotation.z = -0.16;
+
+          hangerGrp.add(highlightHalo, hook, crossbar, torso, slvL, slvR);
+          wallJerseyGridGroup.add(hangerGrp);
+          hangingJerseyMeshes.push(hangerGrp);
+          jerseyCursor += 1;
+        }
       });
     }
 
@@ -4108,10 +4120,7 @@
       const skiTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 4.6), darkTimberMat);
       skiTop.position.set(SKI_DESK_POS.x, 1.09, SKI_DESK_POS.z);
 
-      const skiSign = makeWoodenSignMesh('5 HERITAGE SKI KITS', 'MONT-OURS SKI RENTAL', 4.4, 0.90);
-      skiSign.position.set(-12.6, 4.35, -2.8);
-      skiSign.rotation.y = Math.PI / 2;
-      scene.add(skiCounter, skiTop, skiSign);
+      scene.add(skiCounter, skiTop);
       addCollider(SKI_DESK_POS.x - 2.1, SKI_DESK_POS.x + 0.65, SKI_DESK_POS.z - 2.4, SKI_DESK_POS.z + 2.4);
 
       // Wall-mounted Ski Racks behind the rental counter
@@ -4152,10 +4161,7 @@
       skiExitFrame.position.set(-LODGE_HALF_W + 0.28, 1.6, -7.2);
       const skiExitLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 2.0), darkTimberMat);
       skiExitLeaf.position.set(-LODGE_HALF_W + 0.34, 1.5, -7.2);
-      const skiExitSign = makeWoodenSignMesh('EXIT TO LIFTS', 'MONT-OURS (ROOM 2)', 2.4, 0.62);
-      skiExitSign.position.set(-LODGE_HALF_W + 0.36, 3.55, -7.2);
-      skiExitSign.rotation.y = Math.PI / 2;
-      scene.add(skiExitFrame, skiExitLeaf, skiExitSign);
+      scene.add(skiExitFrame, skiExitLeaf);
     }
 
     // D) EAST WING: BACKCOUNTRY ADVENTURES CANTEEN (Snowshoe, Snowmobile & Ice Fishing -> room3.html / room4.html)
@@ -4177,10 +4183,7 @@
       const bcTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 4.6), darkTimberMat);
       bcTop.position.set(BACKCOUNTRY_DESK_POS.x, 1.09, BACKCOUNTRY_DESK_POS.z);
 
-      const bcSign = makeWoodenSignMesh('SNOWSHOE • SLED • ICE FISH', 'BACKCOUNTRY ADVENTURES', 4.8, 0.90);
-      bcSign.position.set(12.6, 4.35, -2.2);
-      bcSign.rotation.y = -Math.PI / 2;
-      scene.add(bcCounter, bcTop, bcSign);
+      scene.add(bcCounter, bcTop);
       addCollider(BACKCOUNTRY_DESK_POS.x - 0.65, BACKCOUNTRY_DESK_POS.x + 2.1, BACKCOUNTRY_DESK_POS.z - 2.4, BACKCOUNTRY_DESK_POS.z + 2.4);
 
       const snowshoeFrameMat = new THREE.MeshLambertMaterial({ color: 0x9c6635 });
@@ -4232,10 +4235,7 @@
       bcExitFrame.position.set(LODGE_HALF_W - 0.28, 1.6, -6.6);
       const bcExitLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 2.0), darkTimberMat);
       bcExitLeaf.position.set(LODGE_HALF_W - 0.34, 1.5, -6.6);
-      const bcExitSign = makeWoodenSignMesh('EXIT TO TRAILS', 'BACKCOUNTRY (ROOM 3/4)', 2.4, 0.62);
-      bcExitSign.position.set(LODGE_HALF_W - 0.36, 3.55, -6.6);
-      bcExitSign.rotation.y = -Math.PI / 2;
-      scene.add(bcExitFrame, bcExitLeaf, bcExitSign);
+      scene.add(bcExitFrame, bcExitLeaf);
     }
 
     /* =========================================================================
@@ -4591,13 +4591,21 @@
 
       const activeKey = activeTarget === 'USER' ? builderState.playerLivery : builderState.npcLivery;
       const activeIdx = Math.max(0, JERSEY_COLLECTION.findIndex((j) => j.key === activeKey));
-      rackTargetGroupX = -activeIdx * RACK_SPACING;
 
       hangingJerseyMeshes.forEach((h, idx) => {
-        const isPulled = idx === activeIdx;
-        h.userData.targetZ = isPulled ? (RACK_Z + 0.92) : RACK_Z;
-        h.userData.targetRotY = isPulled ? 0.0 : 0.78;
-        h.userData.targetScale = isPulled ? 0.96 : 0.76;
+        const isPopped = idx === activeIdx;
+        h.userData.targetX = isPopped
+          ? THREE.MathUtils.lerp(h.userData.baseX, WALL_JERSEY_CENTER_X, 0.18)
+          : h.userData.baseX;
+        h.userData.targetY = isPopped
+          ? THREE.MathUtils.lerp(h.userData.baseY, 2.75, 0.35)
+          : h.userData.baseY;
+        h.userData.targetZ = isPopped ? (h.userData.baseZ + 1.45) : h.userData.baseZ;
+        h.userData.targetRotY = 0.0;
+        h.userData.targetScale = isPopped ? 1.04 : 0.68;
+        if (h.userData.highlightHalo) {
+          h.userData.highlightHalo.visible = isPopped;
+        }
       });
 
       if (dialogueState.mode === 'PROSHOP_READOUT') {
@@ -5567,13 +5575,13 @@
       } else {
         lodgeActionHintEl.classList.remove('visible');
       }
-
-      // 6) Smooth 3D Carousel Jersey Rack Slide & Ski Rental Mannequin Pull-Out Showcase
-      rackCarouselGroup.position.x = THREE.MathUtils.lerp(rackCarouselGroup.position.x, rackTargetGroupX, Math.min(1, dt * 10));
+      // 6) Smooth Back-Wall Stacked Jersey Pop-Out & Ski Rental Mannequin Pull-Out Showcase
       for (let i = 0; i < hangingJerseyMeshes.length; i++) {
         const h = hangingJerseyMeshes[i];
-        const isPulled = h.userData.targetRotY === 0.0;
-        const sway = isPulled ? Math.sin(t * 1.9) * 0.035 : Math.sin(t * 1.3 + i * 0.5) * 0.015;
+        const isPopped = h.userData.targetScale > 0.85;
+        const sway = isPopped ? Math.sin(t * 1.9) * 0.045 : 0;
+        h.position.x = THREE.MathUtils.lerp(h.position.x, h.userData.targetX, Math.min(1, dt * 11));
+        h.position.y = THREE.MathUtils.lerp(h.position.y, h.userData.targetY, Math.min(1, dt * 11));
         h.position.z = THREE.MathUtils.lerp(h.position.z, h.userData.targetZ, Math.min(1, dt * 11));
         h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, h.userData.targetRotY + sway, Math.min(1, dt * 11));
         const curScale = h.scale.x;
@@ -5626,5 +5634,6 @@
       startSimulation();
     }
   </script>
+  <!-- End GrizDen Lodge -->
 </body>
 </html>
