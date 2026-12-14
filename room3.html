@@ -125,25 +125,11 @@
       margin-bottom: 4px;
     }
 
-    #creel-counts {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-      font-weight: 700;
-      color: #e4eef7;
-    }
-
-    #creel-counts span {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
     #area-readout {
-      margin-top: 3px;
-      font-size: 0.68rem;
-      color: #9bb5cc;
-      font-weight: 600;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: #c7d9ea;
+      font-weight: 700;
     }
 
     /* Center Status Toast (Non-blocking feedback) */
@@ -393,10 +379,10 @@
     <div id="mode-badge">SLED / RIG</div>
     <div id="creel-counts">
       <span title="Northern Pike">🐟 Pike: <strong id="count-pike">0</strong></span>
-      <span title="Lake Trout">🐠 Trout: <strong id="count-trout">0</strong></span>
-      <span title="Golden Walleye">✨ Walleye: <strong id="count-walleye">0</strong></span>
-    </div>
-    <div id="area-readout">GrizDen Creek Valley • 00:00</div>
+  <!-- Top-Right Mode & Region Pill -->
+  <div id="creel-hud">
+    <div id="mode-badge">SLED / RIG</div>
+    <div id="area-readout">GrizDen Creek Valley</div>
   </div>
 
   <!-- Center Non-Blocking Toast -->
@@ -1564,8 +1550,21 @@
 
       const p = activePreset;
       const woodMat = new THREE.MeshLambertMaterial({ color: 0x7c4d2b, flatShading: true });
+      const lightOakMat = new THREE.MeshLambertMaterial({ color: 0xa67346, flatShading: true });
       const darkSteelMat = new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true });
+      const charcoalMat = new THREE.MeshLambertMaterial({ color: 0x111827, flatShading: true });
       const chromeMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1, flatShading: true });
+      const brassMat = new THREE.MeshLambertMaterial({ color: 0xd99b26, flatShading: true });
+      const canvasMat = new THREE.MeshLambertMaterial({ color: 0x9c8265, flatShading: true });
+      const blanketCreamMat = new THREE.MeshLambertMaterial({ color: 0xf3ead8, flatShading: true });
+      const glassMat = new THREE.MeshLambertMaterial({
+        color: 0xa5d8ff,
+        transparent: true,
+        opacity: 0.48,
+        flatShading: true
+      });
+      const headlightGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+      const tailGlowMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
       const sleeveMat = new THREE.MeshLambertMaterial({ color: p.sleeveColor, flatShading: true });
       const cuffMat = new THREE.MeshLambertMaterial({ color: p.cuffColor, flatShading: true });
       const mittMat = new THREE.MeshLambertMaterial({ color: p.mittColor, flatShading: true });
@@ -1609,115 +1608,371 @@
         }
       }
 
-      // --- B. Rig-Specific First-Person View & Parked 3D Exterior Rig ---
+      // Helper to build detailed exterior front skis (front = -Z)
+      function buildExteriorFrontSkis(spreadX, skiZ, skiMat, skiLen = 1.45, hasAArms = false) {
+        for (const side of [-1, 1]) {
+          const skiGrp = new THREE.Group();
+          skiGrp.position.set(side * spreadX, 0.04, skiZ);
+
+          const runner = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, skiLen), skiMat);
+          const keel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, skiLen * 0.92), chromeMat);
+          keel.position.y = -0.025;
+
+          const tip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.32), skiMat);
+          tip.position.set(0, 0.08, -skiLen * 0.5 - 0.11);
+          tip.rotation.x = 0.55;
+
+          const loop = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 5, 10, Math.PI), charcoalMat);
+          loop.position.set(0, 0.15, -skiLen * 0.5 - 0.12);
+          loop.rotation.y = Math.PI / 2;
+
+          const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.38, 6), chromeMat);
+          spindle.position.set(0, 0.20, 0.06);
+          spindle.rotation.x = -0.18;
+
+          skiGrp.add(runner, keel, tip, loop, spindle);
+
+          if (hasAArms) {
+            const upperArm = new THREE.Mesh(new THREE.BoxGeometry(spreadX * 0.85, 0.035, 0.04), accentMat);
+            upperArm.position.set(-side * spreadX * 0.38, 0.34, 0.08);
+            upperArm.rotation.z = side * 0.22;
+            const lowerArm = new THREE.Mesh(new THREE.BoxGeometry(spreadX * 0.9, 0.04, 0.05), darkSteelMat);
+            lowerArm.position.set(-side * spreadX * 0.4, 0.22, 0.06);
+            lowerArm.rotation.z = side * 0.12;
+            const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 6), accentMat);
+            shock.position.set(-side * spreadX * 0.25, 0.32, 0.07);
+            shock.rotation.z = side * 0.45;
+            skiGrp.add(upperArm, lowerArm, shock);
+          } else {
+            const leafSpring = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.035, 0.72), darkSteelMat);
+            leafSpring.position.set(0, 0.14, 0.04);
+            skiGrp.add(leafSpring);
+          }
+
+          parkedRig.group.add(skiGrp);
+        }
+      }
+
+      // Helper to build detailed sled dog (local +Z = dog nose, rotated PI so dog faces -Z forward)
+      function createDetailedHusky(coatHex, maskHex) {
+        const dog = new THREE.Group();
+        const fur = new THREE.MeshLambertMaterial({ color: coatHex, flatShading: true });
+        const mask = new THREE.MeshLambertMaterial({ color: maskHex, flatShading: true });
+        const harnessMat = new THREE.MeshLambertMaterial({ color: 0xb91c1c, flatShading: true });
+
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.42), fur);
+        chest.position.set(0, 0.44, 0.18);
+        const loin = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.31, 0.38), fur);
+        loin.position.set(0, 0.43, -0.18);
+        const underbelly = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.10, 0.68), mask);
+        underbelly.position.set(0, 0.28, 0.0);
+
+        // Red/gold freight harness straps
+        const collar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.38, 0.08), harnessMat);
+        collar.position.set(0, 0.45, 0.34);
+        const backStrap = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.06, 0.56), harnessMat);
+        backStrap.position.set(0, 0.61, 0.04);
+
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.28, 0.24), fur);
+        neck.position.set(0, 0.58, 0.38);
+        neck.rotation.x = 0.35;
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.25, 0.30), fur);
+        head.position.set(0, 0.68, 0.52);
+        const faceMask = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.12), mask);
+        faceMask.position.set(0, 0.65, 0.64);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.20), mask);
+        snout.position.set(0, 0.63, 0.74);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.04), charcoalMat);
+        nose.position.set(0, 0.66, 0.84);
+
+        const earL = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.13, 4), fur);
+        earL.position.set(-0.085, 0.85, 0.48);
+        const earR = earL.clone();
+        earR.position.x = 0.085;
+
+        const tailBase = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.10), fur);
+        tailBase.position.set(0, 0.58, -0.40);
+        tailBase.rotation.x = -0.65;
+        const tailTip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.18, 0.11), mask);
+        tailTip.position.set(0, 0.72, -0.48);
+        tailTip.rotation.x = -1.25;
+
+        dog.add(chest, loin, underbelly, collar, backStrap, neck, head, faceMask, snout, nose, earL, earR, tailBase, tailTip);
+
+        for (const lx of [-0.11, 0.11]) {
+          for (const lz of [-0.26, 0.24]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.32, 0.09), mask);
+            leg.position.set(lx, 0.16, lz);
+            dog.add(leg);
+          }
+        }
+        return dog;
+      }
+
+      // Helper to build detailed Draft Trail Horse (local +Z = horse head, rotated PI for -Z forward)
+      function createDetailedDraftHorse() {
+        const horse = new THREE.Group();
+        const coat = new THREE.MeshLambertMaterial({ color: 0x5c3317, flatShading: true });
+        const darkBay = new THREE.MeshLambertMaterial({ color: 0x3b1f0e, flatShading: true });
+        const maneMat = new THREE.MeshLambertMaterial({ color: 0x181412, flatShading: true });
+        const leatherMat = new THREE.MeshLambertMaterial({ color: 0x291d16, flatShading: true });
+
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.78, 1.52), coat);
+        barrel.position.set(0, 1.18, 0);
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.44), darkBay);
+        chest.position.set(0, 1.16, 0.66);
+        const croup = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.42), darkBay);
+        croup.position.set(0, 1.20, -0.64);
+
+        // Heavy padded draft collar & wooden hames
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.08, 6, 12), leatherMat);
+        collar.position.set(0, 1.32, 0.76);
+        collar.rotation.x = -0.35;
+        const hameL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.66, 0.06), lightOakMat);
+        hameL.position.set(-0.34, 1.36, 0.75);
+        hameL.rotation.x = -0.35;
+        const hameR = hameL.clone();
+        hameR.position.x = 0.34;
+
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.78, 0.46), coat);
+        neck.position.set(0, 1.66, 0.72);
+        neck.rotation.x = 0.46;
+        const mane = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.76, 0.16), maneMat);
+        mane.position.set(0, 1.76, 0.56);
+        mane.rotation.x = 0.46;
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.58), coat);
+        head.position.set(0, 1.96, 1.02);
+        head.rotation.x = 0.22;
+        const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.26), darkBay);
+        muzzle.position.set(0, 1.86, 1.28);
+        const bridle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.36), leatherMat);
+        bridle.position.set(0, 1.94, 1.08);
+        const bitRingL = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 4, 8), brassMat);
+        bitRingL.position.set(-0.14, 1.85, 1.22);
+        bitRingL.rotation.y = Math.PI / 2;
+        const bitRingR = bitRingL.clone();
+        bitRingR.position.x = 0.14;
+
+        const earL = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 4), coat);
+        earL.position.set(-0.10, 2.18, 0.90);
+        const earR = earL.clone();
+        earR.position.x = 0.10;
+
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.88, 0.18), maneMat);
+        tail.position.set(0, 1.02, -0.84);
+        tail.rotation.x = -0.14;
+
+        horse.add(barrel, chest, croup, collar, hameL, hameR, neck, mane, head, muzzle, bridle, bitRingL, bitRingR, earL, earR, tail);
+
+        for (const lx of [-0.23, 0.23]) {
+          for (const lz of [-0.52, 0.52]) {
+            const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.46, 0.20), coat);
+            upperLeg.position.set(lx, 0.64, lz);
+            const lowerLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.15), darkBay);
+            lowerLeg.position.set(lx, 0.24, lz);
+            const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.10, 6), charcoalMat);
+            hoof.position.set(lx, 0.05, lz);
+            horse.add(upperLeg, lowerLeg, hoof);
+          }
+        }
+        return horse;
+      }
+
+      // --- B. Rig-Specific First-Person View & Detailed Parked 3D Exterior Rig ---
       if (p.id === 'arctic_mail') {
-        // First-Person: Curved ash toboggan bow + canvas mail sacks + two trotting huskies ahead
-        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.98), woodMat);
+        // First-Person: Curved ash toboggan bow, slatted ribs, mail sacks & two trotting huskies ahead
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 1.02), woodMat);
         bow.position.set(0, -0.58, -0.85);
-        const curl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.12), woodMat);
-        curl.position.set(0, -0.46, -1.32);
-        curl.rotation.x = -0.35;
-        const pack = new THREE.Mesh(
-          new THREE.BoxGeometry(0.56, 0.26, 0.52),
-          new THREE.MeshLambertMaterial({ color: 0x9c8265, flatShading: true })
-        );
+        const curl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.10), woodMat);
+        curl.position.set(0, -0.45, -1.34);
+        curl.rotation.x = -0.42;
+        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.05, 0.06), lightOakMat);
+        crossbar.position.set(0, -0.32, -1.36);
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.26, 0.52), canvasMat);
         pack.position.set(0, -0.44, -0.78);
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.28, 0.06), accentMat);
+        strap.position.set(0, -0.44, -0.78);
         const reins = makeArmPair(0.24, -0.34, -0.45);
         fpSteeringControl = reins;
-        fpRigGroup.add(bow, curl, pack, reins);
+        fpRigGroup.add(bow, curl, crossbar, pack, strap, reins);
 
-        // Two Huskies out front in FP & Parked
-        for (const target of [fpRigGroup, parkedRig.group]) {
-          const isFP = target === fpRigGroup;
-          for (let d = 0; d < 2; d++) {
-            const dog = new THREE.Group();
-            const fur = new THREE.MeshLambertMaterial({ color: d === 0 ? 0x64748b : 0x334155, flatShading: true });
-            const belly = new THREE.MeshLambertMaterial({ color: 0xf1f5f9, flatShading: true });
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.72), fur);
-            torso.position.y = 0.42;
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.32), belly);
-            head.position.set(0, 0.62, 0.42);
-            const earL = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 4), fur);
-            earL.position.set(-0.08, 0.79, 0.38);
-            const earR = earL.clone();
-            earR.position.x = 0.08;
-            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.10), fur);
-            tail.position.set(0, 0.62, -0.40);
-            tail.rotation.x = -0.5;
-            dog.add(torso, head, earL, earR, tail);
-            dog.position.set(d === 0 ? -0.24 : 0.24, isFP ? -0.78 : 0.0, isFP ? -(2.15 + d * 1.15) : (1.8 + d * 1.15));
-            if (isFP) {
-              dog.rotation.y = Math.PI;
-              fpLeadAnimals.push(dog);
-            }
-            dog.userData.dogIdx = d;
-            target.add(dog);
-          }
+        // Two Huskies in FP
+        for (let d = 0; d < 2; d++) {
+          const dog = createDetailedHusky(d === 0 ? 0x64748b : 0x334155, 0xf1f5f9);
+          dog.position.set(d === 0 ? -0.24 : 0.24, -0.78, -(2.15 + d * 1.15));
+          dog.rotation.y = Math.PI;
+          dog.userData.dogIdx = d;
+          fpLeadAnimals.push(dog);
+          fpRigGroup.add(dog);
         }
-        // Parked toboggan bed
-        const sledBed = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 1.9), woodMat);
-        sledBed.position.set(0, 0.1, 0);
-        const sledPack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 1.1), accentMat);
-        sledPack.position.set(0, 0.34, -0.1);
-        parkedRig.group.add(sledBed, sledPack);
+
+        // Exterior Detailed Two-Dog Freight Toboggan (Forward = -Z)
+        const sledBed = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 2.15), woodMat);
+        sledBed.position.set(0, 0.05, 0.05);
+        const prowCurve = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.08), woodMat);
+        prowCurve.position.set(0, 0.24, -1.06);
+        prowCurve.rotation.x = -0.46;
+        const prowTop = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 0.08), lightOakMat);
+        prowTop.position.set(0, 0.44, -1.04);
+        prowTop.rotation.x = 0.35;
+        const brassCap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.05, 0.05), brassMat);
+        brassCap.position.set(0, 0.06, -1.04);
+        parkedRig.group.add(sledBed, prowCurve, prowTop, brassCap);
+
+        // Side oak basket rails & vertical stanchions
+        for (const sx of [-0.36, 0.36]) {
+          const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.85), lightOakMat);
+          topRail.position.set(sx, 0.42, 0.05);
+          const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 1.75), woodMat);
+          midRail.position.set(sx, 0.24, 0.02);
+          parkedRig.group.add(topRail, midRail);
+
+          for (const sz of [-0.75, -0.25, 0.25, 0.78]) {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.38, 0.045), lightOakMat);
+            post.position.set(sx, 0.24, sz);
+            parkedRig.group.add(post);
+          }
+
+          // Rear musher handle stanchions (+Z rear)
+          const handlePost = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.92, 0.05), lightOakMat);
+          handlePost.position.set(sx, 0.48, 0.96);
+          handlePost.rotation.x = 0.16;
+          parkedRig.group.add(handlePost);
+        }
+
+        const handleCrossbar = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.05, 0.05), lightOakMat);
+        handleCrossbar.position.set(0, 0.92, 1.04);
+        const footBoard = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.36), woodMat);
+        footBoard.position.set(0, 0.08, 1.15);
+        parkedRig.group.add(handleCrossbar, footBoard);
+
+        // Freight cargo: canvas mail sacks, striped wool bedroll, wooden crate & brass storm lantern
+        const mailBag1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.66), canvasMat);
+        mailBag1.position.set(0, 0.24, -0.35);
+        const mailStrap1 = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.36, 0.06), accentMat);
+        mailStrap1.position.set(0, 0.24, -0.35);
+        const bedroll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.62, 8), blanketCreamMat);
+        bedroll.rotation.z = Math.PI / 2;
+        bedroll.position.set(0, 0.32, 0.22);
+        const rollStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.12, 8), accentMat);
+        rollStripe.rotation.z = Math.PI / 2;
+        rollStripe.position.set(0, 0.32, 0.22);
+        const supplyCrate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.28, 0.44), lightOakMat);
+        supplyCrate.position.set(0, 0.22, 0.64);
+        const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 6), headlightGlowMat);
+        lantern.position.set(0.38, 0.72, 0.98);
+        parkedRig.group.add(mailBag1, mailStrap1, bedroll, rollStripe, supplyCrate, lantern);
+
+        // Two Exterior Sled Dogs hitched ahead along -Z with taut gangline traces
+        for (let d = 0; d < 2; d++) {
+          const extDog = createDetailedHusky(d === 0 ? 0x64748b : 0x334155, 0xf1f5f9);
+          extDog.rotation.y = Math.PI; // Faces -Z
+          extDog.position.set(d === 0 ? -0.24 : 0.24, 0, -(2.15 + d * 1.15));
+          parkedRig.group.add(extDog);
+        }
+        const gangline = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 2.4), canvasMat);
+        gangline.position.set(0, 0.36, -2.15);
+        parkedRig.group.add(gangline);
       } else if (p.id === 'fur_trade') {
-        // First-Person: Burgundy wooden cutter dashboard + Draft Trail Horse
-        const dash = new THREE.Mesh(
-          new THREE.BoxGeometry(0.92, 0.46, 0.14),
-          new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true })
-        );
-        dash.position.set(0, -0.45, -0.72);
+        // First-Person: Curved burgundy wooden cutter dashboard + striped point blanket + Draft Horse
+        const burgundyMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true });
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.44, 0.12), burgundyMat);
+        dash.position.set(0, -0.45, -0.74);
+        const dashTop = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.08, 0.14), burgundyMat);
+        dashTop.position.set(0, -0.22, -0.78);
+        dashTop.rotation.x = -0.35;
+        const brassRail = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.03, 0.03), brassMat);
+        brassRail.position.set(0, -0.17, -0.79);
         const reins = makeArmPair(0.22, -0.32, -0.44);
         fpSteeringControl = reins;
-        fpRigGroup.add(dash, reins);
+        fpRigGroup.add(dash, dashTop, brassRail, reins);
 
-        for (const target of [fpRigGroup, parkedRig.group]) {
-          const isFP = target === fpRigGroup;
-          const horse = new THREE.Group();
-          const coat = new THREE.MeshLambertMaterial({ color: 0x5c3317, flatShading: true });
-          const mane = new THREE.MeshLambertMaterial({ color: 0x1c1917, flatShading: true });
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.76, 1.48), coat);
-          body.position.y = 1.15;
-          const neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.72, 0.42), coat);
-          neck.position.set(0, 1.62, 0.68);
-          neck.rotation.x = 0.45;
-          const head = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, 0.56), coat);
-          head.position.set(0, 1.92, 0.98);
-          const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.78, 0.14), mane);
-          tail.position.set(0, 1.05, -0.80);
-          horse.add(body, neck, head, tail);
-          for (const lx of [-0.22, 0.22]) {
-            for (const lz of [-0.48, 0.48]) {
-              const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.16), coat);
-              leg.position.set(lx, 0.42, lz);
-              horse.add(leg);
-            }
-          }
-          horse.position.set(0, isFP ? -1.15 : 0, isFP ? -2.45 : 2.15);
-          if (isFP) {
-            horse.rotation.y = Math.PI;
-            fpLeadAnimals.push(horse);
-          }
-          horse.userData.isHorse = true;
-          target.add(horse);
-        }
-        const cutterBody = new THREE.Mesh(
-          new THREE.BoxGeometry(1.15, 0.65, 1.85),
-          new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true })
+        const fpHorse = createDetailedDraftHorse();
+        fpHorse.position.set(0, -1.15, -2.45);
+        fpHorse.rotation.y = Math.PI;
+        fpHorse.userData.isHorse = true;
+        fpLeadAnimals.push(fpHorse);
+        fpRigGroup.add(fpHorse);
+
+        // Exterior Detailed Curved-Dash Cutter Sleigh & Draft Trail Horse (Forward = -Z)
+        const burgundyBodyMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true });
+        const darkTrimMat = new THREE.MeshLambertMaterial({ color: 0x3f0d0d, flatShading: true });
+
+        const cutterTub = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.44, 1.72), burgundyBodyMat);
+        cutterTub.position.set(0, 0.56, 0.12);
+        const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(1.17, 0.04, 1.74), brassMat);
+        goldTrim.position.set(0, 0.76, 0.12);
+
+        // Sweeping Swan-Neck Front Dashboard (-Z)
+        const frontDashLower = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.42, 0.12), burgundyBodyMat);
+        frontDashLower.position.set(0, 0.72, -0.78);
+        frontDashLower.rotation.x = -0.25;
+        const frontDashUpper = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.28, 0.10), burgundyBodyMat);
+        frontDashUpper.position.set(0, 1.02, -0.82);
+        frontDashUpper.rotation.x = 0.28;
+        const dashRail = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.035, 0.035), brassMat);
+        dashRail.position.set(0, 1.15, -0.78);
+
+        // Tufted Leather Seat, High Backrest & Hudson's Bay Point Blanket
+        const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.18, 0.56), darkTrimMat);
+        seatCushion.position.set(0, 0.76, 0.34);
+        const seatBack = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.58, 0.14), burgundyBodyMat);
+        seatBack.position.set(0, 1.04, 0.64);
+        seatBack.rotation.x = -0.14;
+        const pointBlanket = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.42), blanketCreamMat);
+        pointBlanket.position.set(0, 0.87, 0.34);
+        const blanketStripe = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.085, 0.10), accentMat);
+        blanketStripe.position.set(0, 0.87, 0.34);
+
+        // Rear Cargo Trunk & Pelts (+Z)
+        const rearBox = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.32, 0.44), woodMat);
+        rearBox.position.set(0, 0.76, 0.94);
+
+        parkedRig.group.add(
+          cutterTub, goldTrim, frontDashLower, frontDashUpper, dashRail,
+          seatCushion, seatBack, pointBlanket, blanketStripe, rearBox
         );
-        cutterBody.position.set(0, 0.45, -0.15);
-        parkedRig.group.add(cutterBody);
+
+        // Forged Iron Sleigh Runners, Stanchions, Step Plates & Wooden Thill Shafts
+        for (const sx of [-0.52, 0.52]) {
+          const runnerBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 2.25), charcoalMat);
+          runnerBlade.position.set(sx, 0.04, 0.05);
+          const runnerCurl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.06), charcoalMat);
+          runnerCurl.position.set(sx, 0.20, -1.12);
+          runnerCurl.rotation.x = -0.45;
+          const stanchionF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.06), charcoalMat);
+          stanchionF.position.set(sx, 0.21, -0.52);
+          const stanchionR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.06), charcoalMat);
+          stanchionR.position.set(sx, 0.21, 0.68);
+          const stepPlate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.24), charcoalMat);
+          stepPlate.position.set(sx * 1.18, 0.34, -0.05);
+          const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 2.25), lightOakMat);
+          shaft.position.set(sx * 0.78, 0.88, -1.85);
+          shaft.rotation.x = 0.14;
+          parkedRig.group.add(runnerBlade, runnerCurl, stanchionF, stanchionR, stepPlate, shaft);
+        }
+
+        const extHorse = createDetailedDraftHorse();
+        extHorse.rotation.y = Math.PI; // Faces -Z
+        extHorse.position.set(0, 0, -2.55);
+        parkedRig.group.add(extHorse);
       } else if (p.id === 'timber_workhorse') {
-        // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood, Windshield Frame, Steering Wheel & Wide Front Skis
+        // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood, Split Windshield, Visor, Steering Wheel & Wide Front Skis
         const busMat = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.38, 1.05), busMat);
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.38, 1.05), busMat);
         hood.position.set(0, -0.44, -0.92);
+        const hoodTrim = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.40, 1.06), chromeMat);
+        hoodTrim.position.set(0, -0.43, -0.92);
         const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), darkSteelMat);
         frameL.position.set(-0.56, -0.05, -0.56);
         const frameR = frameL.clone();
         frameR.position.x = 0.56;
-        const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.06), darkSteelMat);
-        topBar.position.set(0, 0.25, -0.56);
+        const centerDivider = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.62, 0.04), darkSteelMat);
+        centerDivider.position.set(0, -0.05, -0.56);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 0.12), busMat);
+        topBar.position.set(0, 0.25, -0.58);
 
         const steerPivot = new THREE.Group();
         steerPivot.position.set(0, -0.28, -0.44);
@@ -1727,38 +1982,157 @@
         steerPivot.add(wheel, spoke);
         fpSteeringControl = steerPivot;
 
-        fpRigGroup.add(hood, frameL, frameR, topBar, steerPivot, makeArmPair(0.19, -0.27, -0.42));
+        fpRigGroup.add(hood, hoodTrim, frameL, frameR, centerDivider, topBar, steerPivot, makeArmPair(0.19, -0.27, -0.42));
         attachFirstPersonFrontSkis(0.62, -0.68, -1.25, darkSteelMat, 1.35);
 
-        // Parked Snow-Bus
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.45, 3.1), busMat);
-        cabin.position.set(0, 0.98, 0);
-        const trackL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.46, 2.2), darkSteelMat);
-        trackL.position.set(-0.78, 0.24, -0.35);
-        const trackR = trackL.clone();
-        trackR.position.x = 0.78;
-        parkedRig.group.add(cabin, trackL, trackR);
+        // Exterior Detailed 1940s Bombardier B12 Tracked Snow-Bus (Forward = -Z)
+        const busAmber = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
+        const busCream = new THREE.MeshLambertMaterial({ color: 0xf5ecd8, flatShading: true });
+
+        // Main Passenger Cabin + Rounded Roof + Roof Luggage Rack
+        const lowerCabin = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.78, 2.75), busAmber);
+        lowerCabin.position.set(0, 0.78, 0.35);
+        const upperCabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.62, 2.65), busCream);
+        upperCabin.position.set(0, 1.46, 0.38);
+        const roofCrown = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.16, 2.55), busAmber);
+        roofCrown.position.set(0, 1.82, 0.38);
+        const sunVisor = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.06, 0.28), busAmber);
+        sunVisor.position.set(0, 1.72, -1.02);
+        sunVisor.rotation.x = 0.22;
+
+        // Roof Rack, Spare Jerrycan & Timber Shovel
+        const rackRailL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 1.65), darkSteelMat);
+        rackRailL.position.set(-0.62, 1.94, 0.55);
+        const rackRailR = rackRailL.clone();
+        rackRailR.position.x = 0.62;
+        const jerryCan = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.42), accentMat);
+        jerryCan.position.set(-0.28, 1.98, 0.45);
+        const spareTire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.16, 10), charcoalMat);
+        spareTire.rotation.x = Math.PI / 2;
+        spareTire.position.set(0, 1.12, 1.78);
+
+        // Tapered Snub-Nose Engine Hood, Chrome Radiator Grille & Twin Fender Headlights (-Z)
+        const engineHood = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.68, 1.15), busAmber);
+        engineHood.position.set(0, 0.82, -1.52);
+        const hoodTop = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.14, 1.12), busAmber);
+        hoodTop.position.set(0, 1.18, -1.50);
+        const grille = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.58, 0.08), chromeMat);
+        grille.position.set(0, 0.84, -2.09);
+        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.14, 0.16), chromeMat);
+        frontBumper.position.set(0, 0.46, -2.14);
+
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.52, 0.06), glassMat);
+        windshield.position.set(0, 1.44, -0.95);
+        windshield.rotation.x = -0.14;
+
+        parkedRig.group.add(
+          lowerCabin, upperCabin, roofCrown, sunVisor, rackRailL, rackRailR,
+          jerryCan, spareTire, engineHood, hoodTop, grille, frontBumper, windshield
+        );
+
+        // Twin Round Fender Headlights
+        for (const hx of [-0.66, 0.66]) {
+          const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.22, 8), chromeMat);
+          pod.rotation.x = Math.PI / 2;
+          pod.position.set(hx, 0.78, -1.96);
+          const lens = new THREE.Mesh(new THREE.CircleGeometry(0.11, 8), headlightGlowMat);
+          lens.rotation.y = Math.PI;
+          lens.position.set(hx, 0.78, -2.08);
+          parkedRig.group.add(pod, lens);
+        }
+
+        // 4 Framed Side Windows per side
+        for (const side of [-1, 1]) {
+          for (const wz of [-0.52, 0.05, 0.62, 1.18]) {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.44, 0.46), glassMat);
+            win.position.set(side * 0.85, 1.46, wz);
+            parkedRig.group.add(win);
+          }
+
+          // Rear Half-Track Bogie Assembly (4 road wheels + endless rubber/steel belt)
+          const trackBelt = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 2.32), charcoalMat);
+          trackBelt.position.set(side * 0.82, 0.26, 0.42);
+          const trackBeam = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 1.95), darkSteelMat);
+          trackBeam.position.set(side * 0.98, 0.28, 0.42);
+          parkedRig.group.add(trackBelt, trackBeam);
+
+          for (const bz of [-0.45, 0.12, 0.68, 1.25]) {
+            const bogie = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.46, 8), busAmber);
+            bogie.rotation.z = Math.PI / 2;
+            bogie.position.set(side * 0.82, 0.24, bz);
+            parkedRig.group.add(bogie);
+          }
+        }
+
+        buildExteriorFrontSkis(0.68, -1.65, darkSteelMat, 1.55, false);
       } else if (p.id === 'trailblazer') {
-        // First-Person: 1950s Eliason Wooden-Slat Power Toboggan + Front Skis
-        const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.30, 0.96), woodMat);
-        cowl.position.set(0, -0.48, -0.86);
-        const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.28, 8), chromeMat);
-        motor.position.set(0, -0.30, -0.78);
+        // First-Person: 1950s Eliason Wooden-Slat Power Toboggan + Exposed Finned Motor + Front Skis
+        const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.26, 0.98), woodMat);
+        cowl.position.set(0, -0.50, -0.86);
+        const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.30, 8), chromeMat);
+        motor.position.set(0, -0.32, -0.80);
+        const cylHead = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 8), darkSteelMat);
+        cylHead.position.set(0, -0.16, -0.80);
         const barPivot = new THREE.Group();
         barPivot.position.set(0, -0.25, -0.46);
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.04), chromeMat);
         barPivot.add(bar);
         fpSteeringControl = barPivot;
-        fpRigGroup.add(cowl, motor, barPivot, makeArmPair(0.28, -0.25, -0.45));
+        fpRigGroup.add(cowl, motor, cylHead, barPivot, makeArmPair(0.28, -0.25, -0.45));
         attachFirstPersonFrontSkis(0.46, -0.66, -1.18, woodMat, 1.25);
 
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 2.45), woodMat);
-        deck.position.set(0, 0.22, 0);
-        const eng = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.48), chromeMat);
-        eng.position.set(0, 0.48, 0.25);
-        parkedRig.group.add(deck, eng);
+        // Exterior Detailed 1950s Eliason Wooden-Slat Power Toboggan (Forward = -Z)
+        const slatDeck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.10, 2.55), woodMat);
+        slatDeck.position.set(0, 0.28, 0.05);
+        const deckNose = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.22, 0.10), lightOakMat);
+        deckNose.position.set(0, 0.36, -1.24);
+        deckNose.rotation.x = -0.35;
+        const sideTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 2.52), lightOakMat);
+        sideTrimL.position.set(-0.44, 0.32, 0.05);
+        const sideTrimR = sideTrimL.clone();
+        sideTrimR.position.x = 0.44;
+
+        // Underslung Endless Wooden-Slat Track & Drive Rollers
+        const trackFrame = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.22, 1.95), charcoalMat);
+        trackFrame.position.set(0, 0.14, 0.22);
+        for (let s = -0.65; s <= 1.05; s += 0.24) {
+          const woodCleat = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.04, 0.10), lightOakMat);
+          woodCleat.position.set(0, 0.02, s);
+          parkedRig.group.add(woodCleat);
+        }
+
+        // Exposed Mid-Ship Air-Cooled Engine, Belt-Drive Guard, Cylindrical Tank & Exhaust
+        const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.42), chromeMat);
+        engineBlock.position.set(0, 0.50, -0.45);
+        const coolingFins = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.28, 8), darkSteelMat);
+        coolingFins.position.set(0, 0.68, -0.45);
+        const beltGuard = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.56), accentMat);
+        beltGuard.position.set(-0.24, 0.48, -0.35);
+        const exhaustPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.85, 6), charcoalMat);
+        exhaustPipe.rotation.x = Math.PI / 2;
+        exhaustPipe.position.set(0.26, 0.44, -0.15);
+        const fuelDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.56, 8), accentMat);
+        fuelDrum.rotation.z = Math.PI / 2;
+        fuelDrum.position.set(0, 0.54, -0.05);
+
+        // Tubular Handlebars & Padded Bench Seat
+        const steerPost = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.48, 6), chromeMat);
+        steerPost.position.set(0, 0.68, -0.12);
+        steerPost.rotation.x = 0.24;
+        const handleBar = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.04, 0.04), chromeMat);
+        handleBar.position.set(0, 0.90, -0.06);
+        const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.82), charcoalMat);
+        benchSeat.position.set(0, 0.48, 0.52);
+        const rearRack = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.36), lightOakMat);
+        rearRack.position.set(0, 0.40, 1.12);
+
+        parkedRig.group.add(
+          slatDeck, deckNose, sideTrimL, sideTrimR, trackFrame, engineBlock,
+          coolingFins, beltGuard, exhaustPipe, fuelDrum, steerPost, handleBar, benchSeat, rearRack
+        );
+        buildExteriorFrontSkis(0.46, -1.18, woodMat, 1.38, false);
       } else if (p.id === 'golden_sledder') {
-        // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile + Leaf-Spring Front Skis
+        // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile + Windshield Trim + Leaf-Spring Front Skis
         const yellowMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
         const nose = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 1.05), yellowMat);
         nose.position.set(0, -0.46, -0.88);
@@ -1766,49 +2140,166 @@
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.35, 1.06), darkSteelMat);
         stripe.position.set(0, -0.45, -0.88);
         stripe.rotation.x = 0.16;
+        const shieldTrim = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.26, 0.04), glassMat);
+        shieldTrim.position.set(0, -0.22, -0.58);
+        shieldTrim.rotation.x = -0.45;
         const barPivot = new THREE.Group();
         barPivot.position.set(0, -0.24, -0.45);
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.04, 0.04), chromeMat);
-        barPivot.add(bar);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 6), yellowMat);
+        pad.rotation.z = Math.PI / 2;
+        barPivot.add(bar, pad);
         fpSteeringControl = barPivot;
-        fpRigGroup.add(nose, stripe, barPivot, makeArmPair(0.30, -0.24, -0.44));
+        fpRigGroup.add(nose, stripe, shieldTrim, barPivot, makeArmPair(0.30, -0.24, -0.44));
         attachFirstPersonFrontSkis(0.48, -0.65, -1.20, darkSteelMat, 1.22);
 
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.46, 2.25), yellowMat);
-        chassis.position.set(0, 0.34, 0.08);
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.95), darkSteelMat);
-        seat.position.set(0, 0.62, -0.42);
-        parkedRig.group.add(chassis, seat);
+        // Exterior Detailed 1970s Yellow-Nose Two-Stroke Snowmobile (Forward = -Z)
+        const skidooYellow = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
+        const bellyPan = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 1.22), charcoalMat);
+        bellyPan.position.set(0, 0.28, -0.62);
+        const noseHood = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.38, 1.18), skidooYellow);
+        noseHood.position.set(0, 0.52, -0.64);
+        noseHood.rotation.x = 0.18;
+        const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.39, 1.19), charcoalMat);
+        hoodStripe.position.set(0, 0.53, -0.64);
+        hoodStripe.rotation.x = 0.18;
+        const noseGrille = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.08), charcoalMat);
+        noseGrille.position.set(0, 0.42, -1.22);
+        const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.05), headlightGlowMat);
+        headlight.position.set(0, 0.44, -1.25);
+        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.07, 0.12), charcoalMat);
+        frontBumper.position.set(0, 0.26, -1.25);
+
+        // Wraparound Raked Windshield, Chrome Bars & Speedo Pod
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.44, 0.04), glassMat);
+        windshield.position.set(0, 0.86, -0.34);
+        windshield.rotation.x = -0.48;
+        const speedoPod = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.18), charcoalMat);
+        speedoPod.position.set(0, 0.76, -0.24);
+        const barStem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 6), chromeMat);
+        barStem.position.set(0, 0.78, -0.14);
+        const handleBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.045, 0.045), chromeMat);
+        handleBar.position.set(0, 0.94, -0.14);
+
+        // Aluminum Tunnel, Ribbed Banana Seat, Rear Grab Bar & Bogie Track
+        const tunnel = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 1.48), chromeMat);
+        tunnel.position.set(0, 0.34, 0.58);
+        const yellowTrim = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 1.46), skidooYellow);
+        yellowTrim.position.set(0, 0.43, 0.58);
+        const bananaSeat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.32, 1.05), charcoalMat);
+        bananaSeat.position.set(0, 0.62, 0.48);
+        const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 0.12), charcoalMat);
+        backrest.position.set(0, 0.82, 0.96);
+        const rearGrab = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.05, 0.14), chromeMat);
+        rearGrab.position.set(0, 0.42, 1.32);
+        const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.04), tailGlowMat);
+        tailLight.position.set(0, 0.54, 1.04);
+        const mudFlap = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.28, 0.04), charcoalMat);
+        mudFlap.position.set(0, 0.22, 1.30);
+        mudFlap.rotation.x = 0.24;
+
+        const rearTrack = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.24, 1.42), charcoalMat);
+        rearTrack.position.set(0, 0.14, 0.56);
+        const exhaustChamber = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.72, 6), chromeMat);
+        exhaustChamber.rotation.x = Math.PI / 2;
+        exhaustChamber.position.set(0.44, 0.34, -0.45);
+
+        parkedRig.group.add(
+          bellyPan, noseHood, hoodStripe, noseGrille, headlight, frontBumper,
+          windshield, speedoPod, barStem, handleBar, tunnel, yellowTrim,
+          bananaSeat, backrest, rearGrab, tailLight, mudFlap, rearTrack, exhaustChamber
+        );
+        buildExteriorFrontSkis(0.48, -1.08, darkSteelMat, 1.32, false);
       } else {
-        // Preset 06: Current-Gen Deep-Snow Mountain Sled + Wide Powder Skis
+        // Preset 06: Current-Gen Deep-Snow Mountain Sled + A-Arms + Wide Powder Skis
         const sledHood = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 1.05), darkSteelMat);
         sledHood.position.set(0, -0.46, -0.88);
         sledHood.rotation.x = 0.22;
         const limeTrim = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 0.96), accentMat);
         limeTrim.position.set(0, -0.34, -0.86);
         limeTrim.rotation.x = 0.22;
+        const sportShield = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.04), glassMat);
+        sportShield.position.set(0, -0.24, -0.58);
+        sportShield.rotation.x = -0.55;
         const barPivot = new THREE.Group();
         barPivot.position.set(0, -0.21, -0.44);
         const riserBar = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.045, 0.045), darkSteelMat);
-        barPivot.add(riserBar);
+        const grabStrap = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 4, 8, Math.PI), accentMat);
+        grabStrap.position.y = 0.02;
+        barPivot.add(riserBar, grabStrap);
         fpSteeringControl = barPivot;
-        fpRigGroup.add(sledHood, limeTrim, barPivot, makeArmPair(0.33, -0.21, -0.43));
+        fpRigGroup.add(sledHood, limeTrim, sportShield, barPivot, makeArmPair(0.33, -0.21, -0.43));
         attachFirstPersonFrontSkis(0.50, -0.66, -1.22, accentMat, 1.28);
 
-        const tunnel = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.44, 2.45), darkSteelMat);
-        tunnel.position.set(0, 0.38, 0);
-        const accentSide = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.12, 1.95), accentMat);
-        accentSide.position.set(0, 0.48, 0.12);
-        parkedRig.group.add(tunnel, accentSide);
-      }
+        // Exterior Detailed Modern Deep-Snow Mountain Sled (Forward = -Z)
+        const lowerChassis = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.26, 1.24), charcoalMat);
+        lowerChassis.position.set(0, 0.34, -0.64);
+        const upperCowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 1.16), darkSteelMat);
+        upperCowl.position.set(0, 0.56, -0.62);
+        upperCowl.rotation.x = 0.24;
+        const limeHoodVents = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.10, 0.96), accentMat);
+        limeHoodVents.position.set(0, 0.62, -0.60);
+        limeHoodVents.rotation.x = 0.24;
+        const bashBumper = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.07, 0.14), accentMat);
+        bashBumper.position.set(0, 0.34, -1.28);
 
-      // Twin front skis for parked sleds (presets 2,3,4,5)
-      if (p.id !== 'arctic_mail' && p.id !== 'fur_trade') {
-        for (const sx of [-0.46, 0.46]) {
-          const ski = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 1.35), darkSteelMat);
-          ski.position.set(sx, 0.05, 1.05);
-          parkedRig.group.add(ski);
+        // Twin Aggressive LED Projector Headlights & Smoked Sport Shield
+        for (const lx of [-0.20, 0.20]) {
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.05), headlightGlowMat);
+          led.position.set(lx, 0.52, -1.20);
+          parkedRig.group.add(led);
         }
+        const lowWindshield = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.04), glassMat);
+        lowWindshield.position.set(0, 0.82, -0.34);
+        lowWindshield.rotation.x = -0.58;
+
+        // Tall Mountain Riser Handlebar, J-Hooks & Digital Cluster
+        const riserPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), chromeMat);
+        riserPost.position.set(0, 0.86, -0.18);
+        const mountainBar = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.045, 0.045), charcoalMat);
+        mountainBar.position.set(0, 1.04, -0.18);
+        const mountainStrap = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.016, 4, 8, Math.PI), accentMat);
+        mountainStrap.position.set(0, 1.06, -0.18);
+
+        // Long-Track Mountain Tunnel, Sculpted Seat, Rear Fuel Caddy & Snowflap
+        const longTunnel = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.18, 1.76), darkSteelMat);
+        longTunnel.position.set(0, 0.44, 0.72);
+        const tunnelStripe = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 1.72), accentMat);
+        tunnelStripe.position.set(0, 0.51, 0.72);
+        const runningBoardL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 1.25), chromeMat);
+        runningBoardL.position.set(-0.38, 0.36, 0.42);
+        const runningBoardR = runningBoardL.clone();
+        runningBoardR.position.x = 0.38;
+
+        const mountainSeat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.30, 0.88), charcoalMat);
+        mountainSeat.position.set(0, 0.66, 0.38);
+        const seatAccent = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.84), accentMat);
+        seatAccent.position.set(0, 0.60, 0.38);
+        const fuelCaddy = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.38), accentMat);
+        fuelCaddy.position.set(0, 0.60, 1.18);
+        const rearLoop = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.14), accentMat);
+        rearLoop.position.set(0, 0.48, 1.60);
+        const rearLed = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.04), tailGlowMat);
+        rearLed.position.set(0, 0.56, 1.48);
+        const snowFlap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.32, 0.04), charcoalMat);
+        snowFlap.position.set(0, 0.28, 1.58);
+        snowFlap.rotation.x = 0.26;
+
+        // Deep-Lug Mountain Track & Rear Skid Rails
+        const deepTrack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 1.65), charcoalMat);
+        deepTrack.position.set(0, 0.16, 0.68);
+        const skidRailL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 1.45), accentMat);
+        skidRailL.position.set(-0.18, 0.12, 0.68);
+        const skidRailR = skidRailL.clone();
+        skidRailR.position.x = 0.18;
+
+        parkedRig.group.add(
+          lowerChassis, upperCowl, limeHoodVents, bashBumper, lowWindshield,
+          riserPost, mountainBar, mountainStrap, longTunnel, tunnelStripe,
+          runningBoardL, runningBoardR, mountainSeat, seatAccent, fuelCaddy,
+          rearLoop, rearLed, snowFlap, deepTrack, skidRailL, skidRailR
+        );
+        buildExteriorFrontSkis(0.52, -1.08, accentMat, 1.38, true);
       }
 
       // --- C. First-Person Snowshoe Walking Arms ---
@@ -2021,279 +2512,460 @@
     // =========================================================================
     // 10. BACKCOUNTRY WILDLIFE (ALL 7 LODGE PLAQUE SPECIES + SLED/SNOWSHOE SCARE)
     // =========================================================================
+    // Real-world relative dimensions (in meters, scaled to 1.75m player height)
+    // & rarity weights tuned for ~5 natural wildlife encounters per 10-minute run
     const WILDLIFE_SPECS = [
-      { id: 'deer', name: 'White-Tailed Deer', count: 14, baseScare: 18, speed: 13.5, scale: 1.0, body: 0x9c7248, accent: 0xf8fafc, horns: 'antlers', habitat: 'any' },
-      { id: 'wolf', name: 'Timber Wolf', count: 8, baseScare: 20, speed: 14.5, scale: 0.92, body: 0x575d66, accent: 0xcbd5e1, horns: 'none', habitat: 'any' },
-      { id: 'black_bear', name: 'Black Bear', count: 7, baseScare: 19, speed: 12.0, scale: 1.15, body: 0x1c1917, accent: 0x8c6239, horns: 'none', habitat: 'forest' },
-      { id: 'bighorn', name: 'Bighorn Sheep', count: 5, baseScare: 17, speed: 13.0, scale: 0.98, body: 0x8c7f70, accent: 0xd6c7b2, horns: 'curled', habitat: 'rocky' },
-      { id: 'moose', name: 'Bull Moose', count: 3, baseScare: 16, speed: 13.5, scale: 1.55, body: 0x3b2718, accent: 0xd6c3a5, horns: 'palmate', habitat: 'creek' },
-      { id: 'buffalo', name: 'Woodland Buffalo', count: 3, baseScare: 15, speed: 12.5, scale: 1.65, body: 0x4a301d, accent: 0x291a0f, horns: 'bison', habitat: 'meadow' },
-      { id: 'grizzly', name: 'Grizzly Bear', count: 3, baseScare: 16, speed: 14.0, scale: 1.48, body: 0x5c3c24, accent: 0xa89279, horns: 'hump', habitat: 'forest' }
+      {
+        id: 'deer', name: 'White-Tailed Deer', weight: 30, rare: false,
+        baseScare: 19, speed: 14.0,
+        shoulderH: 1.06, bodyLen: 1.72, bodyW: 0.44, legLen: 0.64,
+        body: 0x9c7248, accent: 0xf8fafc, horns: 'antlers', habitat: 'any'
+      },
+      {
+        id: 'wolf', name: 'Timber Wolf', weight: 22, rare: false,
+        baseScare: 21, speed: 14.8,
+        shoulderH: 0.80, bodyLen: 1.38, bodyW: 0.36, legLen: 0.46,
+        body: 0x575d66, accent: 0xcbd5e1, horns: 'wolf', habitat: 'any'
+      },
+      {
+        id: 'black_bear', name: 'Black Bear', weight: 18, rare: false,
+        baseScare: 19, speed: 12.2,
+        shoulderH: 1.00, bodyLen: 1.62, bodyW: 0.62, legLen: 0.48,
+        body: 0x1c1917, accent: 0x8c6239, horns: 'bear', habitat: 'forest'
+      },
+      {
+        id: 'bighorn', name: 'Bighorn Sheep', weight: 14, rare: false,
+        baseScare: 18, speed: 13.2,
+        shoulderH: 0.98, bodyLen: 1.48, bodyW: 0.50, legLen: 0.52,
+        body: 0x8c7f70, accent: 0xd6c7b2, horns: 'curled', habitat: 'rocky'
+      },
+      {
+        id: 'moose', name: 'Bull Moose', weight: 6, rare: true,
+        baseScare: 16, speed: 13.5,
+        shoulderH: 2.04, bodyLen: 2.82, bodyW: 0.82, legLen: 1.18,
+        body: 0x3b2718, accent: 0xd6c3a5, horns: 'palmate', habitat: 'creek'
+      },
+      {
+        id: 'buffalo', name: 'Woodland Buffalo', weight: 5, rare: true,
+        baseScare: 15, speed: 12.5,
+        shoulderH: 1.82, bodyLen: 3.05, bodyW: 1.08, legLen: 0.78,
+        body: 0x4a301d, accent: 0x291a0f, horns: 'bison', habitat: 'meadow'
+      },
+      {
+        id: 'grizzly', name: 'Grizzly Bear', weight: 5, rare: true,
+        baseScare: 17, speed: 14.0,
+        shoulderH: 1.38, bodyLen: 2.32, bodyW: 0.92, legLen: 0.64,
+        body: 0x5c3c24, accent: 0xa89279, horns: 'grizzly', habitat: 'forest'
+      }
     ];
 
+    const MAX_ACTIVE_WILDLIFE = 5;
     const wildlifeList = [];
+    let wildlifeEncounterDirectorTimer = 95; // Rotates distant spawns every ~1.5-2 min for ~5 encounters per 10 min
 
-    function buildAnimalMesh(spec) {
+    function buildAnimalMesh(spec, maturityScale = 1.0) {
       const g = new THREE.Group();
       const bodyMat = new THREE.MeshLambertMaterial({ color: spec.body, flatShading: true });
       const accMat = new THREE.MeshLambertMaterial({ color: spec.accent, flatShading: true });
 
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 1.38), bodyMat);
-      torso.position.y = 0.98;
+      const torsoH = Math.max(0.32, spec.shoulderH - spec.legLen);
+      const torsoCenterY = spec.legLen + torsoH * 0.48;
+      const halfW = spec.bodyW * 0.5;
+      const halfL = spec.bodyLen * 0.5;
+
+      // Primary torso proportioned to each species' true length, width, and depth
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW, torsoH, spec.bodyLen), bodyMat);
+      torso.position.y = torsoCenterY;
       g.add(torso);
 
-      if (spec.horns === 'hump' || spec.horns === 'bison') {
-        const hump = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.65), accMat);
-        hump.position.set(0, 1.34, 0.34);
-        g.add(hump);
-      }
-
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.54), bodyMat);
-      head.position.set(0, 1.32, 0.84);
-      g.add(head);
-
-      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.26), accMat);
-      snout.position.set(0, 1.24, 1.14);
-      g.add(snout);
-
-      // Species-specific horns / antlers
-      if (spec.horns === 'antlers') {
+      // Species-specific silhouette, neck/head carriage, tail, and antlers/horns
+      if (spec.id === 'wolf') {
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.30), bodyMat);
+        neck.position.set(0, torsoCenterY + 0.14, halfL - 0.04);
+        neck.rotation.x = 0.38;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.34), bodyMat);
+        head.position.set(0, torsoCenterY + 0.24, halfL + 0.18);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.24), accMat);
+        snout.position.set(0, torsoCenterY + 0.20, halfL + 0.42);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.54), bodyMat);
+        tail.position.set(0, torsoCenterY - 0.04, -halfL - 0.22);
+        tail.rotation.x = -0.55;
+        g.add(neck, head, snout, tail);
         for (const s of [-1, 1]) {
-          const ant = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.26), accMat);
-          ant.position.set(s * 0.18, 1.68, 0.78);
-          ant.rotation.z = -s * 0.35;
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.13, 4), bodyMat);
+          ear.position.set(s * 0.08, torsoCenterY + 0.41, halfL + 0.12);
+          g.add(ear);
+        }
+      } else if (spec.id === 'deer') {
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.48, 0.26), bodyMat);
+        neck.position.set(0, torsoCenterY + 0.28, halfL - 0.06);
+        neck.rotation.x = 0.24;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.38), bodyMat);
+        head.position.set(0, torsoCenterY + 0.52, halfL + 0.12);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.14, 0.18), accMat);
+        snout.position.set(0, torsoCenterY + 0.48, halfL + 0.34);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.08), accMat);
+        tail.position.set(0, torsoCenterY + 0.10, -halfL - 0.03);
+        g.add(neck, head, snout, tail);
+        for (const s of [-1, 1]) {
+          const ant = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.42, 0.24), accMat);
+          ant.position.set(s * 0.13, torsoCenterY + 0.78, halfL + 0.06);
+          ant.rotation.z = -s * 0.34;
           g.add(ant);
         }
-      } else if (spec.horns === 'palmate') {
+      } else if (spec.id === 'bighorn') {
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.32), bodyMat);
+        neck.position.set(0, torsoCenterY + 0.18, halfL - 0.05);
+        neck.rotation.x = 0.28;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.36), bodyMat);
+        head.position.set(0, torsoCenterY + 0.32, halfL + 0.16);
+        const rump = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.88, torsoH * 0.75, 0.14), accMat);
+        rump.position.set(0, torsoCenterY + 0.02, -halfL - 0.02);
+        g.add(neck, head, rump);
         for (const s of [-1, 1]) {
-          const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.42), accMat);
-          paddle.position.set(s * 0.46, 1.68, 0.78);
-          paddle.rotation.z = -s * 0.25;
-          g.add(paddle);
-        }
-      } else if (spec.horns === 'curled' || spec.horns === 'bison') {
-        for (const s of [-1, 1]) {
-          const horn = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 5, 10, Math.PI * 1.2), accMat);
-          horn.position.set(s * 0.26, 1.48, 0.82);
+          const horn = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.055, 5, 10, Math.PI * 1.35), accMat);
+          horn.position.set(s * 0.19, torsoCenterY + 0.34, halfL + 0.12);
           horn.rotation.y = Math.PI / 2;
           g.add(horn);
         }
+      } else if (spec.id === 'black_bear') {
+        // Compact, humpless forest bear silhouette
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.44), bodyMat);
+        head.position.set(0, torsoCenterY + 0.10, halfL + 0.18);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.20, 0.24), accMat);
+        snout.position.set(0, torsoCenterY + 0.04, halfL + 0.44);
+        g.add(head, snout);
+        for (const s of [-1, 1]) {
+          const ear = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.10, 0.06), bodyMat);
+          ear.position.set(s * 0.15, torsoCenterY + 0.30, halfL + 0.10);
+          g.add(ear);
+        }
+      } else if (spec.id === 'grizzly') {
+        // Massive grizzled barrel torso + unmistakable muscular shoulder hump + broad dish head
+        const hump = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.94, 0.34, 0.78), accMat);
+        hump.position.set(0, torsoCenterY + torsoH * 0.56, halfL * 0.36);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.50, 0.56), bodyMat);
+        head.position.set(0, torsoCenterY + 0.14, halfL + 0.24);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.25, 0.28), accMat);
+        snout.position.set(0, torsoCenterY + 0.06, halfL + 0.56);
+        g.add(hump, head, snout);
+        for (const s of [-1, 1]) {
+          const ear = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.07), bodyMat);
+          ear.position.set(s * 0.22, torsoCenterY + 0.41, halfL + 0.14);
+          g.add(ear);
+        }
+      } else if (spec.id === 'buffalo') {
+        // Colossal towering front shoulder hump, shaggy cape/beard & short upturned horns
+        const hump = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 1.04, 0.56, 1.38), accMat);
+        hump.position.set(0, torsoCenterY + torsoH * 0.44, halfL * 0.32);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.64, 0.64), accMat);
+        head.position.set(0, torsoCenterY - 0.04, halfL + 0.24);
+        const beard = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.44, 0.30), accMat);
+        beard.position.set(0, torsoCenterY - 0.44, halfL + 0.22);
+        g.add(hump, head, beard);
+        for (const s of [-1, 1]) {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.32, 5), bodyMat);
+          horn.position.set(s * 0.38, torsoCenterY + 0.24, halfL + 0.22);
+          horn.rotation.z = -s * 0.65;
+          g.add(horn);
+        }
+      } else if (spec.id === 'moose') {
+        // Tallest boreal giant: high withers, overhanging bulbous snout, throat bell & wide palmate antlers
+        const withers = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.92, 0.28, 0.95), bodyMat);
+        withers.position.set(0, torsoCenterY + torsoH * 0.52, halfL * 0.34);
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.56), bodyMat);
+        neck.position.set(0, torsoCenterY + 0.22, halfL + 0.06);
+        neck.rotation.x = 0.22;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.72), bodyMat);
+        head.position.set(0, torsoCenterY + 0.34, halfL + 0.44);
+        const bell = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.18), bodyMat);
+        bell.position.set(0, torsoCenterY + 0.02, halfL + 0.24);
+        g.add(withers, neck, head, bell);
+        for (const s of [-1, 1]) {
+          const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.14, 0.58), accMat);
+          paddle.position.set(s * 0.52, torsoCenterY + 0.64, halfL + 0.24);
+          paddle.rotation.z = -s * 0.22;
+          g.add(paddle);
+        }
       }
 
+      // Four species-proportioned legs (pale stockings on Moose & Deer)
+      const legThick = Math.max(0.10, spec.bodyW * 0.24);
+      const legOffsetX = Math.max(0.12, halfW - legThick * 0.58);
+      const legOffsetZ = Math.max(0.38, halfL - legThick * 0.95);
+      const legMat = (spec.id === 'moose' || spec.id === 'deer') ? accMat : bodyMat;
+
       const legs = [];
-      for (const lx of [-0.22, 0.22]) {
-        for (const lz of [-0.46, 0.46]) {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.74, 0.16), bodyMat);
-          leg.position.set(lx, 0.37, lz);
+      for (const lx of [-legOffsetX, legOffsetX]) {
+        for (const lz of [-legOffsetZ, legOffsetZ]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(legThick, spec.legLen, legThick), legMat);
+          leg.position.set(lx, spec.legLen * 0.5, lz);
           g.add(leg);
           legs.push(leg);
         }
       }
 
-      g.scale.setScalar(spec.scale);
+      g.scale.setScalar(maturityScale);
       g.userData.legs = legs;
       return g;
     }
 
-    function spawnAllWildlife() {
-      for (const spec of WILDLIFE_SPECS) {
-        for (let i = 0; i < spec.count; i++) {
-          let wx = 0, wz = 0;
-          for (let tries = 0; tries < 25; tries++) {
-            const a = Math.random() * Math.PI * 2;
-            const r = 245 + Math.random() * 350;
-            wx = Math.cos(a) * r;
-            wz = LAKE_CENTER_Z + Math.sin(a) * r;
-            if (wz > 505 || Math.hypot(wx, wz) > 620) continue;
-            if (getLakeSignedDist(wx, wz) < 8) continue;
-            const h = getTerrainHeight(wx, wz);
-            if (spec.habitat === 'rocky' && h < 6.5) continue;
+    function pickWeightedWildlifeSpec() {
+      // Prevent duplicating rare megafauna simultaneously
+      const activeRareIds = new Set(wildlifeList.filter(w => w.spec.rare).map(w => w.spec.id));
+      const candidates = WILDLIFE_SPECS.filter(s => !(s.rare && activeRareIds.has(s.id)));
+      const totalWeight = candidates.reduce((sum, s) => sum + s.weight, 0);
+      let r = Math.random() * totalWeight;
+      for (const spec of candidates) {
+        r -= spec.weight;
+        if (r <= 0) return spec;
+      }
+      return candidates[0];
+    }
+
+    function findWildlifeSpawnPoint(spec, minDistFromPlayer = 165) {
+      for (let tries = 0; tries < 40; tries++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 245 + Math.random() * 345;
+        const wx = Math.cos(a) * r;
+        const wz = LAKE_CENTER_Z + Math.sin(a) * r;
+        if (wz > 495 || Math.hypot(wx, wz) > 615) continue;
+        if (getLakeSignedDist(wx, wz) < 10) continue;
+        if (getCreekSignedDist(wx, wz) < 8) continue;
+        if (Math.hypot(wx - player.x, wz - player.z) < minDistFromPlayer) continue;
+
+        // Keep wide territory spacing between active animals (~210m apart)
+        let tooCloseToOther = false;
+        for (const other of wildlifeList) {
+          if (Math.hypot(wx - other.x, wz - other.z) < 210) {
+            tooCloseToOther = true;
             break;
           }
-
-          const mesh = buildAnimalMesh(spec);
-          mesh.position.set(wx, getTerrainHeight(wx, wz), wz);
-          scene.add(mesh);
-
-          wildlifeList.push({
-            spec,
-            mesh,
-            x: wx,
-            z: wz,
-            heading: Math.random() * Math.PI * 2,
-            state: 'WANDER', // 'WANDER' | 'FLEE'
-            timer: 2 + Math.random() * 5,
-            animPhase: Math.random() * 6
-          });
         }
+        if (tooCloseToOther) continue;
+
+        const h = getTerrainHeight(wx, wz);
+        if (spec.habitat === 'rocky' && h < 6.5) continue;
+        if (spec.habitat === 'creek' && Math.abs(wx) > 190 && wz < 40) continue;
+        return { x: wx, z: wz };
+      }
+      return null;
+    }
+
+    function spawnSingleWildlife(minDistFromPlayer = 175) {
+      if (wildlifeList.length >= MAX_ACTIVE_WILDLIFE) return false;
+      const spec = pickWeightedWildlifeSpec();
+      const pos = findWildlifeSpawnPoint(spec, minDistFromPlayer);
+      if (!pos) return false;
+
+      const maturityScale = 0.93 + Math.random() * 0.14;
+      const mesh = buildAnimalMesh(spec, maturityScale);
+      mesh.position.set(pos.x, getTerrainHeight(pos.x, pos.z), pos.z);
+      scene.add(mesh);
+
+      wildlifeList.push({
+        spec,
+        mesh,
+        x: pos.x,
+        z: pos.z,
+        collisionRadius: Math.max(spec.bodyW, spec.bodyLen * 0.45) * 0.65 * maturityScale,
+        heading: Math.random() * Math.PI * 2,
+        state: 'WANDER', // 'WANDER' | 'FLEE'
+        hasBeenEncountered: false,
+        timer: 2 + Math.random() * 5,
+        animPhase: Math.random() * 6
+      });
+      return true;
+    }
+
+    function spawnInitialWildlife() {
+      // Seed 4 widely-spaced animals across the 1.2 km² valley so a 10-minute exploration yields ~5 encounters
+      for (let i = 0; i < 4; i++) {
+        spawnSingleWildlife(185);
       }
     }
 
-    spawnAllWildlife();
+    spawnInitialWildlife();
 
     // =========================================================================
-    // 11. THE LEGENDARY L'ROUGAROU (WEREWOLF CRYPTID — 5-MIN FLIP & CHASE)
+    // 11. L'ROUGAROU LEGENDARY STALKER & WEREWOLF ENTITY (POST-5-MINUTE THREAT)
     // =========================================================================
     const rougarou = {
-      x: -240,
-      z: -410,
-      heading: 0,
-      activeHunt: false, // Flips to true after 5 minutes (300s) in room3.html
-      revealed: false,
-      reactTimer: 0, // 1.0 second window once player sees L'Rougarou up close
+      activeHunt: false,
       chasing: false,
+      revealed: false,
+      reactTimer: 0,
       cooldownTimer: 0,
+      x: -185,
+      z: -465,
+      heading: 0,
       animPhase: 0,
       group: new THREE.Group(),
-      wolfPoseBody: null,
-      uprightBody: null,
-      eyeL: null,
-      eyeR: null
+      wolfPoseBody: new THREE.Group(),
+      uprightBody: new THREE.Group()
     };
 
-    function buildRougarouMesh() {
-      const furMat = new THREE.MeshLambertMaterial({ color: 0x3b3836, flatShading: true });
-      const darkFurMat = new THREE.MeshLambertMaterial({ color: 0x1f1c1a, flatShading: true });
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+    function buildRougarouEntity() {
+      const darkFur = new THREE.MeshLambertMaterial({ color: 0x262930, flatShading: true });
+      const shadowFur = new THREE.MeshLambertMaterial({ color: 0x15171c, flatShading: true });
+      const eyeGlow = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+      const fangMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
 
-      // 1. Quadrupedal Wolf-Like Disguise Mesh (visible at distance so it mimics a Timber Wolf)
-      const wolfDisguise = new THREE.Group();
-      const wTorso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 1.45), furMat);
-      wTorso.position.y = 0.96;
-      const wHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.56), darkFurMat);
-      wHead.position.set(0, 1.28, 0.86);
-      const wTail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.65), darkFurMat);
-      wTail.position.set(0, 0.95, -0.88);
-      wolfDisguise.add(wTorso, wHead, wTail);
-      for (const lx of [-0.22, 0.22]) {
-        for (const lz of [-0.46, 0.46]) {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.74, 0.16), furMat);
-          leg.position.set(lx, 0.37, lz);
-          wolfDisguise.add(leg);
+      // A. Distant Disguised Wolf Silhouette (indistinguishable from a large dark wolf from afar)
+      const wTorso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 1.48), darkFur);
+      wTorso.position.y = 0.72;
+      const wHead = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.28, 0.40), darkFur);
+      wHead.position.set(0, 0.96, 0.84);
+      const wSnout = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.26), shadowFur);
+      wSnout.position.set(0, 0.91, 1.12);
+      const wTail = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.14, 0.58), darkFur);
+      wTail.position.set(0, 0.68, -0.92);
+      wTail.rotation.x = -0.5;
+      rougarou.wolfPoseBody.add(wTorso, wHead, wSnout, wTail);
+      for (const s of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.15, 4), darkFur);
+        ear.position.set(s * 0.09, 1.15, 0.78);
+        rougarou.wolfPoseBody.add(ear);
+        for (const lz of [-0.48, 0.48]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.54, 0.12), darkFur);
+          leg.position.set(s * 0.14, 0.27, lz);
+          rougarou.wolfPoseBody.add(leg);
         }
       }
-      rougarou.wolfPoseBody = wolfDisguise;
-      rougarou.group.add(wolfDisguise);
 
-      // 2. Towering Bipedal Werewolf Form (reveals at close proximity!)
-      const upright = new THREE.Group();
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 0.68), darkFurMat);
-      chest.position.y = 1.78;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 0.66), furMat);
-      head.position.set(0, 2.58, 0.16);
-      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.26, 0.38), darkFurMat);
-      snout.position.set(0, 2.48, 0.54);
+      // B. Towering Upright L'Rougarou Werewolf Form (revealed within close proximity)
+      const uLegsL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.15, 0.26), shadowFur);
+      uLegsL.position.set(-0.24, 0.58, 0);
+      const uLegsR = uLegsL.clone();
+      uLegsR.position.x = 0.24;
 
-      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.06), eyeMat);
-      eyeL.position.set(-0.14, 2.64, 0.49);
-      const eyeR = eyeL.clone();
-      eyeR.position.x = 0.14;
-      rougarou.eyeL = eyeL;
-      rougarou.eyeR = eyeR;
+      const uChest = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.18, 0.56), darkFur);
+      uChest.position.set(0, 1.62, 0.06);
+      uChest.rotation.x = 0.24;
 
-      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.15, 0.24), furMat);
-      armL.position.set(-0.68, 1.65, 0.25);
-      armL.rotation.x = -0.55;
-      const armR = armL.clone();
-      armR.position.x = 0.68;
+      const uHead = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.52), shadowFur);
+      uHead.position.set(0, 2.28, 0.28);
+      const uSnout = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.20, 0.34), darkFur);
+      uSnout.position.set(0, 2.20, 0.62);
 
-      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.15, 0.28), darkFurMat);
-      legL.position.set(-0.28, 0.58, 0);
-      const legR = legL.clone();
-      legR.position.x = 0.28;
+      rougarou.uprightBody.add(uLegsL, uLegsR, uChest, uHead, uSnout);
 
-      upright.add(chest, head, snout, eyeL, eyeR, armL, armR, legL, legR);
-      upright.visible = false;
-      rougarou.uprightBody = upright;
-      rougarou.group.add(upright);
+      for (const s of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 4), shadowFur);
+        ear.position.set(s * 0.14, 2.56, 0.22);
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.05), eyeGlow);
+        eye.position.set(s * 0.11, 2.33, 0.54);
+        const fang = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.08, 4), fangMat);
+        fang.position.set(s * 0.07, 2.10, 0.72);
+        fang.rotation.x = Math.PI;
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 0.22), darkFur);
+        arm.position.set(s * 0.56, 1.52, 0.26);
+        arm.rotation.x = -0.52;
+        rougarou.uprightBody.add(ear, eye, fang, arm);
+      }
 
+      rougarou.uprightBody.visible = false;
+      rougarou.group.add(rougarou.wolfPoseBody, rougarou.uprightBody);
       rougarou.group.position.set(rougarou.x, getTerrainHeight(rougarou.x, rougarou.z), rougarou.z);
       scene.add(rougarou.group);
     }
 
-    buildRougarouMesh();
+    buildRougarouEntity();
+    parkedRig.group.visible = false;
 
     // =========================================================================
-    // 12. PARTICLE POOL (SNOW ROOST, ICE AUGER SHAVINGS & FISH SPLASHES)
+    // 12. TOAST NOTIFICATIONS & POOLED SNOW SPRAY PARTICLES
     // =========================================================================
-    const PARTICLE_COUNT = 90;
-    const particles = [];
-    const partGeo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
-    const partMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const m = new THREE.Mesh(partGeo, partMat);
-      m.visible = false;
-      scene.add(m);
-      particles.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
-    }
-
-    let partIdx = 0;
-    function spawnSnowBurst(x, y, z, count = 4, speedScale = 3.0) {
-      for (let i = 0; i < count; i++) {
-        const p = particles[partIdx];
-        partIdx = (partIdx + 1) % PARTICLE_COUNT;
-        p.mesh.position.set(x + (Math.random() - 0.5) * 0.5, y + 0.15, z + (Math.random() - 0.5) * 0.5);
-        p.vx = (Math.random() - 0.5) * speedScale;
-        p.vy = 1.4 + Math.random() * speedScale * 0.8;
-        p.vz = (Math.random() - 0.5) * speedScale;
-        p.life = 0.45 + Math.random() * 0.3;
-        p.mesh.visible = true;
-      }
-    }
-
-    // =========================================================================
-    // 13. INPUT HANDLING (KEYBOARD, MOUSE LOOK & MOBILE TOUCH)
-    // =========================================================================
-    const keys = {};
     let toastTimer = 0;
 
-    function showToast(msg, duration = 2.6) {
+    function showToast(msg, duration = 2.8) {
       const el = document.getElementById('toast-banner');
+      if (!el) return;
       el.textContent = msg;
       el.classList.add('visible');
       toastTimer = duration;
     }
 
+    const particles = [];
+    const particleGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+    const particleMat = new THREE.MeshBasicMaterial({ color: 0xf8fbff });
+
+    for (let i = 0; i < 84; i++) {
+      const mesh = new THREE.Mesh(particleGeo, particleMat);
+      mesh.visible = false;
+      scene.add(mesh);
+      particles.push({ mesh, vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+
+    function spawnSnowBurst(x, y, z, count = 4, spread = 3.0) {
+      let spawned = 0;
+      for (let i = 0; i < particles.length && spawned < count; i++) {
+        const p = particles[i];
+        if (!p.mesh.visible) {
+          p.mesh.visible = true;
+          p.mesh.position.set(
+            x + (Math.random() - 0.5) * 0.7,
+            y + 0.12,
+            z + (Math.random() - 0.5) * 0.7
+          );
+          p.vx = (Math.random() - 0.5) * spread;
+          p.vy = 1.6 + Math.random() * (spread * 0.85);
+          p.vz = (Math.random() - 0.5) * spread;
+          p.life = 0.35 + Math.random() * 0.25;
+          spawned++;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 13. KEYBOARD & TOUCH INPUT HANDLERS (ENTER TO DISEMBARK/BOARD, SPACE TO FISH)
+    // =========================================================================
+    const keys = {};
+
     function handleEnterPress() {
       BackcountryAudio.resume();
 
-      // 1. Check GrizDen Lodge Outpost Return Door
+      // 1. Return inside GrizDen Lodge if standing at the porch doorway
       const distLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 11));
       if (distLodge < 8.5) {
-        showToast('Returning inside GrizDen Lodge...', 1.5);
+        if (rougarou.chasing) {
+          rougarou.chasing = false;
+          rougarou.revealed = false;
+          document.getElementById('rougarou-vignette').style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
+          document.getElementById('rougarou-alert').style.display = 'none';
+        }
+        showToast('Stepping inside GrizDen Lodge...');
         setTimeout(() => {
           window.location.href = 'index.html';
-        }, 450);
+        }, 350);
         return;
       }
 
-      // 2. Exit Ice Fishing Mode back to Snowshoe Walking
+      // 2. Stand up from active Ice Fishing Mode
       if (player.mode === 'FISHING') {
         exitFishingMode();
-        showToast('Packed up ice rod — Snowshoe Walking Mode');
+        showToast('Stood up from the ice hole.');
         return;
       }
 
-      // 3. Disembark Sled -> Snowshoe Mode
+      // 3. Disembark Sled / Rig into Snowshoe Walking Mode
       if (player.mode === 'SLED') {
-        if (Math.abs(player.speed) > 4.5) {
-          showToast('Slow down before disembarking onto snowshoes!');
-          return;
-        }
-        player.speed = 0;
         player.mode = 'SNOWSHOE';
+        player.speed = 0;
+        player.vx = 0;
+        player.vz = 0;
+        player.skiAngle = 0;
+
         parkedRig.x = player.x;
         parkedRig.y = player.y;
         parkedRig.z = player.z;
         parkedRig.heading = player.heading;
         parkedRig.group.position.set(parkedRig.x, parkedRig.y, parkedRig.z);
-        parkedRig.group.rotation.y = parkedRig.heading + Math.PI;
+        parkedRig.group.rotation.y = parkedRig.heading;
         parkedRig.group.visible = true;
 
-        // Step slightly to the left of the parked rig
-        const sideX = Math.cos(player.heading) * 1.65;
-        const sideZ = -Math.sin(player.heading) * 1.65;
+        const sideX = Math.cos(player.heading) * 1.45;
+        const sideZ = -Math.sin(player.heading) * 1.45;
         player.x += sideX;
         player.z += sideZ;
         showToast(`Disembarked ${activePreset.rigName} — Exploring on Snowshoes`);
@@ -2336,7 +3008,6 @@
             fishing.state = 'CAUGHT';
             const sp = fishing.currentFish;
             fishCreel[sp.key]++;
-            document.getElementById(`count-${sp.key.toLowerCase()}`).textContent = fishCreel[sp.key];
             spawnCaughtFishMesh(sp, fishing.activeHole.x, fishing.activeHole.z);
             spawnSnowBurst(fishing.activeHole.x, 0.05, fishing.activeHole.z, 12, 4.2);
             BackcountryAudio.playTone(523, 0.14, 'triangle', 0.1, 784);
@@ -2423,12 +3094,6 @@
     let lastTime = performance.now();
     let backcountryElapsed = 0; // Tracks 5-minute (300s) threshold for L'Rougarou!
     let rougarouHowledAtFiveMin = false;
-
-    function formatClock(sec) {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
 
     function updatePlayer(dt) {
       const forwardInput = (keys['ArrowUp'] || keys['KeyW'] ? 1 : 0) - (keys['ArrowDown'] || keys['KeyS'] ? 1 : 0);
@@ -2712,15 +3377,37 @@
         ? activePreset.scareMult * (1.1 + Math.abs(player.speed) * 0.05)
         : 0.72;
 
+      // Sparse Encounter Director: recycles fled animals & brings in a new distant sighting every ~2 minutes
+      wildlifeEncounterDirectorTimer -= dt;
+      if (wildlifeEncounterDirectorTimer <= 0) {
+        wildlifeEncounterDirectorTimer = 110 + Math.random() * 25;
+        for (let i = wildlifeList.length - 1; i >= 0; i--) {
+          const w = wildlifeList[i];
+          const d = Math.hypot(w.x - player.x, w.z - player.z);
+          if (w.hasBeenEncountered && d > 195) {
+            scene.remove(w.mesh);
+            wildlifeList.splice(i, 1);
+            break;
+          }
+        }
+        if (wildlifeList.length < MAX_ACTIVE_WILDLIFE) {
+          spawnSingleWildlife(165);
+        }
+      }
+
       for (const w of wildlifeList) {
         const dx = w.x - player.x;
         const dz = w.z - player.z;
         const distToPlayer = Math.hypot(dx, dz);
         const scareRadius = w.spec.baseScare * rigSpookMultiplier;
 
+        if (distToPlayer < Math.max(48, scareRadius * 1.45)) {
+          w.hasBeenEncountered = true;
+        }
+
         if (distToPlayer < scareRadius) {
           w.state = 'FLEE';
-          w.timer = 4.5 + Math.random() * 2.5;
+          w.timer = 5.0 + Math.random() * 2.5;
           w.heading = Math.atan2(dx, dz); // Run directly away from player
         } else if (w.state === 'FLEE') {
           w.timer -= dt;
@@ -2736,13 +3423,13 @@
           }
         }
 
-        const moveSpd = w.state === 'FLEE' ? w.spec.speed : 2.1;
+        const moveSpd = w.state === 'FLEE' ? w.spec.speed : 1.9;
         const nx = w.x + Math.sin(w.heading) * moveSpd * dt;
         const nz = w.z + Math.cos(w.heading) * moveSpd * dt;
 
         // Keep wildlife out of central lake water/ice & inside valley
         if (getLakeSignedDist(nx, nz) > 4.0 && Math.hypot(nx, nz) < 620 && nz < 515) {
-          const res = resolveCircleObstacles(nx, nz, 0.9 * w.spec.scale);
+          const res = resolveCircleObstacles(nx, nz, w.collisionRadius);
           w.x = res.x;
           w.z = res.z;
           if (res.hit) w.heading += 1.4;
@@ -2930,14 +3617,14 @@
         ? 'SLED / RIG'
         : (player.mode === 'SNOWSHOE' ? 'SNOWSHOES' : 'ICE FISHING');
 
-      // Region readout + clock
+      // Region readout
       let region = 'Backcountry Timber';
       if (Math.hypot(player.x - LODGE_X, player.z - LODGE_Z) < 42) region = 'GrizDen Outpost';
       else if (isOnLakeIce(player.x, player.z)) region = 'Great Frozen Lake';
       else if (isOnCreekIce(player.x, player.z)) region = 'Frozen Creek';
       else if (getTerrainHeight(player.x, player.z) > 10) region = 'Rocky Granite Ledges';
 
-      document.getElementById('area-readout').textContent = `${region} • ${formatClock(backcountryElapsed)}`;
+      document.getElementById('area-readout').textContent = region;
 
       // Contextual [ENTER] / [SPACE] Subtext inside Top-Left Sign
       const sub = document.getElementById('hud-action-sub');
