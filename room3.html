@@ -374,11 +374,6 @@
     <div id="hud-action-sub">[ENTER] DISEMBARK &amp; SNOWSHOE</div>
   </div>
 
-  <!-- Top-Right Creel & Area Pill -->
-  <div id="creel-hud">
-    <div id="mode-badge">SLED / RIG</div>
-    <div id="creel-counts">
-      <span title="Northern Pike">🐟 Pike: <strong id="count-pike">0</strong></span>
   <!-- Top-Right Mode & Region Pill -->
   <div id="creel-hud">
     <div id="mode-badge">SLED / RIG</div>
@@ -426,10 +421,12 @@
 
   <script>
     // =========================================================================
-    // 1. HERITAGE FLEET & OUTFITTERS CATALOG PRESETS (SYNCED WITH INDEX.HTML)
+    // 1. HERITAGE FLEET & OUTFITTERS CATALOG PRESETS (DIRECT NAMED SYNC WITH INDEX.HTML)
     // =========================================================================
     const BACKCOUNTRY_PRESETS = [
       {
+        vehicleId: 'DOGSLED',
+        kitKey: 'ARCTIC_MAIL_RUN',
         id: 'arctic_mail',
         name: '01. The Arctic Mail Run',
         rigName: 'Two-Dog Freight Toboggan',
@@ -455,6 +452,8 @@
         accentColor: 0x9e2a2b
       },
       {
+        vehicleId: 'HORSE',
+        kitKey: 'FUR_TRADE_EXPRESS',
         id: 'fur_trade',
         name: '02. The Fur-Trade Express',
         rigName: 'Draft Trail Horse & Cutter Rig',
@@ -480,6 +479,8 @@
         accentColor: 0xb5171e
       },
       {
+        vehicleId: 'BOMBARDIER',
+        kitKey: 'TIMBERLINE_WORKHORSE',
         id: 'timber_workhorse',
         name: '03. The Timber-Line Workhorse',
         rigName: '1940s Tracked Snow-Bus',
@@ -505,6 +506,8 @@
         accentColor: 0xeab308
       },
       {
+        vehicleId: 'POWER_TOBOGGAN',
+        kitKey: 'POSTWAR_TRAILBLAZER',
         id: 'trailblazer',
         name: '04. The Post-War Trailblazer',
         rigName: '1950s Wooden-Slat Toboggan',
@@ -530,10 +533,12 @@
         accentColor: 0xd97706
       },
       {
+        vehicleId: 'SKIDOO',
+        kitKey: 'GOLDEN_ERA_SLEDDER',
         id: 'golden_sledder',
         name: '05. The Golden-Era Sledder',
-        rigName: '1970s Yellow-Nose Sled',
         outfitName: '70s Power Parka',
+        rigName: '1970s Yellow-Nose Sled',
         steeringModel: 'FRONT_SKIS',
         maxSpeed: 29.5,
         accel: 25.0,
@@ -555,6 +560,8 @@
         accentColor: 0xdc2626
       },
       {
+        vehicleId: 'SNOWMOBILE',
+        kitKey: 'MODERN_BACKCOUNTRY_PRO',
         id: 'backcountry_pro',
         name: '06. The Modern Backcountry Pro',
         rigName: 'Deep-Snow Mountain Sled',
@@ -581,163 +588,195 @@
       }
     ];
 
-    function matchPresetByString(str, isOneIndexedHint = false) {
-      if (!str || typeof str !== 'string') return -1;
-      const s = str.trim().toLowerCase();
-      if (!s) return -1;
+    const BACKCOUNTRY_VEHICLE_MAP = {};
+    BACKCOUNTRY_PRESETS.forEach((p) => {
+      BACKCOUNTRY_VEHICLE_MAP[p.vehicleId] = p;
+    });
 
-      // Exact ID match
-      const exactId = BACKCOUNTRY_PRESETS.findIndex(p => p.id === s);
-      if (exactId >= 0) return exactId;
+    // Direct named lookup table — maps index.html backcountryKit keys & explicit vehicle names directly (zero +/-1 index math)
+    const DIRECT_VEHICLE_KEY_MAP = {
+      // Exact index.html BACKCOUNTRY_CATALOGUE_PAGES[i].key values
+      ARCTIC_MAIL_RUN: 'DOGSLED',
+      FUR_TRADE_EXPRESS: 'HORSE',
+      TIMBERLINE_WORKHORSE: 'BOMBARDIER',
+      POSTWAR_TRAILBLAZER: 'POWER_TOBOGGAN',
+      GOLDEN_ERA_SLEDDER: 'SKIDOO',
+      MODERN_BACKCOUNTRY_PRO: 'SNOWMOBILE',
 
-      // Pure integer string
-      if (/^-?\d+$/.test(s)) {
-        const n = parseInt(s, 10);
-        if (isOneIndexedHint && n >= 1 && n <= BACKCOUNTRY_PRESETS.length) return n - 1;
-        if (n >= 0 && n < BACKCOUNTRY_PRESETS.length) return n;
+      // Explicit vehicle IDs & aliases
+      DOGSLED: 'DOGSLED',
+      DOG_SLED: 'DOGSLED',
+      ARCTIC_MAIL: 'DOGSLED',
+      TWO_DOG_FREIGHT_TOBOGGAN: 'DOGSLED',
+
+      HORSE: 'HORSE',
+      HORSE_CUTTER: 'HORSE',
+      FUR_TRADE: 'HORSE',
+      DRAFT_TRAIL_HORSE: 'HORSE',
+
+      BOMBARDIER: 'BOMBARDIER',
+      BOMBADIER: 'BOMBARDIER',
+      SNOWBUS: 'BOMBARDIER',
+      SNOW_BUS: 'BOMBARDIER',
+      TIMBER_WORKHORSE: 'BOMBARDIER',
+
+      POWER_TOBOGGAN: 'POWER_TOBOGGAN',
+      VINTAGE_POWER_TOBOGGAN: 'POWER_TOBOGGAN',
+      WOODEN_SLAT_TOBOGGAN: 'POWER_TOBOGGAN',
+      ELIASON: 'POWER_TOBOGGAN',
+      TRAILBLAZER: 'POWER_TOBOGGAN',
+
+      SKIDOO: 'SKIDOO',
+      SKI_DOO: 'SKIDOO',
+      YELLOW_NOSE_SLED: 'SKIDOO',
+      GOLDEN_SLEDDER: 'SKIDOO',
+
+      SNOWMOBILE: 'SNOWMOBILE',
+      MODERN_SNOWMOBILE: 'SNOWMOBILE',
+      MOUNTAIN_SLED: 'SNOWMOBILE',
+      BACKCOUNTRY_PRO: 'SNOWMOBILE'
+    };
+
+    // Explicit 1-based page code table matching index.html's backcountryPreset ("1".."6" / "01".."06")
+    const ONE_BASED_CATALOG_CODE_MAP = {
+      '1': 'DOGSLED',
+      '01': 'DOGSLED',
+      '2': 'HORSE',
+      '02': 'HORSE',
+      '3': 'BOMBARDIER',
+      '03': 'BOMBARDIER',
+      '4': 'POWER_TOBOGGAN',
+      '04': 'POWER_TOBOGGAN',
+      '5': 'SKIDOO',
+      '05': 'SKIDOO',
+      '6': 'SNOWMOBILE',
+      '06': 'SNOWMOBILE'
+    };
+
+    function resolveNamedVehicleId(rawVal) {
+      if (!rawVal || typeof rawVal !== 'string') return null;
+      const cleaned = rawVal.trim();
+      if (!cleaned) return null;
+
+      const normalizedKey = cleaned.toUpperCase().replace(/[\s-]+/g, '_');
+      if (DIRECT_VEHICLE_KEY_MAP[normalizedKey]) {
+        return DIRECT_VEHICLE_KEY_MAP[normalizedKey];
       }
 
-      // Leading catalog number ("01.", "02.", ..., "06.")
-      const numPrefix = s.match(/^0?([1-6])\b/);
-      if (numPrefix) return parseInt(numPrefix[1], 10) - 1;
+      const lower = cleaned.toLowerCase();
+      if (lower.includes('dogsled') || lower.includes('arctic_mail') || lower.includes('two-dog') || lower.includes('anorak')) return 'DOGSLED';
+      if (lower.includes('fur_trade') || lower.includes('horse') || lower.includes('cutter') || lower.includes('capote')) return 'HORSE';
+      if (lower.includes('timberline') || lower.includes('bombardier') || lower.includes('bombadier') || lower.includes('snow-bus') || lower.includes('mackinaw')) return 'BOMBARDIER';
+      if (lower.includes('postwar') || lower.includes('trailblazer') || lower.includes('wooden-slat') || lower.includes('power toboggan') || lower.includes('eliason')) return 'POWER_TOBOGGAN';
+      if (lower.includes('golden_era') || lower.includes('ski-doo') || lower.includes('skidoo') || lower.includes('yellow-nose') || lower.includes('power parka')) return 'SKIDOO';
+      if (lower.includes('modern_backcountry') || lower.includes('mountain sled') || lower.includes('deep-snow') || lower.includes('alpine camo')) return 'SNOWMOBILE';
 
-      // Keyword matching across all 6 Heritage Fleet & Outfitters Catalog entries
-      if (s.includes('arctic') || s.includes('mail') || s.includes('dog') || s.includes('husky') || s.includes('inuit') || s.includes('anorak')) return 0;
-      if (s.includes('fur') || s.includes('trade') || s.includes('horse') || s.includes('cutter') || s.includes('capote') || s.includes('draft')) return 1;
-      if (s.includes('timber') || s.includes('workhorse') || s.includes('bus') || s.includes('bombardier') || s.includes('b12') || s.includes('tracked') || s.includes('mackinaw')) return 2;
-      if (s.includes('trailblazer') || s.includes('post-war') || s.includes('postwar') || s.includes('1950') || s.includes('50s') || s.includes('wooden-slat') || s.includes('eliason') || s.includes('ranger')) return 3;
-      if (s.includes('golden') || s.includes('1970') || s.includes('70s') || s.includes('yellow') || s.includes('ski-doo') || s.includes('skidoo') || s.includes('two-stroke') || s.includes('power parka')) return 4;
-      if (s.includes('pro') || s.includes('modern') || s.includes('mountain') || s.includes('current-gen') || s.includes('deep-snow') || s.includes('camo') || s.includes('alpine')) return 5;
-
-      return -1;
+      return null;
     }
 
-    function resolvePresetFromAnyValue(val, keyHint = '') {
-      if (val === null || val === undefined) return -1;
-      const oneIndexed = /page/i.test(keyHint);
-
-      if (typeof val === 'number' && Number.isFinite(val)) {
-        const idx = Math.floor(val);
-        if (oneIndexed && idx >= 1 && idx <= BACKCOUNTRY_PRESETS.length) return idx - 1;
-        if (idx >= 0 && idx < BACKCOUNTRY_PRESETS.length) return idx;
-        return -1;
-      }
-
-      if (typeof val === 'string') {
-        const trimmed = val.trim();
-        if (!trimmed) return -1;
-        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-          try {
-            return resolvePresetFromAnyValue(JSON.parse(trimmed), keyHint);
-          } catch (e) {
-            return -1;
-          }
-        }
-        return matchPresetByString(trimmed, oneIndexed);
-      }
-
-      if (typeof val === 'object') {
-        const priorityFields = [
-          'backcountryPreset', 'backcountryIndex', 'backcountryId', 'backcountryRig',
-          'backcountryPage', 'catalogIndex', 'catalogPage', 'selectedBackcountry',
-          'selectedRig', 'presetIndex', 'presetId', 'preset', 'rigIndex', 'rig',
-          'vehicle', 'transport', 'mode', 'sled', 'outfit', 'id', 'name', 'rigName', 'title'
-        ];
-        for (const field of priorityFields) {
-          if (Object.prototype.hasOwnProperty.call(val, field)) {
-            const found = resolvePresetFromAnyValue(val[field], field);
-            if (found >= 0) return found;
-          }
-        }
-      }
-      return -1;
+    // Purge legacy numeric localStorage keys that previously caused +1 off-by-one shifts
+    try {
+      localStorage.removeItem('odr_backcountry_preset');
+      localStorage.removeItem('odr_backcountry_index');
+      localStorage.removeItem('odr_backcountry_loadout');
+    } catch (e) {
+      // Ignore restricted storage environments
     }
 
-    function loadSelectedPresetIndex() {
+    function loadSelectedVehicleId() {
       try {
-        // 1. Check URL query string & hash params passed from index.html
         const paramSources = [window.location.search];
         if (window.location.hash && window.location.hash.includes('?')) {
           paramSources.push(window.location.hash.slice(window.location.hash.indexOf('?')));
         }
-        const queryKeys = [
-          'preset', 'backcountry', 'backcountryPreset', 'backcountryIndex',
-          'rig', 'vehicle', 'transport', 'mode', 'sled', 'outfit',
-          'page', 'cat', 'catalog', 'idx', 'index', 'loadout'
-        ];
+
+        // 1. Primary: Direct named backcountryKit / vehicle parameter from index.html URL
+        const namedQueryKeys = ['backcountryKit', 'vehicle', 'vehicleId', 'rig', 'transport', 'sled'];
         for (const src of paramSources) {
           const params = new URLSearchParams(src);
-          for (const qk of queryKeys) {
+          for (const qk of namedQueryKeys) {
             if (params.has(qk)) {
-              const found = resolvePresetFromAnyValue(params.get(qk), qk);
-              if (found >= 0) return found;
+              const matched = resolveNamedVehicleId(params.get(qk));
+              if (matched) return matched;
             }
           }
         }
 
-        // 2. Check explicit priority storage keys across localStorage & sessionStorage
-        const explicitKeys = [
-          'odr_backcountry_loadout',
-          'odr_backcountry_preset',
-          'odr_backcountry_index',
-          'odr_backcountry_catalog',
-          'odr_backcountry',
-          'backcountryPreset',
-          'backcountryIndex',
-          'selectedBackcountry',
-          'odr_character_builder',
-          'odr_loadout',
-          'odr_outfit',
-          'odr_transport',
-          'grizden_backcountry'
-        ];
+        // 2. Secondary URL fallback: index.html's 1-based backcountryPreset ("1".."6")
+        for (const src of paramSources) {
+          const params = new URLSearchParams(src);
+          for (const codeKey of ['backcountryPreset', 'page', 'catalogPage']) {
+            if (params.has(codeKey)) {
+              const rawCode = String(params.get(codeKey)).trim();
+              if (ONE_BASED_CATALOG_CODE_MAP[rawCode]) {
+                return ONE_BASED_CATALOG_CODE_MAP[rawCode];
+              }
+              const named = resolveNamedVehicleId(rawCode);
+              if (named) return named;
+            }
+          }
+        }
 
+        // 3. Shared GrizDen Lodge storage: odr_character_builder.backcountryKit saved by index.html
         for (const store of [window.localStorage, window.sessionStorage]) {
           if (!store) continue;
-          for (const k of explicitKeys) {
-            const raw = store.getItem(k);
-            if (raw !== null) {
-              const found = resolvePresetFromAnyValue(raw, k);
-              if (found >= 0) return found;
+          const rawBuilder = store.getItem('odr_character_builder');
+          if (rawBuilder) {
+            try {
+              const parsed = JSON.parse(rawBuilder);
+              if (parsed && typeof parsed === 'object') {
+                const matched = resolveNamedVehicleId(parsed.backcountryKit || parsed.vehicleId);
+                if (matched) return matched;
+              }
+            } catch (err) {
+              // Ignore malformed JSON
             }
           }
 
-          // 3. Scan all remaining storage keys mentioning backcountry/rig/sled/catalog/outfit/odr
-          for (let i = 0; i < store.length; i++) {
-            const k = store.key(i);
-            if (!k) continue;
-            if (/(backcountry|catalog|rig|sled|transport|vehicle|outfit|loadout|odr|grizden)/i.test(k)) {
-              const found = resolvePresetFromAnyValue(store.getItem(k), k);
-              if (found >= 0) return found;
-            }
-          }
+          // 4. Direct named vehicle key saved inside room3.html
+          const savedVehicle = resolveNamedVehicleId(store.getItem('odr_backcountry_vehicle'));
+          if (savedVehicle) return savedVehicle;
         }
       } catch (e) {
         // Fallback if storage access is restricted
       }
-      return 0; // Default to 01. The Arctic Mail Run if opened standalone without storage
+      return 'DOGSLED'; // Standalone default: Two-Dog Freight Toboggan
     }
 
-    function persistSelectedPresetIndex(idx) {
+    function persistSelectedVehicle(preset) {
+      if (!preset) return;
       try {
-        const p = BACKCOUNTRY_PRESETS[idx];
-        localStorage.setItem('odr_backcountry_preset', String(idx));
-        localStorage.setItem('odr_backcountry_index', String(idx));
-        localStorage.setItem('odr_backcountry_loadout', JSON.stringify({
-          backcountryPreset: idx,
-          backcountryIndex: idx,
-          id: p.id,
-          name: p.name,
-          rigName: p.rigName,
-          outfitName: p.outfitName
-        }));
+        localStorage.setItem('odr_backcountry_vehicle', preset.vehicleId);
+
+        // Keep index.html's odr_character_builder.backcountryKit in sync when cycling rigs in room3.html
+        let builderObj = {};
+        const existingRaw = localStorage.getItem('odr_character_builder');
+        if (existingRaw) {
+          try {
+            const parsed = JSON.parse(existingRaw);
+            if (parsed && typeof parsed === 'object') builderObj = parsed;
+          } catch (err) {
+            builderObj = {};
+          }
+        }
+        builderObj.backcountryKit = preset.kitKey;
+        localStorage.setItem('odr_character_builder', JSON.stringify(builderObj));
+
+        // Update current URL parameters so focus/refresh stays locked to the chosen vehicle
+        if (window.history && window.history.replaceState) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('backcountryKit', preset.kitKey);
+          url.searchParams.delete('backcountryPreset');
+          window.history.replaceState(null, '', url.toString());
+        }
       } catch (e) {
-        // Ignore storage write errors in restricted iframes
+        // Ignore storage or history restrictions in sandboxed iframes
       }
     }
 
-    let activePresetIdx = loadSelectedPresetIndex();
-    let activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+    let activeVehicleId = loadSelectedVehicleId();
+    let activePreset = BACKCOUNTRY_VEHICLE_MAP[activeVehicleId] || BACKCOUNTRY_PRESETS[0];
+    let activePresetIdx = Math.max(0, BACKCOUNTRY_PRESETS.indexOf(activePreset));
 
     // =========================================================================
     // 2. PROCEDURAL WEB AUDIO ENGINE (ENGINE/HOOVES/DOGS, SNOWSHOE, AUGER, WOLF/ROUGAROU)
@@ -1780,8 +1819,8 @@
         return horse;
       }
 
-      // --- B. Rig-Specific First-Person View & Detailed Parked 3D Exterior Rig ---
-      if (p.id === 'arctic_mail') {
+      // --- B. Rig-Specific First-Person View & Detailed Parked 3D Exterior Rig (Direct Vehicle Type Switch) ---
+      if (p.vehicleId === 'DOGSLED') {
         // First-Person: Curved ash toboggan bow, slatted ribs, mail sacks & two trotting huskies ahead
         const bow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 1.02), woodMat);
         bow.position.set(0, -0.58, -0.85);
@@ -1875,7 +1914,7 @@
         const gangline = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 2.4), canvasMat);
         gangline.position.set(0, 0.36, -2.15);
         parkedRig.group.add(gangline);
-      } else if (p.id === 'fur_trade') {
+      } else if (p.vehicleId === 'HORSE') {
         // First-Person: Curved burgundy wooden cutter dashboard + striped point blanket + Draft Horse
         const burgundyMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true });
         const dash = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.44, 0.12), burgundyMat);
@@ -1958,7 +1997,7 @@
         extHorse.rotation.y = Math.PI; // Faces -Z
         extHorse.position.set(0, 0, -2.55);
         parkedRig.group.add(extHorse);
-      } else if (p.id === 'timber_workhorse') {
+      } else if (p.vehicleId === 'BOMBARDIER') {
         // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood, Split Windshield, Visor, Steering Wheel & Wide Front Skis
         const busMat = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
         const hood = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.38, 1.05), busMat);
@@ -2065,7 +2104,7 @@
         }
 
         buildExteriorFrontSkis(0.68, -1.65, darkSteelMat, 1.55, false);
-      } else if (p.id === 'trailblazer') {
+      } else if (p.vehicleId === 'POWER_TOBOGGAN') {
         // First-Person: 1950s Eliason Wooden-Slat Power Toboggan + Exposed Finned Motor + Front Skis
         const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.26, 0.98), woodMat);
         cowl.position.set(0, -0.50, -0.86);
@@ -2131,7 +2170,7 @@
           coolingFins, beltGuard, exhaustPipe, fuelDrum, steerPost, handleBar, benchSeat, rearRack
         );
         buildExteriorFrontSkis(0.46, -1.18, woodMat, 1.38, false);
-      } else if (p.id === 'golden_sledder') {
+      } else if (p.vehicleId === 'SKIDOO') {
         // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile + Windshield Trim + Leaf-Spring Front Skis
         const yellowMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
         const nose = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 1.05), yellowMat);
@@ -2211,7 +2250,7 @@
         );
         buildExteriorFrontSkis(0.48, -1.08, darkSteelMat, 1.32, false);
       } else {
-        // Preset 06: Current-Gen Deep-Snow Mountain Sled + A-Arms + Wide Powder Skis
+        // SNOWMOBILE: Current-Gen Deep-Snow Mountain Sled + A-Arms + Wide Powder Skis
         const sledHood = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 1.05), darkSteelMat);
         sledHood.position.set(0, -0.46, -0.88);
         sledHood.rotation.x = 0.22;
@@ -2338,10 +2377,11 @@
     rebuildRigVisuals();
 
     function syncPresetFromCatalog(silent = false) {
-      const latestIdx = loadSelectedPresetIndex();
-      if (latestIdx !== activePresetIdx) {
-        activePresetIdx = latestIdx;
-        activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+      const latestVehicleId = loadSelectedVehicleId();
+      if (latestVehicleId !== activeVehicleId && BACKCOUNTRY_VEHICLE_MAP[latestVehicleId]) {
+        activeVehicleId = latestVehicleId;
+        activePreset = BACKCOUNTRY_VEHICLE_MAP[activeVehicleId];
+        activePresetIdx = Math.max(0, BACKCOUNTRY_PRESETS.indexOf(activePreset));
         player.skiAngle = 0;
         rebuildRigVisuals();
         if (!silent) {
@@ -2358,8 +2398,9 @@
       BackcountryAudio.resume();
       activePresetIdx = (activePresetIdx + 1) % BACKCOUNTRY_PRESETS.length;
       activePreset = BACKCOUNTRY_PRESETS[activePresetIdx];
+      activeVehicleId = activePreset.vehicleId;
       player.skiAngle = 0;
-      persistSelectedPresetIndex(activePresetIdx);
+      persistSelectedVehicle(activePreset);
       rebuildRigVisuals();
       showToast(`Switched Rig: ${activePreset.name} — ${activePreset.rigName}`);
     });
@@ -3244,7 +3285,7 @@
         skiPivot.rotation.y = player.skiAngle;
       }
       if (fpSteeringControl) {
-        if (activePreset.id === 'timber_workhorse') {
+        if (activePreset.vehicleId === 'BOMBARDIER') {
           fpSteeringControl.rotation.z = player.skiAngle * 2.4;
         } else if (activePreset.steeringModel === 'FRONT_SKIS') {
           fpSteeringControl.rotation.y = player.skiAngle * 0.85;
