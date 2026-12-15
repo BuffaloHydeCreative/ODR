@@ -96,7 +96,7 @@
       min-height: 1.1em;
     }
 
-    /* Top-Right Compact Backcountry Telemetry & Fish Creel Pill */
+    /* Top-Right Compact Backcountry Telemetry Pill */
     #creel-hud {
       position: fixed;
       top: 14px;
@@ -336,7 +336,6 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      active-scale: 0.95;
     }
 
     .touch-btn:active, .touch-btn.active {
@@ -359,6 +358,17 @@
       font-weight: 800;
       letter-spacing: 0.04em;
     }
+
+    /* Cabin Door Walk-Out & Return Transition Overlay */
+    #door-fade {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: #070d19;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 0.85s ease;
+    }
   </style>
 </head>
 <body>
@@ -371,13 +381,13 @@
       <span id="rig-preset-label">Loading Loadout...</span>
       <button id="cycle-rig-btn" title="Switch Heritage Rig Preset">[RIG]</button>
     </div>
-    <div id="hud-action-sub">[ENTER] DISEMBARK &amp; SNOWSHOE</div>
+    <div id="hud-action-sub">STEPPING OUT OF GRIZDEN LODGE...</div>
   </div>
 
   <!-- Top-Right Mode & Region Pill -->
   <div id="creel-hud">
-    <div id="mode-badge">SLED / RIG</div>
-    <div id="area-readout">GrizDen Creek Valley</div>
+    <div id="mode-badge">SNOWSHOES</div>
+    <div id="area-readout">GrizDen Outpost</div>
   </div>
 
   <!-- Center Non-Blocking Toast -->
@@ -418,6 +428,9 @@
       <button class="touch-btn touch-action-btn" id="touch-space-btn">SPACE</button>
     </div>
   </div>
+
+  <!-- Cabin Door Transition Fade -->
+  <div id="door-fade"></div>
 
   <script>
     // =========================================================================
@@ -595,7 +608,6 @@
 
     // Direct named lookup table — maps index.html backcountryKit keys & explicit vehicle names directly (zero +/-1 index math)
     const DIRECT_VEHICLE_KEY_MAP = {
-      // Exact index.html BACKCOUNTRY_CATALOGUE_PAGES[i].key values
       ARCTIC_MAIL_RUN: 'DOGSLED',
       FUR_TRADE_EXPRESS: 'HORSE',
       TIMBERLINE_WORKHORSE: 'BOMBARDIER',
@@ -603,7 +615,6 @@
       GOLDEN_ERA_SLEDDER: 'SKIDOO',
       MODERN_BACKCOUNTRY_PRO: 'SNOWMOBILE',
 
-      // Explicit vehicle IDs & aliases
       DOGSLED: 'DOGSLED',
       DOG_SLED: 'DOGSLED',
       ARCTIC_MAIL: 'DOGSLED',
@@ -637,7 +648,6 @@
       BACKCOUNTRY_PRO: 'SNOWMOBILE'
     };
 
-    // Explicit 1-based page code table matching index.html's backcountryPreset ("1".."6" / "01".."06")
     const ONE_BASED_CATALOG_CODE_MAP = {
       '1': 'DOGSLED',
       '01': 'DOGSLED',
@@ -674,7 +684,6 @@
       return null;
     }
 
-    // Purge legacy numeric localStorage keys that previously caused +1 off-by-one shifts
     try {
       localStorage.removeItem('odr_backcountry_preset');
       localStorage.removeItem('odr_backcountry_index');
@@ -690,7 +699,6 @@
           paramSources.push(window.location.hash.slice(window.location.hash.indexOf('?')));
         }
 
-        // 1. Primary: Direct named backcountryKit / vehicle parameter from index.html URL
         const namedQueryKeys = ['backcountryKit', 'vehicle', 'vehicleId', 'rig', 'transport', 'sled'];
         for (const src of paramSources) {
           const params = new URLSearchParams(src);
@@ -702,7 +710,6 @@
           }
         }
 
-        // 2. Secondary URL fallback: index.html's 1-based backcountryPreset ("1".."6")
         for (const src of paramSources) {
           const params = new URLSearchParams(src);
           for (const codeKey of ['backcountryPreset', 'page', 'catalogPage']) {
@@ -717,7 +724,6 @@
           }
         }
 
-        // 3. Shared GrizDen Lodge storage: odr_character_builder.backcountryKit saved by index.html
         for (const store of [window.localStorage, window.sessionStorage]) {
           if (!store) continue;
           const rawBuilder = store.getItem('odr_character_builder');
@@ -733,14 +739,13 @@
             }
           }
 
-          // 4. Direct named vehicle key saved inside room3.html
           const savedVehicle = resolveNamedVehicleId(store.getItem('odr_backcountry_vehicle'));
           if (savedVehicle) return savedVehicle;
         }
       } catch (e) {
         // Fallback if storage access is restricted
       }
-      return 'DOGSLED'; // Standalone default: Two-Dog Freight Toboggan
+      return 'DOGSLED';
     }
 
     function persistSelectedVehicle(preset) {
@@ -748,7 +753,6 @@
       try {
         localStorage.setItem('odr_backcountry_vehicle', preset.vehicleId);
 
-        // Keep index.html's odr_character_builder.backcountryKit in sync when cycling rigs in room3.html
         let builderObj = {};
         const existingRaw = localStorage.getItem('odr_character_builder');
         if (existingRaw) {
@@ -762,7 +766,6 @@
         builderObj.backcountryKit = preset.kitKey;
         localStorage.setItem('odr_character_builder', JSON.stringify(builderObj));
 
-        // Update current URL parameters so focus/refresh stays locked to the chosen vehicle
         if (window.history && window.history.replaceState) {
           const url = new URL(window.location.href);
           url.searchParams.set('backcountryKit', preset.kitKey);
@@ -909,12 +912,10 @@
         if (!this.ctx || this.ctx.state !== 'running') return;
         const absSpd = Math.abs(speed);
 
-        // Wind scales slightly with speed
         if (this.windGain) {
           this.windGain.gain.setTargetAtTime(0.02 + Math.min(0.05, absSpd * 0.0014), this.ctx.currentTime, 0.1);
         }
 
-        // Rig engine / hooves / dog cadence
         const isMotorized = ['SNOWBUS', 'ELIASON', 'TWOSTROKE', 'MODERN'].includes(preset.audioType);
         if (mode === 'SLED' && isMotorized) {
           const baseFreq = preset.audioType === 'TWOSTROKE' ? 58 : (preset.audioType === 'SNOWBUS' ? 40 : 48);
@@ -935,7 +936,6 @@
           }
         }
 
-        // Snowshoe footsteps
         if (mode === 'SNOWSHOE' && absSpd > 0.6) {
           this.stepTimer -= dt * (absSpd * 0.55);
           if (this.stepTimer <= 0) {
@@ -944,7 +944,6 @@
           }
         }
 
-        // Ice auger grinding crunch
         if (isCuttingHole) {
           this.augerTimer -= dt;
           if (this.augerTimer <= 0) {
@@ -953,7 +952,6 @@
           }
         }
 
-        // L'Rougarou chase heartbeat
         if (chaseActive) {
           this.heartbeatTimer -= dt;
           if (this.heartbeatTimer <= 0) {
@@ -971,21 +969,27 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = false; // Crisp N64 vertex/directional lighting + max 60fps performance
+    renderer.shadowMap.enabled = false;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xb8d4ea);
-    scene.fog = new THREE.FogExp2(0xc4dcef, 0.0021);
+    scene.background = new THREE.Color(0x091122);
+    scene.fog = new THREE.FogExp2(0x0d172c, 0.0020);
 
-    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.15, 950);
+    // Far plane set to 2150m so the celestial sphere (1800–1920m) sits strictly behind
+    // every mountain ridge and corner of the 1600x1600m terrain (max corner dist ~1660m)
+    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.15, 2150);
     scene.add(camera);
 
-    const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x62778c, 0.88);
+    const hemiLight = new THREE.HemisphereLight(0x283a5c, 0x101829, 0.34);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff5e4, 0.92);
-    sunLight.position.set(180, 290, 140);
+    const sunLight = new THREE.DirectionalLight(0xffb454, 0.0);
+    sunLight.position.set(500, -40, 0);
     scene.add(sunLight);
+
+    const moonLight = new THREE.DirectionalLight(0x9ec5eb, 0.0);
+    moonLight.position.set(500, 120, 0);
+    scene.add(moonLight);
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -994,11 +998,66 @@
     });
 
     // =========================================================================
-    // 4. BACKCOUNTRY TOPOGRAPHY MATH (CENTRAL LAKE, MEANDERING CREEK, LODGE, LEDGES)
+    // 4. BACKCOUNTRY TOPOGRAPHY MATH (CENTRAL LAKE, HART ISLAND, GROVE, CREEK, LODGE)
     // =========================================================================
     const WORLD_HALF = 800;
     const LAKE_CENTER_X = 0;
     const LAKE_CENTER_Z = -55;
+
+    // Hart Island (Central Lake Celestial Cairn & Medicine-Wheel Petroform Island)
+    const HART_ISLAND_X = LAKE_CENTER_X;
+    const HART_ISLAND_Z = LAKE_CENTER_Z;
+    const HART_ISLAND_RADIUS = 19.5;
+    // Elevated cairn-petroform crown radius: vehicles are blocked here and must disembark to snowshoe climb!
+    const HART_ISLAND_CROWN_RADIUS = 12.6;
+
+    // 4 Corner Sacred Forest Grove-Clearings (Whiteshell-inspired Celestial Petroforms):
+    // Each clearing is ringed by dense spruce/pine with a single 3.85m inward-facing tree gap
+    // too narrow for vehicles (~2.7m) yet passable on snowshoes (~1.3m)!
+    const GROVE_CLEAR_RADIUS = 22.0;
+    const GROVE_RING_INNER = 24.4;
+    const GROVE_RING_OUTER = 29.0;
+    const PETROFORM_GROVES = [
+      {
+        id: 'NE_SERPENT',
+        name: 'Serpent Grove (Ophiuchus)',
+        x: 345,
+        z: -335
+      },
+      {
+        id: 'SE_MOTHER',
+        name: 'Mother Grove (Spica-Virgo)',
+        x: 345,
+        z: 335
+      },
+      {
+        id: 'SW_HUNTER',
+        name: 'Hunter Grove (Orion)',
+        x: -345,
+        z: 335
+      },
+      {
+        id: 'NW_TURTLE',
+        name: 'Turtle Grove (Cepheus)',
+        x: -345,
+        z: -335
+      }
+    ];
+
+    function getNearestPetroformGrove(x, z) {
+      let best = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < PETROFORM_GROVES.length; i++) {
+        const g = PETROFORM_GROVES[i];
+        const d = Math.hypot(x - g.x, z - g.z);
+        if (d < bestDist) {
+          bestDist = d;
+          best = g;
+        }
+      }
+      return { grove: best, dist: bestDist };
+    }
+
     const ISLAND_X = -98;
     const ISLAND_Z = -125;
     const ISLAND_RADIUS = 29;
@@ -1028,10 +1087,16 @@
       const shoreR = getLakeAngleRadius(angle);
       const mainDist = dist - shoreR;
 
+      // Central Hart Island raises terrain above ice
+      const hartIslandDist = Math.hypot(x - HART_ISLAND_X, z - HART_ISLAND_Z) - HART_ISLAND_RADIUS;
+      if (hartIslandDist < 0) {
+        return -hartIslandDist;
+      }
+
       // Pine Island inside northwest bay raises terrain above ice
       const islandDist = Math.hypot(x - ISLAND_X, z - ISLAND_Z) - ISLAND_RADIUS;
       if (islandDist < 0) {
-        return -islandDist; // Positive (land) on island
+        return -islandDist;
       }
       return mainDist;
     }
@@ -1059,9 +1124,16 @@
 
     // Master continuous heightfield for the entire 1600m x 1600m backcountry
     function getTerrainHeight(x, z) {
-      // 1. Central Frozen Lake Ice
+      // 1. Central Frozen Lake Ice & Islands
       const lakeSD = getLakeSignedDist(x, z);
       if (lakeSD <= 0) {
+        // Hart Island: gentle low shoreline apron (12.6m..19.5m) + elevated cairn-petroform granite crown (<12.6m)
+        const hartD = Math.hypot(x - HART_ISLAND_X, z - HART_ISLAND_Z);
+        if (hartD < HART_ISLAND_RADIUS) {
+          const shoreApron = (1 - smoothstep(HART_ISLAND_CROWN_RADIUS, HART_ISLAND_RADIUS, hartD)) * 0.65;
+          const elevatedCrown = (1 - smoothstep(7.2, HART_ISLAND_CROWN_RADIUS, hartD)) * 4.55;
+          return shoreApron + elevatedCrown;
+        }
         // Check if on Northwest Pine Island
         const islD = Math.hypot(x - ISLAND_X, z - ISLAND_Z);
         if (islD < ISLAND_RADIUS) {
@@ -1082,22 +1154,19 @@
         2.4 +
         2.2 * Math.sin(x * 0.011 + 0.5) * Math.cos(z * 0.011 - 0.3) +
         1.35 * Math.sin(x * 0.029 - z * 0.023) +
-        0.75 * Math.cos(x * 0.065 + z * 0.058); // Thick snow bank ripples
+        0.75 * Math.cos(x * 0.065 + z * 0.058);
 
       // 4. Rocky Granite Ledges in key backcountry sectors
-      // Northeast Granite Ledges
       const neDist = Math.hypot(x - 295, z + 275);
       if (neDist < 145) {
         const t = 1 - neDist / 145;
         h += Math.floor(t * 4.5) * 2.4 + t * 4.0;
       }
-      // Northwest Timber & Cliff Ridge
       const nwDist = Math.hypot(x + 320, z + 250);
       if (nwDist < 150) {
         const t = 1 - nwDist / 150;
         h += smoothstep(0.1, 0.9, t) * 14.5;
       }
-      // West Rocky Overlook
       const wDist = Math.hypot(x + 365, z - 45);
       if (wDist < 120) {
         const t = 1 - wDist / 120;
@@ -1108,6 +1177,13 @@
       const lakeShoreBlend = smoothstep(0, 14, lakeSD);
       const creekBankBlend = creekSD < 18 ? smoothstep(0, 12, creekSD) : 1.0;
       h *= lakeShoreBlend * creekBankBlend;
+
+      // 4B. 4 Corner Sacred Petroform Forest Grove-Clearing Glade Floors
+      const nearGrove = getNearestPetroformGrove(x, z);
+      if (nearGrove.dist < 34) {
+        const groveBlend = smoothstep(21, 34, nearGrove.dist);
+        h = 2.65 * (1 - groveBlend) + h * groveBlend;
+      }
 
       // 5. GrizDen Lodge Outpost Plateau (x ~ 0, z ~ 565)
       const lodgeDist = Math.hypot(x - LODGE_X, z - (LODGE_Z - 8));
@@ -1130,7 +1206,27 @@
         h += mtnT * (45 + 165 * ridgeProfile);
       }
 
-      // 8. Thick Elevating Rising Outer Perimeter Bowl (r > 635m)
+      // 8. Elevated & Bumpy Eastern Horizon (+X > 520: ~2hr sunrise climb from 5:00am to 7:00am)
+      if (x > 520) {
+        const eastT = smoothstep(520, 790, x);
+        const bumpyRidge =
+          0.78 +
+          0.22 * Math.sin(z * 0.022 + 0.6) +
+          0.14 * Math.cos(z * 0.055 - 0.4);
+        h += eastT * 112 * bumpyRidge;
+      }
+
+      // 9. Tallest Mountain Range in the West (-X < -500: covers setting sun from 4:30pm to 5:00pm)
+      if (x < -500) {
+        const westT = smoothstep(-500, -790, x);
+        const tallPeaks =
+          0.86 +
+          0.24 * Math.cos(z * 0.017 - 0.3) +
+          0.14 * Math.sin(z * 0.044 + 0.9);
+        h += westT * 195 * tallPeaks;
+      }
+
+      // 10. Thick Elevating Rising Outer Perimeter Bowl (r > 635m)
       const radialDist = Math.hypot(x, z);
       if (radialDist > 635 && z <= 675) {
         const rimT = smoothstep(635, 790, radialDist);
@@ -1168,16 +1264,36 @@
         const vy = getTerrainHeight(vx, vz);
         pos.setY(i, vy);
 
-        const onLake = getLakeSignedDist(vx, vz) <= 0 && Math.hypot(vx - ISLAND_X, vz - ISLAND_Z) >= ISLAND_RADIUS;
+        const onHartIsland = Math.hypot(vx - HART_ISLAND_X, vz - HART_ISLAND_Z) < HART_ISLAND_RADIUS;
+        const nearGrove = getNearestPetroformGrove(vx, vz);
+        const onGroveGlade = nearGrove.dist < GROVE_CLEAR_RADIUS;
+        const onLake = getLakeSignedDist(vx, vz) <= 0 &&
+                       !onHartIsland &&
+                       Math.hypot(vx - ISLAND_X, vz - ISLAND_Z) >= ISLAND_RADIUS;
         const onCreek = getCreekSignedDist(vx, vz) <= 0;
         const onOdr = Math.hypot(vx, vz - 648) < 33;
 
         if (onLake || onCreek || onOdr) {
-          // Crisp wind-swept blue-white pond ice with subtle depth variation
           const streak = 0.04 * Math.sin(vx * 0.08 + vz * 0.05);
           c.setRGB(0.76 + streak, 0.88 + streak, 0.96);
+        } else if (onHartIsland) {
+          // Exposed wind-scoured granite & frost-kissed moss crown on Hart Island
+          const dCenter = Math.hypot(vx - HART_ISLAND_X, vz - HART_ISLAND_Z);
+          const graniteMix = 1 - smoothstep(7.5, HART_ISLAND_RADIUS, dCenter);
+          c.setRGB(
+            0.88 * (1 - graniteMix) + 0.50 * graniteMix,
+            0.92 * (1 - graniteMix) + 0.53 * graniteMix,
+            0.96 * (1 - graniteMix) + 0.57 * graniteMix
+          );
+        } else if (onGroveGlade) {
+          // Sheltered boreal moss, pine-needle & frost-dusted granite clearing floor
+          const gladeMix = 1 - smoothstep(13.5, GROVE_CLEAR_RADIUS, nearGrove.dist);
+          c.setRGB(
+            0.90 * (1 - gladeMix) + 0.56 * gladeMix,
+            0.94 * (1 - gladeMix) + 0.61 * gladeMix,
+            0.98 * (1 - gladeMix) + 0.58 * gladeMix
+          );
         } else if (vy > 11.5 && vz <= 675) {
-          // Rocky granite ledges & cliffs with snow dusting
           const rockMix = Math.min(1, (vy - 11.5) / 8);
           c.setRGB(
             0.93 * (1 - rockMix) + 0.44 * rockMix,
@@ -1185,7 +1301,6 @@
             0.99 * (1 - rockMix) + 0.52 * rockMix
           );
         } else {
-          // Layered backcountry snow & drifts
           const shade = 0.035 * Math.cos(vx * 0.045) * Math.sin(vz * 0.045);
           c.setRGB(0.92 + shade, 0.95 + shade, 0.99);
         }
@@ -1203,6 +1318,7 @@
         flatShading: true
       });
       const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = 0;
       scene.add(mesh);
     }
 
@@ -1213,6 +1329,8 @@
     // =========================================================================
     const CELL_SIZE = 20;
     const spatialColliders = new Map();
+    let hartIslandVehicleWarnCooldown = 0;
+    let groveVehicleWarnCooldown = 0;
 
     function registerCollider(x, z, radius, kind = 'TREE') {
       const cx = Math.floor(x / CELL_SIZE);
@@ -1222,10 +1340,12 @@
       spatialColliders.get(key).push({ x, z, radius, kind });
     }
 
-    function resolveCircleObstacles(posX, posZ, entityRadius) {
+    function resolveCircleObstacles(posX, posZ, entityRadius, isVehicle = false) {
       let x = posX;
       let z = posZ;
       let hit = false;
+      let hitHartCrown = false;
+      let hitGroveGate = false;
       const cx = Math.floor(x / CELL_SIZE);
       const cz = Math.floor(z / CELL_SIZE);
 
@@ -1245,12 +1365,30 @@
               x += (dx / d) * push;
               z += (dz / d) * push;
               hit = true;
+              if (obs.kind === 'GROVE_GATE') {
+                hitGroveGate = true;
+              }
             }
           }
         }
       }
 
-      // Impassable Outer Perimeter Treeline Barrier (radial containment + south mountain wall)
+      // Vehicle-only exclusion on the elevated cairn-petroform crown of Hart Island:
+      // Vehicles stop at the low shoreline apron and must disembark to snowshoe climb!
+      if (isVehicle) {
+        const hdx = x - HART_ISLAND_X;
+        const hdz = z - HART_ISLAND_Z;
+        const hd = Math.hypot(hdx, hdz);
+        const minVehicleHartDist = HART_ISLAND_CROWN_RADIUS + entityRadius;
+        if (hd < minVehicleHartDist && hd > 0.0001) {
+          x = HART_ISLAND_X + (hdx / hd) * minVehicleHartDist;
+          z = HART_ISLAND_Z + (hdz / hd) * minVehicleHartDist;
+          hit = true;
+          hitHartCrown = true;
+        }
+      }
+
+      // Impassable Outer Perimeter Treeline Barrier
       const r = Math.hypot(x, z);
       const maxR = 655;
       if (r > maxR && z < 610) {
@@ -1263,11 +1401,10 @@
         hit = true;
       }
 
-      return { x, z, hit };
+      return { x, z, hit, hitHartCrown, hitGroveGate };
     }
 
     function buildBackcountryWorldProps() {
-      // Deterministic PRNG so world layout is consistent
       let seed = 1787;
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
@@ -1298,6 +1435,8 @@
           const dist = Math.sqrt(rand()) * pocket.r;
           const tx = pocket.x + Math.cos(a) * dist;
           const tz = pocket.z + Math.sin(a) * dist;
+          if (Math.hypot(tx - HART_ISLAND_X, tz - HART_ISLAND_Z) < HART_ISLAND_RADIUS + 4) continue;
+          if (getNearestPetroformGrove(tx, tz).dist < GROVE_RING_OUTER + 7.5) continue;
           if (getLakeSignedDist(tx, tz) < 4.5 && Math.hypot(tx - ISLAND_X, tz - ISLAND_Z) > ISLAND_RADIUS - 3) continue;
           if (getCreekSignedDist(tx, tz) < 6.0) continue;
           if (Math.hypot(tx - LODGE_X, tz - LODGE_Z) < 42) continue;
@@ -1305,18 +1444,68 @@
         }
       }
 
-      // B. General Scattered Backcountry Pines (leaving open snow meadows & trails)
+      // B. General Scattered Backcountry Pines
       for (let i = 0; i < 1650; i++) {
         const tx = (rand() * 2 - 1) * 635;
         const tz = (rand() * 2 - 1) * 600;
         if (Math.hypot(tx, tz) > 640) continue;
+        if (Math.hypot(tx - HART_ISLAND_X, tz - HART_ISLAND_Z) < HART_ISLAND_RADIUS + 4) continue;
+        if (getNearestPetroformGrove(tx, tz).dist < GROVE_RING_OUTER + 7.5) continue;
         if (getLakeSignedDist(tx, tz) < 7.5) continue;
         if (getCreekSignedDist(tx, tz) < 8.5) continue;
         if (Math.hypot(tx - LODGE_X, tz - (LODGE_Z - 12)) < 48) continue;
-        // Leave natural corridors so sleds can explore everywhere
         const corridorWave = Math.sin(tx * 0.018 + tz * 0.014);
         if (corridorWave > 0.55) continue;
         treePositions.push({ x: tx, z: tz, scale: 0.8 + rand() * 0.85 });
+      }
+
+      // B2. Dense Encircling Timber Rings Around Each of the 4 Corner Petroform Grove-Clearings
+      // Each grove has ONE narrow inward-facing footpath gap (3.85m center-to-center -> ~1.93m clear width):
+      // Too small for any sled/rig (needs 2.70m), just large enough for a player on snowshoes (needs 1.30m)!
+      const groveRings = [
+        { r: GROVE_RING_INNER, count: 52, scaleBase: 1.08 },
+        { r: GROVE_RING_OUTER, count: 60, scaleBase: 1.22 }
+      ];
+      for (const grove of PETROFORM_GROVES) {
+        const inAngle = Math.atan2(-grove.z, -grove.x);
+        const dirX = Math.cos(inAngle);
+        const dirZ = Math.sin(inAngle);
+        const perpX = -dirZ;
+        const perpZ = dirX;
+
+        for (const ring of groveRings) {
+          for (let i = 0; i < ring.count; i++) {
+            const ang = (i / ring.count) * Math.PI * 2;
+            const lx = Math.cos(ang) * ring.r;
+            const lz = Math.sin(ang) * ring.r;
+            const along = lx * dirX + lz * dirZ;
+            const across = lx * perpX + lz * perpZ;
+            // Leave the single narrow inward-facing footpath gap open
+            if (along > 0 && Math.abs(across) < 2.25) continue;
+
+            treePositions.push({
+              x: grove.x + lx,
+              z: grove.z + lz,
+              scale: ring.scaleBase + (i % 3) * 0.08,
+              kind: 'GROVE_WALL'
+            });
+          }
+        }
+
+        // Precision Sentinel Gate Trees framing the 3.85m Snowshoe-Only Footpath Gap into this Corner Grove
+        // (Trunk collider radius = 0.95 * 1.01 = 0.96m each -> clear gap between trunks = 3.85 - 1.92 = 1.93m)
+        const gateFlankOffsets = [-1.925, 1.925];
+        const gateCorridorDist = [24.0, 27.2, 30.4];
+        for (const gd of gateCorridorDist) {
+          for (const gOff of gateFlankOffsets) {
+            treePositions.push({
+              x: grove.x + dirX * gd + perpX * gOff,
+              z: grove.z + dirZ * gd + perpZ * gOff,
+              scale: 1.01,
+              kind: 'GROVE_GATE'
+            });
+          }
+        }
       }
 
       // C. Thick, Elevating Impassable Outer Treeline Perimeter (r = 648 to 765)
@@ -1328,7 +1517,7 @@
           const a = (i / count) * Math.PI * 2 + rand() * 0.04;
           const tx = Math.cos(a) * (baseR + (rand() - 0.5) * 10);
           const tz = Math.sin(a) * (baseR + (rand() - 0.5) * 10);
-          if (tz > 605 && Math.abs(tx) < 70) continue; // Keep lodge & ODR lake view clear
+          if (tz > 605 && Math.abs(tx) < 70) continue;
           treePositions.push({ x: tx, z: tz, scale: 1.25 + ring * 0.16 + rand() * 0.45, perimeter: true });
         }
       }
@@ -1337,6 +1526,8 @@
       for (let i = 0; i < 240; i++) {
         const rx = (rand() * 2 - 1) * 610;
         const rz = (rand() * 2 - 1) * 570;
+        if (Math.hypot(rx - HART_ISLAND_X, rz - HART_ISLAND_Z) < HART_ISLAND_RADIUS + 4) continue;
+        if (getNearestPetroformGrove(rx, rz).dist < GROVE_RING_OUTER + 7.5) continue;
         if (getLakeSignedDist(rx, rz) < 6.0) continue;
         if (getCreekSignedDist(rx, rz) < 7.0) continue;
         if (Math.hypot(rx - LODGE_X, rz - (LODGE_Z - 10)) < 46) continue;
@@ -1357,6 +1548,8 @@
       for (let i = 0; i < 320; i++) {
         const sx = (rand() * 2 - 1) * 600;
         const sz = (rand() * 2 - 1) * 560;
+        if (Math.hypot(sx - HART_ISLAND_X, sz - HART_ISLAND_Z) < HART_ISLAND_RADIUS + 4) continue;
+        if (getNearestPetroformGrove(sx, sz).dist < GROVE_RING_OUTER + 7.5) continue;
         if (getLakeSignedDist(sx, sz) < 5.0) continue;
         if (getCreekSignedDist(sx, sz) < 5.5) continue;
         if (Math.hypot(sx - LODGE_X, sz - (LODGE_Z - 10)) < 44) continue;
@@ -1370,7 +1563,7 @@
         });
       }
 
-      // GPU Instanced Meshes for Trees (Trunk + Lower Boughs + Upper Snow-Dusted Crown)
+      // GPU Instanced Meshes for Trees
       const totalTrees = treePositions.length;
       const trunkGeo = new THREE.CylinderGeometry(0.24, 0.42, 2.6, 6);
       const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4a3222, flatShading: true });
@@ -1405,7 +1598,7 @@
         upperConeInst.setMatrixAt(i, dummy.matrix);
 
         if (!t.perimeter) {
-          registerCollider(t.x, t.z, 0.95 * s, 'TREE');
+          registerCollider(t.x, t.z, 0.95 * s, t.kind || 'TREE');
         }
       }
       scene.add(trunkInst, lowerConeInst, upperConeInst);
@@ -1447,13 +1640,17 @@
     // =========================================================================
     // 7. GRIZDEN LODGE OUTPOST, FROZEN SKATING LAKE (ODR) & MONT-OURS BACKDROP
     // =========================================================================
+    let cabinDoorL = null;
+    let cabinDoorR = null;
+    let doorGlowPlane = null;
+
     function buildLodgeAndBackground() {
       const outpostGroup = new THREE.Group();
       const baseH = getTerrainHeight(LODGE_X, LODGE_Z);
       outpostGroup.position.set(LODGE_X, baseH, LODGE_Z);
 
-      // Main Timber Lodge & Backcountry Outpost Porch
       const logMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21, flatShading: true });
+      const cedarDoorMat = new THREE.MeshLambertMaterial({ color: 0x6e4726, flatShading: true });
       const roofMat = new THREE.MeshLambertMaterial({ color: 0x2b3642, flatShading: true });
       const snowRoofMat = new THREE.MeshLambertMaterial({ color: 0xf4f8fc, flatShading: true });
       const winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffb74d });
@@ -1474,7 +1671,6 @@
       snowCap.scale.set(1.15, 1, 0.85);
       outpostGroup.add(snowCap);
 
-      // Stone Chimney with rising hearth smoke
       const chimney = new THREE.Mesh(
         new THREE.BoxGeometry(2.4, 13.5, 2.4),
         new THREE.MeshLambertMaterial({ color: 0x646c75, flatShading: true })
@@ -1482,13 +1678,32 @@
       chimney.position.set(8.2, 6.75, -3.5);
       outpostGroup.add(chimney);
 
-      // North-facing Backcountry Trading Post Door & Warm Windows
-      const door = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 4.2, 0.4),
+      const doorFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(3.0, 4.4, 0.36),
         new THREE.MeshLambertMaterial({ color: 0x3b2212 })
       );
-      door.position.set(0, 2.1, -7.55);
-      outpostGroup.add(door);
+      doorFrame.position.set(0, 2.2, -7.52);
+      outpostGroup.add(doorFrame);
+
+      doorGlowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.65, 4.1),
+        new THREE.MeshBasicMaterial({ color: 0xffcf75, side: THREE.DoubleSide })
+      );
+      doorGlowPlane.position.set(0, 2.08, -7.56);
+      outpostGroup.add(doorGlowPlane);
+
+      cabinDoorL = new THREE.Group();
+      cabinDoorL.position.set(-1.32, 0, -7.65);
+      const leafL = new THREE.Mesh(new THREE.BoxGeometry(1.30, 4.05, 0.16), cedarDoorMat);
+      leafL.position.set(0.65, 2.05, 0);
+      cabinDoorL.add(leafL);
+
+      cabinDoorR = new THREE.Group();
+      cabinDoorR.position.set(1.32, 0, -7.65);
+      const leafR = new THREE.Mesh(new THREE.BoxGeometry(1.30, 4.05, 0.16), cedarDoorMat);
+      leafR.position.set(-0.65, 2.05, 0);
+      cabinDoorR.add(leafR);
+      outpostGroup.add(cabinDoorL, cabinDoorR);
 
       for (const wx of [-6.8, -3.6, 3.6, 6.8]) {
         const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 0.3), winGlowMat);
@@ -1496,7 +1711,6 @@
         outpostGroup.add(win);
       }
 
-      // Cedar Deck Porch & Trailhead Signposts
       const porch = new THREE.Mesh(
         new THREE.BoxGeometry(26, 0.45, 5.5),
         new THREE.MeshLambertMaterial({ color: 0x6e472b })
@@ -1507,7 +1721,6 @@
       scene.add(outpostGroup);
       registerCollider(LODGE_X, LODGE_Z, 12.5, 'LODGE');
 
-      // Background Hay-Bale Pond Rink on the Frozen Skating Lake behind the Lodge (z ~ 648)
       const baleMat = new THREE.MeshLambertMaterial({ color: 0xd4a338, flatShading: true });
       for (let bx = -14; bx <= 14; bx += 4) {
         const b1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 1.1), baleMat);
@@ -1516,7 +1729,6 @@
         b2.position.set(bx, 0.6, 660);
         scene.add(b1, b2);
       }
-      // Two tiny hockey nets on the background ODR lake
       const netMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
       const netL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.3, 2.2), netMat);
       netL.position.set(-13, 0.8, 648);
@@ -1524,7 +1736,6 @@
       netR.position.set(13, 0.8, 648);
       scene.add(netL, netR);
 
-      // Background Mont-Ours Chairlift Towers & Timberline
       const towerMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
       for (let t = 0; t < 4; t++) {
         const tz = 695 + t * 24;
@@ -1538,46 +1749,1101 @@
     buildLodgeAndBackground();
 
     // =========================================================================
+    // 7A. HART ISLAND: SMALL STACKED CAIRN & BIGHORN MEDICINE WHEEL / WHITESHELL
+    //     INSPIRED ROCK ALIGNMENT (NO INUKSHUK FORM; SNOWSHOE CLIMB ONLY)
+    // =========================================================================
+    function buildHartIslandPetroforms() {
+      const islandGroup = new THREE.Group();
+      const graniteMat = new THREE.MeshLambertMaterial({ color: 0x64748b, flatShading: true });
+      const darkStoneMat = new THREE.MeshLambertMaterial({ color: 0x475569, flatShading: true });
+      const paleQuartzMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0, flatShading: true });
+      const lichenStoneMat = new THREE.MeshLambertMaterial({ color: 0x738276, flatShading: true });
+
+      function placePetroformStone(wx, wz, sx, sy, sz, rotY, mat = graniteMat) {
+        const wy = getTerrainHeight(wx, wz);
+        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), mat);
+        stone.scale.set(sx, sy, sz);
+        stone.rotation.set(0.08, rotY, -0.06);
+        stone.position.set(wx, wy + sy * 0.22, wz);
+        islandGroup.add(stone);
+      }
+
+      // Small humble stacked river-stone cairn (no inukshuk arms or human silhouette)
+      function buildSmallStackedCairn(cx, cz, scale = 1.0) {
+        const cy = getTerrainHeight(cx, cz);
+        const cairn = new THREE.Group();
+        cairn.position.set(cx, cy, cz);
+
+        const tiers = [
+          { w: 0.78, h: 0.26, d: 0.72, y: 0.12, mat: darkStoneMat },
+          { w: 0.58, h: 0.22, d: 0.54, y: 0.34, mat: graniteMat },
+          { w: 0.40, h: 0.19, d: 0.38, y: 0.52, mat: lichenStoneMat },
+          { w: 0.24, h: 0.16, d: 0.22, y: 0.67, mat: paleQuartzMat }
+        ];
+        for (const t of tiers) {
+          const slab = new THREE.Mesh(new THREE.DodecahedronGeometry(0.54, 0), t.mat);
+          slab.scale.set(t.w * scale, t.h * scale, t.d * scale);
+          slab.position.y = t.y * scale;
+          slab.rotation.y = t.y * 2.4;
+          cairn.add(slab);
+        }
+
+        islandGroup.add(cairn);
+        registerCollider(cx, cz, 0.55 * scale, 'ROCK');
+      }
+
+      // 1. Single Small Stacked Cairn at the center of Hart Island, framed by intentionally placed boulders
+      buildSmallStackedCairn(HART_ISLAND_X, HART_ISLAND_Z, 1.05);
+
+      // Inner Heart Ring of 10 intentionally placed rounded boulders cradling the small central cairn
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2 + 0.15;
+        const rIn = 1.65;
+        placePetroformStone(
+          HART_ISLAND_X + Math.cos(ang) * rIn,
+          HART_ISLAND_Z + Math.sin(ang) * rIn,
+          0.56,
+          0.26,
+          0.50,
+          ang,
+          i % 2 === 0 ? graniteMat : lichenStoneMat
+        );
+      }
+
+      // 2. Bighorn Medicine Wheel & Whiteshell-Inspired Outer Petroform Ring (28 intentional stones)
+      const wheelRadius = 7.6;
+      for (let i = 0; i < 28; i++) {
+        const ang = (i / 28) * Math.PI * 2;
+        const sx = HART_ISLAND_X + Math.cos(ang) * wheelRadius;
+        const sz = HART_ISLAND_Z + Math.sin(ang) * wheelRadius;
+        const isCardinal = i % 7 === 0;
+        placePetroformStone(
+          sx,
+          sz,
+          isCardinal ? 0.78 : 0.50,
+          isCardinal ? 0.32 : 0.22,
+          isCardinal ? 0.78 : 0.50,
+          ang,
+          isCardinal ? paleQuartzMat : graniteMat
+        );
+      }
+
+      // Cardinal Sightline Pointer Stone Pairs (North = Polaris, East = Dawn, South = Ecliptic, West = Sunset)
+      const cardinalDirs = [
+        { dx: 0, dz: -1, mat: paleQuartzMat }, // North (Polaris)
+        { dx: 1, dz: 0, mat: lichenStoneMat }, // East (Sunrise / Moonrise)
+        { dx: 0, dz: 1, mat: graniteMat },     // South (Ecliptic)
+        { dx: -1, dz: 0, mat: darkStoneMat }   // West (Mountain Sunset)
+      ];
+      for (const dir of cardinalDirs) {
+        const px = -dir.dz;
+        const pz = dir.dx;
+        // Twin threshold boulders at the medicine wheel perimeter + outer sightline stone
+        placePetroformStone(
+          HART_ISLAND_X + dir.dx * (wheelRadius + 1.05) + px * 0.65,
+          HART_ISLAND_Z + dir.dz * (wheelRadius + 1.05) + pz * 0.65,
+          0.64, 0.28, 0.64, 0.4, dir.mat
+        );
+        placePetroformStone(
+          HART_ISLAND_X + dir.dx * (wheelRadius + 1.05) - px * 0.65,
+          HART_ISLAND_Z + dir.dz * (wheelRadius + 1.05) - pz * 0.65,
+          0.64, 0.28, 0.64, 1.2, dir.mat
+        );
+        placePetroformStone(
+          HART_ISLAND_X + dir.dx * (wheelRadius + 2.25),
+          HART_ISLAND_Z + dir.dz * (wheelRadius + 2.25),
+          0.72, 0.30, 0.54, Math.atan2(dir.dx, dir.dz), paleQuartzMat
+        );
+      }
+
+      // 4 Radial Medicine-Wheel Spokes of intentionally placed boulders connecting central cairn ring to perimeter
+      for (let step = 1; step <= 4; step++) {
+        const d = 1.9 + step * 1.15;
+        placePetroformStone(HART_ISLAND_X, HART_ISLAND_Z - d, 0.46, 0.20, 0.56, 0.2, paleQuartzMat);
+        placePetroformStone(HART_ISLAND_X, HART_ISLAND_Z + d, 0.44, 0.19, 0.52, 0.5, graniteMat);
+        placePetroformStone(HART_ISLAND_X + d, HART_ISLAND_Z, 0.52, 0.19, 0.44, 0.8, lichenStoneMat);
+        placePetroformStone(HART_ISLAND_X - d, HART_ISLAND_Z, 0.52, 0.19, 0.44, 1.1, graniteMat);
+      }
+
+      // 4 Mid-Quadrant Petroform Alignment Stones inside the wheel sectors
+      for (let q = 0; q < 4; q++) {
+        const qAng = Math.PI * 0.25 + q * (Math.PI * 0.5);
+        placePetroformStone(
+          HART_ISLAND_X + Math.cos(qAng) * 4.8,
+          HART_ISLAND_Z + Math.sin(qAng) * 4.8,
+          0.58, 0.24, 0.52, qAng, darkStoneMat
+        );
+      }
+
+      // Epoch 1780.97 (45°N) Heliacal & Winter Solstice Azimuth Sightline Stones outside the wheel:
+      // 72° ENE (Rasalhague heliacal rise), 124° ESE (Winter Solstice Sunrise / Antares), 236° WSW (Solstice Sunset)
+      const epochSightlineAzDeg = [72.0, 124.0, 236.0];
+      for (const azDeg of epochSightlineAzDeg) {
+        const azRad = THREE.MathUtils.degToRad(azDeg);
+        const dirX = Math.sin(azRad);
+        const dirZ = -Math.cos(azRad);
+        placePetroformStone(
+          HART_ISLAND_X + dirX * (wheelRadius + 1.55),
+          HART_ISLAND_Z + dirZ * (wheelRadius + 1.55),
+          0.62, 0.27, 0.48, azRad, paleQuartzMat
+        );
+      }
+
+      scene.add(islandGroup);
+    }
+
+    buildHartIslandPetroforms();
+
+    // =========================================================================
+    // 7B. 4 CORNER FOREST GROVE-CLEARING PETROFORMS (SNOWSHOE-ONLY ENTRY)
+    //     1) SE CORNER: SPICA–VIRGO (THE FEMALE-MOTHER)
+    //     2) SW CORNER: ORION (THE BOW HUNTER)
+    //     3) NW CORNER: CEPHEUS (THE TURTLE)
+    //     4) NE CORNER: OPHIUCHUS (THE SERPENT)
+    // =========================================================================
+    function buildAllCornerPetroforms() {
+      const groveGroup = new THREE.Group();
+      const graniteMat = new THREE.MeshLambertMaterial({ color: 0x64748b, flatShading: true });
+      const darkBasaltMat = new THREE.MeshLambertMaterial({ color: 0x3f4754, flatShading: true });
+      const paleQuartzMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9, flatShading: true });
+      const amberStarMat = new THREE.MeshLambertMaterial({ color: 0xfde68a, flatShading: true });
+      const redGraniteMat = new THREE.MeshLambertMaterial({ color: 0xb45309, flatShading: true });
+      const earthBedMat = new THREE.MeshLambertMaterial({ color: 0x4b463d, flatShading: true });
+
+      function placeGroveStone(grove, lx, lz, sx, sy, sz, rotY = 0, mat = graniteMat) {
+        const wx = grove.x + lx;
+        const wz = grove.z + lz;
+        const wy = getTerrainHeight(wx, wz);
+
+        // Subtle dark moss/earth bedding pad so each boulder petroform silhouette reads crisply
+        const bed = new THREE.Mesh(new THREE.CircleGeometry(Math.max(sx, sz) * 0.65, 7), earthBedMat);
+        bed.rotation.x = -Math.PI / 2;
+        bed.position.set(wx, wy + 0.02, wz);
+        groveGroup.add(bed);
+
+        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), mat);
+        stone.scale.set(sx, sy, sz);
+        stone.rotation.set(0.06, rotY, -0.05);
+        stone.position.set(wx, wy + sy * 0.25, wz);
+        groveGroup.add(stone);
+      }
+
+      // Subtle 8-point cardinal/intercardinal boundary boulders framing each clearing's glade
+      function placeGroveCompassRing(grove, radius = 15.5) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const isNorth = i === 6; // -Z = North
+          placeGroveStone(
+            grove,
+            Math.cos(a) * radius,
+            Math.sin(a) * radius,
+            isNorth ? 0.72 : 0.48,
+            isNorth ? 0.30 : 0.20,
+            isNorth ? 0.72 : 0.48,
+            a,
+            isNorth ? paleQuartzMat : darkBasaltMat
+          );
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CORNER 1 (NW GROVE): THE TURTLE (CEPHEUS)
+      // Depicts the Great Turtle whose carapace forms Cepheus's 5-star pentagon
+      // (Alderamin, Alfirk, Errai, Zeta & Iota Cephei), with scute spine,
+      // 4 outstretched flippers, head & tail.
+      // -----------------------------------------------------------------------
+      const nwGrove = PETROFORM_GROVES.find((g) => g.id === 'NW_TURTLE');
+      placeGroveCompassRing(nwGrove);
+
+      // Outer oval carapace ring (18 boulders)
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        placeGroveStone(
+          nwGrove,
+          Math.cos(a) * 4.4,
+          Math.sin(a) * 5.6,
+          0.76, 0.30, 0.72, a, graniteMat
+        );
+      }
+      // Cepheus 5-Star Pentagon Carapace Stones (bright quartz & amber star stones inside shell)
+      const cepheusPentagon = [
+        [0.0, -3.4, amberStarMat],   // Errai (Gamma Cephei - tip toward Polaris)
+        [-2.5, -1.2, paleQuartzMat], // Alfirk (Beta Cephei)
+        [2.5, -1.0, paleQuartzMat],  // Iota Cephei
+        [-2.1, 2.3, paleQuartzMat],  // Alderamin (Alpha Cephei)
+        [2.1, 2.3, paleQuartzMat]    // Zeta Cephei
+      ];
+      for (const [cx, cz, cMat] of cepheusPentagon) {
+        placeGroveStone(nwGrove, cx, cz, 0.84, 0.34, 0.84, cx + cz, cMat);
+      }
+      // Central carapace scute spine & inner rib stones
+      for (const rz of [-1.8, 0.0, 1.8, 3.6]) {
+        placeGroveStone(nwGrove, 0, rz, 0.72, 0.30, 0.68, rz, darkBasaltMat);
+      }
+      // Turtle Head (North, -Z) & Tail (South, +Z)
+      placeGroveStone(nwGrove, 0, -6.6, 0.74, 0.30, 0.78, 0.1, paleQuartzMat);
+      placeGroveStone(nwGrove, 0, -7.8, 0.96, 0.36, 1.02, 0.3, paleQuartzMat);
+      placeGroveStone(nwGrove, -0.35, -8.1, 0.28, 0.20, 0.28, 0.0, amberStarMat);
+      placeGroveStone(nwGrove, 0.35, -8.1, 0.28, 0.20, 0.28, 0.0, amberStarMat);
+
+      placeGroveStone(nwGrove, 0, 6.6, 0.58, 0.24, 0.68, 0.2, darkBasaltMat);
+      placeGroveStone(nwGrove, 0, 7.7, 0.44, 0.20, 0.56, 0.5, darkBasaltMat);
+      placeGroveStone(nwGrove, 0, 8.6, 0.32, 0.17, 0.42, 0.8, graniteMat);
+
+      // 4 Outstretched Turtle Flippers
+      const turtleFlippers = [
+        [-4.6, -3.5, -6.1, -4.8, -7.3, -5.8], // Front-left
+        [4.6, -3.5, 6.1, -4.8, 7.3, -5.8],    // Front-right
+        [-4.4, 3.7, -5.8, 5.0, -6.9, 6.0],    // Rear-left
+        [4.4, 3.7, 5.8, 5.0, 6.9, 6.0]        // Rear-right
+      ];
+      for (const [f1x, f1z, f2x, f2z, f3x, f3z] of turtleFlippers) {
+        placeGroveStone(nwGrove, f1x, f1z, 0.68, 0.27, 0.64, 0.4, graniteMat);
+        placeGroveStone(nwGrove, f2x, f2z, 0.60, 0.24, 0.56, 1.1, graniteMat);
+        placeGroveStone(nwGrove, f3x, f3z, 0.50, 0.21, 0.46, 1.8, paleQuartzMat);
+      }
+
+      // -----------------------------------------------------------------------
+      // CORNER 2 (NE GROVE): THE SERPENT (OPHIUCHUS)
+      // Depicts the Great Serpent & Ophiuchus the Serpent-Bearer: a sweeping
+      // 28-boulder undulating serpent arc with wedge head & quartz eyes, paired
+      // with Ophiuchus's bright star-asterism boulders led by Rasalhague.
+      // -----------------------------------------------------------------------
+      const neGrove = PETROFORM_GROVES.find((g) => g.id === 'NE_SERPENT');
+      placeGroveCompassRing(neGrove);
+
+      const serpentCount = 28;
+      for (let i = 0; i < serpentCount; i++) {
+        const u = i / (serpentCount - 1);
+        const sx = -9.5 + u * 19.0;
+        const sz = 1.2 + Math.sin(u * Math.PI * 2.8) * 3.8 - u * 1.4;
+        const taper = 1.0 - u * 0.65;
+        if (i === 0) {
+          // Broad wedge head facing West-Southwest with twin quartz eye-stones & forked tongue
+          placeGroveStone(neGrove, sx, sz, 1.25, 0.40, 1.12, 0.15, darkBasaltMat);
+          placeGroveStone(neGrove, sx - 0.34, sz - 0.38, 0.34, 0.24, 0.34, 0.0, amberStarMat);
+          placeGroveStone(neGrove, sx - 0.34, sz + 0.38, 0.34, 0.24, 0.34, 0.0, amberStarMat);
+          placeGroveStone(neGrove, sx - 1.15, sz - 0.24, 0.36, 0.16, 0.22, 0.2, redGraniteMat);
+          placeGroveStone(neGrove, sx - 1.15, sz + 0.24, 0.36, 0.16, 0.22, -0.2, redGraniteMat);
+        } else {
+          placeGroveStone(
+            neGrove,
+            sx,
+            sz,
+            0.92 * taper,
+            0.34 * taper + 0.08,
+            0.86 * taper,
+            u * 4.5,
+            i % 3 === 0 ? paleQuartzMat : graniteMat
+          );
+        }
+      }
+      // Ophiuchus Star-Asterism Marker Boulders arching above the Serpent (Rasalhague crown + shoulders/knees)
+      const ophiuchusStars = [
+        [0.0, -7.4, amberStarMat, 0.92],    // Rasalhague (Alpha Ophiuchi - Heliacal Rising Star)
+        [-3.4, -4.8, paleQuartzMat, 0.68],  // Kappa / West Shoulder
+        [3.6, -4.5, paleQuartzMat, 0.72],   // Cebalrai (Beta Ophiuchi - East Shoulder)
+        [-4.2, 5.4, paleQuartzMat, 0.66],   // Yed Prior (Delta Ophiuchi - West Hand)
+        [3.4, 5.8, paleQuartzMat, 0.74]     // Sabik (Eta Ophiuchi - East Knee)
+      ];
+      for (const [ox, oz, oMat, oSize] of ophiuchusStars) {
+        placeGroveStone(neGrove, ox, oz, oSize, 0.32, oSize, ox * 0.4, oMat);
+      }
+
+      // -----------------------------------------------------------------------
+      // CORNER 3 (SE GROVE): THE FEMALE-MOTHER (SPICA – VIRGO)
+      // Depicts a monumental ground-laid boulder petroform of the Female-Mother
+      // with crowned head, tender cradling arms holding a bright Spica star-stone
+      // & child/seed effigy, flowing triangular robe, and Virgo star markers.
+      // -----------------------------------------------------------------------
+      const seGrove = PETROFORM_GROVES.find((g) => g.id === 'SE_MOTHER');
+      placeGroveCompassRing(seGrove);
+
+      // Crowned Head & Halo Star Stones
+      placeGroveStone(seGrove, 0, -6.8, 0.96, 0.38, 0.96, 0.2, paleQuartzMat);
+      placeGroveStone(seGrove, -0.88, -7.45, 0.42, 0.22, 0.42, 0.1, amberStarMat);
+      placeGroveStone(seGrove, 0, -7.85, 0.46, 0.24, 0.46, 0.3, amberStarMat);
+      placeGroveStone(seGrove, 0.88, -7.45, 0.42, 0.22, 0.42, 0.5, amberStarMat);
+
+      // Neck & Maternal Torso Spine
+      for (const tz of [-5.5, -4.4, -3.3, -2.2, -1.1]) {
+        placeGroveStone(seGrove, 0, tz, 0.72, 0.30, 0.72, tz, graniteMat);
+      }
+
+      // Maternal Arms curving inward to cradle the Spica Star / Child Stone at her heart-side
+      const leftArmPts = [
+        [-1.0, -4.5], [-2.0, -4.2], [-2.9, -3.5], [-3.2, -2.4], [-2.4, -1.6]
+      ];
+      const rightArmPts = [
+        [1.0, -4.5], [2.0, -4.1], [2.8, -3.3], [2.7, -2.2], [1.8, -1.5]
+      ];
+      for (const [ax, az] of leftArmPts) {
+        placeGroveStone(seGrove, ax, az, 0.58, 0.25, 0.58, ax, graniteMat);
+      }
+      for (const [ax, az] of rightArmPts) {
+        placeGroveStone(seGrove, ax, az, 0.58, 0.25, 0.58, ax, graniteMat);
+      }
+
+      // Bright Spica (Alpha Virginis) Star-Bundle & Cradled Child-Star Form
+      placeGroveStone(seGrove, -1.45, -1.35, 0.88, 0.36, 0.88, 0.4, amberStarMat); // Spica
+      placeGroveStone(seGrove, -0.75, -1.15, 0.54, 0.25, 0.54, 0.8, paleQuartzMat); // Cradled child/seed stone
+      placeGroveStone(seGrove, -2.15, -0.95, 0.40, 0.20, 0.40, 1.1, paleQuartzMat);
+
+      // Flowing Triangular Maternal Skirt / Robe Outline (Whiteshell human-effigy geometry)
+      for (let row = 0; row <= 6; row++) {
+        const yOff = -0.2 + row * 1.12;
+        const halfSpread = 0.85 + row * 0.66;
+        placeGroveStone(seGrove, -halfSpread, yOff, 0.66, 0.27, 0.66, row, darkBasaltMat);
+        placeGroveStone(seGrove, halfSpread, yOff, 0.66, 0.27, 0.66, row + 0.5, darkBasaltMat);
+        if (row === 3) {
+          // Inner robe sash stones
+          placeGroveStone(seGrove, -1.1, yOff, 0.48, 0.22, 0.48, 0.3, graniteMat);
+          placeGroveStone(seGrove, 0, yOff, 0.52, 0.24, 0.52, 0.6, paleQuartzMat);
+          placeGroveStone(seGrove, 1.1, yOff, 0.48, 0.22, 0.48, 0.9, graniteMat);
+        }
+        if (row === 6) {
+          // Hem boulders + two feet stones below hem
+          for (let hx = -3.8; hx <= 3.8; hx += 1.26) {
+            placeGroveStone(seGrove, hx, yOff, 0.60, 0.25, 0.60, hx, graniteMat);
+          }
+          placeGroveStone(seGrove, -1.45, yOff + 1.15, 0.64, 0.27, 0.82, 0.1, paleQuartzMat);
+          placeGroveStone(seGrove, 1.45, yOff + 1.15, 0.64, 0.27, 0.82, -0.1, paleQuartzMat);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CORNER 4 (SW GROVE): THE BOW HUNTER (ORION)
+      // Depicts a monumental ground-laid boulder petroform of Orion the Bow Hunter:
+      // Meissa head, red-granite Betelgeuse & pale-quartz Bellatrix shoulders,
+      // 3-stone Orion's Belt, sword, striding legs with Rigel & Saiph feet,
+      // drawn recurve hunting bow arc, and raised hunter's arm.
+      // -----------------------------------------------------------------------
+      const swGrove = PETROFORM_GROVES.find((g) => g.id === 'SW_HUNTER');
+      placeGroveCompassRing(swGrove);
+
+      // Head (Meissa star stone)
+      placeGroveStone(swGrove, 0, -6.5, 0.88, 0.35, 0.88, 0.3, paleQuartzMat);
+
+      // Broad Shoulders: Red-Granite Betelgeuse (left) & Pale-Quartz Bellatrix (right)
+      placeGroveStone(swGrove, -2.55, -4.75, 1.05, 0.42, 1.05, 0.2, redGraniteMat); // Betelgeuse
+      placeGroveStone(swGrove, -1.28, -4.85, 0.64, 0.27, 0.64, 0.4, graniteMat);
+      placeGroveStone(swGrove, 0, -4.95, 0.72, 0.30, 0.72, 0.6, graniteMat);
+      placeGroveStone(swGrove, 1.28, -4.85, 0.64, 0.27, 0.64, 0.8, graniteMat);
+      placeGroveStone(swGrove, 2.55, -4.75, 0.96, 0.38, 0.96, 1.0, paleQuartzMat); // Bellatrix
+
+      // Upper & Lower Torso Framing
+      placeGroveStone(swGrove, -1.45, -3.15, 0.62, 0.26, 0.62, 0.2, darkBasaltMat);
+      placeGroveStone(swGrove, 1.45, -3.15, 0.62, 0.26, 0.62, 0.7, darkBasaltMat);
+
+      // Iconic 3-Star Orion's Belt (Alnitak, Alnilam, Mintaka)
+      placeGroveStone(swGrove, -1.15, -1.35, 0.78, 0.34, 0.78, 0.1, paleQuartzMat);
+      placeGroveStone(swGrove, 0, -1.60, 0.82, 0.36, 0.82, 0.4, amberStarMat);
+      placeGroveStone(swGrove, 1.15, -1.85, 0.78, 0.34, 0.78, 0.8, paleQuartzMat);
+
+      // Hunter's Sword / Scabbard Stones hanging below Orion's Belt
+      placeGroveStone(swGrove, 0.22, -0.35, 0.48, 0.22, 0.48, 0.2, paleQuartzMat);
+      placeGroveStone(swGrove, 0.32, 0.55, 0.54, 0.25, 0.54, 0.5, amberStarMat);
+      placeGroveStone(swGrove, 0.40, 1.45, 0.44, 0.21, 0.44, 0.8, paleQuartzMat);
+
+      // Hunter Striding Legs & Bright Rigel / Saiph Foot Stones
+      for (let step = 1; step <= 4; step++) {
+        // Left leg -> Saiph
+        placeGroveStone(swGrove, -1.05 - step * 0.44, -0.85 + step * 1.35, 0.66, 0.27, 0.66, step, graniteMat);
+        // Right leg -> Bright Rigel
+        placeGroveStone(swGrove, 1.05 + step * 0.48, -1.15 + step * 1.40, 0.66, 0.27, 0.66, step + 1, graniteMat);
+      }
+      placeGroveStone(swGrove, -3.05, 5.15, 0.94, 0.38, 0.94, 0.3, paleQuartzMat); // Saiph
+      placeGroveStone(swGrove, 3.25, 5.15, 1.08, 0.42, 1.08, 0.7, paleQuartzMat);  // Rigel
+
+      // Raised Left Arm & Curved Bow Hunter's Arc (7 boulders + arrow shaft)
+      placeGroveStone(swGrove, -3.55, -5.25, 0.58, 0.25, 0.58, 0.2, graniteMat);
+      placeGroveStone(swGrove, -4.55, -5.65, 0.58, 0.25, 0.58, 0.6, graniteMat);
+      for (let b = -3; b <= 3; b++) {
+        const bowAng = b * 0.24;
+        placeGroveStone(
+          swGrove,
+          -5.25 - Math.cos(bowAng) * 1.45,
+          -5.65 + Math.sin(bowAng) * 2.85,
+          0.52, 0.23, 0.52, bowAng, paleQuartzMat
+        );
+      }
+      // Drawn Arrow Shaft pointing West-Northwest
+      placeGroveStone(swGrove, -5.85, -5.65, 0.46, 0.20, 0.46, 0.0, amberStarMat);
+      placeGroveStone(swGrove, -7.25, -5.65, 0.56, 0.24, 0.44, 0.0, redGraniteMat);
+
+      // Raised Right Arm & Hunter's Staff / Club
+      placeGroveStone(swGrove, 3.45, -5.45, 0.58, 0.25, 0.58, 0.3, graniteMat);
+      placeGroveStone(swGrove, 4.15, -6.45, 0.60, 0.26, 0.60, 0.7, graniteMat);
+      placeGroveStone(swGrove, 4.65, -7.55, 0.76, 0.31, 0.76, 1.1, darkBasaltMat);
+
+      scene.add(groveGroup);
+    }
+
+    buildAllCornerPetroforms();
+
+    // =========================================================================
+    // 7C. SILENT BACKEND 20-MINUTE CELESTIAL DOME (4:30 AM -> 12:30 AM)
+    //     EPOCH 1780.97 PRECESSION & 45°N HORIZON STAR MAP (STRICTLY BEHIND MOUNTAINS)
+    // =========================================================================
+    const DAY_START_MIN = 4 * 60 + 30;     // 270 (4:30 AM pre-sunrise heliacal moment, LST = 10.5h)
+    const SUNDOWN_TRIGGER_MIN = 17 * 60;   // 1020 (5:00 PM sundown behind western peaks — L'Rougarou trigger!)
+    const DAY_END_MIN = 24 * 60 + 30;      // 1470 (12:30 AM just past midnight — Full Moon overhead, LST = 6.5h)
+    const GAME_MINUTES_PER_REAL_SEC = 1.0; // 1200 in-game minutes / 1200 real seconds = exact 20-minute cycle!
+    let backendClockMinutes = DAY_START_MIN;
+
+    // Epoch 1780.97 Astronomical Constants (45.0° N Observer Latitude, La Vérendrye Expedition Era)
+    const EPOCH_1780 = 1780.97;
+    const EPOCH_OFFSET_T = (EPOCH_1780 - 2000.0) / 100.0; // -2.1903 Julian centuries
+    const OBSERVER_LAT_DEG = 45.0;
+    const R_STAR = 1860; // Strictly behind all mountains, hills, perimeter trees & fog
+
+    function astroMod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    // Exact J2000 -> Epoch 1780.97 Right Ascension Precession (in degrees)
+    function precessRa1780(raDeg, decDeg, T = EPOCH_OFFSET_T) {
+      const m = 1.2812323 * T;
+      const n = 0.5567530 * T;
+      const raRad = THREE.MathUtils.degToRad(raDeg);
+      const decRad = THREE.MathUtils.degToRad(decDeg);
+      const dRa = m + n * Math.sin(raRad) * Math.tan(decRad);
+      return astroMod(raDeg + dRa, 360.0);
+    }
+
+    // Converts Epoch 1780.97 Equatorial (RA hours, Dec deg) + Local Sidereal Time -> Horizontal (Alt/Az rad)
+    function equatorialToHorizontal1780(raHours, decDeg, lstHours, latDeg = OBSERVER_LAT_DEG) {
+      const haDeg = astroMod((lstHours - raHours) * 15.0, 360.0);
+      const haRad = THREE.MathUtils.degToRad(haDeg);
+      const decRad = THREE.MathUtils.degToRad(decDeg);
+      const latRad = THREE.MathUtils.degToRad(latDeg);
+
+      const sinAlt = Math.sin(decRad) * Math.sin(latRad) + Math.cos(decRad) * Math.cos(latRad) * Math.cos(haRad);
+      const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+
+      const cosAz = (Math.sin(decRad) - Math.sin(altRad) * Math.sin(latRad)) / (Math.cos(altRad) * Math.cos(latRad) + 1e-9);
+      let azRad = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+      if (Math.sin(haRad) > 0) {
+        azRad = Math.PI * 2 - azRad;
+      }
+      return { altRad, azRad };
+    }
+
+    // Exact 33-Star Reference Catalog (Ecliptic, Galactic, Circumpolar, Extras) + Orion/Big Dipper companions
+    const STAR_CATALOG_1780 = {
+      Ecliptic: [
+        ['Aldebaran', 'Taurus', 0.86, 4.598, 16.51],
+        ['Spica', 'Virgo', 0.97, 13.420, -11.16],
+        ['Antares', 'Scorpius', 1.06, 16.490, -26.43],
+        ['Pollux', 'Gemini', 1.14, 7.755, 28.03],
+        ['Regulus', 'Leo', 1.35, 10.139, 11.97],
+        ['Castor', 'Gemini', 1.58, 7.576, 31.89],
+        ['Shaula', 'Scorpius', 1.62, 17.560, -37.10],
+        ['Elnath', 'Taurus', 1.65, 5.438, 28.61],
+        ['Alhena', 'Gemini', 1.93, 6.628, 16.40],
+        ['Kaus Australis', 'Sagittarius', 1.85, 18.403, -34.38],
+        ['Sargas', 'Scorpius', 1.86, 17.622, -43.00],
+        ['Nunki', 'Sagittarius', 2.05, 18.921, -26.30],
+        ['Dschubba', 'Scorpius', 2.29, 16.005, -22.62],
+        ['Denebola', 'Leo', 2.14, 11.818, 14.57],
+        ['Algieba', 'Leo', 2.08, 10.333, 19.84]
+      ],
+      Galactic: [
+        ['Sirius', 'Canis Major', -1.46, 6.752, -16.72],
+        ['Vega', 'Lyra', 0.03, 18.615, 38.78],
+        ['Capella', 'Auriga', 0.08, 5.278, 46.00],
+        ['Rigel', 'Orion', 0.13, 5.242, -8.20],
+        ['Procyon', 'Canis Minor', 0.34, 7.655, 5.22],
+        ['Betelgeuse', 'Orion', 0.50, 5.919, 7.41],
+        ['Altair', 'Aquila', 0.76, 19.846, 8.87],
+        ['Deneb', 'Cygnus', 1.25, 20.690, 45.28],
+        ['Adhara', 'Canis Major', 1.50, 6.977, -28.97],
+        ['Bellatrix', 'Orion', 1.64, 5.419, 6.35],
+        // Orion Belt & Feet companions so the Hunter constellation matches the grove petroform
+        ['Alnitak', 'Orion', 1.77, 5.679, -1.94],
+        ['Alnilam', 'Orion', 1.69, 5.603, -1.20],
+        ['Mintaka', 'Orion', 2.23, 5.533, -0.30],
+        ['Saiph', 'Orion', 2.09, 5.796, -9.67]
+      ],
+      Circumpolar: [
+        ['Alioth', 'Ursa Major', 1.77, 12.900, 55.96],
+        ['Dubhe', 'Ursa Major', 1.79, 11.062, 61.75],
+        ['Mirfak', 'Perseus', 1.79, 3.405, 49.86],
+        ['Alkaid', 'Ursa Major', 1.86, 13.792, 49.31],
+        ['Polaris', 'Ursa Minor', 1.98, 2.530, 89.26],
+        // Big Dipper bowl/handle companions
+        ['Merak', 'Ursa Major', 2.37, 11.031, 56.38],
+        ['Phecda', 'Ursa Major', 2.44, 11.897, 53.69],
+        ['Megrez', 'Ursa Major', 3.31, 12.257, 57.03],
+        ['Mizar', 'Ursa Major', 2.23, 13.399, 54.93],
+        // Cepheus (The Turtle) asterism stars
+        ['Alderamin', 'Cepheus', 2.45, 21.310, 62.59],
+        ['Alfirk', 'Cepheus', 3.23, 21.478, 70.56],
+        ['Errai', 'Cepheus', 3.21, 23.656, 77.63]
+      ],
+      Extras: [
+        ['Fomalhaut', 'Piscis Austrinus', 1.16, 22.961, -29.62],
+        ['Arcturus', 'Boötes', -0.05, 14.261, 19.18],
+        ['Rasalhague', 'Ophiuchus', 2.08, 17.582, 12.56],
+        // Ophiuchus (The Serpent-Bearer) companions
+        ['Sabik', 'Ophiuchus', 2.43, 17.173, -15.72],
+        ['Cebalrai', 'Ophiuchus', 2.76, 17.725, 4.57]
+      ]
+    };
+
+    const celestial = {
+      group: new THREE.Group(),
+      sunGroup: new THREE.Group(),
+      sunCoronaMat: null,
+      sunGleamRayMat: null,
+      moonGroup: new THREE.Group(),
+      moonHaloMat: null,
+      horizonGlowMat: null,
+      catalogStars: [],
+      catalogStarPoints: null,
+      catalogStarMat: null,
+      fieldStars: [],
+      fieldStarPoints: null,
+      fieldStarMat: null,
+      auroraGroup: new THREE.Group(),
+      auroraRibbons: []
+    };
+
+    function createSoftRadialGlowTexture(size = 256, innerAlpha = 0.85, falloffPow = 2.4) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const half = size * 0.5;
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      const stops = 12;
+      for (let i = 0; i <= stops; i++) {
+        const t = i / stops;
+        const a = innerAlpha * Math.pow(Math.max(0, 1 - t), falloffPow);
+        grad.addColorStop(t, `rgba(255, 255, 255, ${a.toFixed(4)})`);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createSoftHorizonSkirtTexture(w = 128, h = 256) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(w, h);
+      const data = img.data;
+      for (let y = 0; y < h; y++) {
+        const u = y / (h - 1);
+        const bell = Math.pow(Math.sin(u * Math.PI), 3.2) * 0.36;
+        const alphaByte = Math.round(Math.max(0, Math.min(1, bell)) * 255);
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          data[idx] = 255;
+          data[idx + 1] = 255;
+          data[idx + 2] = 255;
+          data[idx + 3] = alphaByte;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildCelestialDome() {
+      celestial.group.renderOrder = -10;
+      scene.add(celestial.group);
+
+      const softRadialTex = createSoftRadialGlowTexture(256, 0.72, 3.1);
+      const softGleamTex = createSoftRadialGlowTexture(256, 0.48, 3.4);
+      const softHorizonTex = createSoftHorizonSkirtTexture(128, 256);
+      const softStarTex = createSoftRadialGlowTexture(64, 1.0, 2.1);
+
+      // 1. Feathered Horizon Atmospheric Glow Skirt placed at R = 1920m (strictly behind all mountains)
+      const horizonGeo = new THREE.CylinderGeometry(1920, 1920, 760, 48, 1, true);
+      celestial.horizonGlowMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        map: softHorizonTex,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthTest: true,
+        depthWrite: false,
+        fog: false
+      });
+      const horizonBand = new THREE.Mesh(horizonGeo, celestial.horizonGlowMat);
+      horizonBand.position.y = 210;
+      horizonBand.renderOrder = -9;
+      celestial.group.add(horizonBand);
+
+      // 2. Solar Disc, Soft Radial Corona & Blended Mountain Gleam-Ray Fan (at R_CEL = 1800m, behind mountains)
+      const sunCore = new THREE.Mesh(
+        new THREE.CircleGeometry(42, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfffbeb, fog: false, depthTest: true, depthWrite: false })
+      );
+      celestial.sunCoronaMat = new THREE.MeshBasicMaterial({
+        color: 0xffb74d,
+        map: softRadialTex,
+        transparent: true,
+        opacity: 0.32,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        depthTest: true,
+        depthWrite: false
+      });
+      const sunCorona = new THREE.Mesh(new THREE.PlaneGeometry(410, 410), celestial.sunCoronaMat);
+      sunCorona.position.z = -2;
+
+      celestial.sunGleamRayMat = new THREE.MeshBasicMaterial({
+        color: 0xffcf7d,
+        map: softGleamTex,
+        transparent: true,
+        opacity: 0.16,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        depthTest: true,
+        depthWrite: false
+      });
+      const sunGleamFan = new THREE.Mesh(new THREE.PlaneGeometry(1120, 680), celestial.sunGleamRayMat);
+      sunGleamFan.position.set(0, 16, -4);
+
+      celestial.sunGroup.add(sunCore, sunCorona, sunGleamFan);
+      celestial.sunGroup.renderOrder = -7;
+      celestial.group.add(celestial.sunGroup);
+
+      // 3. Full Moon Disc & Soft Luminous Halo (at R_CEL = 1800m, behind mountains)
+      const moonCore = new THREE.Mesh(
+        new THREE.CircleGeometry(44, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf8fafc, fog: false, depthTest: true, depthWrite: false })
+      );
+      const mareMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1, fog: false, depthTest: true, depthWrite: false });
+      const mareA = new THREE.Mesh(new THREE.CircleGeometry(13.5, 12), mareMat);
+      mareA.position.set(-11.5, 8.5, 0.4);
+      const mareB = new THREE.Mesh(new THREE.CircleGeometry(10.0, 12), mareMat);
+      mareB.position.set(11.0, -7.2, 0.4);
+
+      celestial.moonHaloMat = new THREE.MeshBasicMaterial({
+        color: 0xbae6fd,
+        map: softRadialTex,
+        transparent: true,
+        opacity: 0.28,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        depthTest: true,
+        depthWrite: false
+      });
+      const moonHalo = new THREE.Mesh(new THREE.PlaneGeometry(330, 330), celestial.moonHaloMat);
+      moonHalo.position.z = -2;
+      celestial.moonGroup.add(moonCore, mareA, mareB, moonHalo);
+      celestial.moonGroup.visible = false;
+      celestial.moonGroup.renderOrder = -7;
+      celestial.group.add(celestial.moonGroup);
+
+      // 4A. Epoch 1780.97 Precessed Primary Star Catalog (45°N Horizon Projection at R_STAR = 1860m)
+      const catPositions = [];
+      const catColors = [];
+
+      for (const [category, list] of Object.entries(STAR_CATALOG_1780)) {
+        for (const [name, constellation, mag, raH, decD] of list) {
+          const ra1780 = precessRa1780(raH * 15.0, decD, EPOCH_OFFSET_T) / 15.0;
+          const heliacal = (ra1780 >= 16.5 && ra1780 <= 18.2) && (decD > -35.0);
+
+          // Magnitude-weighted luminosity (Sirius -1.46 brightest -> dimmest ~2.4)
+          const magBoost = Math.max(0.45, Math.min(1.0, (2.6 - mag) / 3.4));
+          let r = magBoost;
+          let g = magBoost;
+          let b = magBoost;
+
+          if (heliacal) {
+            // Golden-amber heliacal rising hue
+            r = Math.min(1.0, magBoost * 1.05);
+            g = magBoost * 0.88;
+            b = magBoost * 0.62;
+          } else if (name === 'Betelgeuse' || name === 'Aldebaran' || name === 'Antares' || name === 'Arcturus') {
+            // Warm K/M-type giant tint
+            r = Math.min(1.0, magBoost * 1.05);
+            g = magBoost * 0.84;
+            b = magBoost * 0.68;
+          } else if (category === 'Circumpolar') {
+            r = magBoost * 0.86;
+            g = Math.min(1.0, magBoost * 1.02);
+            b = magBoost * 0.94;
+          } else if (category === 'Galactic') {
+            r = magBoost * 0.86;
+            g = magBoost * 0.94;
+            b = Math.min(1.0, magBoost * 1.06);
+          } else {
+            r = Math.min(1.0, magBoost * 1.02);
+            g = magBoost * 0.95;
+            b = magBoost * 0.82;
+          }
+
+          celestial.catalogStars.push({ name, constellation, category, mag, ra1780, dec: decD, heliacal });
+          catPositions.push(0, -9999, 0);
+          catColors.push(r, g, b);
+        }
+      }
+
+      const catGeo = new THREE.BufferGeometry();
+      catGeo.setAttribute('position', new THREE.Float32BufferAttribute(catPositions, 3));
+      catGeo.setAttribute('color', new THREE.Float32BufferAttribute(catColors, 3));
+
+      celestial.catalogStarMat = new THREE.PointsMaterial({
+        size: 7.5,
+        sizeAttenuation: false,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        depthTest: true,
+        depthWrite: false
+      });
+      celestial.catalogStarPoints = new THREE.Points(catGeo, celestial.catalogStarMat);
+      celestial.catalogStarPoints.frustumCulled = false;
+      celestial.catalogStarPoints.renderOrder = -8;
+      celestial.group.add(celestial.catalogStarPoints);
+
+      // 4B. Precessed Equatorial Faint Background Star Field & Milky Way Dust (R_STAR = 1860m)
+      const fieldPositions = [];
+      const fieldColors = [];
+      let sSeed = 178097;
+      const sRand = () => {
+        sSeed = (sSeed * 16807) % 2147483647;
+        return (sSeed - 1) / 2147483646;
+      };
+
+      for (let i = 0; i < 680; i++) {
+        let raJ2000;
+        let decD;
+        if (i < 380) {
+          // Galactic plane band passing through Cygnus, Aquila, Cassiopeia, Perseus, Auriga, Orion/Canis Major
+          const u = sRand() * Math.PI * 2;
+          raJ2000 = astroMod((u * 12) / Math.PI, 24.0);
+          const galacticCenterDec = 60.0 * Math.sin(u - 0.15);
+          decD = Math.max(-44.0, Math.min(86.0, galacticCenterDec + (sRand() - 0.5) * 18.0));
+        } else {
+          // General northern-hemisphere faint background field stars
+          raJ2000 = sRand() * 24.0;
+          decD = THREE.MathUtils.radToDeg(Math.asin(-0.68 + sRand() * 1.67));
+        }
+        const ra1780 = precessRa1780(raJ2000 * 15.0, decD, EPOCH_OFFSET_T) / 15.0;
+        const bright = 0.42 + sRand() * 0.42;
+        celestial.fieldStars.push({ ra1780, dec: decD });
+        fieldPositions.push(0, -9999, 0);
+        fieldColors.push(bright * 0.88, bright * 0.93, bright);
+      }
+
+      const fieldGeo = new THREE.BufferGeometry();
+      fieldGeo.setAttribute('position', new THREE.Float32BufferAttribute(fieldPositions, 3));
+      fieldGeo.setAttribute('color', new THREE.Float32BufferAttribute(fieldColors, 3));
+
+      celestial.fieldStarMat = new THREE.PointsMaterial({
+        size: 3.0,
+        sizeAttenuation: false,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        depthTest: true,
+        depthWrite: false
+      });
+      celestial.fieldStarPoints = new THREE.Points(fieldGeo, celestial.fieldStarMat);
+      celestial.fieldStarPoints.frustumCulled = false;
+      celestial.fieldStarPoints.renderOrder = -8;
+      celestial.group.add(celestial.fieldStarPoints);
+
+      // 5. Shimmering Northern Lights (Aurora Borealis) Ribbons (placed behind northern mountains)
+      const auroraColors = [0x34d399, 0x2dd4bf, 0xa855f7];
+      for (let r = 0; r < 3; r++) {
+        const segs = 32;
+        const width = 1380 - r * 150;
+        const height = 220 - r * 26;
+        const aGeo = new THREE.PlaneGeometry(width, height, segs, 1);
+        const basePos = Float32Array.from(aGeo.attributes.position.array);
+        const aMat = new THREE.MeshBasicMaterial({
+          color: auroraColors[r],
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthTest: true,
+          depthWrite: false,
+          fog: false
+        });
+        const ribbon = new THREE.Mesh(aGeo, aMat);
+        ribbon.position.set((r - 1) * 140, 520 + r * 62, -1640 + r * 60);
+        ribbon.rotation.x = 0.26;
+        ribbon.rotation.y = (r - 1) * 0.16;
+        ribbon.renderOrder = -6;
+        celestial.auroraGroup.add(ribbon);
+        celestial.auroraRibbons.push({ mesh: ribbon, mat: aMat, basePos, phase: r * 2.1 });
+      }
+      celestial.group.add(celestial.auroraGroup);
+    }
+
+    buildCelestialDome();
+
+    const SKY_KEYFRAMES = [
+      { min: 270,  sky: 0x091122, fog: 0x0d172c, hemiSky: 0x283a5c, hemiGnd: 0x101829, hemiInt: 0.34, hGlow: 0xd97706, hOp: 0.05, stars: 0.92, aurora: 0.08 },
+      { min: 300,  sky: 0x233454, fog: 0x3b4363, hemiSky: 0x7c6a7a, hemiGnd: 0x242c3d, hemiInt: 0.46, hGlow: 0xf59e0b, hOp: 0.22, stars: 0.42, aurora: 0.02 },
+      { min: 420,  sky: 0x7fb4de, fog: 0x9ec6e6, hemiSky: 0xdbeafe, hemiGnd: 0x52687d, hemiInt: 0.78, hGlow: 0xfde68a, hOp: 0.08, stars: 0.00, aurora: 0.00 },
+      { min: 630,  sky: 0xa6cce8, fog: 0xbad9ef, hemiSky: 0xeef6ff, hemiGnd: 0x62778c, hemiInt: 0.88, hGlow: 0xffffff, hOp: 0.00, stars: 0.00, aurora: 0.00 },
+      { min: 735,  sky: 0xb8d6ee, fog: 0xc8e0f2, hemiSky: 0xf8fbff, hemiGnd: 0x6b8096, hemiInt: 0.94, hGlow: 0xffffff, hOp: 0.00, stars: 0.00, aurora: 0.00 },
+      { min: 900,  sky: 0x9bc0e0, fog: 0xb2cfe8, hemiSky: 0xe2eef8, hemiGnd: 0x5c7085, hemiInt: 0.82, hGlow: 0xfbbf24, hOp: 0.04, stars: 0.00, aurora: 0.00 },
+      { min: 990,  sky: 0xb56b88, fog: 0xc47e96, hemiSky: 0xf5a3b5, hemiGnd: 0x4b3b54, hemiInt: 0.64, hGlow: 0xf472b6, hOp: 0.28, stars: 0.05, aurora: 0.00 },
+      { min: 1020, sky: 0x4b3869, fog: 0x5e4378, hemiSky: 0xb8749c, hemiGnd: 0x2a243d, hemiInt: 0.48, hGlow: 0xe879f9, hOp: 0.20, stars: 0.35, aurora: 0.04 },
+      { min: 1140, sky: 0x091124, fog: 0x0d172e, hemiSky: 0x263859, hemiGnd: 0x0f172a, hemiInt: 0.34, hGlow: 0x1e1b4b, hOp: 0.03, stars: 0.96, aurora: 0.14 },
+      { min: 1155, sky: 0x081022, fog: 0x0c162c, hemiSky: 0x2b3f63, hemiGnd: 0x10192b, hemiInt: 0.36, hGlow: 0x38bdf8, hOp: 0.04, stars: 0.98, aurora: 0.20 },
+      { min: 1470, sky: 0x070f20, fog: 0x0b162b, hemiSky: 0x3b557a, hemiGnd: 0x142238, hemiInt: 0.44, hGlow: 0x34d399, hOp: 0.06, stars: 1.00, aurora: 0.34 }
+    ];
+
+    const _cA = new THREE.Color();
+    const _cB = new THREE.Color();
+
+    function getSolarElevationDeg(m) {
+      if (m <= 300) return THREE.MathUtils.lerp(-6.5, 1.5, (m - 270) / 30);
+      if (m <= 420) return THREE.MathUtils.lerp(1.5, 19.5, (m - 300) / 120);
+      if (m <= 630) return THREE.MathUtils.lerp(19.5, 55.0, (m - 420) / 210);
+      if (m <= 735) return THREE.MathUtils.lerp(55.0, 85.0, (m - 630) / 105);
+      if (m <= 900) return THREE.MathUtils.lerp(85.0, 44.0, (m - 735) / 165);
+      if (m <= 990) return THREE.MathUtils.lerp(44.0, 17.5, (m - 900) / 90);
+      if (m <= 1020) return THREE.MathUtils.lerp(17.5, 11.0, (m - 990) / 30);
+      if (m <= 1140) return THREE.MathUtils.lerp(11.0, -12.0, (m - 1020) / 120);
+      return -18.0;
+    }
+
+    function updateStarPositionsForLST(lstHours) {
+      const catAttr = celestial.catalogStarPoints.geometry.attributes.position;
+      const catArr = catAttr.array;
+      for (let i = 0; i < celestial.catalogStars.length; i++) {
+        const s = celestial.catalogStars[i];
+        const { altRad, azRad } = equatorialToHorizontal1780(s.ra1780, s.dec, lstHours, OBSERVER_LAT_DEG);
+        if (altRad <= 0.025) {
+          catArr[i * 3] = 0;
+          catArr[i * 3 + 1] = -9999;
+          catArr[i * 3 + 2] = 0;
+        } else {
+          const cosAlt = Math.cos(altRad);
+          catArr[i * 3] = Math.sin(azRad) * cosAlt * R_STAR;
+          catArr[i * 3 + 1] = Math.sin(altRad) * R_STAR;
+          catArr[i * 3 + 2] = -Math.cos(azRad) * cosAlt * R_STAR;
+        }
+      }
+      catAttr.needsUpdate = true;
+
+      const fldAttr = celestial.fieldStarPoints.geometry.attributes.position;
+      const fldArr = fldAttr.array;
+      for (let i = 0; i < celestial.fieldStars.length; i++) {
+        const s = celestial.fieldStars[i];
+        const { altRad, azRad } = equatorialToHorizontal1780(s.ra1780, s.dec, lstHours, OBSERVER_LAT_DEG);
+        if (altRad <= 0.03) {
+          fldArr[i * 3] = 0;
+          fldArr[i * 3 + 1] = -9999;
+          fldArr[i * 3 + 2] = 0;
+        } else {
+          const cosAlt = Math.cos(altRad);
+          fldArr[i * 3] = Math.sin(azRad) * cosAlt * R_STAR;
+          fldArr[i * 3 + 1] = Math.sin(altRad) * R_STAR;
+          fldArr[i * 3 + 2] = -Math.cos(azRad) * cosAlt * R_STAR;
+        }
+      }
+      fldAttr.needsUpdate = true;
+    }
+
+    function updateDayNightCycle(dt) {
+      if (backendClockMinutes < DAY_END_MIN) {
+        backendClockMinutes = Math.min(DAY_END_MIN, backendClockMinutes + dt * GAME_MINUTES_PER_REAL_SEC);
+      } else {
+        backendClockMinutes = Math.min(DAY_END_MIN + 45, backendClockMinutes + dt * 0.25);
+      }
+
+      const m = backendClockMinutes;
+      celestial.group.position.set(player.x, 0, player.z);
+
+      let k0 = SKY_KEYFRAMES[0];
+      let k1 = SKY_KEYFRAMES[SKY_KEYFRAMES.length - 1];
+      let alpha = 0;
+      for (let i = 0; i < SKY_KEYFRAMES.length - 1; i++) {
+        if (m >= SKY_KEYFRAMES[i].min && m <= SKY_KEYFRAMES[i + 1].min) {
+          k0 = SKY_KEYFRAMES[i];
+          k1 = SKY_KEYFRAMES[i + 1];
+          alpha = smoothstep(k0.min, k1.min, m);
+          break;
+        }
+      }
+      if (m >= SKY_KEYFRAMES[SKY_KEYFRAMES.length - 1].min) {
+        k0 = k1 = SKY_KEYFRAMES[SKY_KEYFRAMES.length - 1];
+        alpha = 0;
+      }
+
+      _cA.setHex(k0.sky);
+      _cB.setHex(k1.sky);
+      scene.background.copy(_cA).lerp(_cB, alpha);
+
+      _cA.setHex(k0.fog);
+      _cB.setHex(k1.fog);
+      scene.fog.color.copy(_cA).lerp(_cB, alpha);
+
+      _cA.setHex(k0.hemiSky);
+      _cB.setHex(k1.hemiSky);
+      hemiLight.color.copy(_cA).lerp(_cB, alpha);
+
+      _cA.setHex(k0.hemiGnd);
+      _cB.setHex(k1.hemiGnd);
+      hemiLight.groundColor.copy(_cA).lerp(_cB, alpha);
+      hemiLight.intensity = THREE.MathUtils.lerp(k0.hemiInt, k1.hemiInt, alpha);
+
+      _cA.setHex(k0.hGlow);
+      _cB.setHex(k1.hGlow);
+      celestial.horizonGlowMat.color.copy(_cA).lerp(_cB, alpha);
+      celestial.horizonGlowMat.opacity = THREE.MathUtils.lerp(k0.hOp, k1.hOp, alpha);
+
+      // 2. Solar Position, Soft Blended Mountain Gleam-Rays & Horizon Occlusion (at R_CEL = 1800m)
+      const sunElDeg = getSolarElevationDeg(m);
+      const sunElRad = THREE.MathUtils.degToRad(sunElDeg);
+      const isAfternoon = m > 735;
+      const sideSign = isAfternoon ? -1 : 1;
+      const R_CEL = 1800;
+
+      const sunHoriz = Math.cos(sunElRad) * R_CEL;
+      const sunX = sideSign * sunHoriz;
+      const sunY = Math.sin(sunElRad) * R_CEL;
+      const sunZ = -24 * Math.cos(sunElRad);
+
+      celestial.sunGroup.position.set(sunX, sunY, sunZ);
+      celestial.sunGroup.lookAt(player.x, 2, player.z);
+      sunLight.position.set(sunX, Math.max(-40, sunY), sunZ);
+
+      let sunVis = 0;
+      if (m >= 295 && m < 1025) {
+        if (m < 305) sunVis = smoothstep(295, 305, m) * 0.35;
+        else if (m < 420) sunVis = THREE.MathUtils.lerp(0.35, 1.0, smoothstep(305, 420, m));
+        else if (m <= 990) sunVis = 1.0;
+        else sunVis = 1.0 - smoothstep(990, 1020, m);
+      }
+
+      const lowRidgeGleam = Math.max(0, 1.0 - Math.max(0, sunElDeg) / 26.0) * smoothstep(285, 315, m) * (1.0 - smoothstep(1015, 1055, m));
+      celestial.sunGroup.visible = sunElDeg > -6 && m < 1060;
+      celestial.sunCoronaMat.opacity = 0.34 * Math.max(0.18, sunVis);
+      celestial.sunGleamRayMat.opacity = 0.24 * lowRidgeGleam;
+      sunLight.intensity = 0.94 * sunVis;
+
+      if (m < 420) {
+        sunLight.color.setHex(0xffb454);
+        celestial.sunGleamRayMat.color.setHex(0xffc978);
+      } else if (m > 930) {
+        sunLight.color.setHex(0xff8fa3);
+        celestial.sunGleamRayMat.color.setHex(0xf9a8d4);
+      } else {
+        sunLight.color.setHex(0xfff5e4);
+        celestial.sunGleamRayMat.color.setHex(0xfff5e4);
+      }
+
+      // 3. Epoch 1780.97 Star Map Reveal & Real-Time Local Sidereal Time (LST) Sky Rotation
+      //    (Sun RA = 18.0h -> Midnight [00:00 / 1440m] = 6.0h LST, Dawn [06:00 / 360m] = 12.0h LST)
+      const starOpacity = THREE.MathUtils.lerp(k0.stars, k1.stars, alpha);
+      const starsVisible = starOpacity > 0.01;
+      celestial.catalogStarPoints.visible = starsVisible;
+      celestial.fieldStarPoints.visible = starsVisible;
+      if (starsVisible) {
+        celestial.catalogStarMat.opacity = starOpacity * 0.96;
+        celestial.fieldStarMat.opacity = starOpacity * 0.68;
+        const lstHours = astroMod(6.0 + m / 60.0, 24.0);
+        updateStarPositionsForLST(lstHours);
+      }
+
+      // 4. Full Moon (Rises Due East at 7:15 PM = 1155m -> Directly Overhead at 12:30 AM = 1470m)
+      if (m >= 1155) {
+        const moonProg = Math.min(1.0, (m - 1155) / (1470 - 1155));
+        const moonElDeg = THREE.MathUtils.lerp(0.5, 86.0, moonProg);
+        const moonElRad = THREE.MathUtils.degToRad(moonElDeg);
+        const moonX = Math.cos(moonElRad) * R_CEL;
+        const moonY = Math.sin(moonElRad) * R_CEL;
+        const moonZ = -18 * Math.cos(moonElRad);
+
+        celestial.moonGroup.visible = true;
+        celestial.moonGroup.position.set(moonX, moonY, moonZ);
+        celestial.moonGroup.lookAt(player.x, 2, player.z);
+
+        const moonClimbFade = smoothstep(1155, 1185, m);
+        celestial.moonHaloMat.opacity = 0.24 + 0.14 * moonClimbFade;
+        moonLight.position.set(moonX, moonY, moonZ);
+        moonLight.intensity = 0.46 * moonClimbFade;
+      } else {
+        celestial.moonGroup.visible = false;
+        moonLight.intensity = 0.0;
+      }
+
+      // 5. Shimmering Northern Lights (Aurora Borealis) across the clear night sky
+      const auroraBaseOp = THREE.MathUtils.lerp(k0.aurora, k1.aurora, alpha);
+      celestial.auroraGroup.visible = auroraBaseOp > 0.005;
+      if (celestial.auroraGroup.visible) {
+        const nowSec = performance.now() * 0.001;
+        for (const rib of celestial.auroraRibbons) {
+          const posAttr = rib.mesh.geometry.attributes.position;
+          const arr = posAttr.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            const bx = rib.basePos[i];
+            const by = rib.basePos[i + 1];
+            arr[i + 2] = rib.basePos[i + 2] + Math.sin(bx * 0.008 + nowSec * 0.75 + rib.phase) * 55;
+            arr[i + 1] = by + Math.cos(bx * 0.007 - nowSec * 0.55 + rib.phase) * 18;
+          }
+          posAttr.needsUpdate = true;
+          rib.mat.opacity = auroraBaseOp * (0.78 + 0.22 * Math.sin(nowSec * 0.9 + rib.phase));
+        }
+      }
+    }
+
+    // =========================================================================
     // 8. PLAYER RIG & SNOWSHOE STATE + 3D FIRST-PERSON & PARKED RIG MODELS
     // =========================================================================
     const player = {
       x: 0,
-      y: getTerrainHeight(0, 536),
-      z: 536,
+      y: getTerrainHeight(0, 560.2),
+      z: 560.2,
       vx: 0,
       vz: 0,
-      heading: Math.PI, // Facing North (into the backcountry along the meandering creek!)
+      heading: 0,
       speed: 0,
-      skiAngle: 0, // Current front-ski / lead-animal steering angle (radians)
+      skiAngle: 0,
       steerAngle: 0,
-      mode: 'SLED', // 'SLED' | 'SNOWSHOE' | 'FISHING'
+      mode: 'SNOWSHOE',
+      walkingOut: true,
+      doorOpenAmount: 1.0,
       bobPhase: 0
     };
 
     const parkedRig = {
-      x: 0,
-      y: getTerrainHeight(0, 536),
-      z: 536,
-      heading: Math.PI,
+      x: 4.4,
+      y: getTerrainHeight(4.4, 543.0),
+      z: 543.0,
+      heading: 0.28,
       group: new THREE.Group()
     };
+    parkedRig.group.position.set(parkedRig.x, parkedRig.y, parkedRig.z);
+    parkedRig.group.rotation.y = parkedRig.heading;
     scene.add(parkedRig.group);
 
-    // First-person cockpit / arms attached to camera
     const fpRigGroup = new THREE.Group();
     const fpSnowshoeArms = new THREE.Group();
     const fpAugerGroup = new THREE.Group();
     const fpFishingRodGroup = new THREE.Group();
     camera.add(fpRigGroup, fpSnowshoeArms, fpAugerGroup, fpFishingRodGroup);
 
-    // Dynamic first-person steering parts animated every frame
     let fpFrontSkis = [];
     let fpSteeringControl = null;
     let fpLeadAnimals = [];
 
-    // Build 3D Exterior Parked Rig Mesh + First-Person Rig Cockpit for activePreset
     function rebuildRigVisuals() {
-      // Clear previous children
       while (parkedRig.group.children.length) parkedRig.group.remove(parkedRig.group.children[0]);
       while (fpRigGroup.children.length) fpRigGroup.remove(fpRigGroup.children[0]);
       while (fpSnowshoeArms.children.length) fpSnowshoeArms.remove(fpSnowshoeArms.children[0]);
@@ -1609,7 +2875,6 @@
       const mittMat = new THREE.MeshLambertMaterial({ color: p.mittColor, flatShading: true });
       const accentMat = new THREE.MeshLambertMaterial({ color: p.accentColor, flatShading: true });
 
-      // --- A. First-Person Gloved Hands Helper ---
       function makeArmPair(spreadX, handY, handZ) {
         const g = new THREE.Group();
         for (const side of [-1, 1]) {
@@ -1625,7 +2890,6 @@
         return g;
       }
 
-      // Helper to build visible pivoting First-Person Front Skis extending ahead of the sled cowl
       function attachFirstPersonFrontSkis(spreadX, skiY, skiZ, skiColorMat, skiLen = 1.25) {
         for (const side of [-1, 1]) {
           const skiPivot = new THREE.Group();
@@ -1647,7 +2911,6 @@
         }
       }
 
-      // Helper to build detailed exterior front skis (front = -Z)
       function buildExteriorFrontSkis(spreadX, skiZ, skiMat, skiLen = 1.45, hasAArms = false) {
         for (const side of [-1, 1]) {
           const skiGrp = new THREE.Group();
@@ -1692,7 +2955,6 @@
         }
       }
 
-      // Helper to build detailed sled dog (local +Z = dog nose, rotated PI so dog faces -Z forward)
       function createDetailedHusky(coatHex, maskHex) {
         const dog = new THREE.Group();
         const fur = new THREE.MeshLambertMaterial({ color: coatHex, flatShading: true });
@@ -1706,7 +2968,6 @@
         const underbelly = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.10, 0.68), mask);
         underbelly.position.set(0, 0.28, 0.0);
 
-        // Red/gold freight harness straps
         const collar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.38, 0.08), harnessMat);
         collar.position.set(0, 0.45, 0.34);
         const backStrap = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.06, 0.56), harnessMat);
@@ -1749,7 +3010,6 @@
         return dog;
       }
 
-      // Helper to build detailed Draft Trail Horse (local +Z = horse head, rotated PI for -Z forward)
       function createDetailedDraftHorse() {
         const horse = new THREE.Group();
         const coat = new THREE.MeshLambertMaterial({ color: 0x5c3317, flatShading: true });
@@ -1764,7 +3024,6 @@
         const croup = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.42), darkBay);
         croup.position.set(0, 1.20, -0.64);
 
-        // Heavy padded draft collar & wooden hames
         const collar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.08, 6, 12), leatherMat);
         collar.position.set(0, 1.32, 0.76);
         collar.rotation.x = -0.35;
@@ -1819,9 +3078,7 @@
         return horse;
       }
 
-      // --- B. Rig-Specific First-Person View & Detailed Parked 3D Exterior Rig (Direct Vehicle Type Switch) ---
       if (p.vehicleId === 'DOGSLED') {
-        // First-Person: Curved ash toboggan bow, slatted ribs, mail sacks & two trotting huskies ahead
         const bow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 1.02), woodMat);
         bow.position.set(0, -0.58, -0.85);
         const curl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.10), woodMat);
@@ -1837,7 +3094,6 @@
         fpSteeringControl = reins;
         fpRigGroup.add(bow, curl, crossbar, pack, strap, reins);
 
-        // Two Huskies in FP
         for (let d = 0; d < 2; d++) {
           const dog = createDetailedHusky(d === 0 ? 0x64748b : 0x334155, 0xf1f5f9);
           dog.position.set(d === 0 ? -0.24 : 0.24, -0.78, -(2.15 + d * 1.15));
@@ -1847,7 +3103,6 @@
           fpRigGroup.add(dog);
         }
 
-        // Exterior Detailed Two-Dog Freight Toboggan (Forward = -Z)
         const sledBed = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 2.15), woodMat);
         sledBed.position.set(0, 0.05, 0.05);
         const prowCurve = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.08), woodMat);
@@ -1860,7 +3115,6 @@
         brassCap.position.set(0, 0.06, -1.04);
         parkedRig.group.add(sledBed, prowCurve, prowTop, brassCap);
 
-        // Side oak basket rails & vertical stanchions
         for (const sx of [-0.36, 0.36]) {
           const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.85), lightOakMat);
           topRail.position.set(sx, 0.42, 0.05);
@@ -1874,7 +3128,6 @@
             parkedRig.group.add(post);
           }
 
-          // Rear musher handle stanchions (+Z rear)
           const handlePost = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.92, 0.05), lightOakMat);
           handlePost.position.set(sx, 0.48, 0.96);
           handlePost.rotation.x = 0.16;
@@ -1887,7 +3140,6 @@
         footBoard.position.set(0, 0.08, 1.15);
         parkedRig.group.add(handleCrossbar, footBoard);
 
-        // Freight cargo: canvas mail sacks, striped wool bedroll, wooden crate & brass storm lantern
         const mailBag1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.66), canvasMat);
         mailBag1.position.set(0, 0.24, -0.35);
         const mailStrap1 = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.36, 0.06), accentMat);
@@ -1904,10 +3156,9 @@
         lantern.position.set(0.38, 0.72, 0.98);
         parkedRig.group.add(mailBag1, mailStrap1, bedroll, rollStripe, supplyCrate, lantern);
 
-        // Two Exterior Sled Dogs hitched ahead along -Z with taut gangline traces
         for (let d = 0; d < 2; d++) {
           const extDog = createDetailedHusky(d === 0 ? 0x64748b : 0x334155, 0xf1f5f9);
-          extDog.rotation.y = Math.PI; // Faces -Z
+          extDog.rotation.y = Math.PI;
           extDog.position.set(d === 0 ? -0.24 : 0.24, 0, -(2.15 + d * 1.15));
           parkedRig.group.add(extDog);
         }
@@ -1915,7 +3166,6 @@
         gangline.position.set(0, 0.36, -2.15);
         parkedRig.group.add(gangline);
       } else if (p.vehicleId === 'HORSE') {
-        // First-Person: Curved burgundy wooden cutter dashboard + striped point blanket + Draft Horse
         const burgundyMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true });
         const dash = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.44, 0.12), burgundyMat);
         dash.position.set(0, -0.45, -0.74);
@@ -1935,7 +3185,6 @@
         fpLeadAnimals.push(fpHorse);
         fpRigGroup.add(fpHorse);
 
-        // Exterior Detailed Curved-Dash Cutter Sleigh & Draft Trail Horse (Forward = -Z)
         const burgundyBodyMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d, flatShading: true });
         const darkTrimMat = new THREE.MeshLambertMaterial({ color: 0x3f0d0d, flatShading: true });
 
@@ -1944,7 +3193,6 @@
         const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(1.17, 0.04, 1.74), brassMat);
         goldTrim.position.set(0, 0.76, 0.12);
 
-        // Sweeping Swan-Neck Front Dashboard (-Z)
         const frontDashLower = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.42, 0.12), burgundyBodyMat);
         frontDashLower.position.set(0, 0.72, -0.78);
         frontDashLower.rotation.x = -0.25;
@@ -1954,7 +3202,6 @@
         const dashRail = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.035, 0.035), brassMat);
         dashRail.position.set(0, 1.15, -0.78);
 
-        // Tufted Leather Seat, High Backrest & Hudson's Bay Point Blanket
         const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.18, 0.56), darkTrimMat);
         seatCushion.position.set(0, 0.76, 0.34);
         const seatBack = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.58, 0.14), burgundyBodyMat);
@@ -1965,7 +3212,6 @@
         const blanketStripe = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.085, 0.10), accentMat);
         blanketStripe.position.set(0, 0.87, 0.34);
 
-        // Rear Cargo Trunk & Pelts (+Z)
         const rearBox = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.32, 0.44), woodMat);
         rearBox.position.set(0, 0.76, 0.94);
 
@@ -1974,7 +3220,6 @@
           seatCushion, seatBack, pointBlanket, blanketStripe, rearBox
         );
 
-        // Forged Iron Sleigh Runners, Stanchions, Step Plates & Wooden Thill Shafts
         for (const sx of [-0.52, 0.52]) {
           const runnerBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 2.25), charcoalMat);
           runnerBlade.position.set(sx, 0.04, 0.05);
@@ -1994,11 +3239,10 @@
         }
 
         const extHorse = createDetailedDraftHorse();
-        extHorse.rotation.y = Math.PI; // Faces -Z
+        extHorse.rotation.y = Math.PI;
         extHorse.position.set(0, 0, -2.55);
         parkedRig.group.add(extHorse);
       } else if (p.vehicleId === 'BOMBARDIER') {
-        // First-Person: 1940s Bombardier B12 Tracked Snow-Bus Hood, Split Windshield, Visor, Steering Wheel & Wide Front Skis
         const busMat = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
         const hood = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.38, 1.05), busMat);
         hood.position.set(0, -0.44, -0.92);
@@ -2024,11 +3268,9 @@
         fpRigGroup.add(hood, hoodTrim, frameL, frameR, centerDivider, topBar, steerPivot, makeArmPair(0.19, -0.27, -0.42));
         attachFirstPersonFrontSkis(0.62, -0.68, -1.25, darkSteelMat, 1.35);
 
-        // Exterior Detailed 1940s Bombardier B12 Tracked Snow-Bus (Forward = -Z)
         const busAmber = new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true });
         const busCream = new THREE.MeshLambertMaterial({ color: 0xf5ecd8, flatShading: true });
 
-        // Main Passenger Cabin + Rounded Roof + Roof Luggage Rack
         const lowerCabin = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.78, 2.75), busAmber);
         lowerCabin.position.set(0, 0.78, 0.35);
         const upperCabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.62, 2.65), busCream);
@@ -2039,7 +3281,6 @@
         sunVisor.position.set(0, 1.72, -1.02);
         sunVisor.rotation.x = 0.22;
 
-        // Roof Rack, Spare Jerrycan & Timber Shovel
         const rackRailL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 1.65), darkSteelMat);
         rackRailL.position.set(-0.62, 1.94, 0.55);
         const rackRailR = rackRailL.clone();
@@ -2050,7 +3291,6 @@
         spareTire.rotation.x = Math.PI / 2;
         spareTire.position.set(0, 1.12, 1.78);
 
-        // Tapered Snub-Nose Engine Hood, Chrome Radiator Grille & Twin Fender Headlights (-Z)
         const engineHood = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.68, 1.15), busAmber);
         engineHood.position.set(0, 0.82, -1.52);
         const hoodTop = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.14, 1.12), busAmber);
@@ -2069,7 +3309,6 @@
           jerryCan, spareTire, engineHood, hoodTop, grille, frontBumper, windshield
         );
 
-        // Twin Round Fender Headlights
         for (const hx of [-0.66, 0.66]) {
           const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.22, 8), chromeMat);
           pod.rotation.x = Math.PI / 2;
@@ -2080,7 +3319,6 @@
           parkedRig.group.add(pod, lens);
         }
 
-        // 4 Framed Side Windows per side
         for (const side of [-1, 1]) {
           for (const wz of [-0.52, 0.05, 0.62, 1.18]) {
             const win = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.44, 0.46), glassMat);
@@ -2088,7 +3326,6 @@
             parkedRig.group.add(win);
           }
 
-          // Rear Half-Track Bogie Assembly (4 road wheels + endless rubber/steel belt)
           const trackBelt = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 2.32), charcoalMat);
           trackBelt.position.set(side * 0.82, 0.26, 0.42);
           const trackBeam = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 1.95), darkSteelMat);
@@ -2105,7 +3342,6 @@
 
         buildExteriorFrontSkis(0.68, -1.65, darkSteelMat, 1.55, false);
       } else if (p.vehicleId === 'POWER_TOBOGGAN') {
-        // First-Person: 1950s Eliason Wooden-Slat Power Toboggan + Exposed Finned Motor + Front Skis
         const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.26, 0.98), woodMat);
         cowl.position.set(0, -0.50, -0.86);
         const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.30, 8), chromeMat);
@@ -2120,7 +3356,6 @@
         fpRigGroup.add(cowl, motor, cylHead, barPivot, makeArmPair(0.28, -0.25, -0.45));
         attachFirstPersonFrontSkis(0.46, -0.66, -1.18, woodMat, 1.25);
 
-        // Exterior Detailed 1950s Eliason Wooden-Slat Power Toboggan (Forward = -Z)
         const slatDeck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.10, 2.55), woodMat);
         slatDeck.position.set(0, 0.28, 0.05);
         const deckNose = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.22, 0.10), lightOakMat);
@@ -2131,7 +3366,6 @@
         const sideTrimR = sideTrimL.clone();
         sideTrimR.position.x = 0.44;
 
-        // Underslung Endless Wooden-Slat Track & Drive Rollers
         const trackFrame = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.22, 1.95), charcoalMat);
         trackFrame.position.set(0, 0.14, 0.22);
         for (let s = -0.65; s <= 1.05; s += 0.24) {
@@ -2140,7 +3374,6 @@
           parkedRig.group.add(woodCleat);
         }
 
-        // Exposed Mid-Ship Air-Cooled Engine, Belt-Drive Guard, Cylindrical Tank & Exhaust
         const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.42), chromeMat);
         engineBlock.position.set(0, 0.50, -0.45);
         const coolingFins = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.28, 8), darkSteelMat);
@@ -2154,7 +3387,6 @@
         fuelDrum.rotation.z = Math.PI / 2;
         fuelDrum.position.set(0, 0.54, -0.05);
 
-        // Tubular Handlebars & Padded Bench Seat
         const steerPost = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.48, 6), chromeMat);
         steerPost.position.set(0, 0.68, -0.12);
         steerPost.rotation.x = 0.24;
@@ -2171,7 +3403,6 @@
         );
         buildExteriorFrontSkis(0.46, -1.18, woodMat, 1.38, false);
       } else if (p.vehicleId === 'SKIDOO') {
-        // First-Person: 1970s Yellow-Nose Two-Stroke Snowmobile + Windshield Trim + Leaf-Spring Front Skis
         const yellowMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
         const nose = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 1.05), yellowMat);
         nose.position.set(0, -0.46, -0.88);
@@ -2192,7 +3423,6 @@
         fpRigGroup.add(nose, stripe, shieldTrim, barPivot, makeArmPair(0.30, -0.24, -0.44));
         attachFirstPersonFrontSkis(0.48, -0.65, -1.20, darkSteelMat, 1.22);
 
-        // Exterior Detailed 1970s Yellow-Nose Two-Stroke Snowmobile (Forward = -Z)
         const skidooYellow = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
         const bellyPan = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 1.22), charcoalMat);
         bellyPan.position.set(0, 0.28, -0.62);
@@ -2209,7 +3439,6 @@
         const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.07, 0.12), charcoalMat);
         frontBumper.position.set(0, 0.26, -1.25);
 
-        // Wraparound Raked Windshield, Chrome Bars & Speedo Pod
         const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.44, 0.04), glassMat);
         windshield.position.set(0, 0.86, -0.34);
         windshield.rotation.x = -0.48;
@@ -2220,7 +3449,6 @@
         const handleBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.045, 0.045), chromeMat);
         handleBar.position.set(0, 0.94, -0.14);
 
-        // Aluminum Tunnel, Ribbed Banana Seat, Rear Grab Bar & Bogie Track
         const tunnel = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 1.48), chromeMat);
         tunnel.position.set(0, 0.34, 0.58);
         const yellowTrim = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 1.46), skidooYellow);
@@ -2250,7 +3478,6 @@
         );
         buildExteriorFrontSkis(0.48, -1.08, darkSteelMat, 1.32, false);
       } else {
-        // SNOWMOBILE: Current-Gen Deep-Snow Mountain Sled + A-Arms + Wide Powder Skis
         const sledHood = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 1.05), darkSteelMat);
         sledHood.position.set(0, -0.46, -0.88);
         sledHood.rotation.x = 0.22;
@@ -2270,7 +3497,6 @@
         fpRigGroup.add(sledHood, limeTrim, sportShield, barPivot, makeArmPair(0.33, -0.21, -0.43));
         attachFirstPersonFrontSkis(0.50, -0.66, -1.22, accentMat, 1.28);
 
-        // Exterior Detailed Modern Deep-Snow Mountain Sled (Forward = -Z)
         const lowerChassis = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.26, 1.24), charcoalMat);
         lowerChassis.position.set(0, 0.34, -0.64);
         const upperCowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 1.16), darkSteelMat);
@@ -2282,7 +3508,6 @@
         const bashBumper = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.07, 0.14), accentMat);
         bashBumper.position.set(0, 0.34, -1.28);
 
-        // Twin Aggressive LED Projector Headlights & Smoked Sport Shield
         for (const lx of [-0.20, 0.20]) {
           const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.05), headlightGlowMat);
           led.position.set(lx, 0.52, -1.20);
@@ -2292,7 +3517,6 @@
         lowWindshield.position.set(0, 0.82, -0.34);
         lowWindshield.rotation.x = -0.58;
 
-        // Tall Mountain Riser Handlebar, J-Hooks & Digital Cluster
         const riserPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), chromeMat);
         riserPost.position.set(0, 0.86, -0.18);
         const mountainBar = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.045, 0.045), charcoalMat);
@@ -2300,7 +3524,6 @@
         const mountainStrap = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.016, 4, 8, Math.PI), accentMat);
         mountainStrap.position.set(0, 1.06, -0.18);
 
-        // Long-Track Mountain Tunnel, Sculpted Seat, Rear Fuel Caddy & Snowflap
         const longTunnel = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.18, 1.76), darkSteelMat);
         longTunnel.position.set(0, 0.44, 0.72);
         const tunnelStripe = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 1.72), accentMat);
@@ -2324,7 +3547,6 @@
         snowFlap.position.set(0, 0.28, 1.58);
         snowFlap.rotation.x = 0.26;
 
-        // Deep-Lug Mountain Track & Rear Skid Rails
         const deepTrack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 1.65), charcoalMat);
         deepTrack.position.set(0, 0.16, 0.68);
         const skidRailL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 1.45), accentMat);
@@ -2341,10 +3563,8 @@
         buildExteriorFrontSkis(0.52, -1.08, accentMat, 1.38, true);
       }
 
-      // --- C. First-Person Snowshoe Walking Arms ---
       fpSnowshoeArms.add(makeArmPair(0.32, -0.34, -0.38));
 
-      // --- D. First-Person Hand Ice Auger (4-second hole cutting) ---
       const augerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.95, 8), accentMat);
       augerShaft.position.set(0, -0.35, -0.58);
       const augerBlade = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 8), chromeMat);
@@ -2355,7 +3575,6 @@
       fpAugerGroup.add(augerShaft, augerBlade, crankBar, makeArmPair(0.16, 0.08, -0.56));
       fpAugerGroup.visible = false;
 
-      // --- E. First-Person Ice Fishing Jigging Rod ---
       const rodHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.24, 8), woodMat);
       rodHandle.rotation.x = Math.PI / 2 - 0.35;
       rodHandle.position.set(0.18, -0.28, -0.44);
@@ -2408,14 +3627,14 @@
     // =========================================================================
     // 9. ICE FISHING HOLES, 3 FISH SPECIES & BOUNCING TARGET METER
     // =========================================================================
-    const iceHoles = []; // { x, z, mesh }
+    const iceHoles = [];
     const fishCreel = { Pike: 0, Trout: 0, Walleye: 0 };
 
     const FISH_SPECIES = [
       {
         name: 'Northern Pike',
         key: 'Pike',
-        weight: 0.55, // Common
+        weight: 0.55,
         zoneWidth: 0.27,
         bounceSpeed: 1.45,
         bodyColor: 0x3b6e3c,
@@ -2425,7 +3644,7 @@
       {
         name: 'Lake Trout',
         key: 'Trout',
-        weight: 0.30, // Mid
+        weight: 0.30,
         zoneWidth: 0.20,
         bounceSpeed: 1.85,
         bodyColor: 0x4b6375,
@@ -2435,7 +3654,7 @@
       {
         name: 'Golden Walleye',
         key: 'Walleye',
-        weight: 0.15, // Rare
+        weight: 0.15,
         zoneWidth: 0.14,
         bounceSpeed: 2.35,
         bodyColor: 0xc29225,
@@ -2445,10 +3664,10 @@
     ];
 
     const fishing = {
-      cuttingProgress: 0, // 0 to 4.0 seconds
+      cuttingProgress: 0,
       isCutting: false,
       activeHole: null,
-      state: 'READY', // 'READY' | 'WAITING' | 'BITING' | 'CAUGHT' | 'ESCAPED'
+      state: 'READY',
       waitTimer: 0,
       biteTimer: 0,
       currentFish: null,
@@ -2463,7 +3682,6 @@
       const grp = new THREE.Group();
       grp.position.set(hx, 0.015, hz);
 
-      // Dark freezing water circle
       const waterMesh = new THREE.Mesh(
         new THREE.CircleGeometry(0.32, 16),
         new THREE.MeshBasicMaterial({ color: 0x091926 })
@@ -2471,7 +3689,6 @@
       waterMesh.rotation.x = -Math.PI / 2;
       grp.add(waterMesh);
 
-      // Shaved white ice rim around the hole
       const rimMesh = new THREE.Mesh(
         new THREE.RingGeometry(0.31, 0.46, 16),
         new THREE.MeshLambertMaterial({ color: 0xf1f7fc })
@@ -2537,7 +3754,6 @@
       player.speed = 0;
       fishing.activeHole = hole;
       fishing.state = 'READY';
-      // Face the hole cleanly
       player.heading = Math.atan2(-(hole.x - player.x), -(hole.z - player.z));
       document.getElementById('fishing-meter-hud').style.display = 'none';
       showToast('Ice Hole Ready — Press [SPACE] to drop your line!');
@@ -2553,8 +3769,6 @@
     // =========================================================================
     // 10. BACKCOUNTRY WILDLIFE (ALL 7 LODGE PLAQUE SPECIES + SLED/SNOWSHOE SCARE)
     // =========================================================================
-    // Real-world relative dimensions (in meters, scaled to 1.75m player height)
-    // & rarity weights tuned for ~5 natural wildlife encounters per 10-minute run
     const WILDLIFE_SPECS = [
       {
         id: 'deer', name: 'White-Tailed Deer', weight: 30, rare: false,
@@ -2602,7 +3816,7 @@
 
     const MAX_ACTIVE_WILDLIFE = 5;
     const wildlifeList = [];
-    let wildlifeEncounterDirectorTimer = 95; // Rotates distant spawns every ~1.5-2 min for ~5 encounters per 10 min
+    let wildlifeEncounterDirectorTimer = 95;
 
     function buildAnimalMesh(spec, maturityScale = 1.0) {
       const g = new THREE.Group();
@@ -2614,12 +3828,10 @@
       const halfW = spec.bodyW * 0.5;
       const halfL = spec.bodyLen * 0.5;
 
-      // Primary torso proportioned to each species' true length, width, and depth
       const torso = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW, torsoH, spec.bodyLen), bodyMat);
       torso.position.y = torsoCenterY;
       g.add(torso);
 
-      // Species-specific silhouette, neck/head carriage, tail, and antlers/horns
       if (spec.id === 'wolf') {
         const neck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.30), bodyMat);
         neck.position.set(0, torsoCenterY + 0.14, halfL - 0.04);
@@ -2670,7 +3882,6 @@
           g.add(horn);
         }
       } else if (spec.id === 'black_bear') {
-        // Compact, humpless forest bear silhouette
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.44), bodyMat);
         head.position.set(0, torsoCenterY + 0.10, halfL + 0.18);
         const snout = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.20, 0.24), accMat);
@@ -2682,7 +3893,6 @@
           g.add(ear);
         }
       } else if (spec.id === 'grizzly') {
-        // Massive grizzled barrel torso + unmistakable muscular shoulder hump + broad dish head
         const hump = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.94, 0.34, 0.78), accMat);
         hump.position.set(0, torsoCenterY + torsoH * 0.56, halfL * 0.36);
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.50, 0.56), bodyMat);
@@ -2696,7 +3906,6 @@
           g.add(ear);
         }
       } else if (spec.id === 'buffalo') {
-        // Colossal towering front shoulder hump, shaggy cape/beard & short upturned horns
         const hump = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 1.04, 0.56, 1.38), accMat);
         hump.position.set(0, torsoCenterY + torsoH * 0.44, halfL * 0.32);
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.64, 0.64), accMat);
@@ -2711,7 +3920,6 @@
           g.add(horn);
         }
       } else if (spec.id === 'moose') {
-        // Tallest boreal giant: high withers, overhanging bulbous snout, throat bell & wide palmate antlers
         const withers = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.92, 0.28, 0.95), bodyMat);
         withers.position.set(0, torsoCenterY + torsoH * 0.52, halfL * 0.34);
         const neck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.56), bodyMat);
@@ -2730,7 +3938,6 @@
         }
       }
 
-      // Four species-proportioned legs (pale stockings on Moose & Deer)
       const legThick = Math.max(0.10, spec.bodyW * 0.24);
       const legOffsetX = Math.max(0.12, halfW - legThick * 0.58);
       const legOffsetZ = Math.max(0.38, halfL - legThick * 0.95);
@@ -2752,9 +3959,8 @@
     }
 
     function pickWeightedWildlifeSpec() {
-      // Prevent duplicating rare megafauna simultaneously
-      const activeRareIds = new Set(wildlifeList.filter(w => w.spec.rare).map(w => w.spec.id));
-      const candidates = WILDLIFE_SPECS.filter(s => !(s.rare && activeRareIds.has(s.id)));
+      const activeRareIds = new Set(wildlifeList.filter((w) => w.spec.rare).map((w) => w.spec.id));
+      const candidates = WILDLIFE_SPECS.filter((s) => !(s.rare && activeRareIds.has(s.id)));
       const totalWeight = candidates.reduce((sum, s) => sum + s.weight, 0);
       let r = Math.random() * totalWeight;
       for (const spec of candidates) {
@@ -2771,11 +3977,13 @@
         const wx = Math.cos(a) * r;
         const wz = LAKE_CENTER_Z + Math.sin(a) * r;
         if (wz > 495 || Math.hypot(wx, wz) > 615) continue;
+        if (Math.hypot(wx - HART_ISLAND_X, wz - HART_ISLAND_Z) < HART_ISLAND_RADIUS + 20) continue;
+        if (getNearestPetroformGrove(wx, wz).dist < GROVE_RING_OUTER + 16) continue;
+        if (Math.hypot(wx - ISLAND_X, wz - ISLAND_Z) < ISLAND_RADIUS + 15) continue;
         if (getLakeSignedDist(wx, wz) < 10) continue;
         if (getCreekSignedDist(wx, wz) < 8) continue;
         if (Math.hypot(wx - player.x, wz - player.z) < minDistFromPlayer) continue;
 
-        // Keep wide territory spacing between active animals (~210m apart)
         let tooCloseToOther = false;
         for (const other of wildlifeList) {
           if (Math.hypot(wx - other.x, wz - other.z) < 210) {
@@ -2811,7 +4019,7 @@
         z: pos.z,
         collisionRadius: Math.max(spec.bodyW, spec.bodyLen * 0.45) * 0.65 * maturityScale,
         heading: Math.random() * Math.PI * 2,
-        state: 'WANDER', // 'WANDER' | 'FLEE'
+        state: 'WANDER',
         hasBeenEncountered: false,
         timer: 2 + Math.random() * 5,
         animPhase: Math.random() * 6
@@ -2820,7 +4028,6 @@
     }
 
     function spawnInitialWildlife() {
-      // Seed 4 widely-spaced animals across the 1.2 km² valley so a 10-minute exploration yields ~5 encounters
       for (let i = 0; i < 4; i++) {
         spawnSingleWildlife(185);
       }
@@ -2829,9 +4036,10 @@
     spawnInitialWildlife();
 
     // =========================================================================
-    // 11. L'ROUGAROU LEGENDARY STALKER & WEREWOLF ENTITY (POST-5-MINUTE THREAT)
+    // 11. L'ROUGAROU (SUNDOWN TRIGGER) & NON-INTERACTIVE PERIMETER SABE / SASQUATCH
     // =========================================================================
     const rougarou = {
+      spawned: false,
       activeHunt: false,
       chasing: false,
       revealed: false,
@@ -2852,7 +4060,6 @@
       const eyeGlow = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
       const fangMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
 
-      // A. Distant Disguised Wolf Silhouette (indistinguishable from a large dark wolf from afar)
       const wTorso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 1.48), darkFur);
       wTorso.position.y = 0.72;
       const wHead = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.28, 0.40), darkFur);
@@ -2874,7 +4081,6 @@
         }
       }
 
-      // B. Towering Upright L'Rougarou Werewolf Form (revealed within close proximity)
       const uLegsL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.15, 0.26), shadowFur);
       uLegsL.position.set(-0.24, 0.58, 0);
       const uLegsR = uLegsL.clone();
@@ -2906,13 +4112,74 @@
       }
 
       rougarou.uprightBody.visible = false;
+      rougarou.group.visible = false;
       rougarou.group.add(rougarou.wolfPoseBody, rougarou.uprightBody);
       rougarou.group.position.set(rougarou.x, getTerrainHeight(rougarou.x, rougarou.z), rougarou.z);
       scene.add(rougarou.group);
     }
 
     buildRougarouEntity();
-    parkedRig.group.visible = false;
+
+    const sabe = {
+      orbitAngle: -2.15,
+      orbitRadius: 622,
+      targetRadius: 622,
+      angularDir: 1,
+      wanderTimer: 6.0,
+      x: Math.cos(-2.15) * 622,
+      z: Math.sin(-2.15) * 622,
+      heading: 0,
+      stridePhase: 0,
+      group: new THREE.Group(),
+      legL: null,
+      legR: null,
+      armL: null,
+      armR: null
+    };
+
+    function buildSabeEntity() {
+      const coatMat = new THREE.MeshLambertMaterial({ color: 0x2d1f16, flatShading: true });
+      const chestMat = new THREE.MeshLambertMaterial({ color: 0x3d2a1d, flatShading: true });
+      const faceMat = new THREE.MeshLambertMaterial({ color: 0x1c140e, flatShading: true });
+
+      const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, 0.42), coatMat);
+      pelvis.position.y = 1.12;
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.98, 0.54), chestMat);
+      torso.position.set(0, 1.72, 0.04);
+      torso.rotation.x = 0.14;
+
+      const shoulders = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.36, 0.56), coatMat);
+      shoulders.position.set(0, 2.08, 0.06);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.42), coatMat);
+      head.position.set(0, 2.42, 0.14);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.11, 0.14), faceMat);
+      brow.position.set(0, 2.48, 0.34);
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.22), faceMat);
+      jaw.position.set(0, 2.30, 0.30);
+
+      sabe.group.add(pelvis, torso, shoulders, head, brow, jaw);
+
+      const legGeo = new THREE.BoxGeometry(0.26, 1.05, 0.28);
+      sabe.legL = new THREE.Mesh(legGeo, coatMat);
+      sabe.legL.position.set(-0.22, 0.54, 0);
+      sabe.legR = new THREE.Mesh(legGeo, coatMat);
+      sabe.legR.position.set(0.22, 0.54, 0);
+
+      const armGeo = new THREE.BoxGeometry(0.22, 1.08, 0.24);
+      sabe.armL = new THREE.Mesh(armGeo, coatMat);
+      sabe.armL.position.set(-0.64, 1.56, 0.08);
+      sabe.armR = new THREE.Mesh(armGeo, coatMat);
+      sabe.armR.position.set(0.64, 1.56, 0.08);
+
+      sabe.group.add(sabe.legL, sabe.legR, sabe.armL, sabe.armR);
+      sabe.group.position.set(sabe.x, getTerrainHeight(sabe.x, sabe.z), sabe.z);
+      scene.add(sabe.group);
+    }
+
+    buildSabeEntity();
+    parkedRig.group.visible = true;
 
     // =========================================================================
     // 12. TOAST NOTIFICATIONS & POOLED SNOW SPRAY PARTICLES
@@ -2965,8 +4232,8 @@
 
     function handleEnterPress() {
       BackcountryAudio.resume();
+      if (player.walkingOut) return;
 
-      // 1. Return inside GrizDen Lodge if standing at the porch doorway
       const distLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 11));
       if (distLodge < 8.5) {
         if (rougarou.chasing) {
@@ -2975,21 +4242,21 @@
           document.getElementById('rougarou-vignette').style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
           document.getElementById('rougarou-alert').style.display = 'none';
         }
+        const fade = document.getElementById('door-fade');
+        if (fade) fade.style.opacity = '1';
         showToast('Stepping inside GrizDen Lodge...');
         setTimeout(() => {
           window.location.href = 'index.html';
-        }, 350);
+        }, 420);
         return;
       }
 
-      // 2. Stand up from active Ice Fishing Mode
       if (player.mode === 'FISHING') {
         exitFishingMode();
         showToast('Stood up from the ice hole.');
         return;
       }
 
-      // 3. Disembark Sled / Rig into Snowshoe Walking Mode
       if (player.mode === 'SLED') {
         player.mode = 'SNOWSHOE';
         player.speed = 0;
@@ -3007,13 +4274,13 @@
 
         const sideX = Math.cos(player.heading) * 1.45;
         const sideZ = -Math.sin(player.heading) * 1.45;
-        player.x += sideX;
-        player.z += sideZ;
+        const disembarkRes = resolveCircleObstacles(player.x + sideX, player.z + sideZ, 0.65, false);
+        player.x = disembarkRes.x;
+        player.z = disembarkRes.z;
         showToast(`Disembarked ${activePreset.rigName} — Exploring on Snowshoes`);
         return;
       }
 
-      // 4. Re-board Parked Rig from Snowshoe Mode
       if (player.mode === 'SNOWSHOE') {
         const dRig = Math.hypot(player.x - parkedRig.x, player.z - parkedRig.z);
         if (dRig < 4.5) {
@@ -3040,7 +4307,6 @@
           BackcountryAudio.playTone(420, 0.14, 'sine', 0.06, 220);
           showToast('Line dropped down the ice hole... Watch for a bite!');
         } else if (fishing.state === 'BITING') {
-          // Evaluate bouncing target bar accuracy!
           const zStart = fishing.zoneLeft;
           const zEnd = fishing.zoneLeft + fishing.currentFish.zoneWidth;
           document.getElementById('fishing-meter-hud').style.display = 'none';
@@ -3097,7 +4363,6 @@
       if (e.code === 'Space') handleSpaceRelease();
     });
 
-    // Touch button bindings
     document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
       const k = btn.getAttribute('data-key');
       btn.addEventListener('touchstart', (e) => {
@@ -3133,19 +4398,67 @@
     // 14. MAIN SIMULATION & RENDER LOOP (LOCKED 60 FPS)
     // =========================================================================
     let lastTime = performance.now();
-    let backcountryElapsed = 0; // Tracks 5-minute (300s) threshold for L'Rougarou!
+    let backcountryElapsed = 0;
     let rougarouHowledAtFiveMin = false;
 
     function updatePlayer(dt) {
+      if (hartIslandVehicleWarnCooldown > 0) hartIslandVehicleWarnCooldown -= dt;
+      if (groveVehicleWarnCooldown > 0) groveVehicleWarnCooldown -= dt;
+
+      if (player.walkingOut) {
+        player.z -= 3.5 * dt;
+        player.speed = 3.5;
+        player.doorOpenAmount = 1.0;
+
+        const prevStep = Math.floor(player.bobPhase / Math.PI);
+        player.bobPhase += dt * 8.2;
+        if (Math.floor(player.bobPhase / Math.PI) !== prevStep) {
+          BackcountryAudio.playSnowCrunch(0.055, 580);
+        }
+
+        if (cabinDoorL && cabinDoorR) {
+          cabinDoorL.rotation.y = -1.38;
+          cabinDoorR.rotation.y = 1.38;
+        }
+
+        const groundY = getTerrainHeight(player.x, player.z);
+        player.y = THREE.MathUtils.lerp(player.y, groundY, dt * 16);
+        const bobOffset = Math.sin(player.bobPhase) * 0.05;
+
+        camera.position.set(player.x, player.y + 1.68 + bobOffset, player.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = player.heading;
+        camera.rotation.x = -0.04;
+        camera.rotation.z = 0;
+
+        fpRigGroup.visible = false;
+        fpSnowshoeArms.visible = true;
+        fpAugerGroup.visible = false;
+        fpFishingRodGroup.visible = false;
+
+        if (player.z <= 547.5) {
+          player.z = 547.5;
+          player.speed = 0;
+          player.walkingOut = false;
+        }
+        return;
+      }
+
+      if (player.doorOpenAmount > 0.001) {
+        player.doorOpenAmount = THREE.MathUtils.lerp(player.doorOpenAmount, 0, dt * 2.8);
+        if (cabinDoorL && cabinDoorR) {
+          cabinDoorL.rotation.y = -1.38 * player.doorOpenAmount;
+          cabinDoorR.rotation.y = 1.38 * player.doorOpenAmount;
+        }
+      }
+
       const forwardInput = (keys['ArrowUp'] || keys['KeyW'] ? 1 : 0) - (keys['ArrowDown'] || keys['KeyS'] ? 1 : 0);
       const turnInput = (keys['ArrowLeft'] || keys['KeyA'] ? 1 : 0) - (keys['ArrowRight'] || keys['KeyD'] ? 1 : 0);
 
-      // Cancel hole cutting if player starts walking
       if (fishing.isCutting && (forwardInput !== 0 || turnInput !== 0 || player.mode !== 'SNOWSHOE')) {
         fishing.isCutting = false;
       }
 
-      // If in Fishing Mode, allow walking away with forward/back input
       if (player.mode === 'FISHING') {
         if (forwardInput !== 0) {
           exitFishingMode();
@@ -3155,7 +4468,6 @@
       }
 
       if (player.mode === 'SLED') {
-        // Real Snowmobile Front-Ski & Rear-Track Kinematics (no zero-speed tank spinning!)
         const onIce = isOnLakeIce(player.x, player.z) || isOnCreekIce(player.x, player.z);
         const h = getTerrainHeight(player.x, player.z);
         const deepSnowPenalty = (!onIce && h > 3.2) ? activePreset.snowDrag : 1.0;
@@ -3166,11 +4478,9 @@
         const rightX = Math.cos(player.heading);
         const rightZ = -Math.sin(player.heading);
 
-        // Decompose 2D world velocity into forward track speed & lateral ski/track slip
         let forwardSpeed = player.vx * fwdX + player.vz * fwdZ;
         let lateralSpeed = player.vx * rightX + player.vz * rightZ;
 
-        // 1. Front Ski / Lead Animal Steering Angle (smooth handlebar rate + self-centering)
         const targetSkiAngle = turnInput * activePreset.maxSkiAngle;
         const steerRate = turnInput !== 0 ? activePreset.skiTurnRate : activePreset.skiReturnRate;
         if (player.skiAngle < targetSkiAngle) {
@@ -3179,35 +4489,28 @@
           player.skiAngle = Math.max(targetSkiAngle, player.skiAngle - steerRate * dt);
         }
 
-        // 2. Longitudinal Track / Team Acceleration & Braking
         if (forwardInput > 0) {
           forwardSpeed += activePreset.accel * dt;
         } else if (forwardInput < 0) {
           const brakeOrReverse = forwardSpeed > 1.0 ? activePreset.accel * 1.35 : activePreset.accel * 0.75;
           forwardSpeed -= brakeOrReverse * dt;
         } else {
-          // Natural snow/ice rolling resistance when off throttle
           const coastDrag = onIce ? 0.55 : 1.45;
           forwardSpeed *= Math.exp(-coastDrag * dt);
         }
         forwardSpeed = Math.max(-effectiveMax * 0.32, Math.min(effectiveMax, forwardSpeed));
 
-        // 3. Weight Transfer & Surface Ski Bite (letting off gas loads front carbides on ice!)
         const weightTransfer = (forwardInput <= 0 && forwardSpeed > 1.5) ? 1.24 : (forwardInput > 0 ? 0.84 : 1.0);
         const baseSkiGrip = onIce ? activePreset.iceSkiGrip : activePreset.snowSkiGrip;
         const effectiveSkiGrip = Math.min(1.05, baseSkiGrip * weightTransfer);
 
-        // Bicycle/Snowmobile Front-Ski Wheelbase Turning Law:
-        // Yaw rate is proportional to forward speed & tan(skiAngle) — zero speed = zero chassis pivot!
         const kinematicYawRate = (forwardSpeed / activePreset.wheelbase) * Math.tan(player.skiAngle) * effectiveSkiGrip;
         const crawlYawRate = activePreset.lowSpeedNudge * player.skiAngle * (1 - Math.min(1, Math.abs(forwardSpeed) / 3.0));
         player.heading += (kinematicYawRate + crawlYawRate) * dt;
 
-        // 4. Lateral Ski/Track Grip vs Powerslide Drift
         const lateralGrip = onIce ? activePreset.lateralTrackGripIce : activePreset.lateralTrackGripSnow;
         lateralSpeed *= Math.exp(-lateralGrip * dt);
 
-        // Reconstruct updated 2D world velocity from new heading
         const newFwdX = -Math.sin(player.heading);
         const newFwdZ = -Math.cos(player.heading);
         const newRightX = Math.cos(player.heading);
@@ -3218,20 +4521,26 @@
         player.speed = forwardSpeed;
         player.steerAngle = THREE.MathUtils.lerp(player.steerAngle, player.skiAngle * 0.65 + (lateralSpeed * 0.03), dt * 9);
 
-        const res = resolveCircleObstacles(player.x + player.vx * dt, player.z + player.vz * dt, 1.35);
+        const res = resolveCircleObstacles(player.x + player.vx * dt, player.z + player.vz * dt, 1.35, true);
         player.x = res.x;
         player.z = res.z;
         if (res.hit) {
           player.vx *= 0.4;
           player.vz *= 0.4;
           player.speed *= 0.4;
+          if (res.hitHartCrown && hartIslandVehicleWarnCooldown <= 0) {
+            hartIslandVehicleWarnCooldown = 4.0;
+            showToast('Hart Island cairn slope is too steep for vehicles — press [ENTER] to disembark & snowshoe climb!', 3.4);
+          } else if (res.hitGroveGate && groveVehicleWarnCooldown <= 0) {
+            groveVehicleWarnCooldown = 4.0;
+            showToast('Tree gap is too narrow for your vehicle — press [ENTER] to disembark & walk in on snowshoes!', 3.4);
+          }
         }
 
         if ((Math.abs(forwardSpeed) > 4.0 || Math.abs(lateralSpeed) > 1.6) && Math.random() < 0.5) {
           spawnSnowBurst(player.x, player.y, player.z, 2, 2.8);
         }
       } else if (player.mode === 'SNOWSHOE') {
-        // Snowshoe Walking Physics (tight maneuverability through forest pockets & ledges)
         const walkMax = 6.2;
         if (forwardInput !== 0) {
           player.speed = THREE.MathUtils.lerp(player.speed, forwardInput * walkMax, dt * 8);
@@ -3242,12 +4551,11 @@
 
         player.vx = -Math.sin(player.heading) * player.speed;
         player.vz = -Math.cos(player.heading) * player.speed;
-        const res = resolveCircleObstacles(player.x + player.vx * dt, player.z + player.vz * dt, 0.65);
+        const res = resolveCircleObstacles(player.x + player.vx * dt, player.z + player.vz * dt, 0.65, false);
         player.x = res.x;
         player.z = res.z;
       }
 
-      // Ground height & Camera posture
       const groundY = getTerrainHeight(player.x, player.z);
       player.y = THREE.MathUtils.lerp(player.y, groundY, dt * 16);
 
@@ -3259,7 +4567,6 @@
 
       camera.position.set(player.x, player.y + eyeHeight + bobOffset, player.z);
 
-      // Terrain slope pitch/roll + powder carve lean for sled
       const normal = getTerrainNormal(player.x, player.z);
       const fwdX = -Math.sin(player.heading);
       const fwdZ = -Math.cos(player.heading);
@@ -3274,13 +4581,11 @@
       camera.rotation.x = slopePitch + (fishing.isCutting ? -0.38 : (player.mode === 'FISHING' ? -0.46 : 0));
       camera.rotation.z = slopeRoll;
 
-      // Toggle First-Person Rig / Snowshoe / Auger / Fishing Rod Viewmodels
       fpRigGroup.visible = player.mode === 'SLED';
       fpSnowshoeArms.visible = player.mode === 'SNOWSHOE' && !fishing.isCutting;
       fpAugerGroup.visible = fishing.isCutting;
       fpFishingRodGroup.visible = player.mode === 'FISHING';
 
-      // Animate visible front skis, handlebars/steering wheel & lead animals with player.skiAngle
       for (const skiPivot of fpFrontSkis) {
         skiPivot.rotation.y = player.skiAngle;
       }
@@ -3298,7 +4603,6 @@
         animal.position.x = (animal.userData.dogIdx === 0 ? -0.24 : (animal.userData.dogIdx === 1 ? 0.24 : 0)) - player.skiAngle * 0.55;
       }
 
-      // Animate dogs / horse trot in first-person rig
       fpRigGroup.children.forEach((child) => {
         if (child.userData.dogIdx !== undefined || child.userData.isHorse) {
           const trot = Math.sin(player.bobPhase * 1.3 + (child.userData.dogIdx || 0));
@@ -3312,7 +4616,6 @@
       const augerFill = document.getElementById('auger-bar-fill');
       const augerLabel = document.getElementById('auger-label');
 
-      // 1. 4-Second Hole Cutting Animation
       if (fishing.isCutting && player.mode === 'SNOWSHOE' && isOnLakeIce(player.x, player.z)) {
         fishing.cuttingProgress += dt;
         augerHud.style.display = 'flex';
@@ -3320,7 +4623,6 @@
         augerFill.style.width = `${pct}%`;
         augerLabel.textContent = `CUTTING ICE HOLE... ${Math.min(4.0, fishing.cuttingProgress).toFixed(1)}s / 4.0s`;
 
-        // Spin ice auger in first-person
         fpAugerGroup.rotation.y += dt * 11.0;
         fpAugerGroup.position.y = Math.sin(fishing.cuttingProgress * 18) * 0.03;
 
@@ -3345,7 +4647,6 @@
         }
       }
 
-      // 2. Active Fishing Mode States
       if (player.mode === 'FISHING') {
         if (fishing.state === 'WAITING') {
           fpFishingRodGroup.position.y = Math.sin(performance.now() * 0.005) * 0.015;
@@ -3371,7 +4672,6 @@
             }
           }
         } else if (fishing.state === 'BITING') {
-          // Rod bends sharply + bouncing target cursor
           fpFishingRodGroup.rotation.x = -0.22 + Math.sin(performance.now() * 0.03) * 0.04;
           fishing.cursorPos += fishing.cursorDir * fishing.currentFish.bounceSpeed * dt;
           if (fishing.cursorPos >= 0.98) {
@@ -3399,7 +4699,6 @@
         }
       }
 
-      // Animate freshly caught 3D fish flopping beside the hole
       if (fishing.caughtFishMesh && fishing.caughtAnimTimer > 0) {
         fishing.caughtAnimTimer -= dt;
         const arc = Math.sin(Math.min(1, (2.3 - fishing.caughtAnimTimer) * 2.2) * Math.PI);
@@ -3413,12 +4712,10 @@
     }
 
     function updateWildlife(dt) {
-      // Sled noise & speed scares wildlife from much farther away than snowshoes!
       const rigSpookMultiplier = player.mode === 'SLED'
         ? activePreset.scareMult * (1.1 + Math.abs(player.speed) * 0.05)
         : 0.72;
 
-      // Sparse Encounter Director: recycles fled animals & brings in a new distant sighting every ~2 minutes
       wildlifeEncounterDirectorTimer -= dt;
       if (wildlifeEncounterDirectorTimer <= 0) {
         wildlifeEncounterDirectorTimer = 110 + Math.random() * 25;
@@ -3449,7 +4746,7 @@
         if (distToPlayer < scareRadius) {
           w.state = 'FLEE';
           w.timer = 5.0 + Math.random() * 2.5;
-          w.heading = Math.atan2(dx, dz); // Run directly away from player
+          w.heading = Math.atan2(dx, dz);
         } else if (w.state === 'FLEE') {
           w.timer -= dt;
           if (w.timer <= 0) {
@@ -3468,9 +4765,13 @@
         const nx = w.x + Math.sin(w.heading) * moveSpd * dt;
         const nz = w.z + Math.cos(w.heading) * moveSpd * dt;
 
-        // Keep wildlife out of central lake water/ice & inside valley
-        if (getLakeSignedDist(nx, nz) > 4.0 && Math.hypot(nx, nz) < 620 && nz < 515) {
-          const res = resolveCircleObstacles(nx, nz, w.collisionRadius);
+        if (
+          getLakeSignedDist(nx, nz) > 4.0 &&
+          getNearestPetroformGrove(nx, nz).dist > GROVE_RING_OUTER + 4.0 &&
+          Math.hypot(nx, nz) < 620 &&
+          nz < 515
+        ) {
+          const res = resolveCircleObstacles(nx, nz, w.collisionRadius, false);
           w.x = res.x;
           w.z = res.z;
           if (res.hit) w.heading += 1.4;
@@ -3482,7 +4783,6 @@
         w.mesh.position.set(w.x, wy, w.z);
         w.mesh.rotation.y = w.heading;
 
-        // Leg stride animation
         w.animPhase += dt * (w.state === 'FLEE' ? 16 : 5);
         const swing = Math.sin(w.animPhase) * (w.state === 'FLEE' ? 0.55 : 0.25);
         const legs = w.mesh.userData.legs;
@@ -3499,12 +4799,21 @@
       const vig = document.getElementById('rougarou-vignette');
       const alertBox = document.getElementById('rougarou-alert');
 
-      // Flip after 5 minutes (300 seconds) in the backcountry
-      if (!rougarou.activeHunt && backcountryElapsed >= 300) {
-        rougarou.activeHunt = true;
-        if (!rougarouHowledAtFiveMin) {
-          rougarouHowledAtFiveMin = true;
-          BackcountryAudio.playHowl(true);
+      if (!rougarou.spawned) {
+        if (backendClockMinutes >= SUNDOWN_TRIGGER_MIN) {
+          rougarou.spawned = true;
+          rougarou.activeHunt = true;
+          rougarou.group.visible = true;
+          const spawnAng = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.4;
+          rougarou.x = Math.cos(spawnAng) * 440;
+          rougarou.z = Math.sin(spawnAng) * 440;
+          rougarou.group.position.set(rougarou.x, getTerrainHeight(rougarou.x, rougarou.z), rougarou.z);
+          if (!rougarouHowledAtFiveMin) {
+            rougarouHowledAtFiveMin = true;
+            BackcountryAudio.playHowl(true);
+          }
+        } else {
+          return;
         }
       }
 
@@ -3517,13 +4826,11 @@
       const dist = Math.hypot(dxToPlayer, dzToPlayer);
       const distToLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 10));
 
-      // Check if player escaped into the GrizDen Lodge safety zone!
       if (rougarou.chasing && distToLodge < 26) {
         rougarou.chasing = false;
         rougarou.revealed = false;
         rougarou.reactTimer = 0;
         rougarou.cooldownTimer = 35;
-        // Retreat deep into northern timberline
         rougarou.x = (Math.random() - 0.5) * 320;
         rougarou.z = -460;
         vig.style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
@@ -3533,22 +4840,7 @@
         return;
       }
 
-      if (!rougarou.activeHunt) {
-        // Elusive Phase (< 5 mins): stays deep in northern woods and slips away if approached
-        if (dist < 85) {
-          const awayAngle = Math.atan2(-dxToPlayer, -dzToPlayer);
-          rougarou.heading = awayAngle;
-          rougarou.x += Math.sin(awayAngle) * 11.5 * dt;
-          rougarou.z += Math.cos(awayAngle) * 11.5 * dt;
-        } else {
-          rougarou.heading += dt * 0.25;
-          rougarou.x += Math.sin(rougarou.heading) * 2.5 * dt;
-          rougarou.z += Math.cos(rougarou.heading) * 2.5 * dt;
-        }
-        rougarou.x = Math.max(-560, Math.min(560, rougarou.x));
-        rougarou.z = Math.max(-560, Math.min(-180, rougarou.z));
-      } else if (!rougarou.chasing) {
-        // Post-5-Minute Stalking Phase: slowly tracks player while disguised as a wolf at distance
+      if (!rougarou.chasing) {
         if (rougarou.cooldownTimer <= 0 && distToLodge > 35) {
           const stalkAngle = Math.atan2(dxToPlayer, dzToPlayer);
           rougarou.heading = stalkAngle;
@@ -3557,11 +4849,10 @@
           rougarou.z += Math.cos(stalkAngle) * stalkSpeed * dt;
         }
 
-        // Close-Proximity Reveal (<= 26m): 1.0-second realization window to back up!
         if (dist <= 26 && rougarou.cooldownTimer <= 0 && distToLodge > 32) {
           if (!rougarou.revealed) {
             rougarou.revealed = true;
-            rougarou.reactTimer = 1.0; // Exact 1.0 second window to realize and back up!
+            rougarou.reactTimer = 1.0;
             BackcountryAudio.playTone(110, 0.45, 'sawtooth', 0.12, 65);
             showToast('Wait... THAT\'S NOT A WOLF! BACK UP!', 1.2);
           }
@@ -3569,14 +4860,12 @@
           rougarou.reactTimer -= dt;
           vig.style.boxShadow = 'inset 0 0 65px rgba(220, 38, 38, 0.55)';
 
-          // If player didn't back away outside 31m within 1 second -> CHASE!
           if (rougarou.reactTimer <= 0) {
             rougarou.chasing = true;
             BackcountryAudio.playHowl(true);
             alertBox.style.display = 'block';
           }
         } else if (rougarou.revealed && dist > 31) {
-          // Player reacted within 1 second and backed up in time!
           rougarou.revealed = false;
           rougarou.reactTimer = 0;
           rougarou.cooldownTimer = 14.0;
@@ -3584,7 +4873,6 @@
           showToast('You backed away just in time before L\'Rougarou lunged!', 2.8);
         }
       } else {
-        // ACTIVE L'ROUGAROU CHASE! Only escape is getting back to GrizDen Lodge!
         const chaseAngle = Math.atan2(dxToPlayer, dzToPlayer);
         rougarou.heading = chaseAngle;
         const chaseSpeed = isOnLakeIce(rougarou.x, rougarou.z) ? 24.5 : 22.0;
@@ -3595,7 +4883,6 @@
         vig.style.boxShadow = `inset 0 0 95px rgba(220, 38, 38, ${pulse.toFixed(2)})`;
         alertBox.style.display = 'block';
 
-        // Caught by L'Rougarou -> scramble back to GrizDen Lodge Outpost!
         if (dist < 2.4) {
           rougarou.chasing = false;
           rougarou.revealed = false;
@@ -3605,19 +4892,17 @@
           vig.style.boxShadow = 'inset 0 0 0px rgba(185, 28, 28, 0)';
           alertBox.style.display = 'none';
 
-          // Respawn player & rig safely on the GrizDen Lodge Outpost porch
           player.mode = 'SLED';
           player.speed = 0;
           player.x = 0;
           player.z = 542;
-          player.heading = Math.PI;
+          player.heading = 0;
           parkedRig.group.visible = false;
           BackcountryAudio.playTone(95, 0.6, 'sawtooth', 0.14, 48);
           showToast('L\'Rougarou caught up to you! You barely escaped back to GrizDen Lodge.', 4.5);
         }
       }
 
-      // Update L'Rougarou visual pose (Wolf-like at distance vs Towering Werewolf when revealed/chasing)
       const showWerewolf = rougarou.revealed || rougarou.chasing;
       rougarou.wolfPoseBody.visible = !showWerewolf;
       rougarou.uprightBody.visible = showWerewolf;
@@ -3627,6 +4912,54 @@
       const strideBounce = Math.abs(Math.sin(rougarou.animPhase)) * (rougarou.chasing ? 0.28 : 0.08);
       rougarou.group.position.set(rougarou.x, ry + strideBounce, rougarou.z);
       rougarou.group.rotation.y = rougarou.heading;
+    }
+
+    function updateSabe(dt) {
+      sabe.wanderTimer -= dt;
+      if (sabe.wanderTimer <= 0) {
+        sabe.wanderTimer = 5.0 + Math.random() * 8.0;
+        sabe.targetRadius = 568 + Math.random() * 98;
+        if (Math.random() < 0.25) {
+          sabe.angularDir *= -1;
+        }
+      }
+
+      sabe.orbitRadius = THREE.MathUtils.lerp(sabe.orbitRadius, sabe.targetRadius, dt * 0.45);
+      const linearSpeed = 2.6;
+      sabe.orbitAngle += (sabe.angularDir * linearSpeed / Math.max(450, sabe.orbitRadius)) * dt;
+
+      const candX = Math.cos(sabe.orbitAngle) * sabe.orbitRadius;
+      const candZ = Math.sin(sabe.orbitAngle) * sabe.orbitRadius;
+      if (candZ > 545 && Math.abs(candX) < 115) {
+        sabe.angularDir *= -1;
+        sabe.orbitAngle += sabe.angularDir * 0.05;
+      }
+
+      const nextX = Math.cos(sabe.orbitAngle) * sabe.orbitRadius;
+      const nextZ = Math.sin(sabe.orbitAngle) * sabe.orbitRadius;
+      const dx = nextX - sabe.x;
+      const dz = nextZ - sabe.z;
+      if (Math.hypot(dx, dz) > 0.0001) {
+        sabe.heading = Math.atan2(dx, dz);
+      }
+
+      sabe.x = nextX;
+      sabe.z = nextZ;
+
+      const sy = getTerrainHeight(sabe.x, sabe.z);
+      sabe.stridePhase += dt * 4.4;
+      const swing = Math.sin(sabe.stridePhase) * 0.34;
+      const verticalBob = Math.abs(Math.sin(sabe.stridePhase)) * 0.07;
+
+      if (sabe.legL && sabe.legR && sabe.armL && sabe.armR) {
+        sabe.legL.rotation.x = swing;
+        sabe.legR.rotation.x = -swing;
+        sabe.armL.rotation.x = -swing * 0.85;
+        sabe.armR.rotation.x = swing * 0.85;
+      }
+
+      sabe.group.position.set(sabe.x, sy + verticalBob, sabe.z);
+      sabe.group.rotation.y = sabe.heading;
     }
 
     function updateParticles(dt) {
@@ -3652,28 +4985,39 @@
         }
       }
 
-      // Mode badge
       const badge = document.getElementById('mode-badge');
       badge.textContent = player.mode === 'SLED'
         ? 'SLED / RIG'
         : (player.mode === 'SNOWSHOE' ? 'SNOWSHOES' : 'ICE FISHING');
 
-      // Region readout
       let region = 'Backcountry Timber';
+      const nearGrove = getNearestPetroformGrove(player.x, player.z);
       if (Math.hypot(player.x - LODGE_X, player.z - LODGE_Z) < 42) region = 'GrizDen Outpost';
+      else if (Math.hypot(player.x - HART_ISLAND_X, player.z - HART_ISLAND_Z) < HART_ISLAND_RADIUS + 2) region = 'Hart Island Cairns';
+      else if (nearGrove.dist < GROVE_CLEAR_RADIUS + 1.5) region = nearGrove.grove.name;
       else if (isOnLakeIce(player.x, player.z)) region = 'Great Frozen Lake';
       else if (isOnCreekIce(player.x, player.z)) region = 'Frozen Creek';
       else if (getTerrainHeight(player.x, player.z) > 10) region = 'Rocky Granite Ledges';
 
       document.getElementById('area-readout').textContent = region;
 
-      // Contextual [ENTER] / [SPACE] Subtext inside Top-Left Sign
       const sub = document.getElementById('hud-action-sub');
       const distLodge = Math.hypot(player.x - LODGE_X, player.z - (LODGE_Z - 11));
-      if (distLodge < 8.5) {
+      const distHart = Math.hypot(player.x - HART_ISLAND_X, player.z - HART_ISLAND_Z);
+      const nearGroveEntry = nearGrove.dist > GROVE_RING_INNER && nearGrove.dist < GROVE_RING_OUTER + 8.5;
+
+      if (player.walkingOut) {
+        sub.textContent = 'STEPPING OUT OF GRIZDEN LODGE...';
+      } else if (distLodge < 8.5) {
         sub.textContent = '[ENTER] RETURN INSIDE GRIZDEN LODGE';
       } else if (player.mode === 'SLED') {
-        sub.textContent = '[ENTER] DISEMBARK & SNOWSHOE';
+        if (distHart < HART_ISLAND_RADIUS + 3.5) {
+          sub.textContent = '[ENTER] DISEMBARK TO CLIMB HART ISLAND';
+        } else if (nearGroveEntry) {
+          sub.textContent = '[ENTER] DISEMBARK FOR NARROW GROVE TRAIL';
+        } else {
+          sub.textContent = '[ENTER] DISEMBARK & SNOWSHOE';
+        }
       } else if (player.mode === 'FISHING') {
         sub.textContent = fishing.state === 'BITING'
           ? '[SPACE] HOOK FISH IN TARGET ZONE!'
@@ -3699,9 +5043,11 @@
       lastTime = now;
       backcountryElapsed += dt;
 
+      updateDayNightCycle(dt);
       updatePlayer(dt);
       updateIceFishing(dt);
       updateWildlife(dt);
+      updateSabe(dt);
       updateRougarou(dt);
       updateParticles(dt);
       updateHUD(dt);
@@ -3712,7 +5058,13 @@
 
     window.onload = function () {
       syncPresetFromCatalog(true);
-      showToast(`Bear Track Backcountry — ${activePreset.name} (${activePreset.rigName})`, 3.5);
+      const fade = document.getElementById('door-fade');
+      if (fade) {
+        requestAnimationFrame(() => {
+          fade.style.opacity = '0';
+        });
+      }
+      showToast(`Bear Track Backcountry — ${activePreset.rigName} parked outside`, 3.5);
       animate(performance.now());
     };
   </script>
