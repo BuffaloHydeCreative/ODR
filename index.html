@@ -240,6 +240,93 @@
       color: #ffffff;
     }
 
+    /* Under-the-Glass Countertop Park Trail Map Zoom Modal (Backcountry Desk) */
+    .trail-map-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 28;
+      background: rgba(12, 7, 4, 0.80);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      pointer-events: auto;
+    }
+    .trail-map-modal.visible {
+      display: flex;
+    }
+    .trail-map-glass-frame {
+      position: relative;
+      width: min(95vw, 980px);
+      max-height: 92vh;
+      background: #2d180c;
+      border: 6px solid #4a2a14;
+      outline: 2px solid #d4a64a;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9), inset 0 0 18px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trail-map-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 5px;
+      border: 2px solid rgba(212, 166, 74, 0.65);
+      background: #efe7d6;
+    }
+    #trail-map-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: calc(92vh - 76px);
+      object-fit: contain;
+    }
+    /* Subtle Under-the-Glass Countertop Reflection Sheen & Brass Corner Clips */
+    .trail-map-glass-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.03) 22%,
+        rgba(255, 255, 255, 0.0) 45%,
+        rgba(220, 240, 255, 0.10) 68%,
+        rgba(255, 255, 255, 0.0) 85%
+      );
+      box-shadow: inset 0 0 24px rgba(18, 28, 38, 0.25);
+    }
+    .brass-clip {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #f3cf7a 0%, #b6832c 100%);
+      border: 1px solid #5c3d0e;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .brass-clip.tl { top: 0; left: 0; border-bottom-right-radius: 6px; }
+    .brass-clip.tr { top: 0; right: 0; border-bottom-left-radius: 6px; }
+    .brass-clip.bl { bottom: 0; left: 0; border-top-right-radius: 6px; }
+    .brass-clip.br { bottom: 0; right: 0; border-top-left-radius: 6px; }
+    .trail-map-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+    .trail-map-caption {
+      font-size: 10.5px;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 0.8px;
+    }
+
     /* Top-Screen Retro RPG Speech & Menu Box (LodgeMaster, Pro Shop Old-Timer & Ski Rental Clerk) */
     .speech-popup {
       pointer-events: auto;
@@ -616,6 +703,27 @@
           <button class="pad-btn" data-key="ArrowLeft">◀</button>
           <button class="pad-btn" data-key="ArrowDown">▼</button>
           <button class="pad-btn" data-key="ArrowRight">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Under-the-Glass Countertop Park Trail Map Zoom View (Backcountry Trading Post) -->
+  <div class="trail-map-modal" id="trail-map-modal" role="dialog" aria-label="Bear Track Backcountry Countertop Trail Map">
+    <div class="trail-map-glass-frame">
+      <div class="trail-map-viewport">
+        <span class="brass-clip tl"></span>
+        <span class="brass-clip tr"></span>
+        <span class="brass-clip bl"></span>
+        <span class="brass-clip br"></span>
+        <canvas id="trail-map-canvas" width="1280" height="900"></canvas>
+        <div class="trail-map-glass-sheen"></div>
+      </div>
+      <div class="trail-map-bar">
+        <span class="trail-map-caption">UNDER-GLASS COUNTERTOP TRAIL MAP • BEAR TRACK BACKCOUNTRY &amp; GREAT FROZEN LAKE</span>
+        <div class="bar-group">
+          <button class="bar-btn active" id="btn-close-trail-map" type="button">[ENTER / SPACE] STEP BACK FROM MAP</button>
+          <button class="launch-ice-btn" id="btn-modal-launch-bc" type="button">ENTER BACKCOUNTRY ▶</button>
         </div>
       </div>
     </div>
@@ -3197,13 +3305,906 @@
     // Pro Shop Window (Left side of North Wall — Right-side window replaced by French-Canadian / Métis Solo Fiddle Parlour)
     addAlpineWindow(-6.6, 3.15, LODGE_NORTH_Z + 0.28, 0, liveProShopLakeWin.tex, 3.5, 2.15);
 
-    // Backcountry Adventures Windows (Live Snowmobile, Shanty & Boreal Trail)
-    addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, 7.2, -Math.PI / 2, liveBackcountryWin.tex, 3.6, 2.15);
+    // Backcountry Adventures North-East Window (East-Wing South window replaced by Large Buffalo Rawhide Indigenous Star Map)
     addAlpineWindow(LODGE_HALF_W - 0.28, 3.15, -11.8, -Math.PI / 2, liveBackcountryWin.tex, 3.4, 2.10);
 
     // South Foyer Windows (Positioned clear of the West Ski Racks and East LodgeMaster Desk)
     addAlpineWindow(-9.6, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
     addAlpineWindow(10.4, 3.15, LODGE_SOUTH_Z - 0.28, Math.PI, liveFoyerForestWin.tex, 3.4, 2.05);
+
+    /* -------------------------------------------------------------------------
+       LARGE INDIGENOUS STAR MAP ON STRETCHED BUFFALO RAWHIDE (EAST-WING WALL
+       BY THE PIPE-SMOKING CORNER — MATCHES room3.html EPOCH 1780.97 / 45°N
+       CELESTIAL DOME, HART ISLAND MEDICINE WHEEL & 4 SACRED PETROFORMS; ZERO TEXT)
+       ------------------------------------------------------------------------- */
+    {
+      const starHideLight = new THREE.PointLight(0xffdfa8, 0.95, 11);
+      starHideLight.position.set(LODGE_HALF_W - 2.3, 3.65, 7.35);
+      scene.add(starHideLight);
+
+      // Exact Epoch 1780.97 Precession & 33+ Companion Star Catalog synced 1:1 with room3.html
+      const EPOCH_T_1780 = (1780.97 - 2000.0) / 100.0;
+      function precessRa1780Hide(raHours, decDeg) {
+        const raDeg = raHours * 15.0;
+        const m = 1.2812323 * EPOCH_T_1780;
+        const n = 0.5567530 * EPOCH_T_1780;
+        const raRad = (raDeg * Math.PI) / 180.0;
+        const decRad = (decDeg * Math.PI) / 180.0;
+        const dRa = m + n * Math.sin(raRad) * Math.tan(decRad);
+        return (((raDeg + dRa) % 360.0) + 360.0) % 360.0 / 15.0;
+      }
+
+      const RAWHIDE_STAR_CATALOG = [
+        // Ecliptic
+        { id: 'Aldebaran', cat: 'Ecliptic', mag: 0.86, ra: 4.598, dec: 16.51, red: true },
+        { id: 'Spica', cat: 'Ecliptic', mag: 0.97, ra: 13.420, dec: -11.16, gold: true },
+        { id: 'Antares', cat: 'Ecliptic', mag: 1.06, ra: 16.490, dec: -26.43, red: true, heliacal: true },
+        { id: 'Pollux', cat: 'Ecliptic', mag: 1.14, ra: 7.755, dec: 28.03 },
+        { id: 'Regulus', cat: 'Ecliptic', mag: 1.35, ra: 10.139, dec: 11.97 },
+        { id: 'Castor', cat: 'Ecliptic', mag: 1.58, ra: 7.576, dec: 31.89 },
+        { id: 'Shaula', cat: 'Ecliptic', mag: 1.62, ra: 17.560, dec: -37.10 },
+        { id: 'Elnath', cat: 'Ecliptic', mag: 1.65, ra: 5.438, dec: 28.61 },
+        { id: 'Alhena', cat: 'Ecliptic', mag: 1.93, ra: 6.628, dec: 16.40 },
+        { id: 'KausAustralis', cat: 'Ecliptic', mag: 1.85, ra: 18.403, dec: -34.38 },
+        { id: 'Sargas', cat: 'Ecliptic', mag: 1.86, ra: 17.622, dec: -43.00 },
+        { id: 'Nunki', cat: 'Ecliptic', mag: 2.05, ra: 18.921, dec: -26.30 },
+        { id: 'Dschubba', cat: 'Ecliptic', mag: 2.29, ra: 16.005, dec: -22.62 },
+        { id: 'Denebola', cat: 'Ecliptic', mag: 2.14, ra: 11.818, dec: 14.57 },
+        { id: 'Algieba', cat: 'Ecliptic', mag: 2.08, ra: 10.333, dec: 19.84 },
+        // Galactic & Orion (Horizontal Belt at Dec -1.20)
+        { id: 'Sirius', cat: 'Galactic', mag: -1.46, ra: 6.752, dec: -16.72 },
+        { id: 'Vega', cat: 'Galactic', mag: 0.03, ra: 18.615, dec: 38.78 },
+        { id: 'Capella', cat: 'Galactic', mag: 0.08, ra: 5.278, dec: 46.00 },
+        { id: 'Rigel', cat: 'Galactic', mag: 0.13, ra: 5.242, dec: -8.20 },
+        { id: 'Procyon', cat: 'Galactic', mag: 0.34, ra: 7.655, dec: 5.22 },
+        { id: 'Betelgeuse', cat: 'Galactic', mag: 0.50, ra: 5.919, dec: 7.41, red: true },
+        { id: 'Altair', cat: 'Galactic', mag: 0.76, ra: 19.846, dec: 8.87 },
+        { id: 'Deneb', cat: 'Galactic', mag: 1.25, ra: 20.690, dec: 45.28 },
+        { id: 'Adhara', cat: 'Galactic', mag: 1.50, ra: 6.977, dec: -28.97 },
+        { id: 'Bellatrix', cat: 'Galactic', mag: 1.64, ra: 5.419, dec: 6.35 },
+        { id: 'Alnitak', cat: 'Galactic', mag: 1.77, ra: 5.679, dec: -1.20 },
+        { id: 'Alnilam', cat: 'Galactic', mag: 1.69, ra: 5.603, dec: -1.20, gold: true },
+        { id: 'Mintaka', cat: 'Galactic', mag: 2.23, ra: 5.533, dec: -1.20 },
+        { id: 'Saiph', cat: 'Galactic', mag: 2.09, ra: 5.796, dec: -9.67 },
+        // Circumpolar (Polaris, Big Dipper, Cepheus Turtle Pentagon)
+        { id: 'Polaris', cat: 'Circumpolar', mag: 1.98, ra: 2.530, dec: 89.26, polaris: true },
+        { id: 'Dubhe', cat: 'Circumpolar', mag: 1.79, ra: 11.062, dec: 61.75 },
+        { id: 'Merak', cat: 'Circumpolar', mag: 2.37, ra: 11.031, dec: 56.38 },
+        { id: 'Phecda', cat: 'Circumpolar', mag: 2.44, ra: 11.897, dec: 53.69 },
+        { id: 'Megrez', cat: 'Circumpolar', mag: 3.31, ra: 12.257, dec: 57.03 },
+        { id: 'Alioth', cat: 'Circumpolar', mag: 1.77, ra: 12.900, dec: 55.96 },
+        { id: 'Mizar', cat: 'Circumpolar', mag: 2.23, ra: 13.399, dec: 54.93 },
+        { id: 'Alkaid', cat: 'Circumpolar', mag: 1.86, ra: 13.792, dec: 49.31 },
+        { id: 'Mirfak', cat: 'Circumpolar', mag: 1.79, ra: 3.405, dec: 49.86 },
+        { id: 'Alderamin', cat: 'Circumpolar', mag: 2.45, ra: 21.310, dec: 62.59 },
+        { id: 'Alfirk', cat: 'Circumpolar', mag: 3.23, ra: 21.478, dec: 70.56 },
+        { id: 'Errai', cat: 'Circumpolar', mag: 3.21, ra: 23.656, dec: 77.63, gold: true },
+        { id: 'ZetaCep', cat: 'Circumpolar', mag: 3.35, ra: 22.181, dec: 58.20 },
+        { id: 'IotaCep', cat: 'Circumpolar', mag: 3.50, ra: 22.828, dec: 66.20 },
+        // Extras & Ophiuchus (Serpent-Bearer) + Virgo limbs
+        { id: 'Fomalhaut', cat: 'Extras', mag: 1.16, ra: 22.961, dec: -29.62 },
+        { id: 'Arcturus', cat: 'Extras', mag: -0.05, ra: 14.261, dec: 19.18, red: true },
+        { id: 'Rasalhague', cat: 'Extras', mag: 2.08, ra: 17.582, dec: 12.56, gold: true, heliacal: true },
+        { id: 'Sabik', cat: 'Extras', mag: 2.43, ra: 17.173, dec: -15.72, heliacal: true },
+        { id: 'Cebalrai', cat: 'Extras', mag: 2.76, ra: 17.725, dec: 4.57, heliacal: true },
+        { id: 'KappaOph', cat: 'Extras', mag: 3.20, ra: 16.961, dec: 9.38, heliacal: true },
+        { id: 'YedPrior', cat: 'Extras', mag: 2.73, ra: 16.239, dec: -3.69 },
+        { id: 'Porrima', cat: 'Ecliptic', mag: 2.74, ra: 12.694, dec: -1.45 },
+        { id: 'Vindemiatrix', cat: 'Ecliptic', mag: 2.85, ra: 13.036, dec: 10.96 },
+        { id: 'Zavijava', cat: 'Ecliptic', mag: 3.60, ra: 11.845, dec: 1.76 }
+      ];
+
+      const rawhideStarTex = makeCanvasTex((g, cw, ch) => {
+        g.clearRect(0, 0, cw, ch);
+
+        // 1) Organic Stretched Buffalo Rawhide Outline (Neck top, 4 leg tabs at corners, tail bottom; ZERO TEXT)
+        function traceHidePath() {
+          g.beginPath();
+          g.moveTo(cw * 0.39, 38);
+          g.quadraticCurveTo(cw * 0.50, 22, cw * 0.61, 38); // Neck tab
+          g.quadraticCurveTo(cw * 0.74, 72, cw * 0.90, 44); // NE leg tab top
+          g.quadraticCurveTo(cw * 0.96, 56, cw * 0.95, 118);
+          g.quadraticCurveTo(cw * 0.90, cw * 0.22, cw * 0.93, ch * 0.50); // East flank
+          g.quadraticCurveTo(cw * 0.90, ch * 0.76, cw * 0.95, ch - 118); // SE leg tab
+          g.quadraticCurveTo(cw * 0.96, ch - 54, cw * 0.89, ch - 42);
+          g.quadraticCurveTo(cw * 0.72, ch - 74, cw * 0.54, ch - 34);
+          g.lineTo(cw * 0.50, ch - 16); // Tail tab
+          g.lineTo(cw * 0.46, ch - 34);
+          g.quadraticCurveTo(cw * 0.28, ch - 74, cw * 0.11, ch - 42); // SW leg tab
+          g.quadraticCurveTo(cw * 0.04, ch - 54, cw * 0.05, ch - 118);
+          g.quadraticCurveTo(cw * 0.10, ch * 0.76, cw * 0.07, ch * 0.50); // West flank
+          g.quadraticCurveTo(cw * 0.10, cw * 0.22, cw * 0.05, 118); // NW leg tab
+          g.quadraticCurveTo(cw * 0.04, 56, cw * 0.10, 44);
+          g.quadraticCurveTo(cw * 0.26, 72, cw * 0.39, 38);
+          g.closePath();
+        }
+
+        g.save();
+        traceHidePath();
+        const hideGrad = g.createRadialGradient(cw * 0.5, ch * 0.5, 60, cw * 0.5, ch * 0.5, cw * 0.54);
+        hideGrad.addColorStop(0, '#e5cfa4');
+        hideGrad.addColorStop(0.58, '#d0b07d');
+        hideGrad.addColorStop(0.88, '#b58f59');
+        hideGrad.addColorStop(1, '#8f6939');
+        g.fillStyle = hideGrad;
+        g.fill();
+        g.clip();
+
+        // Subtle organic scraped buffalo hide mottling & rawhide grain veins
+        let hSeed = 1787;
+        const hRand = () => {
+          hSeed = (hSeed * 16807) % 2147483647;
+          return (hSeed - 1) / 2147483646;
+        };
+        for (let i = 0; i < 220; i++) {
+          const mx = hRand() * cw;
+          const my = hRand() * ch;
+          const mr = 14 + hRand() * 44;
+          g.fillStyle = i % 2 === 0 ? 'rgba(128, 86, 42, 0.045)' : 'rgba(250, 238, 210, 0.045)';
+          g.beginPath();
+          g.arc(mx, my, mr, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Punched rawhide lacing holes & sinew stitch marks along the hide perimeter
+        const grommetPts = [
+          [cw * 0.42, 48], [cw * 0.50, 40], [cw * 0.58, 48],
+          [cw * 0.74, 72], [cw * 0.89, 64], [cw * 0.92, 128],
+          [cw * 0.90, ch * 0.30], [cw * 0.91, ch * 0.50], [cw * 0.90, ch * 0.70],
+          [cw * 0.92, ch - 128], [cw * 0.89, ch - 64], [cw * 0.74, ch - 72],
+          [cw * 0.58, ch - 48], [cw * 0.50, ch - 34], [cw * 0.42, ch - 48],
+          [cw * 0.26, ch - 72], [cw * 0.11, ch - 64], [cw * 0.08, ch - 128],
+          [cw * 0.10, ch * 0.70], [cw * 0.09, ch * 0.50], [cw * 0.10, ch * 0.30],
+          [cw * 0.08, 128], [cw * 0.11, 64], [cw * 0.26, 72]
+        ];
+        grommetPts.forEach(([gx, gy]) => {
+          g.fillStyle = '#2d180a';
+          g.beginPath();
+          g.arc(gx, gy, 5.5, 0, Math.PI * 2);
+          g.fill();
+          g.strokeStyle = '#6e4722';
+          g.lineWidth = 2;
+          g.stroke();
+        });
+
+        // 2) Central Celestial Sky Wheel (Epoch 1780.97 / 45°N Planisphere Dome)
+        const cx = cw * 0.50;
+        const cy = ch * 0.495;
+        const R_DOME = 316;
+
+        // Outer traditional ochre, red-earth & turquoise medicine border around the sky wheel
+        const ringBands = [
+          [R_DOME + 22, '#3b2010', 4],
+          [R_DOME + 14, '#9e2b22', 7],
+          [R_DOME + 6, '#d99b26', 5],
+          [R_DOME, '#1b2638', 3]
+        ];
+        ringBands.forEach(([rad, col, lw]) => {
+          g.strokeStyle = col;
+          g.lineWidth = lw;
+          g.beginPath();
+          g.arc(cx, cy, rad, 0, Math.PI * 2);
+          g.stroke();
+        });
+
+        // Rubbed charcoal-indigo night sky pigment inside the celestial dome
+        const skyPigment = g.createRadialGradient(cx, cy, 18, cx, cy, R_DOME);
+        skyPigment.addColorStop(0, '#141e2e');
+        skyPigment.addColorStop(0.72, '#1b273b');
+        skyPigment.addColorStop(1, '#243248');
+        g.fillStyle = skyPigment;
+        g.beginPath();
+        g.arc(cx, cy, R_DOME - 1, 0, Math.PI * 2);
+        g.fill();
+
+        // Polar Equatorial Planisphere Projection (RA = 6h Winter Midnight meridian at South/Bottom,
+        // RA = 12h Dawn/Equinox at East/Right, RA = 18h Solstice Sun at North/Top, RA = 0h at West/Left)
+        // Ensures NW=Cepheus(Turtle), NE=Ophiuchus(Serpent), SE=Spica-Virgo(Mother), SW/S=Orion(Horizontal Belt)!
+        function projectStar1780(raHoursJ2000, decDeg) {
+          const ra1780 = precessRa1780Hide(raHoursJ2000, decDeg);
+          const polarDistFrac = Math.min(0.97, (90.0 - decDeg) / 136.0);
+          const r = polarDistFrac * R_DOME;
+          // RA=6h -> +PI/2 (down/South), RA=12h -> 0 (right/East), RA=18h -> -PI/2 (up/North), RA=0h -> PI (left/West)
+          const theta = Math.PI * 0.5 - ((ra1780 - 6.0) / 12.0) * Math.PI;
+          return {
+            x: cx + Math.cos(theta) * r,
+            y: cy + Math.sin(theta) * r,
+            ra1780,
+            r,
+            theta
+          };
+        }
+
+        // Concentric Celestial Equator (Dec 0°) & 45°N Zenith Circle + 45°N Midnight/Dawn Horizon Ovals
+        const rEq = (90.0 / 136.0) * R_DOME;
+        const rZenith45 = (45.0 / 136.0) * R_DOME;
+        g.save();
+        g.setLineDash([6, 6]);
+        g.strokeStyle = 'rgba(235, 224, 198, 0.24)';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.arc(cx, cy, rZenith45, 0, Math.PI * 2);
+        g.stroke();
+        g.strokeStyle = 'rgba(217, 155, 38, 0.30)';
+        g.beginPath();
+        g.arc(cx, cy, rEq, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+
+        // Milky Way ("Path of Souls") stippled bone-ash & sky-clay river across the dome
+        for (let m = 0; m < 440; m++) {
+          const u = (m / 440) * Math.PI * 2;
+          const raMW = ((u * 12.0) / Math.PI) % 24.0;
+          const decMW = 60.0 * Math.sin(u - 0.15) + (hRand() - 0.5) * 19.0;
+          if (decMW < -43) continue;
+          const pt = projectStar1780(raMW, decMW);
+          g.fillStyle = m % 3 === 0 ? 'rgba(186, 214, 235, 0.26)' : 'rgba(245, 238, 220, 0.22)';
+          g.beginPath();
+          g.arc(pt.x, pt.y, 1.1 + hRand() * 1.4, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Ecliptic Arc ("Path of Sun & Full Moon") in warm yellow-ochre dashes
+        g.save();
+        g.strokeStyle = 'rgba(235, 178, 66, 0.55)';
+        g.lineWidth = 2.2;
+        g.setLineDash([8, 6]);
+        g.beginPath();
+        for (let deg = 0; deg <= 360; deg += 4) {
+          const lam = (deg * Math.PI) / 180.0;
+          const eps = (23.45 * Math.PI) / 180.0;
+          const sinDec = Math.sin(eps) * Math.sin(lam);
+          const decD = (Math.asin(sinDec) * 180.0) / Math.PI;
+          const raRad = Math.atan2(Math.sin(lam) * Math.cos(eps), Math.cos(lam));
+          const raH = (((raRad * 12.0) / Math.PI) + 24.0) % 24.0;
+          const pt = projectStar1780(raH, decD);
+          if (deg === 0) g.moveTo(pt.x, pt.y);
+          else g.lineTo(pt.x, pt.y);
+        }
+        g.stroke();
+        g.restore();
+
+        // 3) Hart Island 28-Stone Medicine Wheel & Astronomical Sightline Rays superimposed from Center Hub
+        //    Exact azimuths from room3.html: 0° North (Polaris), 72° ENE (Rasalhague Heliacal Rise),
+        //    124° ESE (Winter Solstice Sunrise / Antares), 236° WSW (Winter Solstice Mountain Sunset)
+        const R_WHEEL = 46;
+        const sightlineSpecs = [
+          { azDeg: 0, col: '#f1f5f9', len: R_DOME + 28, dashed: false },
+          { azDeg: 90, col: 'rgba(235, 224, 198, 0.35)', len: R_DOME, dashed: true },
+          { azDeg: 180, col: 'rgba(235, 224, 198, 0.35)', len: R_DOME, dashed: true },
+          { azDeg: 270, col: 'rgba(235, 224, 198, 0.35)', len: R_DOME, dashed: true },
+          { azDeg: 72.0, col: '#f5b82e', len: R_DOME + 18, dashed: true },  // Rasalhague heliacal rise
+          { azDeg: 124.0, col: '#e06d3b', len: R_DOME + 18, dashed: true }, // Solstice sunrise / Antares
+          { azDeg: 236.0, col: '#d97896', len: R_DOME + 18, dashed: true }  // Solstice mountain sunset
+        ];
+        sightlineSpecs.forEach((sl) => {
+          // Azimuth 0° = Up (-Y), 90° = Right (+X), 180° = Down (+Y), 270° = Left (-X)
+          const rad = (sl.azDeg * Math.PI) / 180.0;
+          const dx = Math.sin(rad);
+          const dy = -Math.cos(rad);
+          g.save();
+          if (sl.dashed) g.setLineDash([7, 5]);
+          g.strokeStyle = sl.col;
+          g.lineWidth = sl.azDeg === 0 ? 2.2 : 1.8;
+          g.beginPath();
+          g.moveTo(cx + dx * 12, cy + dy * 12);
+          g.lineTo(cx + dx * sl.len, cy + dy * sl.len);
+          g.stroke();
+          // Outer sightline boulder glyph just outside the medicine wheel ring (matches room3.html)
+          if (sl.azDeg === 72.0 || sl.azDeg === 124.0 || sl.azDeg === 236.0) {
+            g.setLineDash([]);
+            g.fillStyle = sl.col;
+            g.beginPath();
+            g.arc(cx + dx * (R_WHEEL + 11), cy + dy * (R_WHEEL + 11), 4.2, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.restore();
+        });
+
+        // 28-Stone Medicine Wheel Ring, 4 Radial Spokes, 10-Stone Inner Ring & Central 4-Tier Cairn Glyph
+        for (let i = 0; i < 28; i++) {
+          const ang = (i / 28) * Math.PI * 2 - Math.PI * 0.5;
+          const isCard = i % 7 === 0;
+          g.fillStyle = isCard ? '#f8fafc' : '#94a3b8';
+          g.beginPath();
+          g.arc(cx + Math.cos(ang) * R_WHEEL, cy + Math.sin(ang) * R_WHEEL, isCard ? 3.8 : 2.3, 0, Math.PI * 2);
+          g.fill();
+        }
+        for (let step = 1; step <= 4; step++) {
+          const sd = 13 + step * 7.2;
+          [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([sx, sy]) => {
+            g.fillStyle = sy < 0 ? '#f1f5f9' : '#94a3b8';
+            g.beginPath();
+            g.arc(cx + sx * sd, cy + sy * sd, 2.0, 0, Math.PI * 2);
+            g.fill();
+          });
+        }
+        for (let q = 0; q < 4; q++) {
+          const qa = Math.PI * 0.25 + q * Math.PI * 0.5;
+          g.fillStyle = '#cbd5e1';
+          g.beginPath();
+          g.arc(cx + Math.cos(qa) * 28, cy + Math.sin(qa) * 28, 2.6, 0, Math.PI * 2);
+          g.fill();
+        }
+        for (let i = 0; i < 10; i++) {
+          const ia = (i / 10) * Math.PI * 2;
+          g.fillStyle = '#94a3b8';
+          g.beginPath();
+          g.arc(cx + Math.cos(ia) * 11, cy + Math.sin(ia) * 11, 1.8, 0, Math.PI * 2);
+          g.fill();
+        }
+        // Central small stacked cairn dot (no arms/inukshuk)
+        g.fillStyle = '#fde68a';
+        g.beginPath();
+        g.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        g.fill();
+
+        // Precompute projected star map dictionary
+        const starPts = {};
+        RAWHIDE_STAR_CATALOG.forEach((st) => {
+          starPts[st.id] = Object.assign({}, st, projectStar1780(st.ra, st.dec));
+        });
+
+        // 4) Traditional Constellation Linework matching the 4 Sacred Petroforms + Big Dipper Pointer
+        function drawConstellationLines(pairs, strokeCol, width = 1.9, dashed = false) {
+          g.save();
+          g.strokeStyle = strokeCol;
+          g.lineWidth = width;
+          if (dashed) g.setLineDash([5, 5]);
+          pairs.forEach(([a, b]) => {
+            const pa = starPts[a];
+            const pb = starPts[b];
+            if (!pa || !pb) return;
+            g.beginPath();
+            g.moveTo(pa.x, pa.y);
+            g.lineTo(pb.x, pb.y);
+            g.stroke();
+          });
+          g.restore();
+        }
+
+        // A. Cepheus (The Turtle — NW Quadrant): 5-star pentagon carapace
+        drawConstellationLines([
+          ['Errai', 'Alfirk'], ['Alfirk', 'Alderamin'], ['Alderamin', 'ZetaCep'],
+          ['ZetaCep', 'IotaCep'], ['IotaCep', 'Errai'], ['Alfirk', 'IotaCep']
+        ], 'rgba(110, 231, 183, 0.72)', 2.2);
+
+        // B. Ophiuchus (The Serpent & Bearer — NE Quadrant)
+        drawConstellationLines([
+          ['Rasalhague', 'Cebalrai'], ['Cebalrai', 'Sabik'], ['Sabik', 'YedPrior'],
+          ['YedPrior', 'KappaOph'], ['KappaOph', 'Rasalhague'],
+          ['Sabik', 'Dschubba'], ['Dschubba', 'Antares'], ['Antares', 'Shaula']
+        ], 'rgba(251, 191, 36, 0.72)', 2.2);
+
+        // C. Spica–Virgo (The Female-Mother — SE Quadrant)
+        drawConstellationLines([
+          ['Spica', 'Porrima'], ['Porrima', 'Vindemiatrix'], ['Porrima', 'Zavijava'],
+          ['Zavijava', 'Denebola'], ['Vindemiatrix', 'Arcturus']
+        ], 'rgba(248, 212, 132, 0.72)', 2.2);
+
+        // D. Orion (The Bow Hunter — SW/S Quadrant, with HORIZONTAL 3-star Belt!)
+        drawConstellationLines([
+          ['Betelgeuse', 'Bellatrix'],
+          ['Betelgeuse', 'Alnitak'], ['Bellatrix', 'Mintaka'],
+          ['Alnitak', 'Alnilam'], ['Alnilam', 'Mintaka'], // Horizontal Belt
+          ['Alnitak', 'Saiph'], ['Mintaka', 'Rigel'], ['Saiph', 'Rigel'],
+          ['Bellatrix', 'Elnath'], ['Bellatrix', 'Aldebaran'] // Hunter's raised bow arc
+        ], 'rgba(147, 197, 253, 0.78)', 2.3);
+
+        // E. Ursa Major (Big Dipper) + Pointer Sightline to Polaris
+        drawConstellationLines([
+          ['Dubhe', 'Merak'], ['Merak', 'Phecda'], ['Phecda', 'Megrez'],
+          ['Megrez', 'Dubhe'], ['Megrez', 'Alioth'], ['Alioth', 'Mizar'], ['Mizar', 'Alkaid']
+        ], 'rgba(167, 243, 208, 0.65)', 1.9);
+        drawConstellationLines([['Merak', 'Polaris']], 'rgba(253, 230, 138, 0.65)', 1.7, true);
+
+        // F. Leo, Gemini & Winter Triangle companions
+        drawConstellationLines([
+          ['Regulus', 'Algieba'], ['Algieba', 'Denebola'], ['Regulus', 'Denebola'],
+          ['Castor', 'Pollux'], ['Pollux', 'Alhena'],
+          ['Sirius', 'Adhara'], ['Vega', 'Deneb'], ['Deneb', 'Altair'], ['Altair', 'Vega']
+        ], 'rgba(226, 232, 240, 0.36)', 1.4);
+
+        // 5) Render All Precessed 1780.97 Catalog Stars with Traditional Mineral Pigment Star-Bursts
+        function drawStarGlyph(x, y, radius, fillCol, isMajor = false, isHeliacal = false, isPolaris = false) {
+          if (isHeliacal) {
+            // Double golden-ochre heliacal rising rings (16.5h <= RA <= 18.2h, Dec > -35°)
+            g.strokeStyle = '#f59e0b';
+            g.lineWidth = 1.8;
+            g.beginPath();
+            g.arc(x, y, radius + 5.5, 0, Math.PI * 2);
+            g.stroke();
+            g.strokeStyle = 'rgba(253, 230, 138, 0.65)';
+            g.lineWidth = 1.2;
+            g.beginPath();
+            g.arc(x, y, radius + 9.5, 0, Math.PI * 2);
+            g.stroke();
+          }
+          if (isMajor || isPolaris) {
+            g.strokeStyle = fillCol;
+            g.lineWidth = isPolaris ? 2.4 : 1.7;
+            const ray = isPolaris ? radius * 2.9 : radius * 2.2;
+            g.beginPath();
+            g.moveTo(x - ray, y);
+            g.lineTo(x + ray, y);
+            g.moveTo(x, y - ray);
+            g.lineTo(x, y + ray);
+            if (isPolaris) {
+              const dRay = ray * 0.68;
+              g.moveTo(x - dRay, y - dRay);
+              g.lineTo(x + dRay, y + dRay);
+              g.moveTo(x - dRay, y + dRay);
+              g.lineTo(x + dRay, y - dRay);
+            }
+            g.stroke();
+          }
+          g.fillStyle = fillCol;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        Object.values(starPts).forEach((st) => {
+          const rad = st.polaris ? 5.6 : Math.max(2.3, 5.4 - st.mag * 0.95);
+          let col = '#f8fafc';
+          if (st.polaris || st.gold) col = '#fde047';
+          else if (st.red) col = '#e76f51';
+          else if (st.cat === 'Circumpolar') col = '#a7f3d0';
+          else if (st.cat === 'Galactic') col = '#bae6fd';
+          else if (st.cat === 'Ecliptic') col = '#fef08a';
+          drawStarGlyph(st.x, st.y, rad, col, st.mag <= 1.35, Boolean(st.heliacal), Boolean(st.polaris));
+        });
+
+        // 6) Four Cardinal Horizon Pictographs around the Sky Wheel Rim (North Aurora, East Sunrise/Moonrise,
+        //    South GrizDen Lodge & Mont-Ours, West Tall Mountain Sunset — ZERO TEXT)
+        // North (Top of Dome): Aurora Borealis ribbons + 8-point North Star emblem
+        for (let ar = 0; ar < 2; ar++) {
+          g.strokeStyle = ar === 0 ? 'rgba(52, 211, 153, 0.75)' : 'rgba(168, 85, 247, 0.60)';
+          g.lineWidth = 4;
+          g.beginPath();
+          for (let ax = -85; ax <= 85; ax += 8) {
+            const ay = cy - R_DOME - 36 - ar * 10 + Math.sin(ax * 0.06 + ar) * 6;
+            if (ax === -85) g.moveTo(cx + ax, ay);
+            else g.lineTo(cx + ax, ay);
+          }
+          g.stroke();
+        }
+        drawStarGlyph(cx, cy - R_DOME - 64, 6.5, '#7c2d12', true, false, true);
+
+        // East (Right of Dome): Bumpy eastern foothills + Rising Sun rays + Full Moon disc
+        const eastX = cx + R_DOME + 46;
+        g.fillStyle = '#5c3a1e';
+        g.beginPath();
+        g.moveTo(eastX - 10, cy + 54);
+        g.quadraticCurveTo(eastX + 12, cy + 28, eastX - 2, cy + 4);
+        g.quadraticCurveTo(eastX + 16, cy - 22, eastX - 2, cy - 48);
+        g.lineTo(eastX - 14, cy - 48);
+        g.lineTo(eastX - 14, cy + 54);
+        g.closePath();
+        g.fill();
+        // Rising Sun over bumpy east ridge
+        g.fillStyle = '#d97706';
+        g.beginPath();
+        g.arc(eastX + 14, cy - 16, 13, 0, Math.PI * 2);
+        g.fill();
+        for (let r = 0; r < 8; r++) {
+          const ra = (r / 8) * Math.PI * 2;
+          g.strokeStyle = '#b45309';
+          g.lineWidth = 2.2;
+          g.beginPath();
+          g.moveTo(eastX + 14 + Math.cos(ra) * 16, cy - 16 + Math.sin(ra) * 16);
+          g.lineTo(eastX + 14 + Math.cos(ra) * 24, cy - 16 + Math.sin(ra) * 24);
+          g.stroke();
+        }
+        // Full Moon disc rising below-right
+        g.fillStyle = '#f8fafc';
+        g.strokeStyle = '#334155';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(eastX + 16, cy + 30, 11, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+
+        // West (Left of Dome): Tall jagged Western Mountain Peaks covering setting Sun
+        const westX = cx - R_DOME - 44;
+        g.fillStyle = '#c2410c';
+        g.beginPath();
+        g.arc(westX - 8, cy - 4, 15, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#3b2313';
+        g.beginPath();
+        g.moveTo(westX + 14, cy + 58);
+        g.lineTo(westX - 26, cy + 26);
+        g.lineTo(westX - 6, cy + 4);
+        g.lineTo(westX - 34, cy - 18);
+        g.lineTo(westX - 4, cy - 38);
+        g.lineTo(westX - 24, cy - 58);
+        g.lineTo(westX + 14, cy - 66);
+        g.closePath();
+        g.fill();
+
+        // South (Bottom of Dome): GrizDen Lodge Roof & Warm Glowing Doorway + Mont-Ours Peak
+        const southY = cy + R_DOME + 48;
+        g.fillStyle = '#5c3a1e';
+        g.beginPath();
+        g.moveTo(cx - 56, southY + 18);
+        g.lineTo(cx, southY - 18);
+        g.lineTo(cx + 56, southY + 18);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#3b2010';
+        g.fillRect(cx - 18, southY - 2, 36, 20);
+        g.fillStyle = '#fbbf24';
+        g.fillRect(cx - 5, southY + 5, 10, 13);
+
+        // 7) FOUR CORNER SACRED FOREST GROVE PETROFORM PICTOGRAPHS (Exact Boulder Layouts from room3.html!)
+        //    Each encircled by a spruce-tree ring with ONE inward-facing narrow gap + Snowshoe-only glyph!
+        function drawGroveTreeRingAndSnowshoeGlyph(gx, gy, groveR, gapAngleRad, connectToStarId) {
+          // Dotted sightline linking this corner petroform directly to its constellation inside the sky wheel
+          const targetStar = starPts[connectToStarId];
+          if (targetStar) {
+            g.save();
+            g.setLineDash([5, 6]);
+            g.strokeStyle = 'rgba(92, 46, 18, 0.52)';
+            g.lineWidth = 2.0;
+            g.beginPath();
+            g.moveTo(gx + Math.cos(gapAngleRad) * (groveR + 10), gy + Math.sin(gapAngleRad) * (groveR + 10));
+            g.lineTo(targetStar.x, targetStar.y);
+            g.stroke();
+            g.restore();
+          }
+
+          // Sheltered moss/earth glade circle
+          g.fillStyle = 'rgba(42, 54, 40, 0.22)';
+          g.beginPath();
+          g.arc(gx, gy, groveR - 6, 0, Math.PI * 2);
+          g.fill();
+
+          // Encircling dense spruce-tree triangles with ONE narrow inward-facing footpath gap
+          const treeCount = 26;
+          for (let i = 0; i < treeCount; i++) {
+            const ang = (i / treeCount) * Math.PI * 2;
+            let diff = Math.atan2(Math.sin(ang - gapAngleRad), Math.cos(ang - gapAngleRad));
+            if (Math.abs(diff) < 0.24) continue; // Narrow snowshoe-only footpath opening!
+            const tx = gx + Math.cos(ang) * groveR;
+            const ty = gy + Math.sin(ang) * groveR;
+            g.fillStyle = i % 2 === 0 ? '#1f472e' : '#2a3d24';
+            g.beginPath();
+            g.moveTo(tx, ty - 11);
+            g.lineTo(tx - 7, ty + 6);
+            g.lineTo(tx + 7, ty + 6);
+            g.closePath();
+            g.fill();
+          }
+
+          // Footpath dashes & miniature woven Snowshoe icon right at the narrow inward-facing entrance gap
+          const entX = gx + Math.cos(gapAngleRad) * (groveR + 15);
+          const entY = gy + Math.sin(gapAngleRad) * (groveR + 15);
+          g.save();
+          g.translate(entX, entY);
+          g.rotate(gapAngleRad + Math.PI * 0.5);
+          // Pair of miniature ash-hoop snowshoes (teardrop frames + crossbars, zero text)
+          [-6, 6].forEach((ox) => {
+            g.strokeStyle = '#4a2511';
+            g.lineWidth = 2.0;
+            g.beginPath();
+            g.ellipse(ox, 0, 4.2, 9.5, 0, 0, Math.PI * 2);
+            g.stroke();
+            g.beginPath();
+            g.moveTo(ox - 3.5, -3);
+            g.lineTo(ox + 3.5, -3);
+            g.moveTo(ox - 3.5, 3);
+            g.lineTo(ox + 3.5, 3);
+            g.stroke();
+          });
+          g.restore();
+        }
+
+        function drawStoneDot(x, y, rx, ry, col) {
+          g.fillStyle = col;
+          g.strokeStyle = 'rgba(28, 18, 10, 0.65)';
+          g.lineWidth = 1.1;
+          g.beginPath();
+          g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+        }
+
+        const COL_GRANITE = '#64748b';
+        const COL_BASALT = '#334155';
+        const COL_QUARTZ = '#f8fafc';
+        const COL_AMBER = '#fbbf24';
+        const COL_RED = '#c2410c';
+
+        // CORNER 1 (NW — Top-Left): THE TURTLE (CEPHEUS)
+        {
+          const gx = 205;
+          const gy = 188;
+          const sc = 8.2;
+          drawGroveTreeRingAndSnowshoeGlyph(gx, gy, 98, Math.atan2(cy - gy, cx - gx), 'Errai');
+          // 18-boulder oval carapace
+          for (let i = 0; i < 18; i++) {
+            const a = (i / 18) * Math.PI * 2;
+            drawStoneDot(gx + Math.cos(a) * 4.4 * sc, gy + Math.sin(a) * 5.6 * sc, 3.6, 3.4, COL_GRANITE);
+          }
+          // Cepheus 5-star pentagon inside carapace
+          [
+            [0, -3.4, COL_AMBER], [-2.5, -1.2, COL_QUARTZ], [2.5, -1.0, COL_QUARTZ],
+            [-2.1, 2.3, COL_QUARTZ], [2.1, 2.3, COL_QUARTZ]
+          ].forEach(([px, pz, c]) => drawStoneDot(gx + px * sc, gy + pz * sc, 4.4, 4.4, c));
+          // Spine scutes
+          [-1.8, 0, 1.8, 3.6].forEach((rz) => drawStoneDot(gx, gy + rz * sc, 3.4, 3.2, COL_BASALT));
+          // Neck, head & twin amber eyes
+          drawStoneDot(gx, gy - 6.6 * sc, 3.6, 3.6, COL_QUARTZ);
+          drawStoneDot(gx, gy - 7.8 * sc, 4.8, 5.0, COL_QUARTZ);
+          drawStoneDot(gx - 0.38 * sc, gy - 8.1 * sc, 1.8, 1.8, COL_AMBER);
+          drawStoneDot(gx + 0.38 * sc, gy - 8.1 * sc, 1.8, 1.8, COL_AMBER);
+          // Tail
+          [6.6, 7.7, 8.6].forEach((tz, ti) => drawStoneDot(gx, gy + tz * sc, 2.8 - ti * 0.5, 3.0 - ti * 0.5, COL_BASALT));
+          // 4 outstretched flippers
+          [
+            [-4.6, -3.5, -6.1, -4.8, -7.3, -5.8],
+            [4.6, -3.5, 6.1, -4.8, 7.3, -5.8],
+            [-4.4, 3.7, -5.8, 5.0, -6.9, 6.0],
+            [4.4, 3.7, 5.8, 5.0, 6.9, 6.0]
+          ].forEach(([x1, z1, x2, z2, x3, z3]) => {
+            drawStoneDot(gx + x1 * sc, gy + z1 * sc, 3.3, 3.1, COL_GRANITE);
+            drawStoneDot(gx + x2 * sc, gy + z2 * sc, 2.9, 2.8, COL_GRANITE);
+            drawStoneDot(gx + x3 * sc, gy + z3 * sc, 2.5, 2.4, COL_QUARTZ);
+          });
+        }
+
+        // CORNER 2 (NE — Top-Right): THE SERPENT (OPHIUCHUS)
+        {
+          const gx = cw - 205;
+          const gy = 188;
+          const sc = 7.4;
+          drawGroveTreeRingAndSnowshoeGlyph(gx, gy, 98, Math.atan2(cy - gy, cx - gx), 'Rasalhague');
+          // 28-boulder undulating S-curve serpent + forked red tongue
+          for (let i = 0; i < 28; i++) {
+            const u = i / 27;
+            const sx = -9.5 + u * 19.0;
+            const sz = 1.2 + Math.sin(u * Math.PI * 2.8) * 3.8 - u * 1.4;
+            const tap = 1.0 - u * 0.62;
+            if (i === 0) {
+              drawStoneDot(gx + sx * sc, gy + sz * sc, 5.6, 5.0, COL_BASALT);
+              drawStoneDot(gx + (sx - 0.35) * sc, gy + (sz - 0.38) * sc, 1.9, 1.9, COL_AMBER);
+              drawStoneDot(gx + (sx - 0.35) * sc, gy + (sz + 0.38) * sc, 1.9, 1.9, COL_AMBER);
+              drawStoneDot(gx + (sx - 1.15) * sc, gy + (sz - 0.25) * sc, 2.1, 1.4, COL_RED);
+              drawStoneDot(gx + (sx - 1.15) * sc, gy + (sz + 0.25) * sc, 2.1, 1.4, COL_RED);
+            } else {
+              drawStoneDot(gx + sx * sc, gy + sz * sc, 4.1 * tap, 3.8 * tap, i % 3 === 0 ? COL_QUARTZ : COL_GRANITE);
+            }
+          }
+          // 5 Ophiuchus star-asterism boulders led by Rasalhague
+          [
+            [0, -7.4, COL_AMBER, 4.8], [-3.4, -4.8, COL_QUARTZ, 3.6], [3.6, -4.5, COL_QUARTZ, 3.8],
+            [-4.2, 5.4, COL_QUARTZ, 3.5], [3.4, 5.8, COL_QUARTZ, 3.8]
+          ].forEach(([ox, oz, c, r]) => drawStoneDot(gx + ox * sc, gy + oz * sc, r, r, c));
+        }
+
+        // CORNER 3 (SE — Bottom-Right): THE FEMALE-MOTHER (SPICA – VIRGO)
+        {
+          const gx = cw - 205;
+          const gy = ch - 188;
+          const sc = 8.0;
+          drawGroveTreeRingAndSnowshoeGlyph(gx, gy, 98, Math.atan2(cy - gy, cx - gx), 'Spica');
+          // Crowned head
+          drawStoneDot(gx, gy - 6.8 * sc, 4.6, 4.6, COL_QUARTZ);
+          [[-0.88, -7.45], [0, -7.85], [0.88, -7.45]].forEach(([cxOff, czOff]) => {
+            drawStoneDot(gx + cxOff * sc, gy + czOff * sc, 2.3, 2.3, COL_AMBER);
+          });
+          // Spine & cradling arms
+          [-5.5, -4.4, -3.3, -2.2, -1.1].forEach((tz) => drawStoneDot(gx, gy + tz * sc, 3.4, 3.4, COL_GRANITE));
+          [[-1.0, -4.5], [-2.0, -4.2], [-2.9, -3.5], [-3.2, -2.4], [-2.4, -1.6],
+           [1.0, -4.5], [2.0, -4.1], [2.8, -3.3], [2.7, -2.2], [1.8, -1.5]].forEach(([ax, az]) => {
+            drawStoneDot(gx + ax * sc, gy + az * sc, 2.9, 2.9, COL_GRANITE);
+          });
+          // Bright amber Spica star-stone & child effigy
+          drawStoneDot(gx - 1.45 * sc, gy - 1.35 * sc, 4.8, 4.8, COL_AMBER);
+          drawStoneDot(gx - 0.75 * sc, gy - 1.15 * sc, 2.8, 2.8, COL_QUARTZ);
+          drawStoneDot(gx - 2.15 * sc, gy - 0.95 * sc, 2.2, 2.2, COL_QUARTZ);
+          // 7-tier flaring triangular robe & feet
+          for (let row = 0; row <= 6; row++) {
+            const yOff = -0.2 + row * 1.12;
+            const hs = 0.85 + row * 0.66;
+            drawStoneDot(gx - hs * sc, gy + yOff * sc, 3.2, 3.2, COL_BASALT);
+            drawStoneDot(gx + hs * sc, gy + yOff * sc, 3.2, 3.2, COL_BASALT);
+            if (row === 3) {
+              [-1.1, 0, 1.1].forEach((mx) => drawStoneDot(gx + mx * sc, gy + yOff * sc, 2.6, 2.6, mx === 0 ? COL_QUARTZ : COL_GRANITE));
+            }
+            if (row === 6) {
+              for (let hx = -3.8; hx <= 3.8; hx += 1.26) {
+                drawStoneDot(gx + hx * sc, gy + yOff * sc, 2.8, 2.8, COL_GRANITE);
+              }
+              drawStoneDot(gx - 1.45 * sc, gy + (yOff + 1.15) * sc, 3.2, 3.8, COL_QUARTZ);
+              drawStoneDot(gx + 1.45 * sc, gy + (yOff + 1.15) * sc, 3.2, 3.8, COL_QUARTZ);
+            }
+          }
+        }
+
+        // CORNER 4 (SW — Bottom-Left): THE BOW HUNTER (ORION — HORIZONTAL 3-STAR BELT)
+        {
+          const gx = 205;
+          const gy = ch - 188;
+          const sc = 8.0;
+          drawGroveTreeRingAndSnowshoeGlyph(gx, gy, 98, Math.atan2(cy - gy, cx - gx), 'Alnilam');
+          // Meissa head
+          drawStoneDot(gx, gy - 6.5 * sc, 4.4, 4.4, COL_QUARTZ);
+          // Betelgeuse (red-granite left shoulder) & Bellatrix (pale-quartz right shoulder)
+          drawStoneDot(gx - 2.55 * sc, gy - 4.75 * sc, 5.2, 5.2, COL_RED);
+          drawStoneDot(gx - 1.28 * sc, gy - 4.85 * sc, 3.1, 3.1, COL_GRANITE);
+          drawStoneDot(gx, gy - 4.95 * sc, 3.4, 3.4, COL_GRANITE);
+          drawStoneDot(gx + 1.28 * sc, gy - 4.85 * sc, 3.1, 3.1, COL_GRANITE);
+          drawStoneDot(gx + 2.55 * sc, gy - 4.75 * sc, 4.8, 4.8, COL_QUARTZ);
+          // Torso ribs
+          drawStoneDot(gx - 1.55 * sc, gy - 3.15 * sc, 3.0, 3.0, COL_BASALT);
+          drawStoneDot(gx + 1.55 * sc, gy - 3.15 * sc, 3.0, 3.0, COL_BASALT);
+          // HORIZONTAL 3-Star Orion's Belt (Alnitak, Alnilam, Mintaka) + hip stones
+          drawStoneDot(gx - 2.15 * sc, gy - 1.60 * sc, 2.7, 2.5, COL_BASALT);
+          drawStoneDot(gx - 1.25 * sc, gy - 1.60 * sc, 4.2, 4.2, COL_QUARTZ);
+          drawStoneDot(gx, gy - 1.60 * sc, 4.6, 4.6, COL_AMBER);
+          drawStoneDot(gx + 1.25 * sc, gy - 1.60 * sc, 4.2, 4.2, COL_QUARTZ);
+          drawStoneDot(gx + 2.15 * sc, gy - 1.60 * sc, 2.7, 2.5, COL_BASALT);
+          // Hanging sword
+          [[0.22, -0.45, COL_QUARTZ], [0.30, 0.45, COL_AMBER], [0.38, 1.35, COL_QUARTZ]].forEach(([sx, sz, c]) => {
+            drawStoneDot(gx + sx * sc, gy + sz * sc, 2.5, 2.5, c);
+          });
+          // Striding legs + Saiph & Rigel feet
+          for (let st = 1; st <= 4; st++) {
+            drawStoneDot(gx + (-1.05 - st * 0.44) * sc, gy + (-0.85 + st * 1.35) * sc, 3.2, 3.2, COL_GRANITE);
+            drawStoneDot(gx + (1.05 + st * 0.48) * sc, gy + (-1.05 + st * 1.38) * sc, 3.2, 3.2, COL_GRANITE);
+          }
+          drawStoneDot(gx - 3.05 * sc, gy + 5.15 * sc, 4.6, 4.6, COL_QUARTZ);
+          drawStoneDot(gx + 3.25 * sc, gy + 5.15 * sc, 5.2, 5.2, COL_QUARTZ);
+          // Raised left arm & 7-stone recurve hunting bow + red arrow
+          drawStoneDot(gx - 3.55 * sc, gy - 5.25 * sc, 2.8, 2.8, COL_GRANITE);
+          drawStoneDot(gx - 4.55 * sc, gy - 5.65 * sc, 2.8, 2.8, COL_GRANITE);
+          for (let b = -3; b <= 3; b++) {
+            const ba = b * 0.24;
+            drawStoneDot(gx + (-5.25 - Math.cos(ba) * 1.45) * sc, gy + (-5.65 + Math.sin(ba) * 2.85) * sc, 2.6, 2.6, COL_QUARTZ);
+          }
+          drawStoneDot(gx - 5.85 * sc, gy - 5.65 * sc, 2.4, 2.4, COL_AMBER);
+          drawStoneDot(gx - 7.25 * sc, gy - 5.65 * sc, 2.8, 2.3, COL_RED);
+          // Raised right club arm
+          [[3.45, -5.45], [4.15, -6.45], [4.65, -7.55]].forEach(([rx, rz], ri) => {
+            drawStoneDot(gx + rx * sc, gy + rz * sc, 2.9 + ri * 0.4, 2.9 + ri * 0.4, ri === 2 ? COL_BASALT : COL_GRANITE);
+          });
+        }
+
+        // 8) Traditional Pictograph Story Friezes (Top = Hart Island Snowshoe Climb; Bottom-Left = Sundown L'Rougarou Warning; ZERO TEXT)
+        // Top-Left / Top-Right flank pictograph: Hart Island Cairn Crown & Parked Toboggan at Shoreline
+        {
+          const hx = cw * 0.34;
+          const hy = 98;
+          g.strokeStyle = '#2b547e';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(hx - 48, hy + 18);
+          g.lineTo(hx + 48, hy + 18);
+          g.stroke();
+          g.fillStyle = '#5c4938';
+          g.beginPath();
+          g.moveTo(hx - 32, hy + 18);
+          g.quadraticCurveTo(hx, hy - 14, hx + 32, hy + 18);
+          g.closePath();
+          g.fill();
+          // 4-tier stacked stone cairn on summit
+          [10, 7.5, 5.2, 3.2].forEach((rw, ti) => {
+            g.fillStyle = ti === 3 ? COL_QUARTZ : COL_BASALT;
+            g.fillRect(hx - rw, hy - 2 - ti * 4.5, rw * 2, 4);
+          });
+        }
+        // Bottom-Right / Bottom-Left Sundown L'Rougarou Pictograph Warning (Setting Sun -> Upright Clawed Red-Eyed Werewolf -> Lodge Refuge)
+        {
+          const wx = cw * 0.34;
+          const wy = ch - 96;
+          // Wolf silhouette -> Upright L'Rougarou silhouette with glowing red eyes
+          g.fillStyle = '#1e1b18';
+          // Upright werewolf torso, snout, pointed ears & outstretched claws
+          g.fillRect(wx - 7, wy - 10, 14, 22);
+          g.fillRect(wx - 10, wy + 10, 6, 12);
+          g.fillRect(wx + 4, wy + 10, 6, 12);
+          g.beginPath();
+          g.moveTo(wx - 8, wy - 10);
+          g.lineTo(wx - 5, wy - 24);
+          g.lineTo(wx, wy - 17);
+          g.lineTo(wx + 5, wy - 24);
+          g.lineTo(wx + 8, wy - 10);
+          g.lineTo(wx + 15, wy - 13);
+          g.lineTo(wx + 8, wy - 5);
+          g.closePath();
+          g.fill();
+          // Clawed arms reaching toward lodge
+          g.strokeStyle = '#1e1b18';
+          g.lineWidth = 3.2;
+          g.beginPath();
+          g.moveTo(wx + 6, wy - 4);
+          g.lineTo(wx + 20, wy - 9);
+          g.moveTo(wx + 6, wy + 2);
+          g.lineTo(wx + 20, wy - 1);
+          g.stroke();
+          // Glowing crimson L'Rougarou eyes
+          g.fillStyle = '#ef4444';
+          g.beginPath();
+          g.arc(wx + 4, wy - 13, 2.2, 0, Math.PI * 2);
+          g.arc(wx - 1, wy - 13, 2.2, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        g.restore();
+
+        // Dark rawhide outer edge burnish outline
+        traceHidePath();
+        g.strokeStyle = '#3b210e';
+        g.lineWidth = 4.5;
+        g.stroke();
+      }, 1360, 960);
+
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        rawhideStarTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+
+      // Build Peeled Lodgepole Stretching Frame & Rawhide Lacing Cords on the East-Wing Log Wall
+      const starHideGrp = new THREE.Group();
+      starHideGrp.position.set(LODGE_HALF_W - 0.28, 3.22, 7.35);
+      starHideGrp.rotation.y = -Math.PI / 2;
+
+      const FRAME_W = 4.46;
+      const FRAME_H = 3.16;
+      const poleMat = new THREE.MeshLambertMaterial({ color: 0x6e4523 });
+      const sinewCordMat = new THREE.MeshLambertMaterial({ color: 0xc8a978 });
+
+      const topPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, FRAME_W + 0.34, 8), poleMat);
+      topPole.rotation.z = Math.PI / 2;
+      topPole.position.set(0, FRAME_H * 0.5, 0.03);
+      const botPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, FRAME_W + 0.34, 8), poleMat);
+      botPole.rotation.z = Math.PI / 2;
+      botPole.position.set(0, -FRAME_H * 0.5, 0.03);
+      const leftPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, FRAME_H + 0.32, 8), poleMat);
+      leftPole.position.set(-FRAME_W * 0.5, 0, 0.03);
+      const rightPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, FRAME_H + 0.32, 8), poleMat);
+      rightPole.position.set(FRAME_W * 0.5, 0, 0.03);
+
+      // Rawhide leather corner bindings
+      [-FRAME_W * 0.5, FRAME_W * 0.5].forEach((kx) => {
+        [-FRAME_H * 0.5, FRAME_H * 0.5].forEach((ky) => {
+          const knot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), darkTimberMat);
+          knot.position.set(kx, ky, 0.03);
+          starHideGrp.add(knot);
+        });
+      });
+
+      // Stretched sinew lacing cords connecting the buffalo hide perimeter to the 4 lodgepoles
+      [-1.55, -0.55, 0.55, 1.55].forEach((lx) => {
+        [-1, 1].forEach((sy) => {
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.24, 5), sinewCordMat);
+          cord.position.set(lx, sy * (FRAME_H * 0.5 - 0.11), 0.045);
+          starHideGrp.add(cord);
+        });
+      });
+      [-1.05, 0, 1.05].forEach((ly) => {
+        [-1, 1].forEach((sx) => {
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 5), sinewCordMat);
+          cord.rotation.z = Math.PI / 2;
+          cord.position.set(sx * (FRAME_W * 0.5 - 0.12), ly, 0.045);
+          starHideGrp.add(cord);
+        });
+      });
+
+      const hidePlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(FRAME_W - 0.16, FRAME_H - 0.14),
+        new THREE.MeshLambertMaterial({
+          map: rawhideStarTex,
+          transparent: true,
+          alphaTest: 0.06
+        })
+      );
+      hidePlane.position.z = 0.065;
+
+      starHideGrp.add(topPole, botPole, leftPole, rightPole, hidePlane);
+      scene.add(starHideGrp);
+    }
 
     // Rocky Mountain-Core Carved Timber & Stone Sign on West Wall ("MONT-OURS SKI RENTALS" — Positioned Left behind Desk)
     {
@@ -5974,6 +6975,681 @@
     }
 
     let counterCatalogueRightPageMesh = null;
+    let counterGlassMapGroup = null;
+
+    // Shared High-Accuracy Park Trail Map Painter matching room3.html (Great Frozen Lake, Hart Island,
+    // Pine Island, Meandering Frozen Creek, 4 Corner Snowshoe Groves, Granite Ledges, Forest Pockets & GrizDen Outpost)
+    function paintBackcountryParkTrailMap(g, cw, ch) {
+      // Parchment & Provincial Park Topographic Sheet Base
+      g.fillStyle = '#efe7d4';
+      g.fillRect(0, 0, cw, ch);
+
+      // Top Park Map Banner
+      g.fillStyle = '#233b2b';
+      g.fillRect(0, 0, cw, 58);
+      g.fillStyle = '#d9a05b';
+      g.fillRect(0, 56, cw, 4);
+      g.fillStyle = '#f7f0e2';
+      g.font = 'bold 24px Georgia, "Times New Roman", serif';
+      g.textAlign = 'left';
+      g.fillText('BEAR TRACK BACKCOUNTRY — GREAT FROZEN LAKE & TRAIL MAP', 24, 36);
+      g.fillStyle = '#ffd166';
+      g.font = 'bold 13px "Courier New", monospace';
+      g.textAlign = 'right';
+      g.fillText('MONT-OURS WILDERNESS RESERVE • ELEV. 1,450m – 2,380m', cw - 24, 36);
+
+      // Map Viewport Frame (Left) & Park Legend Sidebar (Right)
+      const mapLeft = 22;
+      const mapTop = 76;
+      const mapW = 876;
+      const mapH = ch - 98;
+      const mapCx = mapLeft + mapW * 0.5;
+      const mapCy = mapTop + mapH * 0.485;
+      const scale = (mapW * 0.5) / 765; // Maps world [-765..+765] cleanly into viewport
+
+      function toMapX(wx) { return mapCx + wx * scale; }
+      function toMapY(wz) { return mapCy + wz * scale; }
+
+      g.save();
+      g.beginPath();
+      g.rect(mapLeft, mapTop, mapW, mapH);
+      g.clip();
+
+      // Open Backcountry Snow Meadow Valley Floor
+      const valleyGrad = g.createRadialGradient(mapCx, mapCy - 20, 40, mapCx, mapCy, mapW * 0.56);
+      valleyGrad.addColorStop(0, '#f6f3ea');
+      valleyGrad.addColorStop(0.72, '#e8e2d1');
+      valleyGrad.addColorStop(1, '#cfd7c7');
+      g.fillStyle = valleyGrad;
+      g.fillRect(mapLeft, mapTop, mapW, mapH);
+
+      // Coordinate Grid Lines (every 200m)
+      g.strokeStyle = 'rgba(70, 95, 80, 0.14)';
+      g.lineWidth = 1;
+      for (let wv = -600; wv <= 600; wv += 200) {
+        g.beginPath();
+        g.moveTo(toMapX(wv), mapTop);
+        g.lineTo(toMapX(wv), mapTop + mapH);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(mapLeft, toMapY(wv));
+        g.lineTo(mapLeft + mapW, toMapY(wv));
+        g.stroke();
+      }
+
+      // Surrounding Mountain Ranges (West Tall Sunset Range x < -500, East Bumpy Sunrise Ridges x > +520, South Mont-Ours z > +675)
+      // 1) Tall Western Mountain Range
+      g.fillStyle = 'rgba(130, 140, 152, 0.32)';
+      g.beginPath();
+      g.moveTo(mapLeft, mapTop);
+      g.lineTo(toMapX(-495), mapTop);
+      for (let wz = -740; wz <= 740; wz += 40) {
+        const ridgeX = -505 - 32 * Math.sin(wz * 0.017);
+        g.lineTo(toMapX(ridgeX), toMapY(wz));
+      }
+      g.lineTo(mapLeft, mapTop + mapH);
+      g.closePath();
+      g.fill();
+
+      // Western Peak chevrons & topographic contours
+      [[-640, -420], [-665, -180], [-635, 60], [-660, 290], [-625, 510]].forEach(([px, pz]) => {
+        const mx = toMapX(px);
+        const my = toMapY(pz);
+        [34, 22, 11].forEach((cr) => {
+          g.strokeStyle = 'rgba(82, 92, 105, 0.35)';
+          g.lineWidth = 1.2;
+          g.beginPath();
+          g.ellipse(mx, my, cr * 0.85, cr * 1.35, 0.15, 0, Math.PI * 2);
+          g.stroke();
+        });
+        g.strokeStyle = '#475569';
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(mx - 12, my + 8);
+        g.lineTo(mx, my - 9);
+        g.lineTo(mx + 12, my + 8);
+        g.stroke();
+      });
+
+      // 2) Bumpy Eastern Sunrise Foothills (x > +520)
+      g.fillStyle = 'rgba(168, 158, 132, 0.28)';
+      g.beginPath();
+      g.moveTo(mapLeft + mapW, mapTop);
+      g.lineTo(toMapX(520), mapTop);
+      for (let wz = -740; wz <= 740; wz += 40) {
+        const ridgeX = 522 + 26 * Math.sin(wz * 0.022 + 0.6);
+        g.lineTo(toMapX(ridgeX), toMapY(wz));
+      }
+      g.lineTo(mapLeft + mapW, mapTop + mapH);
+      g.closePath();
+      g.fill();
+      [[635, -360], [650, -110], [630, 140], [648, 390]].forEach(([px, pz]) => {
+        const mx = toMapX(px);
+        const my = toMapY(pz);
+        [26, 15].forEach((cr) => {
+          g.strokeStyle = 'rgba(110, 98, 76, 0.35)';
+          g.lineWidth = 1.1;
+          g.beginPath();
+          g.ellipse(mx, my, cr * 0.8, cr * 1.2, -0.1, 0, Math.PI * 2);
+          g.stroke();
+        });
+      });
+
+      // 3) Southern Mont-Ours Alpine Massif (z > 675) behind GrizDen Lodge & ODR Pond
+      g.fillStyle = 'rgba(138, 150, 164, 0.36)';
+      g.beginPath();
+      g.moveTo(mapLeft, toMapY(675));
+      g.quadraticCurveTo(toMapX(0), toMapY(658), mapLeft + mapW, toMapY(675));
+      g.lineTo(mapLeft + mapW, mapTop + mapH);
+      g.lineTo(mapLeft, mapTop + mapH);
+      g.closePath();
+      g.fill();
+
+      // Impassable Outer Boreal Treeline Perimeter Bowl (r = 652m)
+      g.save();
+      g.strokeStyle = '#1f4d33';
+      g.lineWidth = 10;
+      g.setLineDash([4, 5]);
+      g.beginPath();
+      g.arc(mapCx, mapCy, 655 * scale, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+
+      // Three Rocky Granite Ledge Sectors (Exact centers & radii from room3.html)
+      const graniteSectors = [
+        { x: 295, z: -275, r: 130, label: 'NE GRANITE LEDGES' },
+        { x: -320, z: -250, r: 135, label: 'NW GRANITE RIDGE' },
+        { x: -365, z: 45, r: 112, label: 'WEST ROCKY BLUFFS' }
+      ];
+      graniteSectors.forEach((gs) => {
+        const gx = toMapX(gs.x);
+        const gy = toMapY(gs.z);
+        const gr = gs.r * scale;
+        [1.0, 0.72, 0.45].forEach((frac, idx) => {
+          g.fillStyle = idx === 0 ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.16)';
+          g.strokeStyle = 'rgba(71, 85, 105, 0.48)';
+          g.lineWidth = 1.3;
+          g.beginPath();
+          g.ellipse(gx, gy, gr * frac, gr * frac * 0.82, 0.25, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+        });
+      });
+
+      // Ten Dense Forest Barricade Pockets (Exact coordinates from room3.html)
+      const forestPockets = [
+        { x: -195, z: 260, r: 65 },
+        { x: 185, z: 245, r: 70 },
+        { x: -290, z: 60, r: 85 },
+        { x: 295, z: 35, r: 80 },
+        { x: -275, z: -240, r: 90 },
+        { x: 270, z: -260, r: 85 },
+        { x: 0, z: -365, r: 95 },
+        { x: -135, z: 420, r: 60 },
+        { x: 145, z: 410, r: 60 }
+      ];
+      forestPockets.forEach((fp) => {
+        const fx = toMapX(fp.x);
+        const fy = toMapY(fp.z);
+        const fr = fp.r * scale;
+        g.fillStyle = 'rgba(34, 84, 53, 0.26)';
+        g.beginPath();
+        g.arc(fx, fy, fr, 0, Math.PI * 2);
+        g.fill();
+        // Tiny tree cluster symbols
+        for (let t = 0; t < 7; t++) {
+          const ta = (t / 7) * Math.PI * 2 + fp.x;
+          const tr = (t === 0 ? 0 : fr * 0.56);
+          const tx = fx + Math.cos(ta) * tr;
+          const ty = fy + Math.sin(ta) * tr;
+          g.fillStyle = '#1e4d32';
+          g.beginPath();
+          g.moveTo(tx, ty - 6);
+          g.lineTo(tx - 4.5, ty + 4);
+          g.lineTo(tx + 4.5, ty + 4);
+          g.closePath();
+          g.fill();
+        }
+      });
+
+      // Meandering Frozen Creek (z = 535 at GrizDen Outpost north to z = 155 at Great Frozen Lake South Bay)
+      g.save();
+      g.lineCap = 'round';
+      g.strokeStyle = '#5c93b8';
+      g.lineWidth = 13;
+      g.beginPath();
+      for (let wz = 155; wz <= 538; wz += 6) {
+        const t = wz - 165;
+        const wx = 28 * Math.sin(t * 0.015) + 13 * Math.cos(t * 0.032);
+        if (wz === 155) g.moveTo(toMapX(wx), toMapY(wz));
+        else g.lineTo(toMapX(wx), toMapY(wz));
+      }
+      g.stroke();
+      g.strokeStyle = '#bce0f5';
+      g.lineWidth = 8.5;
+      g.stroke();
+      g.restore();
+
+      // GREAT FROZEN LAKE (Exact Polar Shoreline Formula from room3.html around (0, -55))
+      function traceGreatLakePath(scaleMult = 1.0) {
+        g.beginPath();
+        for (let s = 0; s <= 180; s++) {
+          const ang = (s / 180) * Math.PI * 2;
+          const r = (
+            232 +
+            36 * Math.sin(ang * 2.0 + 0.4) +
+            24 * Math.cos(ang * 3.0 - 0.7) +
+            15 * Math.sin(ang * 5.0 + 1.2)
+          ) * scaleMult;
+          const lx = toMapX(Math.cos(ang) * r);
+          const ly = toMapY(-55 + Math.sin(ang) * r);
+          if (s === 0) g.moveTo(lx, ly);
+          else g.lineTo(lx, ly);
+        }
+        g.closePath();
+      }
+
+      traceGreatLakePath(1.0);
+      const lakeGrad = g.createRadialGradient(toMapX(0), toMapY(-55), 18, toMapX(0), toMapY(-55), 270 * scale);
+      lakeGrad.addColorStop(0, '#9acae6');
+      lakeGrad.addColorStop(0.7, '#b5dcf2');
+      lakeGrad.addColorStop(1, '#d4ecf9');
+      g.fillStyle = lakeGrad;
+      g.fill();
+      g.strokeStyle = '#3b769c';
+      g.lineWidth = 2.4;
+      g.stroke();
+
+      // Subtle bathymetric ice-depth contours inside Great Frozen Lake
+      [0.82, 0.58].forEach((bm) => {
+        traceGreatLakePath(bm);
+        g.strokeStyle = 'rgba(59, 118, 156, 0.25)';
+        g.lineWidth = 1.1;
+        g.stroke();
+      });
+
+      // Northwest Pine Island (-98, -125, R = 29m) inside Great Frozen Lake
+      {
+        const ix = toMapX(-98);
+        const iy = toMapY(-125);
+        const ir = Math.max(13, 29 * scale);
+        g.fillStyle = '#dce3cf';
+        g.strokeStyle = '#3b769c';
+        g.lineWidth = 1.8;
+        g.beginPath();
+        g.arc(ix, iy, ir, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        [-4, 4].forEach((ox) => {
+          g.fillStyle = '#1e4d32';
+          g.beginPath();
+          g.moveTo(ix + ox, iy - 6);
+          g.lineTo(ix + ox - 4, iy + 4);
+          g.lineTo(ix + ox + 4, iy + 4);
+          g.closePath();
+          g.fill();
+        });
+      }
+
+      // Central HART ISLAND (0, -55, R = 19.5m, Elevated Cairn & Medicine Wheel Crown — Snowshoe Climb Only)
+      {
+        const hx = toMapX(0);
+        const hy = toMapY(-55);
+        const hr = Math.max(12, 20 * scale);
+        g.fillStyle = '#cbd5e1';
+        g.strokeStyle = '#334155';
+        g.lineWidth = 2.0;
+        g.beginPath();
+        g.arc(hx, hy, hr, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        // Medicine wheel cross & cairn center icon
+        g.strokeStyle = '#7c2d12';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.arc(hx, hy, hr * 0.62, 0, Math.PI * 2);
+        g.moveTo(hx - hr * 0.62, hy);
+        g.lineTo(hx + hr * 0.62, hy);
+        g.moveTo(hx, hy - hr * 0.62);
+        g.lineTo(hx, hy + hr * 0.62);
+        g.stroke();
+        g.fillStyle = '#b45309';
+        g.beginPath();
+        g.arc(hx, hy, 2.8, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // Backcountry Sled / Dog-Team Recommended Trail Corridors (Dashed Crimson Park Trails)
+      function drawParkSledTrail(pts) {
+        g.save();
+        g.strokeStyle = '#b82927';
+        g.lineWidth = 2.4;
+        g.setLineDash([8, 6]);
+        g.beginPath();
+        pts.forEach(([wx, wz], idx) => {
+          if (idx === 0) g.moveTo(toMapX(wx), toMapY(wz));
+          else g.lineTo(toMapX(wx), toMapY(wz));
+        });
+        g.stroke();
+        g.restore();
+      }
+
+      // Main Northbound Tote Trail from GrizDen Lodge -> Lake Shore -> East/West Loops & Corner Grove Trailheads
+      drawParkSledTrail([[12, 540], [34, 430], [28, 310], [18, 195]]);
+      drawParkSledTrail([[18, 195], [140, 175], [245, 115], [315, 295]]); // SE Trailhead branch
+      drawParkSledTrail([[18, 195], [-135, 180], [-245, 130], [-315, 295]]); // SW Trailhead branch
+      drawParkSledTrail([[245, 115], [260, -85], [230, -215], [312, -298]]); // East Shore to NE Trailhead
+      drawParkSledTrail([[-245, 130], [-255, -95], [-225, -225], [-312, -298]]); // West Shore to NW Trailhead
+      drawParkSledTrail([[-225, -225], [-95, -295], [95, -295], [230, -215]]); // North Shore Cross-Trail
+
+      // 4 SACRED CORNER FOREST GROVES (Exact coordinates: (±345, ±335) with Inward-Facing Snowshoe-Only Footpath Gaps!)
+      const cornerGroves = [
+        { x: -345, z: -335, label: 'NW GROVE CLEARING', sub: '(Snowshoe Footpath)' },
+        { x: 345, z: -335, label: 'NE GROVE CLEARING', sub: '(Snowshoe Footpath)' },
+        { x: 345, z: 335, label: 'SE GROVE CLEARING', sub: '(Snowshoe Footpath)' },
+        { x: -345, z: 335, label: 'SW GROVE CLEARING', sub: '(Snowshoe Footpath)' }
+      ];
+      cornerGroves.forEach((cg) => {
+        const gx = toMapX(cg.x);
+        const gy = toMapY(cg.z);
+        const gr = Math.max(18, 29 * scale);
+        const inAng = Math.atan2(-cg.z, -cg.x);
+
+        g.fillStyle = '#dce8d6';
+        g.beginPath();
+        g.arc(gx, gy, gr - 3, 0, Math.PI * 2);
+        g.fill();
+
+        // Dense spruce barrier ring leaving the inward-facing narrow snowshoe gap open
+        g.strokeStyle = '#144528';
+        g.lineWidth = 5.5;
+        g.beginPath();
+        g.arc(gx, gy, gr, inAng + 0.30, inAng + Math.PI * 2 - 0.30);
+        g.stroke();
+
+        // Dotted purple/ochre snowshoe-only footpath arrow entering through the narrow inward gap
+        g.save();
+        g.strokeStyle = '#7c2d12';
+        g.lineWidth = 2.0;
+        g.setLineDash([3, 3]);
+        g.beginPath();
+        g.moveTo(gx + Math.cos(inAng) * (gr + 15), gy + Math.sin(inAng) * (gr + 15));
+        g.lineTo(gx + Math.cos(inAng) * 3, gy + Math.sin(inAng) * 3);
+        g.stroke();
+        g.restore();
+
+        // Petroform stone circle marker at center of clearing
+        g.fillStyle = '#92400e';
+        g.beginPath();
+        g.arc(gx, gy, 4.0, 0, Math.PI * 2);
+        g.fill();
+      });
+
+      // Ice-Fishing Zone Markers on Great Frozen Lake
+      [
+        [95, -135],
+        [-115, 25],
+        [75, 85]
+      ].forEach(([fx, fz]) => {
+        const mx = toMapX(fx);
+        const my = toMapY(fz);
+        g.fillStyle = 'rgba(15, 62, 97, 0.85)';
+        g.beginPath();
+        g.arc(mx, my, 9.5, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 1.6;
+        g.stroke();
+        // Tiny fish glyph
+        g.fillStyle = '#ffd166';
+        g.beginPath();
+        g.ellipse(mx - 1, my, 4.5, 2.5, 0, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.moveTo(mx + 3, my);
+        g.lineTo(mx + 6.5, my - 3);
+        g.lineTo(mx + 6.5, my + 3);
+        g.closePath();
+        g.fill();
+      });
+
+      // Southern Base Hub: GrizDen Lodge Outpost (0, 568), Parked Rig (4.4, 543) & Frozen Skating Pond ODR (0, 648)
+      {
+        // ODR Pond behind Lodge
+        const ox = toMapX(0);
+        const oy = toMapY(648);
+        g.fillStyle = '#b5dcf2';
+        g.strokeStyle = '#3b769c';
+        g.lineWidth = 1.8;
+        g.beginPath();
+        g.ellipse(ox, oy, 24, 15, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+
+        // GrizDen Lodge Outpost ("YOU ARE HERE")
+        const lx = toMapX(0);
+        const ly = toMapY(568);
+        g.fillStyle = '#b82927';
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.arc(lx, ly, 10, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#ffd166';
+        g.beginPath();
+        g.moveTo(lx - 5.5, ly + 3);
+        g.lineTo(lx, ly - 4.5);
+        g.lineTo(lx + 5.5, ly + 3);
+        g.closePath();
+        g.fill();
+      }
+
+      // Clean Cartographic Labels on the Map Sheet
+      function drawMapLabel(text, wx, wz, col = '#1e293b', bg = 'rgba(246, 243, 234, 0.84)', fontPx = 11) {
+        const mx = toMapX(wx);
+        const my = toMapY(wz);
+        g.font = `bold ${fontPx}px "Courier New", monospace`;
+        g.textAlign = 'center';
+        const tw = g.measureText(text).width;
+        if (bg) {
+          g.fillStyle = bg;
+          g.fillRect(mx - tw * 0.5 - 4, my - fontPx + 1, tw + 8, fontPx + 4);
+        }
+        g.fillStyle = col;
+        g.fillText(text, mx, my);
+      }
+
+      drawMapLabel('GREAT FROZEN LAKE', 18, -178, '#0f3e61', 'rgba(212, 236, 249, 0.82)', 13);
+      drawMapLabel('HART ISLAND CAIRNS', 0, -22, '#7c2d12', 'rgba(248, 250, 252, 0.88)', 10.5);
+      drawMapLabel('PINE ISLAND', -105, -162, '#144528', 'rgba(246, 243, 234, 0.82)', 10);
+      drawMapLabel('FROZEN CREEK', 62, 355, '#155e75', 'rgba(246, 243, 234, 0.85)', 10.5);
+      drawMapLabel('★ GRIZDEN LODGE (START)', 0, 526, '#8f1d1b', 'rgba(255, 248, 230, 0.94)', 11.5);
+      drawMapLabel('ODR SKATING POND', 0, 682, '#0f3e61', 'rgba(246, 243, 234, 0.85)', 10);
+      drawMapLabel('▲ MONT-OURS SUMMIT (2,380m)', 0, 734, '#1e293b', 'rgba(246, 243, 234, 0.85)', 11);
+
+      graniteSectors.forEach((gs) => drawMapLabel(gs.label, gs.x, gs.z, '#334155', 'rgba(241, 245, 249, 0.82)', 10));
+      cornerGroves.forEach((cg) => {
+        const yOff = cg.z < 0 ? -48 : 56;
+        drawMapLabel(cg.label, cg.x, cg.z + yOff, '#144528', 'rgba(236, 246, 234, 0.90)', 10);
+      });
+
+      // Vertical West / East Mountain Range Callouts
+      g.save();
+      g.translate(mapLeft + 22, mapCy);
+      g.rotate(-Math.PI / 2);
+      g.fillStyle = '#334155';
+      g.font = 'bold 12px "Courier New", monospace';
+      g.textAlign = 'center';
+      g.fillText('◀ TALL WESTERN PEAKS (SUNSET RANGE)', 0, 0);
+      g.restore();
+
+      g.save();
+      g.translate(mapLeft + mapW - 18, mapCy);
+      g.rotate(Math.PI / 2);
+      g.fillStyle = '#5c4938';
+      g.font = 'bold 12px "Courier New", monospace';
+      g.textAlign = 'center';
+      g.fillText('EASTERN SUNRISE RIDGES & FOOTHILLS ▶', 0, 0);
+      g.restore();
+
+      // Compass Rose (Top-Right of Map Viewport) & Scale Bar (Bottom-Left of Map Viewport)
+      const compX = mapLeft + mapW - 58;
+      const compY = mapTop + 58;
+      g.fillStyle = 'rgba(246, 243, 234, 0.92)';
+      g.strokeStyle = '#3b2314';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(compX, compY, 34, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#b82927';
+      g.beginPath();
+      g.moveTo(compX, compY - 26);
+      g.lineTo(compX - 7, compY);
+      g.lineTo(compX + 7, compY);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#334155';
+      g.beginPath();
+      g.moveTo(compX, compY + 26);
+      g.lineTo(compX - 7, compY);
+      g.lineTo(compX + 7, compY);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#1e1b18';
+      g.font = 'bold 12px Georgia, serif';
+      g.textAlign = 'center';
+      g.fillText('N', compX, compY - 38);
+
+      // 400m Scale Bar
+      const sbX = mapLeft + 24;
+      const sbY = mapTop + mapH - 24;
+      const px200 = 200 * scale;
+      g.fillStyle = 'rgba(246, 243, 234, 0.92)';
+      g.fillRect(sbX - 8, sbY - 20, px200 * 2 + 34, 30);
+      g.fillStyle = '#1e293b';
+      g.fillRect(sbX, sbY - 6, px200, 6);
+      g.strokeStyle = '#1e293b';
+      g.lineWidth = 1.5;
+      g.strokeRect(sbX, sbY - 6, px200 * 2, 6);
+      g.font = 'bold 10px "Courier New", monospace';
+      g.textAlign = 'left';
+      g.fillText('0', sbX, sbY - 10);
+      g.fillText('200m', sbX + px200 - 12, sbY - 10);
+      g.fillText('400m', sbX + px200 * 2 - 14, sbY - 10);
+
+      g.restore();
+
+      // Map Viewport Border
+      g.strokeStyle = '#233b2b';
+      g.lineWidth = 3;
+      g.strokeRect(mapLeft, mapTop, mapW, mapH);
+
+      // Right-Side Provincial Park Legend & Field Guide Sidebar
+      const sideX = mapLeft + mapW + 18;
+      const sideW = cw - sideX - 20;
+      g.fillStyle = '#f8f3e6';
+      g.strokeStyle = '#6e4726';
+      g.lineWidth = 2.5;
+      g.fillRect(sideX, mapTop, sideW, mapH);
+      g.strokeRect(sideX, mapTop, sideW, mapH);
+
+      g.fillStyle = '#233b2b';
+      g.fillRect(sideX, mapTop, sideW, 38);
+      g.fillStyle = '#ffd166';
+      g.font = 'bold 15px Georgia, serif';
+      g.textAlign = 'center';
+      g.fillText('PARK TRAIL & FIELD LEGEND', sideX + sideW * 0.5, mapTop + 24);
+
+      let ly = mapTop + 64;
+      const lx = sideX + 18;
+      g.textAlign = 'left';
+
+      // Legend Item 1: Lodge Outpost
+      g.fillStyle = '#b82927';
+      g.beginPath();
+      g.arc(lx + 10, ly - 4, 8, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#1a0f08';
+      g.font = 'bold 12.5px "Courier New", monospace';
+      g.fillText('GrizDen Lodge Outpost', lx + 28, ly);
+      g.fillStyle = '#4a3525';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('Safe haven & rig staging yard', lx + 28, ly + 15);
+      ly += 44;
+
+      // Legend Item 2: Sled / Rig Trails
+      g.save();
+      g.strokeStyle = '#b82927';
+      g.lineWidth = 3;
+      g.setLineDash([7, 5]);
+      g.beginPath();
+      g.moveTo(lx, ly - 4);
+      g.lineTo(lx + 22, ly - 4);
+      g.stroke();
+      g.restore();
+      g.fillStyle = '#1a0f08';
+      g.font = 'bold 12.5px "Courier New", monospace';
+      g.fillText('Sled & Toboggan Routes', lx + 28, ly);
+      g.fillStyle = '#4a3525';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('Press [ENTER] afield to park rig', lx + 28, ly + 15);
+      ly += 44;
+
+      // Legend Item 3: Snowshoe-Only Zones
+      g.strokeStyle = '#144528';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(lx + 10, ly - 4, 8, 0.5, Math.PI * 1.85);
+      g.stroke();
+      g.fillStyle = '#1a0f08';
+      g.font = 'bold 12.5px "Courier New", monospace';
+      g.fillText('Snowshoe-Only Clearings', lx + 28, ly);
+      g.fillStyle = '#4a3525';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('Hart Island Crown & 4 Corner', lx + 28, ly + 15);
+      g.fillText('Groves (disembark to enter)', lx + 28, ly + 29);
+      ly += 56;
+
+      // Legend Item 4: Ice-Auger Fishing Waters
+      g.fillStyle = '#0f3e61';
+      g.beginPath();
+      g.arc(lx + 10, ly - 4, 8, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#1a0f08';
+      g.font = 'bold 12.5px "Courier New", monospace';
+      g.fillText('Great Lake Ice Fishing', lx + 28, ly);
+      g.fillStyle = '#4a3525';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('Hold [SPACE] 4s on snowshoes:', lx + 28, ly + 15);
+      g.fillText('Northern Pike, Trout, Walleye', lx + 28, ly + 29);
+      ly += 56;
+
+      // Legend Item 5: Granite Ledges & Forest Pockets
+      g.fillStyle = 'rgba(100, 116, 139, 0.45)';
+      g.fillRect(lx + 2, ly - 11, 16, 14);
+      g.strokeStyle = '#475569';
+      g.lineWidth = 1.5;
+      g.strokeRect(lx + 2, ly - 11, 16, 14);
+      g.fillStyle = '#1a0f08';
+      g.font = 'bold 12.5px "Courier New", monospace';
+      g.fillText('Granite Ledges & Timber', lx + 28, ly);
+      g.fillStyle = '#4a3525';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('Deer, Wolf, Black Bear, Ram,', lx + 28, ly + 15);
+      g.fillText('Bull Moose, Buffalo & Grizzly', lx + 28, ly + 29);
+      ly += 58;
+
+      // Divider
+      g.strokeStyle = 'rgba(110, 71, 38, 0.35)';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(lx, ly);
+      g.lineTo(sideX + sideW - 18, ly);
+      g.stroke();
+      ly += 24;
+
+      // Traditional Knowledge Cross-Reference Box
+      g.fillStyle = 'rgba(35, 59, 43, 0.10)';
+      g.fillRect(lx - 4, ly - 14, sideW - 28, 92);
+      g.strokeStyle = '#233b2b';
+      g.lineWidth = 1.5;
+      g.strokeRect(lx - 4, ly - 14, sideW - 28, 92);
+      g.fillStyle = '#233b2b';
+      g.font = 'bold 12px "Courier New", monospace';
+      g.fillText('CELESTIAL PETROFORMS', lx + 6, ly + 4);
+      g.fillStyle = '#2b180c';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('Hart Island & the 4 Corner', lx + 6, ly + 22);
+      g.fillText('Groves align with the 1780', lx + 6, ly + 37);
+      g.fillText('night sky. Study the Buffalo', lx + 6, ly + 52);
+      g.fillText('Hide Star Map in the lounge.', lx + 6, ly + 67);
+      ly += 102;
+
+      // Sundown Backcountry Warning Box
+      g.fillStyle = 'rgba(184, 41, 39, 0.11)';
+      g.fillRect(lx - 4, ly - 14, sideW - 28, 108);
+      g.strokeStyle = '#8f1d1b';
+      g.lineWidth = 2;
+      g.strokeRect(lx - 4, ly - 14, sideW - 28, 108);
+      g.fillStyle = '#8f1d1b';
+      g.font = 'bold 12px "Courier New", monospace';
+      g.fillText('▲ OUTPOST DUSK ADVISORY', lx + 6, ly + 4);
+      g.fillStyle = '#2b180c';
+      g.font = '11px "Courier New", monospace';
+      g.fillText('There are no clocks afield.', lx + 6, ly + 22);
+      g.fillText('When the sun drops behind', lx + 6, ly + 37);
+      g.fillText('the tall western peaks, be', lx + 6, ly + 52);
+      g.fillText('back inside GrizDen Lodge —', lx + 6, ly + 67);
+      g.fillText("L'Rougarou stalks the dark.", lx + 6, ly + 82);
+    }
+
+    // Paint the high-resolution Zoom Modal Canvas immediately
+    const trailMapZoomCanvas = document.getElementById('trail-map-canvas');
+    if (trailMapZoomCanvas) {
+      paintBackcountryParkTrailMap(trailMapZoomCanvas.getContext('2d'), trailMapZoomCanvas.width, trailMapZoomCanvas.height);
+    }
 
     {
       // 1) Heavy Timber Trading Post Outpost Counter
@@ -5982,9 +7658,9 @@
       const bcTop = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.10, 4.6), darkTimberMat);
       bcTop.position.set(BACKCOUNTRY_DESK_POS.x, 1.09, BACKCOUNTRY_DESK_POS.z);
 
-      // Open 3D Flippable Outdoors Magazine Catalogue sitting right on the Trading Post Front Counter
+      // Open 3D Flippable Outdoors Magazine Catalogue shifted cleanly onto the North half of the Counter
       const magGrp = new THREE.Group();
-      magGrp.position.set(BACKCOUNTRY_DESK_POS.x - 0.16, 1.15, BACKCOUNTRY_DESK_POS.z - 0.15);
+      magGrp.position.set(BACKCOUNTRY_DESK_POS.x - 0.16, 1.15, BACKCOUNTRY_DESK_POS.z - 1.32);
       magGrp.rotation.y = Math.PI * 0.5 - 0.12;
 
       const magCover = new THREE.Mesh(
@@ -6012,16 +7688,66 @@
       counterCatalogueRightPageMesh.rotation.z = 0.04;
       magGrp.add(magCover, leftPage, counterCatalogueRightPageMesh);
 
-      // Countertop Brass Oil Lantern & Compass Box beside the Catalogue
+      // Under-the-Glass Countertop Park Trail Map (Clickable & [ENTER] to Zoom!)
+      const counterTrailMapTex = makeCanvasTex((g, cw, ch) => {
+        paintBackcountryParkTrailMap(g, cw, ch);
+      }, 1024, 720);
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        counterTrailMapTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+
+      counterGlassMapGroup = new THREE.Group();
+      counterGlassMapGroup.position.set(BACKCOUNTRY_DESK_POS.x - 0.04, 1.142, BACKCOUNTRY_DESK_POS.z + 0.42);
+      // Oriented right-side-up for a player standing West of the desk facing East (+X)
+      counterGlassMapGroup.rotation.y = -Math.PI / 2;
+
+      const mapBezel = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.014, 1.10), cedarMat);
+      const mapPaper = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.54, 1.02),
+        new THREE.MeshLambertMaterial({ map: counterTrailMapTex })
+      );
+      mapPaper.rotation.x = -Math.PI / 2;
+      mapPaper.position.y = 0.009;
+
+      // Protective Tempered Glass Countertop Pane + Specular Reflection Strips + 4 Brass Corner Clips
+      const glassPane = new THREE.Mesh(
+        new THREE.BoxGeometry(1.58, 0.012, 1.06),
+        new THREE.MeshPhongMaterial({
+          color: 0xdff3ff,
+          transparent: true,
+          opacity: 0.24,
+          shininess: 140,
+          specular: 0xffffff
+        })
+      );
+      glassPane.position.y = 0.018;
+
+      const glassGlint = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.32, 0.09),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 })
+      );
+      glassGlint.rotation.x = -Math.PI / 2;
+      glassGlint.rotation.z = 0.42;
+      glassGlint.position.set(-0.05, 0.025, 0.02);
+
+      [[-0.77, -0.51], [0.77, -0.51], [-0.77, 0.51], [0.77, 0.51]].forEach(([cx, cz]) => {
+        const clip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.022, 0.08), brassMat);
+        clip.position.set(cx, 0.018, cz);
+        counterGlassMapGroup.add(clip);
+      });
+
+      counterGlassMapGroup.add(mapBezel, mapPaper, glassPane, glassGlint);
+
+      // Countertop Brass Oil Lantern shifted cleanly to the South Corner of the Counter
       const deskLanternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.06, 10), brassMat);
-      deskLanternBase.position.set(BACKCOUNTRY_DESK_POS.x + 0.10, 1.17, BACKCOUNTRY_DESK_POS.z + 1.35);
+      deskLanternBase.position.set(BACKCOUNTRY_DESK_POS.x + 0.18, 1.17, BACKCOUNTRY_DESK_POS.z + 1.82);
       const deskLanternGlass = new THREE.Mesh(
         new THREE.CylinderGeometry(0.075, 0.065, 0.18, 8),
         new THREE.MeshBasicMaterial({ color: 0xffd166 })
       );
-      deskLanternGlass.position.set(BACKCOUNTRY_DESK_POS.x + 0.10, 1.29, BACKCOUNTRY_DESK_POS.z + 1.35);
+      deskLanternGlass.position.set(BACKCOUNTRY_DESK_POS.x + 0.18, 1.29, BACKCOUNTRY_DESK_POS.z + 1.82);
       const deskLanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.08, 8), brassMat);
-      deskLanternCap.position.set(BACKCOUNTRY_DESK_POS.x + 0.10, 1.42, BACKCOUNTRY_DESK_POS.z + 1.35);
+      deskLanternCap.position.set(BACKCOUNTRY_DESK_POS.x + 0.18, 1.42, BACKCOUNTRY_DESK_POS.z + 1.82);
 
       // Very Rustic Sign Stylized to the Backcountry Desk ("Adventure Awaits: Explore the GrizDen")
       const rusticBackcountryTex = makeCanvasTex((g, cw, ch) => {
@@ -6089,7 +7815,7 @@
       });
       bcDeskSignGrp.add(bcSignFrame, bcSignFace);
 
-      scene.add(bcCounter, bcTop, magGrp, deskLanternBase, deskLanternGlass, deskLanternCap, bcDeskSignGrp);
+      scene.add(bcCounter, bcTop, magGrp, counterGlassMapGroup, deskLanternBase, deskLanternGlass, deskLanternCap, bcDeskSignGrp);
       addCollider(BACKCOUNTRY_DESK_POS.x - 0.65, BACKCOUNTRY_DESK_POS.x + 2.1, BACKCOUNTRY_DESK_POS.z - 2.4, BACKCOUNTRY_DESK_POS.z + 2.4);
 
       // 2) Stocked Trading Post Wall Shelves behind the Clerk (Oil Lanterns, Hatchets, Fishing Gear & Canned Goods)
@@ -7440,11 +9166,24 @@
     const skishopCounterBar = document.getElementById('skishop-bar');
     const espressoCounterBar = document.getElementById('espresso-bar');
     const cataloguePanelEl = document.getElementById('catalogue-panel');
+    const trailMapModalEl = document.getElementById('trail-map-modal');
     const lodgeWingSubEl = document.getElementById('lodge-wing-sub');
     const lodgeActionHintEl = document.getElementById('lodge-action-hint');
     const npcWhisperEl = document.getElementById('npc-whisper');
     const npcWhisperTagEl = document.getElementById('npc-whisper-tag');
     const npcWhisperTextEl = document.getElementById('npc-whisper-text');
+
+    let trailMapZoomOpen = false;
+    function setTrailMapZoom(open) {
+      trailMapZoomOpen = Boolean(open);
+      if (trailMapModalEl) {
+        trailMapModalEl.classList.toggle('visible', trailMapZoomOpen);
+      }
+      if (trailMapZoomOpen) {
+        LodgeAudio.init();
+        LodgeAudio.playRackSlide();
+      }
+    }
 
     const SERVER_WHISPERS = [
       "\"Table two just asked for ranch dressing on Chef Henri’s seared duck breast... pray for us.\"",
@@ -7831,13 +9570,12 @@
 
     function updateBackcountryClerkSpeechReadout() {
       const activePage = BACKCOUNTRY_CATALOGUE_MAP[builderState.backcountryKit] || BACKCOUNTRY_CATALOGUE_PAGES[0];
-      const pageIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === activePage.key));
 
       speakerEl.textContent = 'KNOWLEDGE KEEPER • BEAR TRACK BACKCOUNTRY';
       stepBadgeEl.textContent = `CATALOG ${activePage.pageCode} / 06`;
       bodyTextEl.innerHTML = `<span class="hl">${activePage.title}</span><br>"${activePage.clerkComment}"`;
       menuListEl.classList.remove('visible');
-      footerHintEl.textContent = '[◀/▶ or Q/E] FLIP CATALOG • [ENTER] HEAD TO BACKCOUNTRY (room3.html)';
+      footerHintEl.textContent = '[◀/▶ or Q/E] FLIP CATALOG • [ENTER] ZOOM TRAIL MAP';
     }
 
     function syncBackcountryCatalogueAndUI() {
@@ -8070,8 +9808,25 @@
     });
     document.getElementById('btn-step-backcountry').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      setTrailMapZoom(false);
       navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
     });
+    document.getElementById('btn-close-trail-map').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      setTrailMapZoom(false);
+    });
+    document.getElementById('btn-modal-launch-bc').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      setTrailMapZoom(false);
+      navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
+    });
+    if (trailMapModalEl) {
+      trailMapModalEl.addEventListener('pointerdown', (e) => {
+        if (e.target === trailMapModalEl) {
+          setTrailMapZoom(false);
+        }
+      });
+    }
 
     // Wire Hockey Pro Shop Controls
     document.getElementById('tab-user').addEventListener('pointerdown', (e) => {
@@ -8148,6 +9903,14 @@
         const found = skiMannequinEntries.find((m) => m.root === obj);
         if (found) {
           selectSkiOutfitDirect(found.spec.key, true);
+          return;
+        }
+      }
+
+      if (counterGlassMapGroup && isNearBackcountryDesk()) {
+        const mapHits = raycaster.intersectObject(counterGlassMapGroup, true);
+        if (mapHits.length > 0) {
+          setTrailMapZoom(!trailMapZoomOpen);
         }
       }
     });
@@ -8295,6 +10058,10 @@
       return Math.hypot(player.x - BACKCOUNTRY_DESK_POS.x, player.z - BACKCOUNTRY_DESK_POS.z) < 3.6;
     }
 
+    function isNearBackcountryDoor() {
+      return Math.hypot(player.x - (LODGE_HALF_W - 0.5), player.z - (-7.6)) < 2.35;
+    }
+
     function isNearFiddlerStage() {
       return fiddlerSchedule.mode === 'PLAYING_SETLIST' &&
              Math.hypot(player.x - FIDDLE_PARLOUR_POS.x, player.z - FIDDLE_PARLOUR_POS.z) < 3.4;
@@ -8302,6 +10069,11 @@
 
     function handleEnterEngagement() {
       if (player.walkingIn) return;
+
+      if (trailMapZoomOpen) {
+        setTrailMapZoom(false);
+        return;
+      }
 
       if (player.sitting) {
         standUpFromBench();
@@ -8342,6 +10114,10 @@
         return;
       }
       if (isNearBackcountryDesk()) {
+        setTrailMapZoom(true);
+        return;
+      }
+      if (isNearBackcountryDoor()) {
         navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
         return;
       }
@@ -8359,7 +10135,18 @@
                         dialogueState.mode === 'LM_ANSWER' ||
                         dialogueState.mode === 'CHEF_ANSWER';
 
+      if (e.code === 'Escape' && trailMapZoomOpen) {
+        e.preventDefault();
+        setTrailMapZoom(false);
+        return;
+      }
+
       if (e.code === 'Space') {
+        if (trailMapZoomOpen) {
+          e.preventDefault();
+          setTrailMapZoom(false);
+          return;
+        }
         if (player.sitting) {
           e.preventDefault();
           standUpFromBench();
@@ -8504,7 +10291,9 @@
     document.getElementById('btn-touch-space').addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (player.sitting) {
+      if (trailMapZoomOpen) {
+        setTrailMapZoom(false);
+      } else if (player.sitting) {
         standUpFromBench();
       } else {
         handleSpaceDialogueAdvance();
@@ -9556,7 +11345,12 @@
       const nearEspressoNow = !player.walkingIn && !player.sitting && isNearEspressoBar();
       const nearChefNow = !player.walkingIn && !player.sitting && isNearBistroPass();
       const nearBCNow = !player.walkingIn && !player.sitting && isNearBackcountryDesk();
+      const nearBCDoorNow = !player.walkingIn && !player.sitting && isNearBackcountryDoor();
       const nearFiddlerNow = !player.walkingIn && !player.sitting && isNearFiddlerStage();
+
+      if (trailMapZoomOpen && !nearBCNow) {
+        setTrailMapZoom(false);
+      }
 
       if ((dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'LM_ANSWER') && !nearLMNow) {
         closeDialogue();
@@ -9659,7 +11453,12 @@
           lodgeActionHintEl.textContent = `[ENTER] WEAR ${activeSki.plaqueLabel} ON MONT-OURS (${LODGE_ROOM_FILES.ROOM_2_MONT_OURS_SKI})`;
           lodgeActionHintEl.classList.add('visible');
         } else if (nearBCNow) {
-          lodgeActionHintEl.textContent = `[ENTER] HEAD INTO BACKCOUNTRY (${LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION})`;
+          lodgeActionHintEl.textContent = trailMapZoomOpen
+            ? '[ENTER / SPACE] PUT DOWN TRAIL MAP'
+            : '[ENTER] ZOOM UNDER-GLASS TRAIL MAP';
+          lodgeActionHintEl.classList.add('visible');
+        } else if (nearBCDoorNow) {
+          lodgeActionHintEl.textContent = `[ENTER] STEP INTO BEAR TRACK BACKCOUNTRY (${LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION})`;
           lodgeActionHintEl.classList.add('visible');
         } else if (nearbyBench) {
           lodgeActionHintEl.textContent = nearbyBench.bench.isPipeChair
