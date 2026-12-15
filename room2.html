@@ -703,29 +703,38 @@
 
     /* =========================================================================
        5. MOUNT OURS TOPOGRAPHY (1,625m LONG), TRAIL-EDGE SNOW RIDGES,
-          SUMMIT TIMBERLINE WALL & TERRAIN PARK KICKERS
+          SUMMIT TIMBERLINE WALL & TERRAIN PARK / BLACK DIAMOND KICKERS
        ========================================================================= */
     const MTN_MIN_X = -255;
     const MTN_MAX_X = 255;
     const MTN_MIN_Z = -1415; // North Summit Ridge & Impassable Tree Wall
-    const MTN_MAX_Z = 310;   // South Base Lodge & Frozen Skating Lake Shore
+    const MTN_MAX_Z = 332;   // South Base Lodge Terrace & Frozen Skating Lake Shore
+    const PLAZA_ELEV = 14.0; // Dead-level Base Lodge & Village Plaza elevation
 
     const terrainJumps = [
+      // Bearpaw Park (Blue)
       { x: 24, z: -980, halfW: 6.5, len: 12.0, height: 2.15, name: 'Upper Bearpaw Kicker' },
-      { x: 20, z: -690, halfW: 6.5, len: 12.5, height: 2.35, name: 'Bearpaw Big Tabletop' },
+      { x: 20, z: -690, halfW: 6.5, len: 12.5, height: 2.35, name: 'Bearpaw Big Tabletop', isTabletop: true },
       { x: 16, z: -420, halfW: 6.5, len: 11.5, height: 2.10, name: 'Lower Bearpaw Step-Down' },
+      // Honey Pot Park (Green)
       { x: -24, z: -85, halfW: 6.0, len: 10.0, height: 1.45, name: 'Honey Pot Roller 1' },
       { x: -20, z: 55, halfW: 6.0, len: 10.0, height: 1.50, name: 'Honey Pot Roller 2' },
+      // Old Ephraim's Bowl (Black Diamond) — Second-Half Big Tabletop & X-Treme Park Ramps
+      { x: -97.5, z: -730, halfW: 4.8, len: 9.8, height: 1.95, name: 'Ephraim X-Treme Upper Kicker', isXtreme: true },
+      { x: -91.1, z: -610, halfW: 8.8, len: 21.0, height: 3.10, name: "Ephraim's Big Air Tabletop", isTabletop: true, isXtreme: true },
+      { x: -90.5, z: -490, halfW: 4.8, len: 9.8, height: 2.00, name: 'Ephraim X-Treme Hip Kicker', isXtreme: true },
+      { x: -101.8, z: -395, halfW: 5.0, len: 10.2, height: 2.10, name: 'Ephraim X-Treme Lower Kicker', isXtreme: true },
+      // Grizzly Claw (Black Diamond)
       { x: -136, z: -920, halfW: 7.0, len: 11.5, height: 2.55, name: 'Grizzly Claw Cornice Lip' },
       { x: -130, z: -560, halfW: 7.0, len: 11.5, height: 2.45, name: 'Silverback Drop Lip' }
     ];
 
     const TRAIL_CORRIDORS = [
-      { id: 'HUCKLEBERRY', zMin: -285, zMax: 210, halfW: 19, centerFn: (z) => -20 + Math.sin(z * 0.012) * 5 },
-      { id: 'TIMBER_BRUIN', zMin: -285, zMax: 205, halfW: 16, centerFn: (z) => -94 - (z + 265) * 0.045 },
-      { id: 'CINNAMON', zMin: -1320, zMax: 205, halfW: 17, centerFn: (z) => 54 - (z + 1315) * 0.024 },
+      { id: 'HUCKLEBERRY', zMin: -285, zMax: 204, halfW: 19, centerFn: (z) => -20 + Math.sin(z * 0.012) * 5 },
+      { id: 'TIMBER_BRUIN', zMin: -285, zMax: 202, halfW: 16, centerFn: (z) => -94 - (z + 265) * 0.045 },
+      { id: 'CINNAMON', zMin: -1320, zMax: 202, halfW: 17, centerFn: (z) => 54 - (z + 1315) * 0.024 },
       { id: 'BEARPAW', zMin: -1050, zMax: -310, halfW: 15, centerFn: (z) => 20 + Math.sin(z * 0.01) * 4 },
-      { id: 'HIBERNATION', zMin: -1315, zMax: 205, halfW: 16, centerFn: (z) => 116 + Math.sin(z * 0.009) * 14 },
+      { id: 'HIBERNATION', zMin: -1315, zMax: 202, halfW: 16, centerFn: (z) => 116 + Math.sin(z * 0.009) * 14 },
       { id: 'SLEEPING_GIANT', zMin: -1305, zMax: 192, halfW: 14, centerFn: (z) => 182 + Math.cos(z * 0.011) * 7 },
       { id: 'SALMON', zMin: -1275, zMax: -265, halfW: 15, centerFn: (z) => -24 + Math.sin(z * 0.013) * 5 },
       { id: 'EPHRAIM', zMin: -1370, zMax: -265, halfW: 17, centerFn: (z) => -96 + Math.cos(z * 0.01) * 5 },
@@ -733,17 +742,17 @@
     ];
 
     function getMountainHeight(x, z) {
-      const u = THREE.MathUtils.clamp((255 - z) / 1625, -0.05, 1.08);
-
-      let h = 16.0;
-      if (u > 0) {
-        const baseSlope = 338.0 * Math.pow(u, 1.12);
+      // Smoothly transitions onto a dead-level PLAZA_ELEV (14.0m) terrace across z = [214..286]
+      // so GrizDen Lodge, its porches, ski racks, fire-pit, and snowball forts never float or tilt.
+      let h = PLAZA_ELEV;
+      if (z < 214) {
+        const u = Math.max(0, (214 - z) / 1585);
+        const baseSlope = 342.0 * Math.pow(u, 1.15);
         const midBenchFlatten = -14.5 * Math.exp(-Math.pow((z + 290) / 88, 2));
-        const plazaFlatten = -6.5 * Math.exp(-Math.pow((z - 232) / 48, 2));
-        h += baseSlope + midBenchFlatten + plazaFlatten;
-      } else {
-        const lakeSlopeU = THREE.MathUtils.clamp((z - 255) / 45, 0, 1);
-        h = 16.0 - lakeSlopeU * 4.5;
+        h += baseSlope + midBenchFlatten;
+      } else if (z > 286) {
+        const shoreU = smoothStepRange(286, 316, z);
+        h = PLAZA_ELEV - shoreU * (PLAZA_ELEV - 11.35);
       }
 
       if (z < -1372) {
@@ -760,11 +769,12 @@
       const centralBowl = -4.6 * Math.exp(-Math.pow((x - 24) / 48, 2)) *
                           smoothStepRange(-1220, -960, z) *
                           (1 - smoothStepRange(60, 195, z));
-      const hibernationShoulder = 5.4 * Math.exp(-Math.pow((x - 128) / 44, 2)) * Math.max(0, Math.min(1, u * 1.25));
+      const shoulderFade = 1 - smoothStepRange(150, 212, z);
+      const hibernationShoulder = 5.4 * Math.exp(-Math.pow((x - 128) / 44, 2)) * shoulderFade;
       const edgeWall = Math.pow(Math.max(0, (Math.abs(x) - 208) / 46), 2) * 16.0;
 
       let trailRidgeOffset = 0;
-      if (z < 192 && z > -1365 && !(z > -332 && z < -248 && x > -108 && x < 44)) {
+      if (z < 194 && z > -1365 && !(z > -332 && z < -248 && x > -108 && x < 44)) {
         let minNormDist = 99;
         for (let t = 0; t < TRAIL_CORRIDORS.length; t++) {
           const tc = TRAIL_CORRIDORS[t];
@@ -777,11 +787,13 @@
           const ridgeBell = Math.exp(-Math.pow((minNormDist - 1.18) / 0.30, 2));
           const secondaryDrift = Math.exp(-Math.pow((minNormDist - 1.58) / 0.26, 2)) * 0.65;
           const driftWave = 0.82 + 0.28 * Math.sin(z * 0.075 + x * 0.05);
-          trailRidgeOffset = (ridgeBell * 2.35 + secondaryDrift * 1.75) * driftWave;
+          const ridgeFade = 1 - smoothStepRange(172, 194, z);
+          trailRidgeOffset = (ridgeBell * 2.35 + secondaryDrift * 1.75) * driftWave * ridgeFade;
         }
       }
 
-      const rollers = Math.sin(z * 0.032) * Math.cos(x * 0.042) * 1.15 * Math.max(0, Math.min(1, (205 - z) / 140));
+      const rollerFade = 1 - smoothStepRange(170, 208, z);
+      const rollers = Math.sin(z * 0.032) * Math.cos(x * 0.042) * 1.15 * rollerFade;
 
       h += ephraimBowl + centralBowl + hibernationShoulder + edgeWall + trailRidgeOffset + rollers;
 
@@ -791,12 +803,29 @@
         if (dx < jp.halfW) {
           const lat = Math.cos((dx / jp.halfW) * Math.PI * 0.5);
           const relZ = z - jp.z;
-          if (relZ >= -jp.len * 0.65 && relZ <= jp.len * 0.35) {
-            const rampU = (relZ + jp.len * 0.65) / jp.len;
-            h += jp.height * Math.pow(rampU, 1.25) * lat;
-          } else if (relZ > jp.len * 0.35 && relZ < jp.len * 0.60) {
-            const dropU = 1 - (relZ - jp.len * 0.35) / (jp.len * 0.25);
-            h += jp.height * dropU * dropU * lat;
+          if (jp.isTabletop) {
+            // Tabletop ramp: smooth kicker takeoff -> flat tabletop deck -> sloped landing transition
+            const rampStart = -jp.len * 0.65;
+            const deckStart = -jp.len * 0.14;
+            const deckEnd = jp.len * 0.28;
+            const landEnd = jp.len * 0.70;
+            if (relZ >= rampStart && relZ < deckStart) {
+              const rampU = (relZ - rampStart) / (deckStart - rampStart);
+              h += jp.height * Math.pow(rampU, 1.25) * lat;
+            } else if (relZ >= deckStart && relZ <= deckEnd) {
+              h += jp.height * lat;
+            } else if (relZ > deckEnd && relZ < landEnd) {
+              const dropU = 1 - (relZ - deckEnd) / (landEnd - deckEnd);
+              h += jp.height * dropU * dropU * lat;
+            }
+          } else {
+            if (relZ >= -jp.len * 0.65 && relZ <= jp.len * 0.35) {
+              const rampU = (relZ + jp.len * 0.65) / jp.len;
+              h += jp.height * Math.pow(rampU, 1.25) * lat;
+            } else if (relZ > jp.len * 0.35 && relZ < jp.len * 0.60) {
+              const dropU = 1 - (relZ - jp.len * 0.35) / (jp.len * 0.25);
+              h += jp.height * dropU * dropU * lat;
+            }
           }
         }
       }
@@ -816,6 +845,7 @@
     const cedarMat = new THREE.MeshLambertMaterial({ color: 0x6e4726 });
     const darkTimberMat = new THREE.MeshLambertMaterial({ color: 0x382010 });
     const darkIronMat = new THREE.MeshLambertMaterial({ color: 0x1c1e22 });
+    const brassMat = new THREE.MeshLambertMaterial({ color: 0xd4a64a });
     const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xf4f9fe });
     const snowBankMat = new THREE.MeshLambertMaterial({ color: 0xdce8f2 });
     const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4a2e1b });
@@ -824,8 +854,8 @@
 
     // Build Mount Ours Terrain Mesh & Instanced Trail-Edge Snow Berms
     {
-      const segX = 116;
-      const segZ = 330;
+      const segX = 120;
+      const segZ = 350;
       const w = MTN_MAX_X - MTN_MIN_X;
       const d = MTN_MAX_Z - MTN_MIN_Z;
       const mtnGeo = new THREE.PlaneGeometry(w, d, segX, segZ);
@@ -847,22 +877,77 @@
       );
       scene.add(mtnMesh);
 
+      // Instanced Jump Gate Posts & Gold-Tufted X-Treme Park Markers + Tabletop Timber Cribbing
       const cedarMarkerMat = new THREE.MeshLambertMaterial({ color: 0x6e3f1d });
       const pineBoughTipMat = new THREE.MeshLambertMaterial({ color: 0x1e4d32 });
-      const sharedPostGeo = new THREE.CylinderGeometry(0.05, 0.06, 1.35, 5);
-      const sharedTuftGeo = new THREE.ConeGeometry(0.18, 0.42, 5);
+      const xtremeFlagMat = new THREE.MeshLambertMaterial({ color: 0xffb703 });
+      const sharedPostGeo = new THREE.CylinderGeometry(0.055, 0.065, 1.45, 5);
+      const sharedTuftGeo = new THREE.ConeGeometry(0.19, 0.44, 5);
+
+      const postMatrices = [];
+      const pineTuftMatrices = [];
+      const xtremeTuftMatrices = [];
+      const dummyJump = new THREE.Object3D();
+
       terrainJumps.forEach((jp) => {
-        const lipZ = jp.z + jp.len * 0.33;
-        [-1, 1].forEach((s) => {
-          const px = jp.x + s * (jp.halfW * 0.82);
-          const py = getMountainHeight(px, lipZ);
-          const post = new THREE.Mesh(sharedPostGeo, cedarMarkerMat);
-          post.position.set(px, py + 0.65, lipZ);
-          const tuft = new THREE.Mesh(sharedTuftGeo, pineBoughTipMat);
-          tuft.position.set(px, py + 1.38, lipZ);
-          scene.add(post, tuft);
+        const lipZ = jp.isTabletop ? (jp.z - jp.len * 0.14) : (jp.z + jp.len * 0.33);
+        const tailZ = jp.isTabletop ? (jp.z + jp.len * 0.28) : null;
+        const zLines = tailZ !== null ? [lipZ, tailZ] : [lipZ];
+
+        zLines.forEach((mz) => {
+          [-1, 1].forEach((s) => {
+            const px = jp.x + s * (jp.halfW * 0.86);
+            const py = getMountainHeight(px, mz);
+            dummyJump.position.set(px, py + 0.68, mz);
+            dummyJump.rotation.set(0, 0, 0);
+            dummyJump.scale.set(1, 1, 1);
+            dummyJump.updateMatrix();
+            postMatrices.push(dummyJump.matrix.clone());
+
+            dummyJump.position.set(px, py + 1.44, mz);
+            dummyJump.updateMatrix();
+            if (jp.isXtreme) {
+              xtremeTuftMatrices.push(dummyJump.matrix.clone());
+            } else {
+              pineTuftMatrices.push(dummyJump.matrix.clone());
+            }
+          });
         });
+
+        // Timber log side-cribbing under Ephraim's Big Air Tabletop so the flat deck stands out clearly
+        if (jp.isTabletop && jp.isXtreme) {
+          const deckLen = jp.len * 0.42;
+          const deckCenterZ = jp.z + jp.len * 0.07;
+          [-1, 1].forEach((s) => {
+            const cribX = jp.x + s * (jp.halfW * 0.78);
+            const cribY = getMountainHeight(cribX, deckCenterZ);
+            const cribWall = new THREE.Mesh(
+              new THREE.BoxGeometry(0.32, 1.55, deckLen),
+              new THREE.MeshLambertMaterial({ map: logWallTex })
+            );
+            cribWall.position.set(cribX, cribY - 0.62, deckCenterZ);
+            scene.add(cribWall);
+          });
+        }
       });
+
+      const jumpPostInst = new THREE.InstancedMesh(sharedPostGeo, cedarMarkerMat, postMatrices.length);
+      postMatrices.forEach((m, i) => jumpPostInst.setMatrixAt(i, m));
+      jumpPostInst.instanceMatrix.needsUpdate = true;
+      scene.add(jumpPostInst);
+
+      if (pineTuftMatrices.length > 0) {
+        const pineTuftInst = new THREE.InstancedMesh(sharedTuftGeo, pineBoughTipMat, pineTuftMatrices.length);
+        pineTuftMatrices.forEach((m, i) => pineTuftInst.setMatrixAt(i, m));
+        pineTuftInst.instanceMatrix.needsUpdate = true;
+        scene.add(pineTuftInst);
+      }
+      if (xtremeTuftMatrices.length > 0) {
+        const xtremeTuftInst = new THREE.InstancedMesh(sharedTuftGeo, xtremeFlagMat, xtremeTuftMatrices.length);
+        xtremeTuftMatrices.forEach((m, i) => xtremeTuftInst.setMatrixAt(i, m));
+        xtremeTuftInst.instanceMatrix.needsUpdate = true;
+        scene.add(xtremeTuftInst);
+      }
 
       const baseBermMatrices = [];
       const crestBermMatrices = [];
@@ -907,7 +992,8 @@
     }
 
     /* =========================================================================
-       6. BASE LODGE EXTERIOR, FROZEN SKATING LAKE & HAY-BALE ODR VALLEY
+       6. GROUNDED GRIZDEN BASE LODGE, SEPARATED SKI RACKS, VILLAGE PLAZA,
+          SNOWBALL FIGHT FORT ARENA (2v1 / 2v2 / 3v1) & FROZEN SKATING LAKE
        ========================================================================= */
     const COLLIDER_CELL_SIZE = 16;
     const colliderSpatialGrid = new Map();
@@ -926,17 +1012,36 @@
       bucket.push(ob);
     }
 
-    const skiRackWorldPos = new THREE.Vector3(-8.5, 0, 245.5);
-    const lodgeDoorWorldPos = new THREE.Vector3(0, 0, 250.2);
+    // Separated Ski & Pole Staging Racks (Northwest Base Plaza, well clear of GrizDen Lodge)
+    const skiRackWorldPos = new THREE.Vector3(-15.5, PLAZA_ELEV, 245.5);
+    // Ground-level Slope-Facing Back Door of GrizDen Lodge ("NO SKIS ALLOWED")
+    const lodgeDoorWorldPos = new THREE.Vector3(0, PLAZA_ELEV, 263.8);
+    // Stone Warming Fire-Pit & Cocoa Outpost in the Central/West Plaza
+    const plazaFirePos = new THREE.Vector3(-3.5, PLAZA_ELEV, 249.5);
+    // Snowball Fight Fort Arena (East Base Plaza — Two Opposing Snow Walls)
+    const SNOWBALL_ARENA = {
+      cx: 21.0,
+      cz: 244.0,
+      northWallZ: 237.2,
+      southWallZ: 250.8,
+      halfWidth: 4.3,
+      minX: 13.0,
+      maxX: 29.5,
+      minZ: 229.5,
+      maxZ: 258.5
+    };
+
     const lakeSkaters = [];
+    const plazaFireFlames = [];
+    const lodgeChimneyPuffs = [];
 
     {
       const valleySnow = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), snowBankMat);
       valleySnow.rotation.x = -Math.PI / 2;
-      valleySnow.position.set(0, 11.35, 340);
+      valleySnow.position.set(0, 11.35, 365);
       scene.add(valleySnow);
 
-      const LAKE_CENTER_Z = 376;
+      const LAKE_CENTER_Z = 402;
       const LAKE_RADIUS = 86;
       const lakeIceMesh = new THREE.Mesh(
         new THREE.CircleGeometry(LAKE_RADIUS, 48),
@@ -980,9 +1085,13 @@
         scene.add(net);
       });
 
-      const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 14.0), cedarMat);
-      dockDeck.position.set(0, 11.75, 290.5);
-      scene.add(dockDeck);
+      // Rear Boardwalk Steps & Lakeside Dock connecting GrizDen Lodge down to the Frozen Skating Lake
+      const rearBoardwalk = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.34, 24.0), cedarMat);
+      rearBoardwalk.position.set(0, 12.65, 300.0);
+      rearBoardwalk.rotation.x = 0.11;
+      const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.28, 14.0), cedarMat);
+      dockDeck.position.set(0, 11.68, 317.5);
+      scene.add(rearBoardwalk, dockDeck);
 
       [
         { col: 0xaf1e2d, helm: 0x192c6b, rx: 22, rz: 10, spd: 0.55, ph: 0.2 },
@@ -1008,55 +1117,246 @@
 
       for (let m = 0; m < 18; m++) {
         const ang = (m / 18) * Math.PI * 1.15 - 0.18;
-        const dist = 340 + (m % 3) * 90;
+        const dist = 365 + (m % 3) * 90;
         const peakH = 125 + (m % 4) * 38;
         const peakR = 85 + (m % 3) * 26;
         const peak = new THREE.Mesh(
           new THREE.ConeGeometry(peakR, peakH, 6),
           m % 2 === 0 ? snowCapMat : snowBankMat
         );
-        peak.position.set(Math.cos(ang) * dist, 11 + peakH * 0.44, 380 + Math.sin(ang) * dist * 0.78);
+        peak.position.set(Math.cos(ang) * dist, 11 + peakH * 0.44, 405 + Math.sin(ang) * dist * 0.78);
         scene.add(peak);
       }
 
-      // GrizDen Base Lodge
-      const lodgeY = getMountainHeight(0, 256);
+      // -----------------------------------------------------------------------
+      // A) LEVEL, GROUND-ANCHORED GRIZDEN SKI LODGE (Flush on PLAZA_ELEV = 14.0m)
+      // -----------------------------------------------------------------------
+      const LODGE_Z = 271.0;
+      const lodgeY = PLAZA_ELEV;
       const lodgeGrp = new THREE.Group();
-      lodgeGrp.position.set(0, lodgeY, 256);
+      lodgeGrp.position.set(0, lodgeY, LODGE_Z);
 
-      const mainHall = new THREE.Mesh(
-        new THREE.BoxGeometry(15.5, 5.4, 10.5),
-        new THREE.MeshLambertMaterial({ map: logWallTex })
-      );
-      mainHall.position.y = 2.7;
+      const stonePlinthMat = new THREE.MeshLambertMaterial({ color: 0x5c5852 });
+      const shingleMat = new THREE.MeshLambertMaterial({ color: 0x2c1d14 });
+      const doorWoodMat = new THREE.MeshLambertMaterial({ color: 0x4b2814 });
+      const winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcf70 });
+      const logWallMat = new THREE.MeshLambertMaterial({ map: logWallTex });
 
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(11.6, 4.4, 4),
-        new THREE.MeshLambertMaterial({ color: 0x2c1d14 })
-      );
-      roof.position.y = 7.4;
-      roof.rotation.y = Math.PI * 0.25;
+      // Deep below-grade river-stone foundation plinth (extends from y = -1.2 up to +0.36 so zero floating!)
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(19.2, 1.56, 12.2), stonePlinthMat);
+      plinth.position.y = -0.42;
 
-      const roofSnow = new THREE.Mesh(new THREE.ConeGeometry(11.7, 4.0, 4), snowCapMat);
-      roofSnow.position.y = 7.66;
-      roofSnow.rotation.y = Math.PI * 0.25;
+      // Main Timber Log Hall resting flush on the stone foundation
+      const mainHall = new THREE.Mesh(new THREE.BoxGeometry(18.4, 5.2, 11.4), logWallMat);
+      mainHall.position.y = 2.96;
 
-      const deckPorch = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.36, 3.6), cedarMat);
-      deckPorch.position.set(0, 0.18, -5.8);
-
-      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 0.35), darkTimberMat);
-      doorFrame.position.set(0, 1.6, -5.25);
-
-      const winMat = new THREE.MeshBasicMaterial({ color: 0xffcf70 });
-      [-4.6, 4.6].forEach((wx) => {
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.7), winMat);
-        win.position.set(wx, 2.8, -5.28);
-        win.rotation.y = Math.PI;
-        lodgeGrp.add(win);
+      // Notched Log Corner Butt-Ends / Columns for authentic Canadiana cabin detail
+      [-9.2, 9.2].forEach((cx) => {
+        [-5.7, 5.7].forEach((cz) => {
+          const quoin = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 5.3, 7), darkTimberMat);
+          quoin.position.set(cx, 2.96, cz);
+          lodgeGrp.add(quoin);
+        });
       });
 
+      // Pitched Dark-Shingle Roof & Deep Snow Overhang
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(13.6, 4.7, 4), shingleMat);
+      roof.position.y = 7.85;
+      roof.rotation.y = Math.PI * 0.25;
+      const roofSnow = new THREE.Mesh(new THREE.ConeGeometry(13.75, 4.2, 4), snowCapMat);
+      roofSnow.position.y = 8.12;
+      roofSnow.rotation.y = Math.PI * 0.25;
+
+      // West Ski-Rental Protruding 3-Pane Bay Window Wing (matching index.html interior!)
+      const westWingPlinth = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.56, 8.6), stonePlinthMat);
+      westWingPlinth.position.set(-11.6, -0.42, 0.4);
+      const westWing = new THREE.Mesh(new THREE.BoxGeometry(5.2, 4.3, 8.2), logWallMat);
+      westWing.position.set(-11.6, 2.51, 0.4);
+      const westWingRoof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 3.0, 4), shingleMat);
+      westWingRoof.position.set(-11.6, 6.05, 0.4);
+      westWingRoof.rotation.y = Math.PI * 0.25;
+      const westWingSnow = new THREE.Mesh(new THREE.ConeGeometry(5.7, 2.7, 4), snowCapMat);
+      westWingSnow.position.set(-11.6, 6.26, 0.4);
+      westWingSnow.rotation.y = Math.PI * 0.25;
+
+      // 3-Pane Bay Window facing North toward the Mount-Ours ski slopes
+      const bayBox = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.1, 0.9), cedarMat);
+      bayBox.position.set(-11.6, 2.45, -3.95);
+      const bayGlass = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.7), winGlowMat);
+      bayGlass.position.set(-11.6, 2.45, -4.42);
+      bayGlass.rotation.y = Math.PI;
+      lodgeGrp.add(westWingPlinth, westWing, westWingRoof, westWingSnow, bayBox, bayGlass);
+
+      // East Hearth Wing & Grounded River-Stone Chimney Stack
+      const eastWingPlinth = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.56, 8.6), stonePlinthMat);
+      eastWingPlinth.position.set(12.0, -0.42, 0.6);
+      const eastWing = new THREE.Mesh(new THREE.BoxGeometry(6.2, 4.3, 8.2), logWallMat);
+      eastWing.position.set(12.0, 2.51, 0.6);
+      const wingRoof = new THREE.Mesh(new THREE.ConeGeometry(5.7, 3.0, 4), shingleMat);
+      wingRoof.position.set(12.0, 6.05, 0.6);
+      wingRoof.rotation.y = Math.PI * 0.25;
+      const wingRoofSnow = new THREE.Mesh(new THREE.ConeGeometry(5.8, 2.7, 4), snowCapMat);
+      wingRoofSnow.position.set(12.0, 6.26, 0.6);
+      wingRoofSnow.rotation.y = Math.PI * 0.25;
+
+      const chimneyStack = new THREE.Mesh(new THREE.BoxGeometry(1.75, 10.8, 1.75), stonePlinthMat);
+      chimneyStack.position.set(14.8, 4.3, -1.0);
+      const chimneyCap = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.26, 2.05), darkTimberMat);
+      chimneyCap.position.set(14.8, 9.75, -1.0);
+      lodgeGrp.add(plinth, mainHall, roof, roofSnow, eastWingPlinth, eastWing, wingRoof, wingRoofSnow, chimneyStack, chimneyCap);
+
+      // Rising Chimney Wood-Smoke Puffs
+      const smokeMat = new THREE.MeshBasicMaterial({ color: 0xeef4fa, transparent: true, opacity: 0.48 });
+      const smokeGeo = new THREE.DodecahedronGeometry(0.42, 0);
+      for (let sm = 0; sm < 5; sm++) {
+        const puff = new THREE.Mesh(smokeGeo, smokeMat);
+        puff.position.set(14.8, lodgeY + 10.0 + sm * 1.1, LODGE_Z - 1.0);
+        scene.add(puff);
+        lodgeChimneyPuffs.push({ mesh: puff, baseX: 14.8, baseY: lodgeY + 10.0, baseZ: LODGE_Z - 1.0, phase: sm * 0.2 });
+      }
+
+      // Ground-Flush Cedar Sun-Deck Porch & Apron Step (skirted into the ground so it never floats)
+      const deckPorch = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.84, 4.4), cedarMat);
+      deckPorch.position.set(0.6, -0.22, -7.6); // top sits cleanly at +0.20m above snow, bottom anchored -0.64m below!
+      const deckStep = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.50, 1.3), darkTimberMat);
+      deckStep.position.set(0, -0.15, -10.25); // top sits at +0.10m threshold step!
+      lodgeGrp.add(deckPorch, deckStep);
+
+      // Split-Rail Cedar Porch Balustrades (wide 6m center entry opening)
+      [
+        { x: -8.2, w: 9.6 },
+        { x: 9.2, w: 10.8 }
+      ].forEach((railSeg) => {
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(railSeg.w, 0.10, 0.12), darkTimberMat);
+        topRail.position.set(railSeg.x, 1.12, -9.65);
+        const midRail = new THREE.Mesh(new THREE.BoxGeometry(railSeg.w, 0.08, 0.10), cedarMat);
+        midRail.position.set(railSeg.x, 0.68, -9.65);
+        lodgeGrp.add(topRail, midRail);
+
+        for (let px = railSeg.x - railSeg.w * 0.48; px <= railSeg.x + railSeg.w * 0.48 + 0.01; px += 1.6) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.96, 0.12), darkTimberMat);
+          post.position.set(px, 0.68, -9.65);
+          lodgeGrp.add(post);
+        }
+      });
+
+      // Covered Timber Entry Portico & Ground-Level Back Lodge Door
+      const porticoRoof = new THREE.Mesh(new THREE.ConeGeometry(3.7, 1.95, 4), shingleMat);
+      porticoRoof.position.set(0, 4.25, -7.4);
+      porticoRoof.rotation.y = Math.PI * 0.25;
+      const porticoSnow = new THREE.Mesh(new THREE.ConeGeometry(3.78, 1.68, 4), snowCapMat);
+      porticoSnow.position.set(0, 4.44, -7.4);
+      porticoSnow.rotation.y = Math.PI * 0.25;
+      [-2.1, 2.1].forEach((cx) => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3.45, 7), darkTimberMat);
+        col.position.set(cx, 1.90, -9.1);
+        lodgeGrp.add(col);
+      });
+
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.75, 3.25, 0.36), darkTimberMat);
+      doorFrame.position.set(0, 1.82, -5.72);
+      const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(2.22, 3.02, 0.14), doorWoodMat);
+      doorLeaf.position.set(0, 1.71, -5.84);
+      const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.08), brassMat);
+      doorHandle.position.set(-0.76, 1.56, -5.94);
+      lodgeGrp.add(porticoRoof, porticoSnow, doorFrame, doorLeaf, doorHandle);
+
+      // "NO SKIS ALLOWED — RACK SKIS BEFORE ENTERING" Sign Mounted Directly on the Lodge Door
+      const noSkisSignTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#f7f0e2';
+        g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = '#b82523';
+        g.lineWidth = 10;
+        g.strokeRect(5, 5, cw - 10, ch - 10);
+
+        const cx = 56;
+        const cy = ch * 0.5;
+        g.strokeStyle = '#141518';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(cx - 14, cy + 18);
+        g.lineTo(cx + 14, cy - 18);
+        g.moveTo(cx + 14, cy + 18);
+        g.lineTo(cx - 14, cy - 18);
+        g.stroke();
+
+        g.strokeStyle = '#c8102e';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.arc(cx, cy, 24, 0, Math.PI * 2);
+        g.moveTo(cx - 17, cy - 17);
+        g.lineTo(cx + 17, cy + 17);
+        g.stroke();
+
+        g.fillStyle = '#b82523';
+        g.font = 'bold 24px "Courier New", monospace';
+        g.textAlign = 'left';
+        g.fillText('NO SKIS ALLOWED', 96, 44);
+        g.fillStyle = '#1a0d06';
+        g.font = 'bold 16px "Courier New", monospace';
+        g.fillText('RACK SKIS BEFORE ENTERING', 96, 72);
+      }, 380, 96);
+
+      const doorNoSkisSign = new THREE.Mesh(
+        new THREE.BoxGeometry(1.54, 0.42, 0.05),
+        [darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, new THREE.MeshLambertMaterial({ map: noSkisSignTex })]
+      );
+      doorNoSkisSign.position.set(0, 2.15, -5.93);
+      lodgeGrp.add(doorNoSkisSign);
+
+      // Glowing Multi-Pane Windows with Timber Mullions, Porch Lanterns, Benches & Firewood Crib
+      [-5.6, 5.6, 12.0].forEach((wx) => {
+        const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.85, 1.92, 0.16), darkTimberMat);
+        winFrame.position.set(wx, 2.85, -5.72);
+        const winPane = new THREE.Mesh(new THREE.PlaneGeometry(2.52, 1.60), winGlowMat);
+        winPane.position.set(wx, 2.85, -5.81);
+        winPane.rotation.y = Math.PI;
+        const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.64, 0.06), darkTimberMat);
+        mullV.position.set(wx, 2.85, -5.83);
+        const mullH = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.08, 0.06), darkTimberMat);
+        mullH.position.set(wx, 2.85, -5.83);
+        lodgeGrp.add(winFrame, winPane, mullV, mullH);
+      });
+
+      [-2.5, 2.5].forEach((lx) => {
+        const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 0.24), winGlowMat);
+        lantern.position.set(lx, 2.62, -5.92);
+        lodgeGrp.add(lantern);
+      });
+
+      [-5.8, 5.8].forEach((bx) => {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.10, 0.56), cedarMat);
+        seat.position.set(bx, 0.66, -6.55);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.44, 0.10), darkTimberMat);
+        back.position.set(bx, 0.92, -6.28);
+        [-1.0, 1.0].forEach((lx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.44, 0.48), darkTimberMat);
+          leg.position.set(bx + lx, 0.42, -6.55);
+          lodgeGrp.add(leg);
+        });
+        lodgeGrp.add(seat, back);
+      });
+
+      // Stacked Split-Firewood Crib & Oak Barrels on the East Porch
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 5; col++) {
+          const fLog = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.65, 5), row % 2 === 0 ? cedarMat : trunkMat);
+          fLog.rotation.x = Math.PI * 0.5;
+          fLog.position.set(10.6 + col * 0.22, 0.34 + row * 0.17, -6.3);
+          lodgeGrp.add(fLog);
+        }
+      }
+      [-3.3, 3.3].forEach((brlX) => {
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.86, 8), cedarMat);
+        barrel.position.set(brlX, 0.63, -6.4);
+        const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 8), darkIronMat);
+        hoop.position.set(brlX, 0.78, -6.4);
+        lodgeGrp.add(barrel, hoop);
+      });
+
+      // GrizDen Base Lodge Carved Timber Banner
       const lodgeBanner = new THREE.Mesh(
-        new THREE.BoxGeometry(6.8, 0.96, 0.16),
+        new THREE.BoxGeometry(7.6, 1.04, 0.16),
         [
           darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat,
           new THREE.MeshLambertMaterial({
@@ -1069,51 +1369,396 @@
               g.fillStyle = '#ffd166';
               g.font = 'bold 20px "Courier New", monospace';
               g.textAlign = 'center';
-              g.fillText('BASE PLAZA • 1450 m', cw * 0.5, 34);
+              g.fillText('BASE PLAZA • 1450 m • EST. 1787', cw * 0.5, 34);
               g.fillStyle = '#f7f0e2';
               g.font = 'bold 30px "Courier New", monospace';
               g.fillText('GRIZDEN SKI LODGE', cw * 0.5, 72);
-            }, 512, 100)
+            }, 540, 100)
           })
         ]
       );
-      lodgeBanner.position.set(0, 4.45, -5.35);
-
-      lodgeGrp.add(mainHall, roof, roofSnow, deckPorch, doorFrame, lodgeBanner);
+      lodgeBanner.position.set(0, 5.15, -5.84);
+      lodgeGrp.add(lodgeBanner);
       scene.add(lodgeGrp);
 
-      registerObstacleCollider({ x: 0, z: 256, r: 7.4, kind: 'LODGE' });
-      lodgeDoorWorldPos.set(0, lodgeY, 249.6);
+      // Solid footprint colliders for GrizDen Lodge wings (leaving porch steps & door cleanly approachable on foot)
+      registerObstacleCollider({ x: -11.6, z: LODGE_Z + 0.4, r: 4.5, kind: 'LODGE' });
+      registerObstacleCollider({ x: -4.6, z: LODGE_Z, r: 5.7, kind: 'LODGE' });
+      registerObstacleCollider({ x: 4.6, z: LODGE_Z, r: 5.7, kind: 'LODGE' });
+      registerObstacleCollider({ x: 12.2, z: LODGE_Z + 0.6, r: 4.7, kind: 'LODGE' });
+      lodgeDoorWorldPos.set(0, lodgeY, LODGE_Z - 7.2);
 
-      // Exterior Cedar Ski & Pole Rack outside GrizDen Lodge
-      const rackY = getMountainHeight(skiRackWorldPos.x, skiRackWorldPos.z);
-      skiRackWorldPos.y = rackY;
+      // -----------------------------------------------------------------------
+      // B) SEPARATED EXTERIOR SKI & POLE RACKS + BOOT STAGING PAD (X = -15.5, Z = 245.5)
+      // -----------------------------------------------------------------------
       const rackGrp = new THREE.Group();
-      rackGrp.position.set(skiRackWorldPos.x, rackY, skiRackWorldPos.z);
+      rackGrp.position.set(skiRackWorldPos.x, PLAZA_ELEV, skiRackWorldPos.z);
+      rackGrp.rotation.y = 0.18;
 
-      const rackBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 0.72), cedarMat);
-      rackBase.position.y = 0.08;
-      const postA = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.35, 0.12), darkTimberMat);
-      postA.position.set(-1.05, 0.68, 0);
-      const postB = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.35, 0.12), darkTimberMat);
-      postB.position.set(1.05, 0.68, 0);
-      const topRail = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.10, 0.12), darkTimberMat);
-      topRail.position.set(0, 1.25, 0);
-      rackGrp.add(rackBase, postA, postB, topRail);
+      // Ground-flush cedar duckboard snow mat under the ski racks
+      const stagingMat = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.24, 4.2), darkTimberMat);
+      stagingMat.position.set(0, -0.06, 0.5);
+      rackGrp.add(stagingMat);
 
-      const rackColors = [0xc8102e, 0x187bc4, 0xf2b718, 0x00838f];
-      rackColors.forEach((col, i) => {
-        const sx = -0.72 + i * 0.48;
-        const sMat = new THREE.MeshLambertMaterial({ color: col });
-        [-0.06, 0.06].forEach((dx) => {
-          const ski = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.85, 0.04), sMat);
-          ski.position.set(sx + dx, 0.96, -0.05);
-          ski.rotation.x = 0.12;
-          rackGrp.add(ski);
+      const rackColors = [0xc8102e, 0x187bc4, 0xf2b718, 0x00838f, 0x1b4d36, 0xff1e8a];
+      [-1.55, 1.55].forEach((offsetX, rIdx) => {
+        const subRack = new THREE.Group();
+        subRack.position.x = offsetX;
+        const rackBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.22, 0.76), cedarMat);
+        rackBase.position.y = 0.08;
+        const postA = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.38, 0.13), darkTimberMat);
+        postA.position.set(-1.05, 0.69, 0);
+        const postB = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.38, 0.13), darkTimberMat);
+        postB.position.set(1.05, 0.69, 0);
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.11, 0.14), darkTimberMat);
+        topRail.position.set(0, 1.26, 0);
+        subRack.add(rackBase, postA, postB, topRail);
+
+        for (let i = 0; i < 3; i++) {
+          const sx = -0.66 + i * 0.66;
+          const col = rackColors[(rIdx * 3 + i) % rackColors.length];
+          const sMat = new THREE.MeshLambertMaterial({ color: col });
+          [-0.06, 0.06].forEach((dx) => {
+            const ski = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.86, 0.04), sMat);
+            ski.position.set(sx + dx, 0.98, -0.06);
+            ski.rotation.x = 0.12;
+            subRack.add(ski);
+          });
+        }
+        rackGrp.add(subRack);
+      });
+
+      // Boot-changing cedar bench & waxing horse beside the racks
+      const bootBench = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.12, 0.58), cedarMat);
+      bootBench.position.set(0, 0.48, 1.85);
+      [-1.15, 1.15].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.48), darkTimberMat);
+        leg.position.set(lx, 0.20, 1.85);
+        rackGrp.add(leg);
+      });
+
+      const rackSignPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.2, 6), darkTimberMat);
+      rackSignPost.position.set(3.25, 1.0, 0);
+      const rackSignBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.95, 0.48, 0.09),
+        [cedarMat, cedarMat, snowCapMat, darkTimberMat, new THREE.MeshLambertMaterial({
+          map: makeCanvasTex((g, cw, ch) => {
+            g.fillStyle = '#331d10';
+            g.fillRect(0, 0, cw, ch);
+            g.strokeStyle = '#d9a05b';
+            g.lineWidth = 6;
+            g.strokeRect(4, 4, cw - 8, ch - 8);
+            g.fillStyle = '#ffd166';
+            g.font = 'bold 20px "Courier New", monospace';
+            g.textAlign = 'center';
+            g.fillText('SKI & POLE RACK', cw * 0.5, 34);
+            g.fillStyle = '#f7f0e2';
+            g.font = 'bold 14px "Courier New", monospace';
+            g.fillText('[ENTER] EQUIP / RACK', cw * 0.5, 62);
+          }, 280, 78)
+        }), cedarMat]
+      );
+      rackSignBoard.position.set(3.25, 1.84, 0.06);
+      rackGrp.add(bootBench, rackSignPost, rackSignBoard);
+      scene.add(rackGrp);
+
+      registerObstacleCollider({ x: skiRackWorldPos.x - 1.4, z: skiRackWorldPos.z, r: 1.0, kind: 'RACK' });
+      registerObstacleCollider({ x: skiRackWorldPos.x + 1.4, z: skiRackWorldPos.z, r: 1.0, kind: 'RACK' });
+      registerObstacleCollider({ x: skiRackWorldPos.x, z: skiRackWorldPos.z + 1.85, r: 0.8, kind: 'BENCH' });
+
+      // -----------------------------------------------------------------------
+      // C) BASE PLAZA WARMING FIRE-PIT, COCOA HUT, PICNIC TABLES & KIOSK
+      // -----------------------------------------------------------------------
+      const fireGrp = new THREE.Group();
+      fireGrp.position.set(plazaFirePos.x, PLAZA_ELEV, plazaFirePos.z);
+
+      const stoneRing = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.48, 0.52, 12), stonePlinthMat);
+      stoneRing.position.y = 0.14;
+      const emberDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.12, 1.12, 0.12, 12),
+        new THREE.MeshBasicMaterial({ color: 0x3b1205 })
+      );
+      emberDisc.position.y = 0.36;
+      fireGrp.add(stoneRing, emberDisc);
+
+      [0xff6a1a, 0xff9e2c, 0xffd15c].forEach((fCol, fIdx) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(fIdx === 0 ? 0.46 : 0.30, fIdx === 0 ? 1.20 : 0.85, 5),
+          new THREE.MeshBasicMaterial({ color: fCol })
+        );
+        const a = fIdx * 2.1;
+        const r = fIdx === 0 ? 0 : 0.28;
+        cone.position.set(Math.cos(a) * r, 0.78, Math.sin(a) * r);
+        fireGrp.add(cone);
+        plazaFireFlames.push({ mesh: cone, phase: fIdx * 1.4, baseH: 1.0 });
+      });
+
+      // Three split-log cedar benches anchored around the warming fire-pit
+      [
+        { bx: 0, bz: 2.9, ry: 0 },
+        { bx: 2.9, bz: 0, ry: Math.PI * 0.5 },
+        { bx: -2.9, bz: 0, ry: -Math.PI * 0.5 }
+      ].forEach((bSpec) => {
+        const bGrp = new THREE.Group();
+        bGrp.position.set(bSpec.bx, 0, bSpec.bz);
+        bGrp.rotation.y = bSpec.ry;
+        const bSeat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.58), cedarMat);
+        bSeat.position.y = 0.46;
+        [-0.9, 0.9].forEach((lx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.48), darkTimberMat);
+          leg.position.set(lx, 0.20, 0);
+          bGrp.add(leg);
+        });
+        fireGrp.add(bGrp);
+        registerObstacleCollider({
+          x: plazaFirePos.x + bSpec.bx,
+          z: plazaFirePos.z + bSpec.bz,
+          r: 0.78,
+          kind: 'BENCH'
         });
       });
-      scene.add(rackGrp);
-      registerObstacleCollider({ x: skiRackWorldPos.x, z: skiRackWorldPos.z, r: 0.95, kind: 'RACK' });
+
+      scene.add(fireGrp);
+      registerObstacleCollider({ x: plazaFirePos.x, z: plazaFirePos.z, r: 1.45, kind: 'FIREPIT' });
+
+      // Cub's Hot Cocoa & Waffle Timber Outpost Hut + Outdoor Picnic Tables (West Plaza)
+      const hutX = -25.0;
+      const hutZ = 258.5;
+      const hutGrp = new THREE.Group();
+      hutGrp.position.set(hutX, PLAZA_ELEV, hutZ);
+      hutGrp.rotation.y = 0.42;
+
+      const hutPlinth = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.8, 3.8), stonePlinthMat);
+      hutPlinth.position.y = -0.15;
+      const hutWalls = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.8, 3.4), logWallMat);
+      hutWalls.position.y = 1.62;
+      const hutWindow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.05), winGlowMat);
+      hutWindow.position.set(0, 1.78, -1.72);
+      hutWindow.rotation.y = Math.PI;
+      const hutCounter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.65), cedarMat);
+      hutCounter.position.set(0, 1.22, -1.92);
+      const hutRoof = new THREE.Mesh(new THREE.ConeGeometry(3.8, 1.85, 4), shingleMat);
+      hutRoof.position.y = 3.92;
+      hutRoof.rotation.y = Math.PI * 0.25;
+      const hutSnow = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.6, 4), snowCapMat);
+      hutSnow.position.y = 4.10;
+      hutSnow.rotation.y = Math.PI * 0.25;
+      const hutSign = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.52, 0.08),
+        [darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, darkTimberMat, new THREE.MeshLambertMaterial({
+          map: makeCanvasTex((g, cw, ch) => {
+            g.fillStyle = '#331d10';
+            g.fillRect(0, 0, cw, ch);
+            g.strokeStyle = '#d9a05b';
+            g.lineWidth = 6;
+            g.strokeRect(4, 4, cw - 8, ch - 8);
+            g.fillStyle = '#ffd166';
+            g.font = 'bold 22px "Courier New", monospace';
+            g.textAlign = 'center';
+            g.fillText("CUB'S HOT COCOA & CIDER", cw * 0.5, 42);
+          }, 340, 64)
+        })]
+      );
+      hutSign.position.set(0, 2.75, -1.75);
+      hutGrp.add(hutPlinth, hutWalls, hutWindow, hutCounter, hutRoof, hutSnow, hutSign);
+      scene.add(hutGrp);
+      registerObstacleCollider({ x: hutX, z: hutZ, r: 2.6, kind: 'HUT' });
+
+      // Two Grounded A-Frame Cedar Picnic Tables near the Cocoa Hut
+      [
+        { px: -20.2, pz: 253.5, ry: 0.2 },
+        { px: -26.5, pz: 249.8, ry: -0.35 }
+      ].forEach((pt) => {
+        const pGrp = new THREE.Group();
+        pGrp.position.set(pt.px, PLAZA_ELEV, pt.pz);
+        pGrp.rotation.y = pt.ry;
+        const tTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.10, 0.92), cedarMat);
+        tTop.position.y = 0.76;
+        const bL = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 0.36), cedarMat);
+        bL.position.set(0, 0.44, -0.82);
+        const bR = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 0.36), cedarMat);
+        bR.position.set(0, 0.44, 0.82);
+        [-0.75, 0.75].forEach((lx) => {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 1.85), darkTimberMat);
+          frame.position.set(lx, 0.36, 0);
+          pGrp.add(frame);
+        });
+        pGrp.add(tTop, bL, bR);
+        scene.add(pGrp);
+        registerObstacleCollider({ x: pt.px, z: pt.pz, r: 1.35, kind: 'PICNIC' });
+      });
+
+      // Roofed Mount-Ours Trail Map Kiosk & Resort Fingerpost (North-Central Plaza)
+      const kioskX = -6.5;
+      const kioskZ = 228.5;
+      const kioskGrp = new THREE.Group();
+      kioskGrp.position.set(kioskX, PLAZA_ELEV, kioskZ);
+      kioskGrp.rotation.y = 0.14;
+
+      [-1.35, 1.35].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.95, 6), darkTimberMat);
+        post.position.set(px, 1.32, 0);
+        kioskGrp.add(post);
+      });
+      const kioskRoof = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.24, 1.2), shingleMat);
+      kioskRoof.position.set(0, 2.75, 0);
+      kioskRoof.rotation.x = 0.22;
+      const kioskSnow = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.14, 1.24), snowCapMat);
+      kioskSnow.position.set(0, 2.90, 0);
+      kioskSnow.rotation.x = 0.22;
+
+      const mapTex = makeCanvasTex((g, cw, ch) => {
+        g.fillStyle = '#f4ead5';
+        g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = '#331d10';
+        g.lineWidth = 10;
+        g.strokeRect(5, 5, cw - 10, ch - 10);
+        g.fillStyle = '#331d10';
+        g.font = 'bold 20px "Courier New", monospace';
+        g.textAlign = 'center';
+        g.fillText('MOUNT OURS TRAIL MAP', cw * 0.5, 32);
+        g.fillStyle = '#dce8f2';
+        g.beginPath();
+        g.moveTo(26, ch - 24);
+        g.lineTo(cw * 0.5, 46);
+        g.lineTo(cw - 26, ch - 24);
+        g.closePath();
+        g.fill();
+        [[0.22, '#141518'], [0.36, '#141518'], [0.50, '#2d9e57'], [0.65, '#246da3'], [0.80, '#141518']].forEach(([u, col]) => {
+          g.strokeStyle = col;
+          g.lineWidth = 4;
+          g.beginPath();
+          g.moveTo(cw * (0.35 + u * 0.3), 72);
+          g.lineTo(cw * u, ch - 26);
+          g.stroke();
+        });
+      }, 320, 200);
+
+      const mapBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(2.55, 1.48, 0.12),
+        [cedarMat, cedarMat, cedarMat, cedarMat, new THREE.MeshLambertMaterial({ map: mapTex }), new THREE.MeshLambertMaterial({ map: mapTex })]
+      );
+      mapBoard.position.set(0, 1.78, 0);
+      kioskGrp.add(kioskRoof, kioskSnow, mapBoard);
+      scene.add(kioskGrp);
+      registerObstacleCollider({ x: kioskX, z: kioskZ, r: 1.3, kind: 'KIOSK' });
+
+      // Warm Timber Lantern Posts framing the Base Plaza Promenade
+      [
+        [-8.5, 256.0], [8.5, 256.0],
+        [-9.5, 238.0], [9.5, 238.0],
+        [-4.0, 219.5], [10.0, 222.0]
+      ].forEach(([lx, lz]) => {
+        const lPost = new THREE.Group();
+        lPost.position.set(lx, PLAZA_ELEV, lz);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 3.3, 6), darkTimberMat);
+        pole.position.y = 1.50;
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 0.09), darkTimberMat);
+        arm.position.set(0.20, 3.05, 0);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.24), winGlowMat);
+        lamp.position.set(0.42, 2.82, 0);
+        lPost.add(pole, arm, lamp);
+        scene.add(lPost);
+        registerObstacleCollider({ x: lx, z: lz, r: 0.26, kind: 'LAMP' });
+      });
+
+      // -----------------------------------------------------------------------
+      // D) SNOWBALL FIGHT FORT ARENA (East Base Plaza: X = 21.0, Z = 244.0)
+      //    Two Opposing Packed-Snow Walls: 2 NPCs (North) vs 1 NPC (South)
+      // -----------------------------------------------------------------------
+      const fortBlockMat = new THREE.MeshLambertMaterial({ color: 0xebf3fa });
+      const fortShadowMat = new THREE.MeshLambertMaterial({ color: 0xcbe0f0 });
+      const sbPileGeo = new THREE.SphereGeometry(0.11, 7, 6);
+      const sbPileMat = new THREE.MeshLambertMaterial({ color: 0xf9fcff });
+
+      function buildSnowFortWall(wallZ, facingSign, pennantHex) {
+        const fortGrp = new THREE.Group();
+        fortGrp.position.set(SNOWBALL_ARENA.cx, PLAZA_ELEV, wallZ);
+
+        // Main packed-snow rampart wall (8.6m wide, ~1.08m tall, anchored -0.2m below grade)
+        const baseWall = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.16, 0.92), fortShadowMat);
+        baseWall.position.y = 0.42;
+        const topSnowCrest = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.24, 0.98), fortBlockMat);
+        topSnowCrest.position.y = 0.98;
+        fortGrp.add(baseWall, topSnowCrest);
+
+        // Crenulated snow-fort battlements along the top so fighters peek & lob over
+        for (let bx = -3.6; bx <= 3.61; bx += 1.8) {
+          const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.86), fortBlockMat);
+          merlon.position.set(bx, 1.18, 0);
+          fortGrp.add(merlon);
+        }
+
+        // Angled wing snow-berm buttresses on both ends of the wall
+        [-4.4, 4.4].forEach((wx) => {
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.96, 1.65), fortShadowMat);
+          wing.position.set(wx, 0.36, -facingSign * 0.45);
+          wing.rotation.y = (wx < 0 ? 1 : -1) * facingSign * 0.35;
+          fortGrp.add(wing);
+        });
+
+        // Pre-packed snowball ammo pyramids behind the snow wall
+        [-2.4, 0.0, 2.4].forEach((px) => {
+          const pileZ = -facingSign * 0.82;
+          [[0, 0, 0.10], [0.16, 0, 0.10], [-0.16, 0, 0.10], [0, 0.15, 0.10], [0, 0.05, 0.26]].forEach(([ox, oz, oy]) => {
+            const ball = new THREE.Mesh(sbPileGeo, sbPileMat);
+            ball.position.set(px + ox, oy, pileZ + oz);
+            fortGrp.add(ball);
+          });
+        });
+
+        // Cedar corner fort flag post & winter pennant
+        const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.25, 5), darkTimberMat);
+        flagPole.position.set(4.35, 1.05, -facingSign * 0.2);
+        const pennant = new THREE.Mesh(
+          new THREE.ConeGeometry(0.24, 0.72, 3),
+          new THREE.MeshLambertMaterial({ color: pennantHex })
+        );
+        pennant.rotation.z = -Math.PI * 0.5;
+        pennant.position.set(4.70, 1.98, -facingSign * 0.2);
+        fortGrp.add(flagPole, pennant);
+
+        scene.add(fortGrp);
+
+        // Register row of low snow-wall colliders (maxH = 1.14m so low snowballs splat on wall, high arcs clear it!)
+        for (let cx = SNOWBALL_ARENA.cx - 4.2; cx <= SNOWBALL_ARENA.cx + 4.21; cx += 1.2) {
+          registerObstacleCollider({ x: cx, z: wallZ, r: 0.62, maxH: 1.14, kind: 'SNOW_WALL' });
+        }
+      }
+
+      // North Snow Wall (2 NPCs, facing South +1) & South Snow Wall (1 NPC + Open Spot for Player, facing North -1)
+      buildSnowFortWall(SNOWBALL_ARENA.northWallZ, 1, 0x187bc4);
+      buildSnowFortWall(SNOWBALL_ARENA.southWallZ, -1, 0xc8102e);
+
+      // Low rustic wooden post sign beside the Snowball Fight Area
+      const fortSignGrp = new THREE.Group();
+      fortSignGrp.position.set(SNOWBALL_ARENA.cx - 6.4, PLAZA_ELEV, SNOWBALL_ARENA.cz);
+      fortSignGrp.rotation.y = -Math.PI * 0.5;
+      const fsPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.85, 6), darkTimberMat);
+      fsPole.position.y = 0.85;
+      const fsBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(2.15, 0.48, 0.08),
+        [cedarMat, cedarMat, snowCapMat, darkTimberMat, new THREE.MeshLambertMaterial({
+          map: makeCanvasTex((g, cw, ch) => {
+            g.fillStyle = '#331d10';
+            g.fillRect(0, 0, cw, ch);
+            g.strokeStyle = '#d9a05b';
+            g.lineWidth = 6;
+            g.strokeRect(4, 4, cw - 8, ch - 8);
+            g.fillStyle = '#ffd166';
+            g.font = 'bold 20px "Courier New", monospace';
+            g.textAlign = 'center';
+            g.fillText('SNOWBALL FORT', cw * 0.5, 34);
+            g.fillStyle = '#f7f0e2';
+            g.font = 'bold 13px "Courier New", monospace';
+            g.fillText('[SPACE] PACK & THROW!', cw * 0.5, 60);
+          }, 280, 76)
+        }), cedarMat]
+      );
+      fsBoard.position.set(0, 1.56, 0.05);
+      fortSignGrp.add(fsPole, fsBoard);
+      scene.add(fortSignGrp);
+      registerObstacleCollider({ x: SNOWBALL_ARENA.cx - 6.4, z: SNOWBALL_ARENA.cz, r: 0.28, kind: 'SIGNPOST' });
     }
 
     /* =========================================================================
@@ -1128,8 +1773,8 @@
     }
 
     const LIFT_CORRIDORS = [
-      { x0: -24, z0: 222, x1: -36, z1: -275 },
-      { x0: 28, z0: 206, x1: 82, z1: -1315 },
+      { x0: -26, z0: 210, x1: -36, z1: -275 },
+      { x0: 30, z0: 202, x1: 82, z1: -1315 },
       { x0: -78, z0: -305, x1: -128, z1: -1365 }
     ];
 
@@ -1343,8 +1988,9 @@
     spawnTrailSign('SALMON CHUTE', 'BLUE', -22, -720, 0, '↓');
     spawnTrailSign('BEARPAW PARK', 'BLUE', 24, -1020, 0, '↓');
     spawnTrailSign('BEARPAW PARK', 'BLUE', 18, -580, 0, '↓');
-    spawnTrailSign('OLD EPHRAIM\'S BOWL', 'BLUE', -102, -1340, 0, '↓');
-    spawnTrailSign('OLD EPHRAIM\'S BOWL', 'BLUE', -98, -790, 0, '↓');
+    spawnTrailSign('OLD EPHRAIM\'S BOWL', 'BLACK', -102, -1340, 0, '↓');
+    spawnTrailSign('OLD EPHRAIM\'S BOWL', 'BLACK', -98, -790, 0, '↓');
+    spawnTrailSign('EPHRAIM X-TREME PARK', 'BLACK', -86, -755, -0.22, '↘');
     spawnTrailSign('GRIZZLY CLAW', 'BLACK', -154, -1340, 0.25, '↙');
     spawnTrailSign('GRIZZLY CLAW', 'BLACK', -168, -840, 0.1, '↓');
 
@@ -1358,7 +2004,7 @@
         { tc: TRAIL_CORRIDORS[2], diff: 'BLUE' },
         { tc: TRAIL_CORRIDORS[4], diff: 'GREEN' },
         { tc: TRAIL_CORRIDORS[5], diff: 'BLACK' },
-        { tc: TRAIL_CORRIDORS[7], diff: 'BLUE' },
+        { tc: TRAIL_CORRIDORS[7], diff: 'BLACK' },
         { tc: TRAIL_CORRIDORS[8], diff: 'BLACK' }
       ].forEach(({ tc, diff }) => {
         for (let sz = tc.zMin + 80; sz <= tc.zMax - 60; sz += 135) {
@@ -1407,8 +2053,8 @@
         name: "CUB'S PAW CHAIR",
         tierLabel: 'TIER 1 • BASE TO CUB\'S DEN',
         colorHex: 0xb82523,
-        botX: -24,
-        botZ: 222,
+        botX: -26,
+        botZ: 210,
         topX: -36,
         topZ: -275,
         chairCount: 16,
@@ -1419,8 +2065,8 @@
         name: 'KODIAK EXPRESS',
         tierLabel: 'EXPRESS QUAD • KODIAK RIDGE',
         colorHex: 0x187bc4,
-        botX: 28,
-        botZ: 206,
+        botX: 30,
+        botZ: 202,
         topX: 82,
         topZ: -1315,
         chairCount: 38,
@@ -1797,7 +2443,15 @@
         root.position.set(opts.x, startY, opts.z);
         scene.add(root);
 
-        mountainNPCs.push({
+        let npcSnowballMesh = null;
+        if (opts.isSnowballFighter) {
+          npcSnowballMesh = new THREE.Mesh(snowballGeo, snowballMat);
+          npcSnowballMesh.position.set(0, 0.85, -0.34);
+          npcSnowballMesh.visible = false;
+          bodyPivot.add(npcSnowballMesh);
+        }
+
+        const npcObj = {
           root,
           bodyPivot,
           armL,
@@ -1814,7 +2468,7 @@
           z: opts.z,
           vx: 0,
           vz: 0,
-          yaw: opts.isSkier ? Math.PI : Math.random() * Math.PI * 2,
+          yaw: opts.yaw !== undefined ? opts.yaw : (opts.isSkier ? Math.PI : Math.random() * Math.PI * 2),
           targetSpeed: opts.targetSpeed || 13.5,
           carvePhase: Math.random() * Math.PI * 2,
           carveFreq: 1.3 + Math.random() * 0.7,
@@ -1822,8 +2476,29 @@
           ragdollTimer: 0,
           ragdollRoll: 0,
           ragdollPitch: 0,
-          ragdollSpin: 0
-        });
+          ragdollSpin: 0,
+          seated: Boolean(opts.seated),
+          stationary: Boolean(opts.stationary),
+          isSnowballFighter: Boolean(opts.isSnowballFighter),
+          fortSide: opts.fortSide || null, // 'NORTH' (2 NPCs) | 'SOUTH' (1 NPC)
+          sbPhase: 'STRAFE', // 'STRAFE' | 'PACKING' | 'WINDUP'
+          sbTimer: 0.4 + Math.random() * 0.9,
+          strafeTargetX: opts.x,
+          npcSnowballMesh
+        };
+
+        if (opts.seated) {
+          root.rotation.y = npcObj.yaw;
+          bodyPivot.position.y = -0.26;
+          legL.rotation.x = 1.35;
+          legR.rotation.x = 1.35;
+          legL.position.set(-0.14, 0.56, -0.24);
+          legR.position.set(0.14, 0.56, -0.24);
+        } else if (opts.stationary || opts.isSnowballFighter) {
+          root.rotation.y = npcObj.yaw;
+        }
+
+        mountainNPCs.push(npcObj);
       }
 
       const skierSpawns = [
@@ -1857,22 +2532,72 @@
         });
       });
 
+      // Dedicated Base Lodge Village NPCs (Fire-pit guests, porch host, cocoa hut guests & strolling visitors)
       [
-        { x: 6.5, z: 233.0, r: 10 },
-        { x: -14.5, z: 231.0, r: 11 },
-        { x: 14.0, z: 215.0, r: 12 },
-        { x: -34.0, z: -288.0, r: 14 }
-      ].forEach((wp, idx) => {
+        // 2 Seated Après-Ski Guests warming hands by the River-Stone Fire-Pit
+        { x: -3.5, z: 252.4, seated: true, yaw: 0, jacketCol: 0x6e1b42, pantCol: 0x181a1f, hatCol: 0xf4efe4 },
+        { x: -0.6, z: 249.5, seated: true, yaw: Math.PI * 0.5, jacketCol: 0x1b4d36, pantCol: 0x242933, hatCol: 0xd9a05b },
+        // Seated Picnic Guest by Cub's Hot Cocoa & Cider Hut
+        { x: -20.2, z: 254.3, seated: true, yaw: 0.2, jacketCol: 0xd98a1c, pantCol: 0x181a1f, hatCol: 0xf4efe4 },
+        // GrizDen Lodge Porch Greeter standing beside the front timber steps
+        { x: 3.4, z: 261.8, stationary: true, yaw: Math.PI, jacketCol: 0xb82523, pantCol: 0x1a2638, hatCol: 0xf4efe4 },
+        // Trail Map Kiosk & Base Lift Attendant
+        { x: -9.4, z: 229.6, stationary: true, yaw: Math.PI * 0.85, jacketCol: 0x145da0, pantCol: 0x181a1f, hatCol: 0xf2b718 },
+        // Strolling Base Village Visitors
+        { x: -8.5, z: 254.0, r: 5.5, jacketCol: 0x007f8c, pantCol: 0x181a1f, hatCol: 0xf4efe4 },
+        { x: 5.5, z: 242.0, r: 6.5, jacketCol: 0xd98a1c, pantCol: 0x242933, hatCol: 0x187bc4 },
+        { x: -18.5, z: 235.0, r: 5.5, jacketCol: 0xb82523, pantCol: 0x2b211a, hatCol: 0xd9a05b },
+        // Mid-Mountain Cub's Den Bench Visitor
+        { x: -34.0, z: -288.0, r: 12.0, jacketCol: 0x6e1b42, pantCol: 0x181a1f, hatCol: 0xf4efe4 }
+      ].forEach((wp) => {
         createMountainNPC({
           isSkier: false,
           x: wp.x,
           z: wp.z,
-          wanderRadius: wp.r,
-          targetSpeed: 2.3,
-          jacketCol: npcJacketColors[(idx + 2) % npcJacketColors.length],
-          pantCol: npcPantColors[(idx + 1) % npcPantColors.length],
-          hatCol: npcHatColors[(idx + 3) % npcHatColors.length]
+          wanderRadius: wp.r || 6,
+          targetSpeed: 2.1,
+          seated: wp.seated,
+          stationary: wp.stationary,
+          yaw: wp.yaw,
+          jacketCol: wp.jacketCol,
+          pantCol: wp.pantCol,
+          hatCol: wp.hatCol
         });
+      });
+
+      // Snowball Fight Fort Arena NPCs: 2 North Wall Fighters vs 1 Solo South Wall Fighter
+      createMountainNPC({
+        isSkier: false,
+        isSnowballFighter: true,
+        fortSide: 'NORTH',
+        x: SNOWBALL_ARENA.cx - 2.1,
+        z: SNOWBALL_ARENA.northWallZ - 1.55,
+        yaw: Math.PI,
+        jacketCol: 0x145da0,
+        pantCol: 0x181a1f,
+        hatCol: 0xf2b718
+      });
+      createMountainNPC({
+        isSkier: false,
+        isSnowballFighter: true,
+        fortSide: 'NORTH',
+        x: SNOWBALL_ARENA.cx + 2.1,
+        z: SNOWBALL_ARENA.northWallZ - 1.55,
+        yaw: Math.PI,
+        jacketCol: 0x007f8c,
+        pantCol: 0x242933,
+        hatCol: 0xf4efe4
+      });
+      createMountainNPC({
+        isSkier: false,
+        isSnowballFighter: true,
+        fortSide: 'SOUTH',
+        x: SNOWBALL_ARENA.cx - 0.8,
+        z: SNOWBALL_ARENA.southWallZ + 1.55,
+        yaw: 0,
+        jacketCol: 0xb82523,
+        pantCol: 0x1a2638,
+        hatCol: 0xd9a05b
       });
     }
 
@@ -1881,8 +2606,8 @@
        ========================================================================= */
     const player = {
       x: 0,
-      z: 238.5,
-      y: getMountainHeight(0, 238.5),
+      z: 254.0,
+      y: getMountainHeight(0, 254.0),
       vy: 0,
       vx: 0,
       vz: 0,
@@ -1900,6 +2625,7 @@
       balanceStrain: 0,
       state: 'ACTIVE',
       wipeoutTimer: 0,
+      wipeoutNoKeyOverride: false,
       fallRoll: 0,
       fallPitch: 0,
       fallSpin: 0,
@@ -1950,11 +2676,24 @@
     }
 
     function isNearSkiRack() {
-      return Math.hypot(player.x - skiRackWorldPos.x, player.z - skiRackWorldPos.z) < 4.2;
+      return Math.hypot(player.x - skiRackWorldPos.x, player.z - skiRackWorldPos.z) < 4.5;
     }
 
     function isNearLodgeDoor() {
-      return Math.hypot(player.x - lodgeDoorWorldPos.x, player.z - lodgeDoorWorldPos.z) < 5.0;
+      return Math.hypot(player.x - lodgeDoorWorldPos.x, player.z - lodgeDoorWorldPos.z) < 4.6;
+    }
+
+    function getPlayerSnowballFortSide() {
+      if (player.skiMode || player.state === 'RIDING_LIFT') return null;
+      if (
+        player.x >= SNOWBALL_ARENA.minX &&
+        player.x <= SNOWBALL_ARENA.maxX &&
+        player.z >= SNOWBALL_ARENA.minZ &&
+        player.z <= SNOWBALL_ARENA.maxZ
+      ) {
+        return player.z >= SNOWBALL_ARENA.cz ? 'SOUTH' : 'NORTH';
+      }
+      return null;
     }
 
     function findNearbyChairlift() {
@@ -2012,10 +2751,11 @@
       SkiAudio.playSnowCarve(0.85, 1.25);
     }
 
-    function triggerWipeout(rollSign = 1, keepMomentum = false, impactVx = 0, impactVz = 0) {
+    function triggerWipeout(rollSign = 1, keepMomentum = false, impactVx = 0, impactVz = 0, duration = 3.0, noKeyOverride = false) {
       if (player.state === 'WIPEOUT') return;
       player.state = 'WIPEOUT';
-      player.wipeoutTimer = 3.0;
+      player.wipeoutTimer = duration;
+      player.wipeoutNoKeyOverride = Boolean(noKeyOverride);
       player.crouching = false;
       player.balanceStrain = 0;
       player.makingSnowball = false;
@@ -2037,14 +2777,15 @@
       spawnSnowBurst(player.x, player.y, player.z, 10);
     }
 
-    function knockDownNPC(npc, impactVx = 0, impactVz = 0) {
+    function knockDownNPC(npc, impactVx = 0, impactVz = 0, duration = 3.0) {
       npc.state = 'RAGDOLL';
-      npc.ragdollTimer = 3.0;
+      npc.ragdollTimer = duration;
       npc.ragdollRoll = (Math.random() < 0.5 ? -1 : 1) * (1.28 + Math.random() * 0.3);
       npc.ragdollPitch = (Math.random() - 0.3) * 0.85;
       npc.ragdollSpin = (Math.random() - 0.5) * 4.2;
-      npc.vx += impactVx * 0.35;
-      npc.vz += impactVz * 0.35;
+      npc.vx += impactVx * (npc.isSnowballFighter ? 0.22 : 0.35);
+      npc.vz += impactVz * (npc.isSnowballFighter ? 0.22 : 0.35);
+      if (npc.npcSnowballMesh) npc.npcSnowballMesh.visible = false;
       SkiAudio.playSnowSplat();
       spawnSnowBurst(npc.x, npc.y + 0.9, npc.z, 12, impactVx * 0.08, impactVz * 0.08);
     }
@@ -2135,6 +2876,13 @@
         return;
       }
       if (isNearLodgeDoor()) {
+        if (player.skiMode) {
+          // Enforce "No Skis Allowed" sign on GrizDen Lodge back door
+          SkiAudio.playLiftClunk();
+          mtnActionHintEl.textContent = 'NO SKIS ALLOWED — RACK SKIS AT SKI RACK FIRST!';
+          mtnActionHintEl.classList.add('visible');
+          return;
+        }
         returnToGrizDenLodge();
       }
     }
@@ -2173,7 +2921,8 @@
         sz,
         fwdX * horizSpeed + player.vx * 0.35,
         speed * Math.sin(upwardPitch),
-        fwdZ * horizSpeed + player.vz * 0.35
+        fwdZ * horizSpeed + player.vz * 0.35,
+        'PLAYER'
       );
 
       player.hasSnowball = false;
@@ -2309,13 +3058,23 @@
     });
 
     function getActiveTrailTitle(x, z) {
-      if (z > 248) return 'FROZEN SKATING LAKE & ODR VALLEY';
+      if (
+        x >= SNOWBALL_ARENA.minX &&
+        x <= SNOWBALL_ARENA.maxX &&
+        z >= SNOWBALL_ARENA.minZ &&
+        z <= SNOWBALL_ARENA.maxZ
+      ) {
+        return z >= SNOWBALL_ARENA.cz
+          ? 'SNOWBALL FORT • SOUTH WALL (2 vs 2)'
+          : 'SNOWBALL FORT • NORTH WALL (3 vs 1)';
+      }
+      if (z > 286) return 'FROZEN SKATING LAKE & ODR VALLEY';
       if (z > 195) return 'GRIZDEN BASE PLAZA & CHAIRLIFTS';
       if (z > -338 && z < -242 && x > -110 && x < 50) return "CUB'S DEN • MID-MOUNTAIN BENCH";
       if (z < -1275 && x < -70) return 'SILVERBACK GRIZZLY PEAK (2380m)';
       if (z < -1260 && x > 40) return 'KODIAK RIDGE SUMMIT (2310m)';
       if (x < -132) return 'GRIZZLY CLAW (◆)';
-      if (x < -64) return z < -290 ? "OLD EPHRAIM'S BOWL (■)" : 'TIMBER BRUIN (■)';
+      if (x < -64) return z < -290 ? "OLD EPHRAIM'S BOWL (◆)" : 'TIMBER BRUIN (■)';
       if (x < -2) return z < -290 ? 'SALMON CHUTE (■)' : 'HUCKLEBERRY RUN & HONEY POT PARK (●)';
       if (x < 44) return z < -290 ? 'BEARPAW PARK (■)' : 'HUCKLEBERRY RUN (●)';
       if (x < 92) return 'CINNAMON RIDGE (■)';
@@ -2338,17 +3097,17 @@
     }
     let snowPoolCursor = 0;
 
-    const SNOWBALL_POOL_SIZE = 12;
+    const SNOWBALL_POOL_SIZE = 24;
     const snowballPool = [];
     for (let i = 0; i < SNOWBALL_POOL_SIZE; i++) {
       const m = new THREE.Mesh(snowballGeo, snowballMat);
       m.visible = false;
       scene.add(m);
-      snowballPool.push({ mesh: m, active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 });
+      snowballPool.push({ mesh: m, active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, owner: null });
     }
     let snowballPoolCursor = 0;
 
-    function spawnSnowballProjectile(x, y, z, vx, vy, vz) {
+    function spawnSnowballProjectile(x, y, z, vx, vy, vz, owner = null) {
       const sb = snowballPool[snowballPoolCursor];
       snowballPoolCursor = (snowballPoolCursor + 1) % SNOWBALL_POOL_SIZE;
       sb.active = true;
@@ -2359,6 +3118,7 @@
       sb.vy = vy;
       sb.vz = vz;
       sb.life = 4.5;
+      sb.owner = owner;
       sb.mesh.position.set(x, y, z);
       sb.mesh.visible = true;
     }
@@ -2434,7 +3194,7 @@
         }
       }
 
-      // 2) Update Frozen Lake Background Skaters
+      // 2) Update Frozen Lake Background Skaters, Plaza Fire-Pit & Lodge Chimney Smoke
       for (let s = 0; s < lakeSkaters.length; s++) {
         const sk = lakeSkaters[s];
         const a = t * sk.spd + sk.ph;
@@ -2448,7 +3208,21 @@
         }
       }
 
-      // 2B) Update Mountain NPC Skiers, Base Plaza Walkers & Downhill Ragdoll Physics
+      for (let f = 0; f < plazaFireFlames.length; f++) {
+        const fl = plazaFireFlames[f];
+        fl.mesh.scale.y = fl.baseH * (0.85 + Math.sin(t * 13.5 + fl.phase) * 0.18);
+      }
+      for (let sm = 0; sm < lodgeChimneyPuffs.length; sm++) {
+        const p = lodgeChimneyPuffs[sm];
+        const cyc = (t * 0.24 + p.phase) % 1.0;
+        p.mesh.position.y = p.baseY + cyc * 5.6;
+        p.mesh.position.x = p.baseX + Math.sin(t * 0.9 + sm) * 0.65 + cyc * 1.1;
+        p.mesh.position.z = p.baseZ + Math.cos(t * 0.7 + sm) * 0.45;
+        p.mesh.scale.setScalar(0.65 + cyc * 1.45);
+      }
+
+      // 2B) Update Mountain NPC Skiers, Base Plaza Guests, Snowball Fighters & Ragdoll Physics
+      const playerFortSide = getPlayerSnowballFortSide();
       for (let i = 0; i < mountainNPCs.length; i++) {
         const npc = mountainNPCs[i];
         if (npc.state === 'RAGDOLL') {
@@ -2457,14 +3231,24 @@
           const GRAV_SLOPE = 23.0;
           npc.vx += GRAV_SLOPE * norm.y * norm.x * dt;
           npc.vz += GRAV_SLOPE * norm.y * norm.z * dt;
-          const drag = Math.pow(0.985, dt * 60);
+          const drag = Math.pow(npc.isSnowballFighter ? 0.93 : 0.985, dt * 60);
           npc.vx *= drag;
           npc.vz *= drag;
 
           npc.x = THREE.MathUtils.clamp(npc.x + npc.vx * dt, MTN_MIN_X + 12, MTN_MAX_X - 12);
           npc.z = THREE.MathUtils.clamp(npc.z + npc.vz * dt, SUMMIT_TREE_WALL_Z + 4, MTN_MAX_Z - 16);
-          npc.y = getMountainHeight(npc.x, npc.z);
 
+          // Keep ragdolling plaza/fort NPCs from sliding through snow fort walls
+          if (npc.isSnowballFighter) {
+            if (npc.fortSide === 'NORTH') {
+              npc.z = Math.min(npc.z, SNOWBALL_ARENA.northWallZ - 0.95);
+            } else {
+              npc.z = Math.max(npc.z, SNOWBALL_ARENA.southWallZ + 0.95);
+            }
+          }
+
+          npc.y = getMountainHeight(npc.x, npc.z);
+          npc.bodyPivot.position.y = 0;
           npc.root.position.set(npc.x, npc.y + 0.28, npc.z);
           npc.bodyPivot.rotation.z = npc.ragdollRoll;
           npc.bodyPivot.rotation.x = npc.ragdollPitch;
@@ -2477,19 +3261,187 @@
 
           if (npc.ragdollTimer <= 0) {
             npc.state = 'GETUP';
-            npc.ragdollTimer = 0.45;
+            npc.ragdollTimer = 0.42;
           }
         } else if (npc.state === 'GETUP') {
           npc.ragdollTimer -= dt;
           npc.y = getMountainHeight(npc.x, npc.z);
           npc.root.position.set(npc.x, npc.y, npc.z);
+          npc.bodyPivot.position.y = 0;
           npc.bodyPivot.rotation.z = THREE.MathUtils.lerp(npc.bodyPivot.rotation.z, 0, Math.min(1, dt * 9));
           npc.bodyPivot.rotation.x = THREE.MathUtils.lerp(npc.bodyPivot.rotation.x, 0, Math.min(1, dt * 9));
           if (npc.ragdollTimer <= 0) {
             npc.state = 'ACTIVE';
             npc.bodyPivot.rotation.set(0, 0, 0);
-            if (npc.isSkier) npc.yaw = Math.PI;
+            if (npc.seated) {
+              npc.x = npc.homeX;
+              npc.z = npc.homeZ;
+              npc.y = getMountainHeight(npc.x, npc.z);
+              npc.root.position.set(npc.x, npc.y, npc.z);
+              npc.root.rotation.y = npc.yaw;
+              npc.bodyPivot.position.y = -0.26;
+              npc.legL.rotation.x = 1.35;
+              npc.legR.rotation.x = 1.35;
+              npc.legL.position.set(-0.14, 0.56, -0.24);
+              npc.legR.position.set(0.14, 0.56, -0.24);
+            } else if (npc.isSnowballFighter) {
+              npc.sbPhase = 'STRAFE';
+              npc.sbTimer = 0.35 + Math.random() * 0.45;
+              npc.yaw = npc.fortSide === 'NORTH' ? Math.PI : 0;
+              npc.root.rotation.y = npc.yaw;
+            } else if (npc.isSkier) {
+              npc.yaw = Math.PI;
+            }
           }
+        } else if (npc.isSnowballFighter) {
+          // Snowball Fight Fort AI (2 North vs 1 South; adapts naturally to 2v2 or 3v1 when Player joins!)
+          npc.sbTimer -= dt;
+          const baseZ = npc.fortSide === 'NORTH'
+            ? (SNOWBALL_ARENA.northWallZ - 1.45)
+            : (SNOWBALL_ARENA.southWallZ + 1.45);
+
+          if (npc.sbPhase === 'STRAFE') {
+            const dx = npc.strafeTargetX - npc.x;
+            const dz = baseZ - npc.z;
+            npc.vx = THREE.MathUtils.clamp(dx * 2.4, -2.4, 2.4);
+            npc.vz = THREE.MathUtils.clamp(dz * 2.4, -2.4, 2.4);
+            npc.x = THREE.MathUtils.clamp(
+              npc.x + npc.vx * dt,
+              SNOWBALL_ARENA.cx - 3.6,
+              SNOWBALL_ARENA.cx + 3.6
+            );
+            npc.z += npc.vz * dt;
+            npc.y = getMountainHeight(npc.x, npc.z);
+            npc.yaw = npc.fortSide === 'NORTH' ? Math.PI : 0;
+
+            npc.root.position.set(npc.x, npc.y, npc.z);
+            npc.root.rotation.y = npc.yaw;
+            npc.bodyPivot.position.y = 0;
+            npc.bodyPivot.rotation.x = 0;
+            const step = Math.sin(t * 7.5 + i) * 0.22 * Math.min(1, Math.hypot(npc.vx, npc.vz));
+            npc.legL.rotation.x = step;
+            npc.legR.rotation.x = -step;
+            npc.armL.rotation.x = 0.25 - step * 0.5;
+            npc.armR.rotation.x = 0.25 + step * 0.5;
+            if (npc.npcSnowballMesh) npc.npcSnowballMesh.visible = false;
+
+            if (npc.sbTimer <= 0) {
+              npc.sbPhase = 'PACKING';
+              npc.sbTimer = 1.5; // 1.5s bend-down snowball packing behind the snow wall
+              npc.vx = 0;
+              npc.vz = 0;
+            }
+          } else if (npc.sbPhase === 'PACKING') {
+            const prog = 1.0 - Math.max(0, npc.sbTimer) / 1.5;
+            const knead = Math.sin(t * 20.0 + i);
+            npc.bodyPivot.position.y = -0.24 * Math.sin(prog * Math.PI * 0.85 + 0.15);
+            npc.bodyPivot.rotation.x = 0.62;
+            npc.legL.rotation.x = 0;
+            npc.legR.rotation.x = 0;
+            npc.armL.rotation.x = 0.95 + knead * 0.22;
+            npc.armR.rotation.x = 0.95 - knead * 0.22;
+            if (npc.npcSnowballMesh) {
+              npc.npcSnowballMesh.visible = true;
+              const s = 0.35 + prog * 0.65;
+              npc.npcSnowballMesh.scale.set(s, s, s);
+              npc.npcSnowballMesh.position.set(0, 0.72, -0.34);
+            }
+            if (npc.sbTimer <= 0) {
+              npc.sbPhase = 'WINDUP';
+              npc.sbTimer = 0.38;
+            }
+          } else if (npc.sbPhase === 'WINDUP') {
+            // Stand up over the snow fort rampart, pick an active opponent target, and wind back arm
+            const enemySide = npc.fortSide === 'NORTH' ? 'SOUTH' : 'NORTH';
+            const candidates = [];
+            for (let m = 0; m < mountainNPCs.length; m++) {
+              const other = mountainNPCs[m];
+              if (other.isSnowballFighter && other.fortSide === enemySide && other.state === 'ACTIVE') {
+                candidates.push({ x: other.x, y: other.y + 1.15, z: other.z, vx: other.vx, vz: other.vz });
+              }
+            }
+            // Include user player as an opponent if user joined the opposite wall (enabling 2v2 or 3v1!)
+            if (playerFortSide === enemySide && player.state === 'ACTIVE') {
+              candidates.push({ x: player.x, y: player.y + 1.18, z: player.z, vx: player.vx, vz: player.vz });
+            }
+            // Fallback target at opposite snow wall if all opponents are currently ragdolling
+            if (candidates.length === 0) {
+              const fallbackZ = enemySide === 'NORTH'
+                ? (SNOWBALL_ARENA.northWallZ - 1.4)
+                : (SNOWBALL_ARENA.southWallZ + 1.4);
+              candidates.push({ x: SNOWBALL_ARENA.cx, y: PLAZA_ELEV + 1.15, z: fallbackZ, vx: 0, vz: 0 });
+            }
+
+            const chosen = candidates[(i + Math.floor(t * 1.7)) % candidates.length];
+            const aimDx = chosen.x - npc.x;
+            const aimDz = chosen.z - npc.z;
+            npc.yaw = Math.atan2(-aimDx, -aimDz);
+            npc.root.rotation.y = npc.yaw;
+
+            npc.bodyPivot.position.y = 0;
+            npc.bodyPivot.rotation.x = -0.10;
+            npc.armL.rotation.x = 0.45;
+            npc.armR.rotation.x = -0.85;
+            if (npc.npcSnowballMesh) {
+              npc.npcSnowballMesh.visible = true;
+              npc.npcSnowballMesh.scale.set(1, 1, 1);
+              npc.npcSnowballMesh.position.set(0.34, 1.42, 0.14);
+            }
+
+            if (npc.sbTimer <= 0) {
+              // Ballistic throw clearing both snow walls and arcing toward the target opponent
+              const jitterX = (Math.random() - 0.5) * 1.15;
+              const jitterZ = (Math.random() - 0.5) * 0.95;
+              const tx = chosen.x + (chosen.vx || 0) * 0.35 + jitterX;
+              const tz = chosen.z + (chosen.vz || 0) * 0.35 + jitterZ;
+              const dx = tx - npc.x;
+              const dz = tz - npc.z;
+              const horizDist = Math.max(4.0, Math.hypot(dx, dz));
+              const horizSpeed = 16.5;
+              const flightT = horizDist / horizSpeed;
+              const startY = npc.y + 1.44;
+              const targetY = chosen.y;
+              const vy0 = ((targetY - startY) + 0.5 * 16.5 * flightT * flightT) / flightT;
+
+              const dirX = dx / horizDist;
+              const dirZ = dz / horizDist;
+              spawnSnowballProjectile(
+                npc.x + dirX * 0.55,
+                startY,
+                npc.z + dirZ * 0.55,
+                dirX * horizSpeed,
+                vy0,
+                dirZ * horizSpeed,
+                npc
+              );
+
+              if (Math.hypot(player.x - npc.x, player.z - npc.z) < 28) {
+                SkiAudio.playThrowWhoosh(0.55);
+              }
+              if (npc.npcSnowballMesh) npc.npcSnowballMesh.visible = false;
+
+              npc.sbPhase = 'STRAFE';
+              npc.sbTimer = 0.45 + Math.random() * 0.75;
+              npc.strafeTargetX = npc.homeX + (Math.random() - 0.5) * 2.6;
+              // Keep the 2 North fighters spaced apart along their snow wall
+              if (npc.fortSide === 'NORTH') {
+                npc.strafeTargetX = THREE.MathUtils.clamp(
+                  npc.strafeTargetX,
+                  npc.homeX - 1.35,
+                  npc.homeX + 1.35
+                );
+              }
+            }
+          }
+        } else if (npc.seated) {
+          npc.vx = 0;
+          npc.vz = 0;
+          npc.armL.rotation.x = 0.85 + Math.sin(t * 2.4 + i) * 0.08;
+          npc.armR.rotation.x = 0.85 + Math.cos(t * 2.4 + i) * 0.08;
+        } else if (npc.stationary) {
+          npc.vx = 0;
+          npc.vz = 0;
+          npc.armR.rotation.x = 0.35 + Math.sin(t * 2.8 + i) * 0.18;
         } else if (npc.isSkier && npc.trail) {
           npc.carvePhase += dt * npc.carveFreq;
           const targetCenterX = npc.trail.centerFn(npc.z) + Math.sin(npc.carvePhase) * (npc.trail.halfW * 0.58);
@@ -2538,7 +3490,7 @@
         }
       }
 
-      // 2C) Update Thrown Snowball Projectiles & Check Collisions
+      // 2C) Update Thrown Snowball Projectiles & Check Collisions (NPCs, Player & Snow Fort Walls)
       for (let i = 0; i < SNOWBALL_POOL_SIZE; i++) {
         const sb = snowballPool[i];
         if (!sb.active) continue;
@@ -2556,15 +3508,31 @@
         sb.mesh.position.set(sb.x, sb.y, sb.z);
 
         let hitSomething = false;
+
+        // Check snowball impact against NPCs (2.0s ragdoll for snowball hits on fort fighters, 3.0s on downhill skiers)
         for (let n = 0; n < mountainNPCs.length; n++) {
           const npc = mountainNPCs[n];
-          if (npc.state === 'RAGDOLL') continue;
+          if (npc === sb.owner || npc.state === 'RAGDOLL') continue;
           const dx = sb.x - npc.x;
           const dz = sb.z - npc.z;
-          if (dx * dx + dz * dz < 0.72 * 0.72 && sb.y >= npc.y - 0.1 && sb.y <= npc.y + 1.95) {
-            knockDownNPC(npc, sb.vx, sb.vz);
+          const npcTopH = (npc.isSnowballFighter && npc.sbPhase === 'PACKING') ? 1.22 : 1.90;
+          if (dx * dx + dz * dz < 0.72 * 0.72 && sb.y >= npc.y - 0.1 && sb.y <= npc.y + npcTopH) {
+            knockDownNPC(npc, sb.vx, sb.vz, npc.isSnowballFighter ? 2.0 : 2.0);
             hitSomething = true;
             break;
+          }
+        }
+
+        // Check NPC-thrown snowball impact against Player (2.0s ragdoll, NO directional key override!)
+        if (!hitSomething && sb.owner !== 'PLAYER' && player.state === 'ACTIVE') {
+          const pdx = sb.x - player.x;
+          const pdz = sb.z - player.z;
+          const playerTopH = (!player.skiMode && player.makingSnowball) ? 1.15 : 1.82;
+          if (pdx * pdx + pdz * pdz < 0.65 * 0.65 && sb.y >= player.y - 0.1 && sb.y <= player.y + playerTopH) {
+            const rollSign = (sb.vx * Math.cos(player.yaw) - sb.vz * Math.sin(player.yaw)) >= 0 ? 1 : -1;
+            SkiAudio.playSnowSplat();
+            triggerWipeout(rollSign, true, sb.vx * 0.35, sb.vz * 0.35, 2.0, true);
+            hitSomething = true;
           }
         }
 
@@ -2577,7 +3545,9 @@
         const groundY = getMountainHeight(sb.x, sb.z);
         if (sb.y <= groundY) {
           spawnSnowBurst(sb.x, groundY, sb.z, 7, sb.vx * 0.05, sb.vz * 0.05);
-          SkiAudio.playSnowLanding(0.32);
+          if (Math.hypot(player.x - sb.x, player.z - sb.z) < 28) {
+            SkiAudio.playSnowLanding(0.32);
+          }
           sb.active = false;
           sb.mesh.visible = false;
           continue;
@@ -2592,9 +3562,12 @@
             const dx = sb.x - ob.x;
             const dz = sb.z - ob.z;
             const hitR = ob.r + 0.14;
-            if (dx * dx + dz * dz < hitR * hitR && sb.y <= getMountainHeight(ob.x, ob.z) + 6.5) {
+            const maxObstH = ob.maxH !== undefined ? ob.maxH : 6.5;
+            if (dx * dx + dz * dz < hitR * hitR && sb.y <= getMountainHeight(ob.x, ob.z) + maxObstH) {
               spawnSnowBurst(sb.x, sb.y, sb.z, 7, -sb.vx * 0.05, -sb.vz * 0.05);
-              SkiAudio.playSnowLanding(0.28);
+              if (Math.hypot(player.x - sb.x, player.z - sb.z) < 28) {
+                SkiAudio.playSnowLanding(0.28);
+              }
               sb.active = false;
               sb.mesh.visible = false;
               break;
@@ -2660,7 +3633,8 @@
           dismountChairlift();
         }
       } else if (player.state === 'WIPEOUT') {
-        const recoveryInput = (keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight) ? 2.4 : 1.0;
+        const hasDirKey = (keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight);
+        const recoveryInput = (!player.wipeoutNoKeyOverride && hasDirKey) ? 2.4 : 1.0;
         player.wipeoutTimer -= dt * recoveryInput;
 
         const norm = getTerrainNormal(player.x, player.z);
@@ -2682,7 +3656,8 @@
 
         if (player.wipeoutTimer <= 0) {
           player.state = 'GETUP';
-          player.wipeoutTimer = 0.65;
+          player.wipeoutTimer = 0.55;
+          player.wipeoutNoKeyOverride = false;
           SkiAudio.playSnowCarve(0.45, 1.1);
         }
       } else if (player.state === 'GETUP') {
@@ -3099,7 +4074,7 @@
       }
 
       // 3) Update Top-Left Wooden Mountain Sign & Altimeter HUD
-      const elevMeters = Math.round(1450 + Math.max(0, (player.y - 16.0) * 2.75));
+      const elevMeters = Math.round(1450 + Math.max(0, (player.y - PLAZA_ELEV) * 2.75));
       const kmh = Math.round(player.speed * 3.6);
       teleElevEl.textContent = `${elevMeters} m`;
       teleSpeedEl.textContent = `${kmh} km/h`;
@@ -3173,7 +4148,9 @@
             : '[ENTER] GRAB SKIS & POLES';
           mtnActionHintEl.classList.add('visible');
         } else if (isNearLodgeDoor()) {
-          mtnActionHintEl.textContent = '[ENTER] ENTER GRIZDEN LODGE';
+          mtnActionHintEl.textContent = player.skiMode
+            ? 'NO SKIS ALLOWED — RACK SKIS AT SKI RACK FIRST'
+            : '[ENTER] ENTER GRIZDEN LODGE';
           mtnActionHintEl.classList.add('visible');
         } else {
           mtnActionHintEl.classList.remove('visible');
