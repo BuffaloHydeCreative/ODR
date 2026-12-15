@@ -130,7 +130,7 @@
     .catalogue-panel {
       pointer-events: auto;
       align-self: center;
-      width: min(94vw, 620px);
+      width: min(95vw, 690px);
       background: #f4ead5;
       color: #23150b;
       border: 3px solid #6e3b1e;
@@ -182,10 +182,42 @@
       border-radius: 5px;
       padding: 8px 10px;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 580px) {
       .cat-spread {
         grid-template-columns: 1fr;
       }
+    }
+    .cat-photo-frame {
+      position: relative;
+      width: 100%;
+      margin: 4px 0 5px 0;
+      padding: 4px;
+      background: #fffcf5;
+      border: 1.5px solid #6e3b1e;
+      border-radius: 4px;
+      box-shadow: 0 3px 8px rgba(35, 21, 11, 0.22);
+    }
+    .cat-photo-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 118px;
+      object-fit: cover;
+      border-radius: 2px;
+      border: 1px solid rgba(56, 32, 16, 0.35);
+    }
+    .cat-photo-stamp {
+      position: absolute;
+      bottom: 7px;
+      right: 8px;
+      background: rgba(24, 13, 6, 0.84);
+      color: #ffd166;
+      font-size: 8px;
+      font-weight: bold;
+      letter-spacing: 0.7px;
+      padding: 1px 5px;
+      border-radius: 2px;
+      pointer-events: none;
     }
     .cat-col-lbl {
       font-size: 9px;
@@ -201,8 +233,8 @@
       margin-top: 2px;
     }
     .cat-item-desc {
-      font-size: 10px;
-      line-height: 1.35;
+      font-size: 9.8px;
+      line-height: 1.32;
       color: #3d2616;
       margin-top: 3px;
     }
@@ -251,9 +283,15 @@
       justify-content: center;
       padding: 14px;
       pointer-events: auto;
+      opacity: 1;
+      transition: opacity 0.42s ease;
     }
     .trail-map-modal.visible {
       display: flex;
+    }
+    .trail-map-modal.zooming-out {
+      opacity: 0;
+      pointer-events: none;
     }
     .trail-map-glass-frame {
       position: relative;
@@ -268,6 +306,11 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transform: scale(1);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .trail-map-modal.zooming-out .trail-map-glass-frame {
+      transform: scale(0.42) translateY(80px);
     }
     .trail-map-viewport {
       position: relative;
@@ -666,11 +709,19 @@
         <div class="cat-spread">
           <div>
             <div class="cat-col-lbl">RIG &amp; HANDLING PROFILE</div>
+            <div class="cat-photo-frame">
+              <canvas class="cat-photo-canvas" id="cat-rig-photo" width="280" height="132"></canvas>
+              <span class="cat-photo-stamp" id="cat-rig-stamp">FIG. 01A • RIG</span>
+            </div>
             <div class="cat-item-name" id="cat-sled-name">Two-Dog Freight Toboggan</div>
             <div class="cat-item-desc" id="cat-sled-desc">Handling Profile: Nimble, responsive steering with natural team momentum and rhythmic trotting cadence over packed trails and deep drifts.</div>
           </div>
           <div>
             <div class="cat-col-lbl">OUTFITTER LOADOUT &amp; SPECS</div>
+            <div class="cat-photo-frame">
+              <canvas class="cat-photo-canvas" id="cat-wear-photo" width="280" height="132"></canvas>
+              <span class="cat-photo-stamp" id="cat-wear-stamp">FIG. 01B • MODEL</span>
+            </div>
             <div class="cat-item-name" id="cat-wear-name">Traditional Inuit-Style Anorak</div>
             <div class="cat-item-desc" id="cat-wear-desc">Specs: Heavy windproof canvas shell lined with thick fleece, featuring a deep, wolf-ruffed storm hood, traditional geometric trim, and braided wool sash. Paired with insulated sealskin-style mukluks and leather gauntlet mitts.</div>
           </div>
@@ -687,7 +738,7 @@
             <button class="cat-page-btn" data-cat-idx="5" type="button">06</button>
             <button class="cat-page-btn" id="btn-cat-next" type="button">NEXT ▶</button>
           </div>
-          <button class="launch-ice-btn" id="btn-step-backcountry" type="button">ENTER BACKCOUNTRY ▶</button>
+          <button class="launch-ski-btn" id="btn-open-trail-map" type="button">[ENTER] STUDY TRAIL MAP</button>
         </div>
       </div>
 
@@ -722,8 +773,8 @@
       <div class="trail-map-bar">
         <span class="trail-map-caption">UNDER-GLASS COUNTERTOP TRAIL MAP • BEAR TRACK BACKCOUNTRY &amp; GREAT FROZEN LAKE</span>
         <div class="bar-group">
-          <button class="bar-btn active" id="btn-close-trail-map" type="button">[ENTER / SPACE] STEP BACK FROM MAP</button>
-          <button class="launch-ice-btn" id="btn-modal-launch-bc" type="button">ENTER BACKCOUNTRY ▶</button>
+          <button class="bar-btn active" id="btn-close-trail-map" type="button">[SPACE / ESC] BACK TO CATALOGUE</button>
+          <button class="launch-ice-btn" id="btn-modal-launch-bc" type="button">[ENTER] ENTER BACKCOUNTRY ▶</button>
         </div>
       </div>
     </div>
@@ -9173,18 +9224,6 @@
     const npcWhisperTagEl = document.getElementById('npc-whisper-tag');
     const npcWhisperTextEl = document.getElementById('npc-whisper-text');
 
-    let trailMapZoomOpen = false;
-    function setTrailMapZoom(open) {
-      trailMapZoomOpen = Boolean(open);
-      if (trailMapModalEl) {
-        trailMapModalEl.classList.toggle('visible', trailMapZoomOpen);
-      }
-      if (trailMapZoomOpen) {
-        LodgeAudio.init();
-        LodgeAudio.playRackSlide();
-      }
-    }
-
     const SERVER_WHISPERS = [
       "\"Table two just asked for ranch dressing on Chef Henri’s seared duck breast... pray for us.\"",
       "\"Chef Henri has been yelling 'Putain de bordel de merde!' at the stockpot for twenty minutes.\"",
@@ -9345,7 +9384,7 @@
     };
 
     const dialogueState = {
-      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_CATALOGUE' | 'CHEF_ANSWER' | 'FIDDLE_READOUT' | 'ESPRESSO_READOUT'
+      mode: 'NONE', // 'NONE' | 'LM_INTRO' | 'LM_MENU' | 'LM_ANSWER' | 'PROSHOP_READOUT' | 'SKISHOP_READOUT' | 'BC_CATALOGUE' | 'BC_FAREWELL' | 'CHEF_ANSWER' | 'FIDDLE_READOUT' | 'ESPRESSO_READOUT'
       introIndex: 0,
       menuIndex: 0,
       typewriterText: '',
@@ -9359,6 +9398,13 @@
     let lastChefRantIndex = -1;
     let selectedDrinkType = 'ESPRESSO';
     let lastDaughterDrinkIdx = -1;
+    let hasStudiedTrailMap = false;
+
+    const backcountryDeparture = {
+      active: false,
+      holdTimer: 0,
+      targetYaw: -Math.PI * 0.5
+    };
 
     function startTypewriter(fullText, speed = 34) {
       dialogueState.typewriterText = fullText;
@@ -9407,35 +9453,6 @@
       bodyTextEl.textContent = 'Looking for something?';
       renderMenuOptions(LODGEMASTER_MENU_OPTIONS);
       footerHintEl.textContent = '[Q/E] NAVIGATE • [ENTER] ASK • [SPACE] CLOSE';
-      popupEl.classList.add('visible');
-    }
-
-    function serveHotBeverage(drinkType) {
-      LodgeAudio.init();
-      LodgeAudio.playRackSlide();
-      selectedDrinkType = drinkType || 'ESPRESSO';
-      const lines = ESPRESSO_DAUGHTER_LINES[selectedDrinkType] || ESPRESSO_DAUGHTER_LINES.ESPRESSO;
-      let idx = Math.floor(Math.random() * lines.length);
-      if (lines.length > 1 && idx === lastDaughterDrinkIdx) {
-        idx = (idx + 1) % lines.length;
-      }
-      lastDaughterDrinkIdx = idx;
-
-      document.querySelectorAll('#espresso-bar .bar-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.drink === selectedDrinkType);
-      });
-
-      const drinkLabel = selectedDrinkType === 'CAPPUCCINO'
-        ? 'CAPPUCCINO'
-        : (selectedDrinkType === 'HOT_CHOCOLATE' ? 'HOT CHOCOLATE' : 'SHOT OF ESPRESSO');
-
-      dialogueState.mode = 'ESPRESSO_READOUT';
-      dialogueState.typewriterActive = false;
-      menuListEl.classList.remove('visible');
-      speakerEl.textContent = "LODGEMASTER'S DAUGHTER • ESPRESSO BAR";
-      stepBadgeEl.textContent = `SERVED: ${drinkLabel}`;
-      bodyTextEl.innerHTML = `<span class="hl">*Sips steaming ${drinkLabel.toLowerCase()}*</span><br>${lines[idx]}`;
-      footerHintEl.textContent = '[1/2/3 or Q/E] ORDER ANOTHER • [ENTER] SIP AGAIN';
       popupEl.classList.add('visible');
     }
 
@@ -9518,7 +9535,7 @@
           return;
         }
         closeDialogue();
-      } else if (dialogueState.mode === 'LM_MENU') {
+      } else if (dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'ESPRESSO_READOUT') {
         closeDialogue();
       }
     }
@@ -9560,12 +9577,54 @@
     }
 
     function updateFiddlerSpeechReadout() {
-      const tune = PARLOUR_FIDDLE_SETLIST[LodgeAudio.fiddleIndex] || PARLOUR_FIDDLE_SETLIST[0];
-      speakerEl.textContent = 'MÉTIS & FRENCH-CANADIAN SOLO FIDDLER';
-      stepBadgeEl.textContent = `THE MONT-OURS PARLOUR SETLIST (${LodgeAudio.fiddleIndex + 1} / ${PARLOUR_FIDDLE_SETLIST.length})`;
-      bodyTextEl.innerHTML = `<span class="hl">NOW PLAYING: ${tune.title}</span><br>${tune.description}`;
+      const idx = LodgeAudio.fiddleIndex % PARLOUR_FIDDLE_SETLIST.length;
+      const tune = PARLOUR_FIDDLE_SETLIST[idx] || PARLOUR_FIDDLE_SETLIST[0];
+      speakerEl.textContent = 'MÉTIS SOLO FIDDLER • MONT-OURS PARLOUR SETLIST';
+      stepBadgeEl.textContent = `TUNE ${idx + 1} / ${PARLOUR_FIDDLE_SETLIST.length}`;
+      bodyTextEl.innerHTML = `<span class="hl">${tune.title}</span><br>${tune.description}`;
       menuListEl.classList.remove('visible');
-      footerHintEl.textContent = 'LIVE AMBIENT SETLIST • BREAK ON THE NAVAJO RUG AFTER SONG 3';
+      footerHintEl.textContent = 'NOW PLAYING FULL 3-SONG SETLIST';
+    }
+
+    function serveHotBeverage(drinkType) {
+      LodgeAudio.init();
+      LodgeAudio.playTalkBlip(false);
+      selectedDrinkType = ESPRESSO_DAUGHTER_LINES[drinkType] ? drinkType : 'ESPRESSO';
+
+      document.querySelectorAll('#espresso-bar .bar-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.drink === selectedDrinkType);
+      });
+
+      const lines = ESPRESSO_DAUGHTER_LINES[selectedDrinkType];
+      let idx = Math.floor(Math.random() * lines.length);
+      if (lines.length > 1 && idx === lastDaughterDrinkIdx) {
+        idx = (idx + 1) % lines.length;
+      }
+      lastDaughterDrinkIdx = idx;
+
+      const drinkLabels = {
+        ESPRESSO: 'SHOT OF ESPRESSO',
+        CAPPUCCINO: 'CAPPUCCINO',
+        HOT_CHOCOLATE: 'HOT CHOCOLATE'
+      };
+
+      dialogueState.mode = 'ESPRESSO_READOUT';
+      dialogueState.typewriterActive = false;
+      menuListEl.classList.remove('visible');
+      speakerEl.textContent = 'BARISTA • BEARS + BEAN CAFE';
+      stepBadgeEl.textContent = drinkLabels[selectedDrinkType];
+      bodyTextEl.innerHTML = `"${lines[idx]}"`;
+      footerHintEl.textContent = '[Q/E] SWITCH DRINK • [ENTER] ORDER ANOTHER • [SPACE] CLOSE';
+      popupEl.classList.add('visible');
+    }
+
+    function stepBackcountryCatalogue(delta) {
+      LodgeAudio.init();
+      LodgeAudio.playRackSlide();
+      const curIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === builderState.backcountryKit));
+      const nextIdx = (curIdx + delta + BACKCOUNTRY_CATALOGUE_PAGES.length) % BACKCOUNTRY_CATALOGUE_PAGES.length;
+      builderState.backcountryKit = BACKCOUNTRY_CATALOGUE_PAGES[nextIdx].key;
+      syncBackcountryCatalogueAndUI();
     }
 
     function updateBackcountryClerkSpeechReadout() {
@@ -9575,7 +9634,562 @@
       stepBadgeEl.textContent = `CATALOG ${activePage.pageCode} / 06`;
       bodyTextEl.innerHTML = `<span class="hl">${activePage.title}</span><br>"${activePage.clerkComment}"`;
       menuListEl.classList.remove('visible');
-      footerHintEl.textContent = '[◀/▶ or Q/E] FLIP CATALOG • [ENTER] ZOOM TRAIL MAP';
+      footerHintEl.textContent = '[◀/▶ or Q/E] FLIP CATALOG • [ENTER] STUDY TRAIL MAP FIRST';
+    }
+
+    function renderCatalogueVisualPlates(pageKey) {
+      const rigCanvas = document.getElementById('cat-rig-photo');
+      const wearCanvas = document.getElementById('cat-wear-photo');
+      const rigStamp = document.getElementById('cat-rig-stamp');
+      const wearStamp = document.getElementById('cat-wear-stamp');
+      const pageIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === pageKey));
+      const code = String(pageIdx + 1).padStart(2, '0');
+      if (rigStamp) rigStamp.textContent = `FIG. ${code}A • FLEET RIG`;
+      if (wearStamp) wearStamp.textContent = `FIG. ${code}B • WINTER KIT`;
+
+      // 1) Left Plate: Vintage Outdoor Stock Photograph of the Vehicle / Rig
+      if (rigCanvas) {
+        const g = rigCanvas.getContext('2d');
+        const w = rigCanvas.width;
+        const h = rigCanvas.height;
+        g.clearRect(0, 0, w, h);
+
+        // Crisp winter sky & distant Mont-Ours alpine ridge backdrop
+        const sky = g.createLinearGradient(0, 0, 0, h * 0.64);
+        sky.addColorStop(0, '#6a93b8');
+        sky.addColorStop(1, '#d9e9f5');
+        g.fillStyle = sky;
+        g.fillRect(0, 0, w, h * 0.64);
+
+        g.fillStyle = '#eef4f8';
+        g.beginPath();
+        g.moveTo(0, h * 0.64);
+        g.lineTo(w * 0.22, h * 0.24);
+        g.lineTo(w * 0.46, h * 0.46);
+        g.lineTo(w * 0.72, h * 0.18);
+        g.lineTo(w, h * 0.56);
+        g.lineTo(w, h * 0.64);
+        g.closePath();
+        g.fill();
+
+        // Boreal spruce treeline silhouette
+        g.fillStyle = '#1b432c';
+        for (let tx = 4; tx < w; tx += 15) {
+          const th = 14 + ((tx * 7) % 10);
+          g.beginPath();
+          g.moveTo(tx, h * 0.64);
+          g.lineTo(tx + 7, h * 0.64 - th);
+          g.lineTo(tx + 14, h * 0.64);
+          g.closePath();
+          g.fill();
+        }
+
+        // Packed snowfield / frozen lake surface
+        const snowGrad = g.createLinearGradient(0, h * 0.62, 0, h);
+        snowGrad.addColorStop(0, pageKey === 'ARCTIC_MAIL_RUN' ? '#c5dfef' : '#edf4fa');
+        snowGrad.addColorStop(1, pageKey === 'ARCTIC_MAIL_RUN' ? '#a6cbe3' : '#d5e3ef');
+        g.fillStyle = snowGrad;
+        g.fillRect(0, h * 0.62, w, h * 0.38);
+
+        // Ground shadow under the rig
+        g.fillStyle = 'rgba(28, 48, 68, 0.24)';
+        g.beginPath();
+        g.ellipse(w * 0.50, h * 0.83, 86, 10, 0, 0, Math.PI * 2);
+        g.fill();
+
+        if (pageKey === 'ARCTIC_MAIL_RUN') {
+          // Two-Dog Freight Toboggan (Right-facing)
+          // Ash toboggan bed & curled front prow
+          g.fillStyle = '#8c5828';
+          g.fillRect(36, 94, 86, 7);
+          g.beginPath();
+          g.moveTo(122, 101);
+          g.quadraticCurveTo(136, 98, 134, 78);
+          g.lineTo(128, 78);
+          g.quadraticCurveTo(128, 92, 120, 94);
+          g.closePath();
+          g.fill();
+          // Upright musher handle & canvas mail sacks + striped bedroll
+          g.strokeStyle = '#5c3818';
+          g.lineWidth = 3;
+          g.beginPath();
+          g.moveTo(42, 94);
+          g.lineTo(36, 66);
+          g.moveTo(58, 94);
+          g.lineTo(58, 76);
+          g.moveTo(92, 94);
+          g.lineTo(92, 76);
+          g.moveTo(36, 76);
+          g.lineTo(116, 76);
+          g.stroke();
+          g.fillStyle = '#b89f7d';
+          g.fillRect(62, 74, 48, 20);
+          g.fillStyle = '#b82523';
+          g.fillRect(74, 74, 6, 20);
+          g.fillRect(94, 74, 6, 20);
+          // Gangline traces
+          g.strokeStyle = '#6e4e32';
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.moveTo(132, 88);
+          g.lineTo(226, 86);
+          g.stroke();
+          // Two Huskies in Red Harnesses
+          [166, 212].forEach((dx, idx) => {
+            g.fillStyle = idx === 0 ? '#475569' : '#64748b';
+            g.fillRect(dx, 76, 28, 15);
+            g.fillRect(dx + 22, 66, 12, 12);
+            // Pointed ears & curled tail
+            g.beginPath();
+            g.moveTo(dx + 24, 66);
+            g.lineTo(dx + 27, 59);
+            g.lineTo(dx + 30, 66);
+            g.fill();
+            g.fillStyle = '#f1f5f9';
+            g.fillRect(dx + 28, 71, 9, 6);
+            g.fillRect(dx + 2, 91, 4, 13);
+            g.fillRect(dx + 22, 91, 4, 13);
+            g.fillStyle = '#b82523';
+            g.fillRect(dx + 18, 75, 5, 16);
+          });
+        } else if (pageKey === 'FUR_TRADE_EXPRESS') {
+          // Draft Trail Horse & Burgundy/Brass Cutter Sleigh
+          g.strokeStyle = '#1e242b';
+          g.lineWidth = 2.6;
+          g.beginPath();
+          g.moveTo(38, 104);
+          g.lineTo(118, 104);
+          g.quadraticCurveTo(130, 102, 128, 88);
+          g.stroke();
+          // Burgundy sleigh body & brass trim
+          g.fillStyle = '#7f1d1d';
+          g.beginPath();
+          g.moveTo(44, 92);
+          g.lineTo(114, 92);
+          g.lineTo(122, 68);
+          g.lineTo(94, 74);
+          g.lineTo(78, 56);
+          g.lineTo(44, 60);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = '#d4a64a';
+          g.lineWidth = 2;
+          g.stroke();
+          // Wooden thill shaft
+          g.strokeStyle = '#9c6635';
+          g.lineWidth = 2.4;
+          g.beginPath();
+          g.moveTo(116, 84);
+          g.lineTo(188, 72);
+          g.stroke();
+          // Dark bay draft horse with collar & hames
+          g.fillStyle = '#4a2611';
+          g.fillRect(166, 62, 48, 24);
+          g.fillRect(204, 44, 15, 24);
+          g.fillRect(212, 40, 18, 11);
+          g.fillRect(170, 86, 6, 20);
+          g.fillRect(182, 86, 6, 20);
+          g.fillRect(202, 86, 6, 20);
+          g.fillStyle = '#181412';
+          g.fillRect(160, 64, 7, 28);
+          g.strokeStyle = '#d4a64a';
+          g.lineWidth = 2.5;
+          g.beginPath();
+          g.moveTo(203, 60);
+          g.lineTo(207, 82);
+          g.stroke();
+        } else if (pageKey === 'TIMBERLINE_WORKHORSE') {
+          // 1940s Tracked Snow-Bus (Bombardier B12 Style)
+          // Half-track assembly & bogies
+          g.fillStyle = '#1e242b';
+          g.fillRect(54, 90, 96, 15);
+          [64, 88, 112, 138].forEach((bx) => {
+            g.fillStyle = '#d97706';
+            g.beginPath();
+            g.arc(bx, 97, 6.5, 0, Math.PI * 2);
+            g.fill();
+          });
+          // Front steering ski
+          g.fillStyle = '#334155';
+          g.fillRect(164, 102, 52, 4);
+          g.beginPath();
+          g.moveTo(216, 106);
+          g.quadraticCurveTo(226, 104, 224, 94);
+          g.stroke();
+          // Two-tone amber & cream snow-bus cabin + snub hood
+          g.fillStyle = '#d97706';
+          g.fillRect(52, 68, 116, 23);
+          g.fillRect(166, 68, 44, 23);
+          g.fillStyle = '#f5ecd8';
+          g.fillRect(54, 48, 112, 20);
+          g.fillStyle = '#d97706';
+          g.fillRect(52, 42, 118, 7);
+          // 4 side windows & chrome radiator grille
+          g.fillStyle = '#9ecae6';
+          [62, 88, 114, 140].forEach((wx) => g.fillRect(wx, 52, 20, 13));
+          g.fillStyle = '#cbd5e1';
+          g.fillRect(207, 70, 5, 19);
+          g.fillStyle = '#fff3b0';
+          g.beginPath();
+          g.arc(204, 75, 4, 0, Math.PI * 2);
+          g.fill();
+        } else if (pageKey === 'POSTWAR_TRAILBLAZER') {
+          // 1950s Wooden-Slat Power Toboggan (Eliason Style)
+          g.fillStyle = '#1e242b';
+          g.fillRect(56, 94, 96, 11);
+          g.fillStyle = '#8c5828';
+          g.fillRect(52, 86, 116, 8);
+          // Front steering ski
+          g.fillStyle = '#7c4d2b';
+          g.fillRect(168, 102, 54, 4);
+          // Exposed mid-ship engine, red fuel drum, handlebars & seat
+          g.fillStyle = '#cbd5e1';
+          g.fillRect(128, 66, 22, 20);
+          g.fillStyle = '#b82523';
+          g.fillRect(104, 68, 20, 18);
+          g.strokeStyle = '#cbd5e1';
+          g.lineWidth = 2.6;
+          g.beginPath();
+          g.moveTo(106, 86);
+          g.lineTo(116, 54);
+          g.lineTo(106, 52);
+          g.stroke();
+          g.fillStyle = '#1e242b';
+          g.fillRect(62, 70, 38, 16);
+        } else if (pageKey === 'GOLDEN_ERA_SLEDDER') {
+          // 1970s Yellow-Nose Two-Stroke Snowmobile (Classic Ski-Doo Style)
+          // Rooster tail powder spray
+          g.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          [44, 34, 24].forEach((px, pi) => {
+            g.beginPath();
+            g.arc(px, 96 - pi * 7, 7 - pi * 1.4, 0, Math.PI * 2);
+            g.fill();
+          });
+          // Rear track & aluminum tunnel
+          g.fillStyle = '#1e242b';
+          g.fillRect(54, 92, 84, 12);
+          g.fillStyle = '#cbd5e1';
+          g.fillRect(56, 82, 84, 10);
+          // Banana seat & backrest
+          g.fillStyle = '#18181b';
+          g.fillRect(62, 66, 54, 16);
+          g.fillRect(58, 54, 10, 16);
+          // Sloped yellow nose cowl & black racing stripe + raked windshield
+          g.fillStyle = '#facc15';
+          g.beginPath();
+          g.moveTo(136, 92);
+          g.lineTo(202, 88);
+          g.lineTo(196, 68);
+          g.lineTo(136, 62);
+          g.closePath();
+          g.fill();
+          g.fillStyle = '#18181b';
+          g.fillRect(142, 74, 56, 6);
+          g.fillStyle = 'rgba(165, 216, 255, 0.72)';
+          g.beginPath();
+          g.moveTo(138, 62);
+          g.lineTo(124, 42);
+          g.lineTo(148, 62);
+          g.closePath();
+          g.fill();
+          // Front ski
+          g.fillStyle = '#1e293b';
+          g.fillRect(168, 102, 54, 4);
+        } else {
+          // 06. Modern Backcountry Pro (Deep-Snow Mountain Sled)
+          g.fillStyle = '#111827';
+          g.fillRect(48, 90, 94, 14);
+          g.fillStyle = '#475569';
+          g.fillRect(52, 78, 92, 9);
+          g.fillStyle = '#84cc16';
+          g.fillRect(54, 76, 88, 3);
+          // Minimalist mountain seat & fuel caddy
+          g.fillStyle = '#111827';
+          g.fillRect(82, 62, 46, 15);
+          g.fillStyle = '#84cc16';
+          g.fillRect(56, 66, 22, 11);
+          // Faceted dark-steel & alpine-lime hood + tall mountain riser bar + A-arm front ski
+          g.fillStyle = '#1e293b';
+          g.beginPath();
+          g.moveTo(136, 90);
+          g.lineTo(206, 84);
+          g.lineTo(194, 62);
+          g.lineTo(136, 58);
+          g.closePath();
+          g.fill();
+          g.fillStyle = '#84cc16';
+          g.beginPath();
+          g.moveTo(142, 64);
+          g.lineTo(196, 66);
+          g.lineTo(188, 59);
+          g.lineTo(140, 58);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = '#cbd5e1';
+          g.lineWidth = 2.6;
+          g.beginPath();
+          g.moveTo(134, 60);
+          g.lineTo(130, 42);
+          g.stroke();
+          g.fillStyle = '#84cc16';
+          g.fillRect(168, 102, 56, 4);
+        }
+
+        // Subtle vintage catalog halftone border
+        g.strokeStyle = 'rgba(56, 32, 16, 0.25)';
+        g.lineWidth = 2;
+        g.strokeRect(1, 1, w - 2, h - 2);
+      }
+
+      // 2) Right Plate: Vintage Catalog Outfitter Model in Winter Gear
+      if (wearCanvas) {
+        const g = wearCanvas.getContext('2d');
+        const w = wearCanvas.width;
+        const h = wearCanvas.height;
+        g.clearRect(0, 0, w, h);
+
+        // Warm catalog studio backdrop with subtle architectural grid & snow plinth
+        const studioBg = g.createLinearGradient(0, 0, w, h);
+        studioBg.addColorStop(0, '#dfd4be');
+        studioBg.addColorStop(0.55, '#ede4d2');
+        studioBg.addColorStop(1, '#d2c3a8');
+        g.fillStyle = studioBg;
+        g.fillRect(0, 0, w, h);
+
+        // Subtle studio arch & measuring tick marks on left margin
+        g.fillStyle = 'rgba(110, 59, 30, 0.10)';
+        g.beginPath();
+        g.arc(w * 0.5, h * 0.62, 66, Math.PI, 0);
+        g.fill();
+        g.strokeStyle = 'rgba(110, 59, 30, 0.32)';
+        g.lineWidth = 1.2;
+        for (let ty = 16; ty < h - 14; ty += 12) {
+          g.beginPath();
+          g.moveTo(12, ty);
+          g.lineTo(ty % 24 === 0 ? 22 : 17, ty);
+          g.stroke();
+        }
+
+        // Snow/timber pedestal base
+        g.fillStyle = '#f4f8fc';
+        g.beginPath();
+        g.ellipse(w * 0.5, h - 10, 56, 8, 0, 0, Math.PI * 2);
+        g.fill();
+
+        const cx = w * 0.50;
+
+        if (pageKey === 'ARCTIC_MAIL_RUN') {
+          // Traditional Inuit-Style Anorak, Wolf-Ruffed Hood, Braided Sash & Sealskin Mukluks
+          // Mukluks & trousers
+          g.fillStyle = '#3b2a1e';
+          g.fillRect(cx - 16, 78, 13, 28);
+          g.fillRect(cx + 3, 78, 13, 28);
+          g.fillStyle = '#6e4e32';
+          g.fillRect(cx - 17, 102, 14, 18);
+          g.fillRect(cx + 3, 102, 14, 18);
+          // Windproof cream canvas anorak shell
+          g.fillStyle = '#e6dac3';
+          g.fillRect(cx - 22, 36, 44, 48);
+          g.fillRect(cx - 32, 40, 10, 34);
+          g.fillRect(cx + 22, 40, 10, 34);
+          // Geometric trim & braided wool sash
+          g.fillStyle = '#1b365d';
+          g.fillRect(cx - 22, 76, 44, 6);
+          g.fillStyle = '#b82523';
+          g.fillRect(cx - 22, 62, 44, 6);
+          g.fillStyle = '#f2b718';
+          g.fillRect(cx - 22, 64, 44, 2);
+          // Gauntlet mitts
+          g.fillStyle = '#734625';
+          g.fillRect(cx - 33, 72, 11, 11);
+          g.fillRect(cx + 22, 72, 11, 11);
+          // Wolf-ruffed storm hood & face
+          g.fillStyle = '#8c7b6b';
+          g.beginPath();
+          g.arc(cx, 23, 17, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#e2b290';
+          g.beginPath();
+          g.arc(cx, 24, 10, 0, Math.PI * 2);
+          g.fill();
+        } else if (pageKey === 'FUR_TRADE_EXPRESS') {
+          // Heritage Point-Blanket Capote & Voyageur Sash
+          g.fillStyle = '#1e2430';
+          g.fillRect(cx - 15, 86, 12, 22);
+          g.fillRect(cx + 3, 86, 12, 22);
+          g.fillStyle = '#4a2b13';
+          g.fillRect(cx - 16, 106, 13, 14);
+          g.fillRect(cx + 3, 106, 13, 14);
+          // Full-length striped wool trade-blanket capote
+          g.fillStyle = '#f3ead8';
+          g.fillRect(cx - 23, 36, 46, 56);
+          g.fillRect(cx - 33, 40, 10, 35);
+          g.fillRect(cx + 23, 40, 10, 35);
+          // Point-blanket stripes (green, red, gold, navy)
+          [
+            [44, '#1e5c3a'], [49, '#b82523'], [54, '#e0a81e'], [59, '#192c6b'],
+            [78, '#1e5c3a'], [83, '#b82523']
+          ].forEach(([sy, col]) => {
+            g.fillStyle = col;
+            g.fillRect(cx - 23, sy, 46, 4);
+          });
+          // Woven voyageur sash
+          g.fillStyle = '#b82523';
+          g.fillRect(cx - 23, 66, 46, 7);
+          g.fillStyle = '#59371c';
+          g.fillRect(cx - 33, 73, 10, 10);
+          g.fillRect(cx + 23, 73, 10, 10);
+          // Wool hood & face
+          g.fillStyle = '#f3ead8';
+          g.beginPath();
+          g.arc(cx, 23, 15, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#e2b290';
+          g.beginPath();
+          g.arc(cx, 24, 10, 0, Math.PI * 2);
+          g.fill();
+        } else if (pageKey === 'TIMBERLINE_WORKHORSE') {
+          // Red-and-Black Buffalo Plaid Mackinaw & Knit Toque
+          g.fillStyle = '#2b2620';
+          g.fillRect(cx - 16, 80, 13, 28);
+          g.fillRect(cx + 3, 80, 13, 28);
+          g.fillStyle = '#1c1816';
+          g.fillRect(cx - 17, 106, 14, 14);
+          g.fillRect(cx + 3, 106, 14, 14);
+          // Buffalo plaid jacket
+          g.fillStyle = '#b91c1c';
+          g.fillRect(cx - 22, 36, 44, 46);
+          g.fillRect(cx - 32, 40, 10, 34);
+          g.fillRect(cx + 22, 40, 10, 34);
+          g.fillStyle = 'rgba(20, 18, 18, 0.55)';
+          for (let px = cx - 22; px < cx + 22; px += 11) g.fillRect(px, 36, 5, 46);
+          for (let py = 36; py < 82; py += 11) g.fillRect(cx - 22, py, 44, 5);
+          // Shearling chopper mitts
+          g.fillStyle = '#854d27';
+          g.fillRect(cx - 33, 72, 11, 11);
+          g.fillRect(cx + 22, 72, 11, 11);
+          // Face & rolled-cuff wool toque
+          g.fillStyle = '#e2b290';
+          g.beginPath();
+          g.arc(cx, 25, 10, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#b91c1c';
+          g.beginPath();
+          g.arc(cx, 17, 11, Math.PI, 0);
+          g.fill();
+          g.fillStyle = '#18181b';
+          g.fillRect(cx - 12, 15, 24, 5);
+        } else if (pageKey === 'POSTWAR_TRAILBLAZER') {
+          // Forestry Ranger Quilted Vest, Red Flannel & Striped Pom-Pom Toque
+          g.fillStyle = '#293325';
+          g.fillRect(cx - 16, 80, 13, 28);
+          g.fillRect(cx + 3, 80, 13, 28);
+          g.fillStyle = '#3b2314';
+          g.fillRect(cx - 17, 106, 14, 14);
+          g.fillRect(cx + 3, 106, 14, 14);
+          // Flannel sleeves & olive quilted utility vest
+          g.fillStyle = '#991b1b';
+          g.fillRect(cx - 32, 40, 10, 34);
+          g.fillRect(cx + 22, 40, 10, 34);
+          g.fillStyle = '#4b5c3b';
+          g.fillRect(cx - 21, 36, 42, 46);
+          g.strokeStyle = '#2f3b24';
+          g.lineWidth = 1.5;
+          for (let qy = 44; qy < 80; qy += 9) {
+            g.beginPath();
+            g.moveTo(cx - 21, qy);
+            g.lineTo(cx + 21, qy);
+            g.stroke();
+          }
+          g.fillStyle = '#6b4423';
+          g.fillRect(cx - 33, 72, 11, 11);
+          g.fillRect(cx + 22, 72, 11, 11);
+          // Face & oversized pom-pom toque
+          g.fillStyle = '#e2b290';
+          g.beginPath();
+          g.arc(cx, 26, 10, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#d97706';
+          g.beginPath();
+          g.arc(cx, 18, 11, Math.PI, 0);
+          g.fill();
+          g.fillStyle = '#991b1b';
+          g.fillRect(cx - 12, 16, 24, 4);
+          g.fillStyle = '#f7f0e2';
+          g.beginPath();
+          g.arc(cx, 5, 5, 0, Math.PI * 2);
+          g.fill();
+        } else if (pageKey === 'GOLDEN_ERA_SLEDDER') {
+          // 1970s "Power Parka" with Chest Racing Stripes & Amber Ski Goggles
+          g.fillStyle = '#142b54';
+          g.fillRect(cx - 16, 80, 13, 28);
+          g.fillRect(cx + 3, 80, 13, 28);
+          g.fillStyle = '#18181b';
+          g.fillRect(cx - 17, 106, 14, 14);
+          g.fillRect(cx + 3, 106, 14, 14);
+          // Glossy navy Power Parka & bold yellow/orange/white chest stripes
+          g.fillStyle = '#1d4ed8';
+          g.fillRect(cx - 22, 36, 44, 46);
+          g.fillRect(cx - 32, 40, 10, 34);
+          g.fillRect(cx + 22, 40, 10, 34);
+          g.fillStyle = '#ffffff';
+          g.fillRect(cx - 22, 50, 44, 4);
+          g.fillStyle = '#facc15';
+          g.fillRect(cx - 22, 54, 44, 6);
+          g.fillStyle = '#dc2626';
+          g.fillRect(cx - 22, 60, 44, 5);
+          g.fillStyle = '#1e293b';
+          g.fillRect(cx - 33, 72, 11, 11);
+          g.fillRect(cx + 22, 72, 11, 11);
+          // Face, knit hat & amber goggles
+          g.fillStyle = '#e2b290';
+          g.beginPath();
+          g.arc(cx, 25, 10, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#facc15';
+          g.beginPath();
+          g.arc(cx, 17, 11, Math.PI, 0);
+          g.fill();
+          g.fillStyle = '#f59e0b';
+          g.fillRect(cx - 9, 20, 18, 6);
+        } else {
+          // 06. Technical Alpine Camo Shell System & Modular Heated-Visor Helmet
+          g.fillStyle = '#cbd5e1';
+          g.fillRect(cx - 16, 80, 13, 28);
+          g.fillRect(cx + 3, 80, 13, 28);
+          g.fillStyle = '#0f172a';
+          g.fillRect(cx - 17, 106, 14, 14);
+          g.fillRect(cx + 3, 106, 14, 14);
+          // Winter timber camo parka & lime tech piping
+          g.fillStyle = '#e2e8f0';
+          g.fillRect(cx - 22, 36, 44, 46);
+          g.fillRect(cx - 32, 40, 10, 34);
+          g.fillRect(cx + 22, 40, 10, 34);
+          g.fillStyle = '#475569';
+          g.fillRect(cx - 18, 42, 14, 12);
+          g.fillRect(cx + 4, 56, 15, 14);
+          g.fillStyle = '#1e293b';
+          g.fillRect(cx - 14, 64, 16, 12);
+          g.fillStyle = '#84cc16';
+          g.fillRect(cx - 1, 36, 2.5, 46);
+          g.fillStyle = '#0f172a';
+          g.fillRect(cx - 33, 72, 11, 11);
+          g.fillRect(cx + 22, 72, 11, 11);
+          // Modular full-face alpine helmet & tinted visor
+          g.fillStyle = '#1e293b';
+          g.beginPath();
+          g.arc(cx, 23, 13, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#38bdf8';
+          g.fillRect(cx - 10, 19, 20, 7);
+          g.fillStyle = '#84cc16';
+          g.fillRect(cx - 11, 14, 22, 2.5);
+        }
+
+        g.strokeStyle = 'rgba(56, 32, 16, 0.25)';
+        g.lineWidth = 2;
+        g.strokeRect(1, 1, w - 2, h - 2);
+      }
     }
 
     function syncBackcountryCatalogueAndUI() {
@@ -9589,6 +10203,7 @@
       document.getElementById('cat-wear-name').textContent = activePage.wearName;
       document.getElementById('cat-wear-desc').textContent = activePage.wearDesc;
       document.getElementById('cat-note').textContent = activePage.catalogNote;
+      renderCatalogueVisualPlates(activePage.key);
 
       document.querySelectorAll('#cat-page-pills .cat-page-btn[data-cat-idx]').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.catIdx) === pageIdx);
@@ -9603,14 +10218,65 @@
       }
       saveBuilderState();
     }
+    let trailMapZoomOpen = false;
+    function setTrailMapZoom(open, smoothZoomOut = false) {
+      const nextOpen = Boolean(open);
+      if (nextOpen) {
+        if (backcountryDeparture.active) return;
+        hasStudiedTrailMap = true;
+        trailMapZoomOpen = true;
+        if (trailMapModalEl) {
+          trailMapModalEl.classList.remove('zooming-out');
+          trailMapModalEl.classList.add('visible');
+        }
+        // Hide the catalogue & top popup while studying the under-glass map screen
+        cataloguePanelEl.classList.remove('visible');
+        closeDialogue();
+        LodgeAudio.init();
+        LodgeAudio.playRackSlide();
+      } else {
+        trailMapZoomOpen = false;
+        if (trailMapModalEl) {
+          if (smoothZoomOut) {
+            trailMapModalEl.classList.add('zooming-out');
+            setTimeout(() => {
+              trailMapModalEl.classList.remove('visible', 'zooming-out');
+            }, 420);
+          } else {
+            trailMapModalEl.classList.remove('visible', 'zooming-out');
+          }
+        }
+      }
+    }
 
-    function stepBackcountryCatalogue(delta) {
+    function triggerBackcountryDeparture() {
+      if (backcountryDeparture.active) return;
       LodgeAudio.init();
-      LodgeAudio.playRackSlide();
-      const curIdx = Math.max(0, BACKCOUNTRY_CATALOGUE_PAGES.findIndex((p) => p.key === builderState.backcountryKit));
-      const nextIdx = (curIdx + delta + BACKCOUNTRY_CATALOGUE_PAGES.length) % BACKCOUNTRY_CATALOGUE_PAGES.length;
-      builderState.backcountryKit = BACKCOUNTRY_CATALOGUE_PAGES[nextIdx].key;
-      syncBackcountryCatalogueAndUI();
+      LodgeAudio.playTalkBlip(false);
+
+      // 1) Zoom out from the map screen and keep the catalogue hidden
+      setTrailMapZoom(false, true);
+      backcountryDeparture.active = true;
+      backcountryDeparture.holdTimer = 2.2;
+      cataloguePanelEl.classList.remove('visible');
+
+      // 2) Turn player view toward the Knowledge Keeper behind the Trading Post counter
+      const dx = backcountryClerkRig.root.position.x - player.x;
+      const dz = backcountryClerkRig.root.position.z - player.z;
+      backcountryDeparture.targetYaw = Math.atan2(-dx, -dz);
+
+      // 3) Knowledge Keeper delivers his dawn & sundown departure line before loading room3.html
+      dialogueState.mode = 'BC_FAREWELL';
+      menuListEl.classList.remove('visible');
+      menuListEl.innerHTML = '';
+      speakerEl.textContent = 'KNOWLEDGE KEEPER • BEAR TRACK BACKCOUNTRY';
+      stepBadgeEl.textContent = 'EXPEDITION READY';
+      startTypewriter(
+        "I'll have everything ready before the crack of dawn, li pchi matayn. Be sure to be back before the sun goes down.",
+        36
+      );
+      footerHintEl.textContent = 'PREPARING RIG & WINTER GEAR...';
+      popupEl.classList.add('visible');
     }
 
     /* =========================================================================
@@ -9806,10 +10472,9 @@
         }
       });
     });
-    document.getElementById('btn-step-backcountry').addEventListener('pointerdown', (e) => {
+    document.getElementById('btn-open-trail-map').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      setTrailMapZoom(false);
-      navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
+      setTrailMapZoom(true);
     });
     document.getElementById('btn-close-trail-map').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -9817,8 +10482,7 @@
     });
     document.getElementById('btn-modal-launch-bc').addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      setTrailMapZoom(false);
-      navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
+      triggerBackcountryDeparture();
     });
     if (trailMapModalEl) {
       trailMapModalEl.addEventListener('pointerdown', (e) => {
@@ -10070,8 +10734,18 @@
     function handleEnterEngagement() {
       if (player.walkingIn) return;
 
+      if (backcountryDeparture.active) {
+        if (dialogueState.typewriterActive) {
+          dialogueState.typewriterActive = false;
+          bodyTextEl.textContent = dialogueState.typewriterText;
+        } else {
+          navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
+        }
+        return;
+      }
+
       if (trailMapZoomOpen) {
-        setTrailMapZoom(false);
+        triggerBackcountryDeparture();
         return;
       }
 
@@ -10118,7 +10792,15 @@
         return;
       }
       if (isNearBackcountryDoor()) {
-        navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
+        if (!hasStudiedTrailMap) {
+          showNonInteractiveAnnouncement(
+            'KNOWLEDGE KEEPER • TRADING POST',
+            '"Hold up, voyageur — come study the trail map under the glass at my counter before heading past the timberline!"',
+            4.5
+          );
+        } else {
+          triggerBackcountryDeparture();
+        }
         return;
       }
 
@@ -10226,7 +10908,7 @@
         }
       }
 
-      if (isNearBackcountryDesk() && !modalOpen) {
+      if (isNearBackcountryDesk() && !modalOpen && !trailMapZoomOpen && !backcountryDeparture.active) {
         if (e.code === 'KeyQ') {
           e.preventDefault();
           stepBackcountryCatalogue(-1);
@@ -10660,6 +11342,21 @@
         }
       }
 
+      // 1B) Backcountry Departure Farewell Sequence (after pressing ENTER BACKCOUNTRY on the Map Screen)
+      if (backcountryDeparture.active) {
+        const yawDiff = normalizeAngleDiff(backcountryDeparture.targetYaw, player.yaw);
+        player.yaw += THREE.MathUtils.clamp(yawDiff, -3.8 * dt, 3.8 * dt);
+        backcountryClerkRig.headPivot.rotation.y = Math.sin(t * 2.8) * 0.14;
+        backcountryClerkRig.armR.rotation.x = -0.45 + Math.sin(t * 3.4) * 0.10;
+        if (!dialogueState.typewriterActive) {
+          backcountryDeparture.holdTimer -= dt;
+          if (backcountryDeparture.holdTimer <= 0) {
+            backcountryDeparture.holdTimer = 999;
+            navigateToRoomFile(LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION);
+          }
+        }
+      }
+
       // 2) Walk-In Entrance Sequence or Free-Form Lodge Movement
       if (player.walkingIn) {
         player.z -= 4.2 * dt;
@@ -10669,6 +11366,8 @@
           player.z = 11.4;
           player.walkingIn = false;
         }
+      } else if (backcountryDeparture.active) {
+        player.speed = 0;
       } else if (player.sitting) {
         player.doorOpenAmount = THREE.MathUtils.lerp(player.doorOpenAmount, 0, Math.min(1, dt * 3.2));
         const targetSitY = player.smokingPipe ? 1.12 : 1.18;
@@ -11352,32 +12051,35 @@
         setTrailMapZoom(false);
       }
 
-      if ((dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'LM_ANSWER') && !nearLMNow) {
-        closeDialogue();
-      } else if (dialogueState.mode === 'ESPRESSO_READOUT' && !nearEspressoNow) {
-        closeDialogue();
-      } else if (dialogueState.mode === 'CHEF_ANSWER' && !nearChefNow) {
-        closeDialogue();
-      } else if (dialogueState.mode === 'BC_CATALOGUE' && !nearBCNow) {
-        closeDialogue();
-      } else if (dialogueState.mode === 'PROSHOP_READOUT' && !atProShop) {
-        closeDialogue();
-      } else if (dialogueState.mode === 'SKISHOP_READOUT' && !atSkiShop) {
-        closeDialogue();
-      } else if (dialogueState.mode === 'FIDDLE_READOUT' && !nearFiddlerNow) {
-        closeDialogue();
+      if (!backcountryDeparture.active) {
+        if ((dialogueState.mode === 'LM_INTRO' || dialogueState.mode === 'LM_MENU' || dialogueState.mode === 'LM_ANSWER') && !nearLMNow) {
+          closeDialogue();
+        } else if (dialogueState.mode === 'ESPRESSO_READOUT' && !nearEspressoNow) {
+          closeDialogue();
+        } else if (dialogueState.mode === 'CHEF_ANSWER' && !nearChefNow) {
+          closeDialogue();
+        } else if (dialogueState.mode === 'BC_CATALOGUE' && (!nearBCNow || trailMapZoomOpen)) {
+          closeDialogue();
+        } else if (dialogueState.mode === 'PROSHOP_READOUT' && !atProShop) {
+          closeDialogue();
+        } else if (dialogueState.mode === 'SKISHOP_READOUT' && !atSkiShop) {
+          closeDialogue();
+        } else if (dialogueState.mode === 'FIDDLE_READOUT' && !nearFiddlerNow) {
+          closeDialogue();
+        }
       }
 
       const modalBusy = dialogueState.mode === 'LM_INTRO' ||
                         dialogueState.mode === 'LM_MENU' ||
                         dialogueState.mode === 'LM_ANSWER' ||
-                        dialogueState.mode === 'CHEF_ANSWER';
+                        dialogueState.mode === 'CHEF_ANSWER' ||
+                        backcountryDeparture.active;
 
       proshopOverlayEl.classList.toggle('visible', (atProShop || atSkiShop) && !modalBusy);
       proshopCounterBar.classList.toggle('visible', atProShop && !modalBusy);
       skishopCounterBar.classList.toggle('visible', atSkiShop && !modalBusy);
       espressoCounterBar.classList.toggle('visible', nearEspressoNow && !modalBusy);
-      cataloguePanelEl.classList.toggle('visible', nearBCNow && !modalBusy);
+      cataloguePanelEl.classList.toggle('visible', nearBCNow && !modalBusy && !trailMapZoomOpen && !backcountryDeparture.active);
 
       if (atProShop && !modalBusy) {
         if (dialogueState.mode !== 'PROSHOP_READOUT') {
@@ -11393,7 +12095,7 @@
           updateSkiClerkSpeechReadout();
           popupEl.classList.add('visible');
         }
-      } else if (nearBCNow && !modalBusy) {
+      } else if (nearBCNow && !modalBusy && !trailMapZoomOpen && !backcountryDeparture.active) {
         if (dialogueState.mode !== 'BC_CATALOGUE') {
           dialogueState.mode = 'BC_CATALOGUE';
           dialogueState.typewriterActive = false;
@@ -11454,11 +12156,13 @@
           lodgeActionHintEl.classList.add('visible');
         } else if (nearBCNow) {
           lodgeActionHintEl.textContent = trailMapZoomOpen
-            ? '[ENTER / SPACE] PUT DOWN TRAIL MAP'
-            : '[ENTER] ZOOM UNDER-GLASS TRAIL MAP';
+            ? '[ENTER] DEPART • [SPACE / ESC] BACK TO CATALOGUE'
+            : '[ENTER] STUDY UNDER-GLASS TRAIL MAP';
           lodgeActionHintEl.classList.add('visible');
         } else if (nearBCDoorNow) {
-          lodgeActionHintEl.textContent = `[ENTER] STEP INTO BEAR TRACK BACKCOUNTRY (${LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION})`;
+          lodgeActionHintEl.textContent = hasStudiedTrailMap
+            ? `[ENTER] DEPART FOR BEAR TRACK BACKCOUNTRY (${LODGE_ROOM_FILES.ROOM_3_BACKCOUNTRY_EXPEDITION})`
+            : '[ENTER] STUDY TRAIL MAP AT TRADING POST FIRST';
           lodgeActionHintEl.classList.add('visible');
         } else if (nearbyBench) {
           lodgeActionHintEl.textContent = nearbyBench.bench.isPipeChair
