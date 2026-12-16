@@ -931,7 +931,7 @@
       SKI_OUTFIT_MAP[item.key] = item;
     });
 
-    // 30 Vintage Hockey Sweaters — Arranged Chronologically (1920 to 1999)
+    // 30 Vintage Hockey Sweaters — Arranged Chronologically (1920 to 2000)
     const JERSEY_COLLECTION = [
       {
         key: 'GOLD_BAND_20',
@@ -1076,7 +1076,7 @@
         crest: 'IGLOO',
         goaliePads: 'MODERN_WHITE',
         goalieMask: 'FIBERGLASS_70S',
-        lore: '80s Powder Blue and Igloo White — brisk winter-carnival rivalry wool with crisp white banding and a crimson fleur-de-lis crest built for end-to-end pond rushes.'
+        lore: '80s Powder Blue and Igloo White — brisk winter-carnival rivalry wool with crisp white fleur-de-lis on the shoulders and hem, thin white cuffs, and a crimson igloo crest.'
       },
       {
         key: 'YELLOW_V_80S',
@@ -1169,22 +1169,22 @@
         lore: '90 Prairie White-Out & Royal Blue — crisp snow-white home threads with red-and-blue stripes and a supersonic roundel built for roaring April playoff nights on the frozen prairie.'
       },
       {
-        key: 'BARBERPOLE_91',
-        goalieKey: 'BARBERPOLE_91',
+        key: 'MOTOR_RED_91',
+        goalieKey: 'MOTOR_RED_91',
         year: 1991,
-        title: '91 Heritage Stripe',
-        base: '#ffffff',
-        primary: '#c8102e',
-        secondary: '#ffffff',
-        trim: '#c8102e',
-        pants: '#c8102e',
-        socks: '#c8102e',
-        helmet: '#c8102e',
-        gloves: '#c8102e',
+        title: '91 Classic Winged Red',
+        base: '#ce1126',
+        primary: '#ffffff',
+        secondary: '#ce1126',
+        trim: '#ffffff',
+        pants: '#ce1126',
+        socks: '#ce1126',
+        helmet: '#ce1126',
+        gloves: '#ce1126',
         crest: 'WINGED_WHEEL',
-        goaliePads: 'VINTAGE_BROWN',
+        goaliePads: 'WING_90S',
         goalieMask: 'MODERN_CAGE',
-        lore: 'The \'91 Anniversary Barberpole — crisp red-and-white hoops tipping the cap to original \'20s border-river ironmen.'
+        lore: '91 Classic Crimson & White — timeless two-tone red wool with a single crisp white stripe and winged-wheel crest worn by a soft-spoken captain who led from the dot.'
       },
       {
         key: 'SILVER_CROWN_91',
@@ -1421,24 +1421,6 @@
         lore: '97 Solar Bear Purple, Turquoise & Sunset Orange — bold minor-pro sunshine threads with jagged sunburst trim and a shades-wearing polar bear crest.'
       },
       {
-        key: 'STEEL_FUTURE_97',
-        goalieKey: 'STEEL_FUTURE_97',
-        year: 1997,
-        title: '97 Steel City Gradient',
-        base: '#111111',
-        primary: '#ffb81c',
-        secondary: '#9ea6ae',
-        trim: '#ffffff',
-        pants: '#111111',
-        socks: '#111111',
-        helmet: '#111111',
-        gloves: '#111111',
-        crest: 'ROBO_PENGUIN',
-        goaliePads: 'FUTURE_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: '97 Steel City Black & Gold — late-90s threads featuring gold-and-silver shoulder caps, a horizontal steel-silver chest band with the flying geometric crest, and a half-yellow gradient fade.'
-      },
-      {
         key: 'HERITAGE_LEAF_98',
         goalieKey: 'HERITAGE_LEAF_98',
         year: 1998,
@@ -1473,6 +1455,24 @@
         goaliePads: 'NORTH_80S',
         goalieMask: 'MODERN_CAGE',
         lore: '99 Dark Emerald & Wheat-Gold — tailored with a lower, sleek five-point star yoke piped in wheat-gold and white over jet-black trim, built for triple-overtime marathons.'
+      },
+      {
+        key: 'CAESAR_2000',
+        goalieKey: 'CAESAR_2000',
+        year: 2000,
+        title: '2000 Maple Leaf Caesar',
+        base: '#111111',
+        primary: '#c8102e',
+        secondary: '#c69214',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#111111',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'CAESAR_LAUREL',
+        goaliePads: 'CAESAR_2000',
+        goalieMask: 'MODERN_CAGE',
+        lore: '2000 Maple Leaf Caesar — jet-black millennium alternate threads with sweeping crimson-and-gold laurel trim and a plumed centurion medallion built for frozen canal nights.'
       }
     ];
 
@@ -2975,78 +2975,101 @@
         g.lineTo(r * 0.28, r * 0.64);
         g.lineTo(r * 0.56, r * 0.48);
         g.stroke();
-      } else if (spec.crest === 'ROBO_PENGUIN') {
-        const wT = 28;
-        const hT = 26;
-        // Inverted triangle crest: black outer outline, silver-grey left half & athletic-gold right half
+      } else if (spec.crest === 'CAESAR_LAUREL') {
+        // 2000 Black Alternate Plumed Centurion / Caesar Crest inside Antique-Gold & Laurel Medallion
+        const r = 25;
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 2, r * 1.04, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#c69214';
+        g.beginPath();
+        g.arc(0, 2, r * 0.94, 0, Math.PI * 2);
+        g.fill();
         g.fillStyle = '#111111';
         g.beginPath();
-        g.moveTo(-wT * 1.06, -hT * 0.84);
-        g.lineTo(wT * 1.06, -hT * 0.84);
-        g.lineTo(0, hT * 1.12);
-        g.closePath();
+        g.arc(0, 2, r * 0.78, 0, Math.PI * 2);
         g.fill();
 
-        g.fillStyle = '#ffffff';
+        // Sweeping crimson Roman horsehair helmet plume arcing across the top & right
+        g.fillStyle = '#c8102e';
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 1.8;
         g.beginPath();
-        g.moveTo(-wT, -hT * 0.78);
-        g.lineTo(wT, -hT * 0.78);
-        g.lineTo(0, hT * 1.04);
+        g.moveTo(-14, -14);
+        g.quadraticCurveTo(0, -34, 24, -16);
+        g.quadraticCurveTo(32, -2, 22, 12);
+        g.quadraticCurveTo(16, -2, 8, -10);
+        g.quadraticCurveTo(-2, -16, -14, -14);
         g.closePath();
         g.fill();
+        g.stroke();
 
-        g.fillStyle = '#9ea6ae';
+        // Gold crest-holder spine along the plume
+        g.fillStyle = '#f2c94c';
         g.beginPath();
-        g.moveTo(-wT * 0.86, -hT * 0.67);
-        g.lineTo(0, -hT * 0.67);
-        g.lineTo(0, hT * 0.88);
+        g.moveTo(-8, -13);
+        g.quadraticCurveTo(4, -22, 16, -10);
+        g.lineTo(12, -5);
+        g.quadraticCurveTo(2, -14, -6, -9);
         g.closePath();
         g.fill();
 
-        g.fillStyle = '#ffb81c';
-        g.beginPath();
-        g.moveTo(0, -hT * 0.67);
-        g.lineTo(wT * 0.86, -hT * 0.67);
-        g.lineTo(0, hT * 0.88);
-        g.closePath();
-        g.fill();
-
-        // Sleek geometric flying penguin profile facing right
-        g.fillStyle = '#ffffff';
+        // Sculpted antique-gold Roman helmet dome, brow guard & cheekplates
+        g.fillStyle = '#d4a234';
         g.strokeStyle = '#111111';
-        g.lineWidth = 2.2;
+        g.lineWidth = 1.6;
         g.beginPath();
-        g.moveTo(-wT * 0.50, -hT * 0.46);
-        g.lineTo(wT * 0.24, -hT * 0.54);
-        g.lineTo(wT * 0.44, -hT * 0.20);
-        g.lineTo(wT * 0.16, hT * 0.12);
-        g.lineTo(wT * 0.28, hT * 0.52);
-        g.lineTo(-wT * 0.26, hT * 0.42);
+        g.arc(-2, -3, 13.5, Math.PI * 0.95, Math.PI * 2.05);
+        g.lineTo(12, 8);
+        g.lineTo(5, 11);
+        g.lineTo(4, 1);
+        g.lineTo(-10, 1);
+        g.lineTo(-13, 10);
+        g.lineTo(-16, 4);
         g.closePath();
         g.fill();
         g.stroke();
 
-        // Swept-back black helmet/head & trailing wing bars
+        // Determined centurion face & jawline
+        g.fillStyle = '#f0c8a0';
+        g.beginPath();
+        g.moveTo(-10, 0);
+        g.lineTo(5, 0);
+        g.lineTo(4, 12);
+        g.lineTo(-4, 16);
+        g.lineTo(-11, 10);
+        g.closePath();
+        g.fill();
+        g.stroke();
         g.fillStyle = '#111111';
-        g.beginPath();
-        g.moveTo(-wT * 0.48, -hT * 0.44);
-        g.lineTo(wT * 0.22, -hT * 0.51);
-        g.lineTo(wT * 0.05, -hT * 0.16);
-        g.lineTo(-wT * 0.30, -hT * 0.15);
-        g.closePath();
-        g.fill();
-        g.fillRect(-wT * 0.42, -hT * 0.04, wT * 0.44, hT * 0.10);
-        g.fillRect(-wT * 0.34, hT * 0.14, wT * 0.38, hT * 0.10);
+        g.fillRect(-8, 3, 5, 2.2);
+        g.fillRect(0, 3, 4, 2.2);
 
-        // Sharp athletic-gold geometric beak
-        g.fillStyle = '#ffb81c';
+        // Sweeping crimson centurion cape draped over lower shoulder
+        g.fillStyle = '#c8102e';
         g.beginPath();
-        g.moveTo(wT * 0.26, -hT * 0.30);
-        g.lineTo(wT * 0.84, -hT * 0.12);
-        g.lineTo(wT * 0.24, 0);
+        g.moveTo(-16, 13);
+        g.quadraticCurveTo(-2, 19, 17, 13);
+        g.lineTo(14, 23);
+        g.quadraticCurveTo(0, 27, -14, 23);
         g.closePath();
         g.fill();
-        g.stroke();
+
+        // Golden laurel / maple-leaf accent clusters framing the lower medallion rim
+        g.fillStyle = '#f2c94c';
+        [-1, 1].forEach((side) => {
+          for (let k = 0; k < 4; k++) {
+            const a = Math.PI * 0.5 + side * (0.34 + k * 0.28);
+            g.save();
+            g.translate(Math.cos(a) * (r * 0.88), 2 + Math.sin(a) * (r * 0.88));
+            g.rotate(a + side * 0.5);
+            g.beginPath();
+            g.ellipse(0, 0, 4.4, 2.1, 0, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+          }
+        });
       } else if (spec.crest === 'DESERT_MASK') {
         // Full-Detail Cubist Kachina Hockey-Playing Desert Dog Crest
         const s = 1.06;
@@ -3175,23 +3198,54 @@
         g.fillRect(15, 23, 9, 4.5);
         g.restore();
       } else if (spec.crest === 'WINGED_WHEEL') {
-        g.fillStyle = '#c8102e';
+        // Iconic 1991 Classic Crimson & White Winged Wheel Crest (pops cleanly on solid red)
+        g.fillStyle = '#ffffff';
         g.beginPath();
-        g.arc(-6, 6, 17, 0, Math.PI * 2);
+        g.arc(-10, 6, 17, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.moveTo(-18, -2);
+        g.quadraticCurveTo(2, -16, 32, -20);
+        g.lineTo(27, -10);
+        g.lineTo(35, -8);
+        g.lineTo(25, 0);
+        g.lineTo(31, 4);
+        g.lineTo(18, 12);
+        g.lineTo(-4, 14);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = '#ce1126';
+        g.beginPath();
+        g.arc(-10, 6, 13.2, 0, Math.PI * 2);
         g.fill();
         g.fillStyle = '#ffffff';
         g.beginPath();
-        g.arc(-6, 6, 9, 0, Math.PI * 2);
+        g.arc(-10, 6, 9.2, 0, Math.PI * 2);
         g.fill();
-        g.fillStyle = '#c8102e';
+        g.fillStyle = '#ce1126';
         g.beginPath();
-        g.moveTo(-6, -4);
-        g.lineTo(32, -16);
-        g.lineTo(26, -4);
-        g.lineTo(34, 4);
-        g.lineTo(10, 10);
-        g.closePath();
+        g.arc(-10, 6, 5.5, 0, Math.PI * 2);
         g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 2.0;
+        for (let s = 0; s < 4; s++) {
+          const ang = (s / 4) * Math.PI;
+          g.beginPath();
+          g.moveTo(-10 + Math.cos(ang) * 9, 6 + Math.sin(ang) * 9);
+          g.lineTo(-10 - Math.cos(ang) * 9, 6 - Math.sin(ang) * 9);
+          g.stroke();
+        }
+        g.strokeStyle = '#ce1126';
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(2, -6);
+        g.lineTo(26, -13);
+        g.moveTo(4, 0);
+        g.lineTo(24, -4);
+        g.moveTo(6, 6);
+        g.lineTo(20, 4);
+        g.stroke();
       } else if (spec.crest === 'DUCK_MASK') {
         const wT = 26;
         const hT = 24;
@@ -4003,68 +4057,84 @@
         g.fillRect(0, h * 0.777, w, h * 0.075);
         g.fillStyle = spec.trim;
         g.fillRect(0, h * 0.852, w, h * 0.022);
-      } else if (spec.key === 'STEEL_FUTURE_97') {
-        // Authentic 1997 Black Robo-Penguin Gradient Set: Asymmetric Diagonal Gold-Right Shoulder, Silver-Left Chest Band & Stepped Half-Yellow Fade
-        g.lineWidth = 6;
-        g.strokeStyle = '#ffb81c';
+      } else if (spec.key === 'CAESAR_2000') {
+        // 2000 Black Alternate (Maple Leaf Caesar): Sweeping Crimson Shoulder & Hem Swooshes with Antique-Gold Laurel Ribbon Trim
+        g.lineWidth = 7;
+        g.strokeStyle = '#c8102e';
         g.beginPath();
         g.moveTo(w * 0.35, h * 0.05);
         g.lineTo(w * 0.50, h * 0.20);
         g.lineTo(w * 0.65, h * 0.05);
         g.stroke();
-        g.lineWidth = 2;
+        g.lineWidth = 2.4;
+        g.strokeStyle = '#c69214';
+        g.stroke();
+        g.lineWidth = 1.2;
         g.strokeStyle = '#ffffff';
         g.stroke();
 
-        // Asymmetric Diagonal Athletic-Gold & Silver Shoulder-to-Chest Slash on Viewer's Right
-        g.fillStyle = '#9ea6ae';
-        g.beginPath();
-        g.moveTo(w * 0.68, 0);
-        g.lineTo(w, 0);
-        g.lineTo(w, h * 0.58);
-        g.lineTo(w * 0.44, h * 0.58);
-        g.closePath();
-        g.fill();
+        [-1, 1].forEach((side) => {
+          const xEdge = side < 0 ? 0 : w;
+          const xTopW = side < 0 ? w * 0.28 : w * 0.72;
+          const xCtrlW = side < 0 ? w * 0.21 : w * 0.79;
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.moveTo(xEdge, 0);
+          g.lineTo(xTopW, 0);
+          g.quadraticCurveTo(xCtrlW, h * 0.16, xEdge, h * 0.27);
+          g.closePath();
+          g.fill();
 
-        g.fillStyle = '#ffb81c';
-        g.beginPath();
-        g.moveTo(w * 0.75, 0);
-        g.lineTo(w, 0);
-        g.lineTo(w, h * 0.56);
-        g.lineTo(w * 0.50, h * 0.56);
-        g.closePath();
-        g.fill();
+          const xTopG = side < 0 ? w * 0.25 : w * 0.75;
+          const xCtrlG = side < 0 ? w * 0.18 : w * 0.82;
+          g.fillStyle = '#c69214';
+          g.beginPath();
+          g.moveTo(xEdge, 0);
+          g.lineTo(xTopG, 0);
+          g.quadraticCurveTo(xCtrlG, h * 0.145, xEdge, h * 0.245);
+          g.closePath();
+          g.fill();
 
-        // Horizontal Steel-Silver Chest Band sweeping across Viewer's Left into the Robo-Penguin Crest
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.275, w * 0.62, h * 0.018);
-        g.fillStyle = '#9ea6ae';
-        g.fillRect(0, h * 0.293, w * 0.58, h * 0.265);
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.558, w, h * 0.018);
-
-        g.strokeStyle = '#ffffff';
-        g.lineWidth = 2.6;
-        g.beginPath();
-        g.moveTo(w * 0.68, 0);
-        g.lineTo(w * 0.44, h * 0.56);
-        g.stroke();
-
-        // Half-Yellow Stepped Halftone Gradient Fading Downward into Jet Black
-        g.fillStyle = '#ffb81c';
-        g.fillRect(0, h * 0.576, w, h * 0.044);
-        const gradSteps = [
-          [0.628, 0.036],
-          [0.674, 0.028],
-          [0.714, 0.022],
-          [0.750, 0.016],
-          [0.782, 0.012],
-          [0.810, 0.008],
-          [0.834, 0.006]
-        ];
-        gradSteps.forEach(([gy, gh]) => {
-          g.fillRect(0, h * gy, w, h * gh);
+          const xTopR = side < 0 ? w * 0.20 : w * 0.80;
+          const xCtrlR = side < 0 ? w * 0.14 : w * 0.86;
+          g.fillStyle = '#c8102e';
+          g.beginPath();
+          g.moveTo(xEdge, 0);
+          g.lineTo(xTopR, 0);
+          g.quadraticCurveTo(xCtrlR, h * 0.125, xEdge, h * 0.21);
+          g.closePath();
+          g.fill();
         });
+
+        const fillWaveHem = (yLeft, yMid, yRight, col) => {
+          g.fillStyle = col;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.quadraticCurveTo(w * 0.50, yMid, w, yRight);
+          g.lineTo(w, h);
+          g.lineTo(0, h);
+          g.closePath();
+          g.fill();
+        };
+        fillWaveHem(h * 0.70, h * 0.79, h * 0.70, '#ffffff');
+        fillWaveHem(h * 0.718, h * 0.808, h * 0.718, '#c69214');
+        fillWaveHem(h * 0.760, h * 0.850, h * 0.760, '#ffffff');
+        fillWaveHem(h * 0.774, h * 0.864, h * 0.774, '#c8102e');
+        fillWaveHem(h * 0.905, h * 0.955, h * 0.905, '#111111');
+
+        g.fillStyle = '#111111';
+        for (let i = 0; i < 9; i++) {
+          const t = (i + 0.5) / 9;
+          const lx = w * t;
+          const ly = (1 - t) * (1 - t) * (h * 0.739) + 2 * (1 - t) * t * (h * 0.829) + t * t * (h * 0.739);
+          g.beginPath();
+          g.moveTo(lx, ly - 3);
+          g.lineTo(lx + 4.5, ly);
+          g.lineTo(lx, ly + 3);
+          g.lineTo(lx - 4.5, ly);
+          g.closePath();
+          g.fill();
+        }
       } else if (spec.key === 'COYOTES_96') {
         // Full-Detail 1996 Black Kachina Sweater: Layered Southwestern Collar + Rich Multi-Color Tapestry Hem
         g.lineWidth = 8.5;
@@ -4126,11 +4196,17 @@
         }
         g.fillStyle = '#e8d5b5';
         g.fillRect(0, h * 0.906, w, h * 0.018);
-      } else if (spec.key === 'BARBERPOLE_91') {
-        g.fillStyle = '#c8102e';
-        for (let y = 0; y < h; y += 26) {
-          g.fillRect(0, y, w, 13);
-        }
+      } else if (spec.key === 'MOTOR_RED_91') {
+        // Classic 1991 Red Wings Home Red: Crisp White V-Collar + Single Bold White Waist Stripe
+        g.lineWidth = 6.5;
+        g.strokeStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(w * 0.35, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.21);
+        g.lineTo(w * 0.65, h * 0.05);
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.78, w, h * 0.095);
       } else if (spec.key === 'EGGPLANT_93') {
         // Iconic upward-slanting diagonal waist stripes (low on viewer's left, climbing high on right)
         const drawDiagWaistBand = (yLeft, yRight, hBand, color) => {
@@ -4236,11 +4312,9 @@
         g.fillStyle = '#ffffff';
         g.fillRect(0, h * 0.904, w, h * 0.036);
       } else if (spec.key === 'FLEUR_BLUE_80S') {
-        // Authentic Blue Nordiques Set: Crisp White Shoulder Yoke w/ Blue Fleur-de-Lis + White Waist Band + Repeating White Fleur-de-Lis along Lower Blue Hem (Zero Red in Banding)
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, w, h * 0.165);
-        drawFleurDeLis(g, w * 0.16, h * 0.085, 0.82, '#187bc4');
-        drawFleurDeLis(g, w * 0.84, h * 0.085, 0.82, '#187bc4');
+        // 80s Powder Blue: No white shoulder yoke stripe (white fleur-de-lis directly on blue shoulders), no upper waist white band — just repeating white fleur-de-lis above thin crisp white bottom waist band
+        drawFleurDeLis(g, w * 0.16, h * 0.095, 0.86, '#ffffff');
+        drawFleurDeLis(g, w * 0.84, h * 0.095, 0.86, '#ffffff');
 
         g.lineWidth = 6.5;
         g.strokeStyle = '#ffffff';
@@ -4253,16 +4327,12 @@
         g.strokeStyle = '#187bc4';
         g.stroke();
 
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.745, w, h * 0.052);
-        g.fillStyle = '#187bc4';
-        g.fillRect(0, h * 0.797, w, h * 0.158);
         for (let i = 0; i < 5; i++) {
           const fx = w * (0.10 + i * 0.20);
-          drawFleurDeLis(g, fx, h * 0.876, 0.92, '#ffffff');
+          drawFleurDeLis(g, fx, h * 0.862, 0.92, '#ffffff');
         }
         g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.955, w, h * 0.032);
+        g.fillRect(0, h * 0.952, w, h * 0.036);
       } else if (spec.key === 'FLYERS_74') {
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, w, h * 0.17);
@@ -4440,17 +4510,13 @@
         g.fillStyle = '#ffffff';
         g.fillText('88', w * 0.5, h * 0.50);
       } else if (spec.key === 'FLEUR_BLUE_80S') {
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, w, h * 0.165);
-        drawFleurDeLis(g, w * 0.16, h * 0.085, 0.82, '#187bc4');
-        drawFleurDeLis(g, w * 0.84, h * 0.085, 0.82, '#187bc4');
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.745, w, h * 0.052);
+        drawFleurDeLis(g, w * 0.16, h * 0.095, 0.86, '#ffffff');
+        drawFleurDeLis(g, w * 0.84, h * 0.095, 0.86, '#ffffff');
         for (let i = 0; i < 5; i++) {
-          drawFleurDeLis(g, w * (0.10 + i * 0.20), h * 0.876, 0.92, '#ffffff');
+          drawFleurDeLis(g, w * (0.10 + i * 0.20), h * 0.862, 0.92, '#ffffff');
         }
         g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.955, w, h * 0.032);
+        g.fillRect(0, h * 0.952, w, h * 0.036);
       } else if (spec.key === 'GOAT_HEAD_96') {
         const fillCurvedHem = (ySides, yCenter, col) => {
           g.fillStyle = col;
@@ -4490,9 +4556,25 @@
         g.lineWidth = Math.max(4, w * 0.038);
         traceStarCut();
         g.stroke();
-      } else if (spec.key === 'BARBERPOLE_91') {
-        g.fillStyle = '#c8102e';
-        for (let y = 0; y < h; y += 26) g.fillRect(0, y, w, 13);
+      } else if (spec.key === 'MOTOR_RED_91') {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.78, w, h * 0.095);
+      } else if (spec.key === 'CAESAR_2000') {
+        const fillWaveHem = (yLeft, yMid, yRight, col) => {
+          g.fillStyle = col;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.quadraticCurveTo(w * 0.50, yMid, w, yRight);
+          g.lineTo(w, h);
+          g.lineTo(0, h);
+          g.closePath();
+          g.fill();
+        };
+        fillWaveHem(h * 0.70, h * 0.79, h * 0.70, '#ffffff');
+        fillWaveHem(h * 0.718, h * 0.808, h * 0.718, '#c69214');
+        fillWaveHem(h * 0.760, h * 0.850, h * 0.760, '#ffffff');
+        fillWaveHem(h * 0.774, h * 0.864, h * 0.774, '#c8102e');
+        fillWaveHem(h * 0.905, h * 0.955, h * 0.905, '#111111');
       } else {
         g.fillStyle = spec.primary;
         g.fillRect(0, h * 0.78, w, h * 0.08);
@@ -4511,20 +4593,17 @@
       return makeCanvasTex((g, w, h) => {
         g.fillStyle = spec.base;
         g.fillRect(0, 0, w, h);
-        if (spec.key === 'BARBERPOLE_91') {
-          g.fillStyle = '#c8102e';
-          for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
+        if (spec.key === 'MOTOR_RED_91') {
+          // Classic 1991 Red Wings sleeve: single bold horizontal white forearm band
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, h * 0.56, w, h * 0.18);
         } else if (spec.key === 'FLEUR_BLUE_80S') {
-          // White shoulder yoke cap w/ blue fleur-de-lis + white forearm band + white fleur-de-lis cuff (zero red)
+          // No white shoulder stripe, no upper forearm bar — just white fleur-de-lis & thin white wrist cuff band
+          drawFleurDeLis(g, w * 0.50, h * 0.12, 0.58, '#ffffff');
+          drawFleurDeLis(g, w * 0.28, h * 0.76, 0.52, '#ffffff');
+          drawFleurDeLis(g, w * 0.72, h * 0.76, 0.52, '#ffffff');
           g.fillStyle = '#ffffff';
-          g.fillRect(0, 0, w, h * 0.22);
-          drawFleurDeLis(g, w * 0.50, h * 0.11, 0.55, '#187bc4');
-          g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.58, w, h * 0.09);
-          drawFleurDeLis(g, w * 0.28, h * 0.78, 0.52, '#ffffff');
-          drawFleurDeLis(g, w * 0.72, h * 0.78, 0.52, '#ffffff');
-          g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.90, w, h * 0.05);
+          g.fillRect(0, h * 0.90, w, h * 0.06);
         } else if (spec.key === 'NORTH_GREEN_88') {
           // White shoulder cap + white/gold/black forearm stripes
           g.fillStyle = '#ffffff';
@@ -4620,31 +4699,40 @@
           drawSweep(h * 0.06, '#ffffff');
           drawSweep(h * 0.095, '#c8102e');
           drawSweep(h * 0.24, '#111111');
-        } else if (spec.key === 'STEEL_FUTURE_97') {
-          // 1997 Black Robo-Penguin Gradient Sleeves: Asymmetric Gold Shoulder on Right + Silver/Gold/White Gradient Bands
-          if (isRight) {
-            g.fillStyle = '#9ea6ae';
-            g.fillRect(0, 0, w, h * 0.30);
-            g.fillStyle = '#ffb81c';
-            g.fillRect(0, 0, w, h * 0.25);
-            g.fillStyle = '#ffffff';
-            g.fillRect(0, h * 0.30, w, h * 0.03);
-          } else {
-            g.fillStyle = '#ffffff';
-            g.fillRect(0, h * 0.24, w, h * 0.025);
-            g.fillStyle = '#ffb81c';
-            g.fillRect(0, h * 0.265, w, h * 0.055);
-          }
-          g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.50, w, h * 0.03);
-          g.fillStyle = '#9ea6ae';
-          g.fillRect(0, h * 0.53, w, h * 0.12);
-          g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.65, w, h * 0.025);
-          g.fillStyle = '#ffb81c';
-          g.fillRect(0, h * 0.675, w, h * 0.09);
-          g.fillRect(0, h * 0.785, w, h * 0.045);
-          g.fillRect(0, h * 0.85, w, h * 0.025);
+        } else if (spec.key === 'CAESAR_2000') {
+          // 2000 Black Alternate Sleeves: Sweeping crimson & antique-gold laurel elbow/forearm swoosh
+          g.fillStyle = '#c8102e';
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(w, 0);
+          g.lineTo(w, h * 0.20);
+          g.quadraticCurveTo(w * 0.5, h * 0.28, 0, h * 0.20);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = '#c69214';
+          g.lineWidth = 3.0;
+          g.beginPath();
+          g.moveTo(0, h * 0.20);
+          g.quadraticCurveTo(w * 0.5, h * 0.28, w, h * 0.20);
+          g.stroke();
+
+          const ySides = h * 0.56;
+          const yMid = h * 0.68;
+          const drawSweep = (dy, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(0, ySides + dy);
+            g.quadraticCurveTo(w * 0.5, yMid + dy, w, ySides + dy);
+            g.lineTo(w, h);
+            g.lineTo(0, h);
+            g.closePath();
+            g.fill();
+          };
+          drawSweep(0, '#ffffff');
+          drawSweep(h * 0.028, '#c69214');
+          drawSweep(h * 0.095, '#ffffff');
+          drawSweep(h * 0.12, '#c8102e');
+          drawSweep(h * 0.27, '#111111');
         } else if (spec.key === 'STARS_99') {
           // Authentic 1999 Stars Sleeve: Angled Emerald-Green Star-Arm Point Piped in White/Wheat-Gold over Black Cuff
           const traceArmStar = () => {
