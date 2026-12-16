@@ -786,8 +786,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     /* =========================================================================
-       1. REPOSITORY ROOM ROUTING, 22 VINTAGE HOCKEY SWEATERS &
-          5 HERITAGE SKI RENTAL MANNEQUIN OUTFIT PRESETS (SYNCED WITH room2.html)
+       1. REPOSITORY ROOM ROUTING, 30 CHRONOLOGICAL VINTAGE HOCKEY SWEATERS (1920–1999)
+          & 5 HERITAGE SKI RENTAL MANNEQUIN OUTFIT PRESETS (SYNCED WITH room2.html)
        ========================================================================= */
     const LODGE_ROOM_FILES = {
       ROOM_1_HOCKEY_ODR: 'game.html',
@@ -931,10 +931,30 @@
       SKI_OUTFIT_MAP[item.key] = item;
     });
 
+    // 31 Vintage Hockey Sweaters — Arranged Chronologically (1920 to 1999)
     const JERSEY_COLLECTION = [
+      {
+        key: 'GOLD_BAND_20',
+        goalieKey: 'GOLD_BAND_20',
+        year: 1920,
+        title: '20 Old Gold Band',
+        base: '#e0a81e',
+        primary: '#141518',
+        secondary: '#b82523',
+        trim: '#141518',
+        pants: '#1c1a17',
+        socks: '#e0a81e',
+        helmet: '#4a2e1b',
+        gloves: '#5c3818',
+        crest: 'HERITAGE_BAND_LEAF_20',
+        goaliePads: 'PREWAR_LEATHER_20',
+        goalieMask: 'UNMASKED_20',
+        lore: '1920 Old Gold and Jet-Black wool — prairie boys sailed overseas in that heavy knit and took world gold before goalies ever wore a mask.'
+      },
       {
         key: 'CLASSIC_RED',
         goalieKey: 'CLASSIC_RED',
+        year: 1955,
         title: 'Classic Red',
         base: '#af1e2d',
         primary: '#192c6b',
@@ -952,6 +972,7 @@
       {
         key: 'ROYAL_BLUE_70S',
         goalieKey: 'ROYAL_BLUE_70S',
+        year: 1970,
         title: '70s Royal Blue',
         base: '#003876',
         primary: '#ffffff',
@@ -967,25 +988,9 @@
         lore: 'The \'70s Royal Blue and White — a classic from the golden era under the old Gardens lights, back when goalies trusted molded fiberglass.'
       },
       {
-        key: 'GOLD_BAND_20',
-        goalieKey: 'GOLD_BAND_20',
-        title: '20 Old Gold Band',
-        base: '#e0a81e',
-        primary: '#141518',
-        secondary: '#b82523',
-        trim: '#141518',
-        pants: '#1c1a17',
-        socks: '#e0a81e',
-        helmet: '#4a2e1b',
-        gloves: '#5c3818',
-        crest: 'HERITAGE_BAND_LEAF_20',
-        goaliePads: 'PREWAR_LEATHER_20',
-        goalieMask: 'UNMASKED_20',
-        lore: '1920 Old Gold and Jet-Black wool — prairie boys sailed overseas in that heavy knit and took world gold before goalies ever wore a mask.'
-      },
-      {
         key: 'SERIES_CHEVRON_72',
         goalieKey: 'SERIES_CHEVRON_72',
+        year: 1972,
         title: '72 Heritage Peak',
         base: '#f5f6f8',
         primary: '#c8102e',
@@ -1001,229 +1006,9 @@
         lore: 'The \'72 Summit White with that jagged red peak across the ribs — eight games in September that stopped every classroom radio in the country.'
       },
       {
-        key: 'WINTER_RED_88',
-        goalieKey: 'WINTER_RED_88',
-        title: '88 Winter Red',
-        base: '#c8102e',
-        primary: '#ffffff',
-        secondary: '#141518',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#c8102e',
-        helmet: '#ffffff',
-        gloves: '#c8102e',
-        crest: 'WINTER_LEAF_88',
-        goaliePads: 'CHECKER_FLAME_88',
-        goalieMask: 'PAINTED_CAGE_88',
-        lore: 'The \'88 Foothills Winter Red — crisp chinook-country trim paired with some of the loudest checkerboard leather ever strapped to a crease.'
-      },
-      {
-        key: 'HERITAGE_LEAF_98',
-        goalieKey: 'HERITAGE_LEAF_98',
-        title: '98 Crimson Crest',
-        base: '#b51226',
-        primary: '#141518',
-        secondary: '#ffffff',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#b51226',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'DYNAMIC_LEAF_98',
-        goaliePads: 'CRIMSON_98',
-        goalieMask: 'MODERN_CAGE',
-        lore: 'Late-\'90s Crimson and Black — stitched for those midnight broadcasts across the Pacific when the pros first paused mid-winter.'
-      },
-      {
-        key: 'SOLAR_SHADES_95',
-        goalieKey: 'SOLAR_SHADES_95',
-        title: '95 Sun Bear',
-        base: '#4a2574',
-        primary: '#00838f',
-        secondary: '#f47920',
-        trim: '#fdb913',
-        pants: '#4a2574',
-        socks: '#00838f',
-        helmet: '#4a2574',
-        gloves: '#00838f',
-        crest: 'SUN_BEAR',
-        goaliePads: 'SOLAR_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: 'Mid-\'90s Purple, Teal, and Citrus Orange — minor-pro sunshine hockey at its boldest, shades on the bear and palm trees outside the rink.'
-      },
-      {
-        key: 'ANTLER_FOREST_96',
-        goalieKey: 'ANTLER_FOREST_96',
-        title: '96 Antler Forest',
-        base: '#154734',
-        primary: '#7c4d2b',
-        secondary: '#dfd1b4',
-        trim: '#141518',
-        pants: '#141518',
-        socks: '#154734',
-        helmet: '#141518',
-        gloves: '#154734',
-        crest: 'ANTLER_HEAD',
-        goaliePads: 'FOREST_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: 'The \'96 Boreal Green and Timber Brown — honest river-city minor-pro wool built for minus-thirty bus trips and heavy corner work.'
-      },
-      {
-        key: 'FANG_MAROON_94',
-        goalieKey: 'FANG_MAROON_94',
-        title: '94 Fang Maroon',
-        base: '#6e1b42',
-        primary: '#00686d',
-        secondary: '#141518',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#6e1b42',
-        helmet: '#141518',
-        gloves: '#6e1b42',
-        crest: 'SERPENT_FANG',
-        goaliePads: 'MAROON_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: '94 Fang Maroon and Petrol Teal — pure \'90s arena swagger from an era when expansion crests came out baring teeth.'
-      },
-      {
-        key: 'YELLOW_V_80S',
-        goalieKey: 'YELLOW_V_80S',
-        title: '80s Gold Deep-V',
-        base: '#f2b718',
-        primary: '#141518',
-        secondary: '#d4481c',
-        trim: '#141518',
-        pants: '#141518',
-        socks: '#f2b718',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'DEEP_V',
-        goaliePads: 'COOPER_BLACK',
-        goalieMask: 'COOPER_SK2000',
-        lore: 'The \'80s Gold and Flame Deep-V — skipped the chest crest altogether for chevrons you could spot through a coastal fog.'
-      },
-      {
-        key: 'COYOTES_96',
-        goalieKey: 'COYOTES_96',
-        title: '96 Desert Black',
-        base: '#151417',
-        primary: '#8c2633',
-        secondary: '#266b5c',
-        trim: '#d69a3f',
-        pants: '#151417',
-        socks: '#151417',
-        helmet: '#151417',
-        gloves: '#8c2633',
-        crest: 'DESERT_MASK',
-        goaliePads: 'DESERT_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: '96 Desert Black with the red-rock geometric hem — carried northern ice south into painted mesa country without losing an ounce of grit.'
-      },
-      {
-        key: 'BARBERPOLE_91',
-        goalieKey: 'BARBERPOLE_91',
-        title: '91 Heritage Stripe',
-        base: '#ffffff',
-        primary: '#c8102e',
-        secondary: '#ffffff',
-        trim: '#c8102e',
-        pants: '#c8102e',
-        socks: '#c8102e',
-        helmet: '#c8102e',
-        gloves: '#c8102e',
-        crest: 'WINGED_WHEEL',
-        goaliePads: 'VINTAGE_BROWN',
-        goalieMask: 'MODERN_CAGE',
-        lore: 'The \'91 Anniversary Barberpole — crisp red-and-white hoops tipping the cap to original \'20s border-river ironmen.'
-      },
-      {
-        key: 'EGGPLANT_93',
-        goalieKey: 'EGGPLANT_93',
-        title: '93 Eggplant Jade',
-        base: '#3b235a',
-        primary: '#006a65',
-        secondary: '#b8b2a6',
-        trim: '#ffffff',
-        pants: '#3b235a',
-        socks: '#3b235a',
-        helmet: '#3b235a',
-        gloves: '#3b235a',
-        crest: 'DUCK_MASK',
-        goaliePads: 'EGGPLANT_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: '93 Eggplant and Jade on a diagonal cut — matinee expansion magic that had every kid on the outdoor rink practicing triple-dekes.'
-      },
-      {
-        key: 'BLACK_GOLD_80S',
-        goalieKey: 'BLACK_GOLD_80S',
-        title: 'Classic Black & Gold',
-        base: '#141518',
-        primary: '#f5b818',
-        secondary: '#ffffff',
-        trim: '#f5b818',
-        pants: '#141518',
-        socks: '#f5b818',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'SPOKED_B',
-        goaliePads: 'VINTAGE_BROWN',
-        goalieMask: 'FIBERGLASS_70S',
-        lore: 'Heavy Black and Gold with the bright yellow socks — short-rink, lunch-pail hockey where every inch of the crease earned a bruise.'
-      },
-      {
-        key: 'GOAT_HEAD_96',
-        goalieKey: 'GOAT_HEAD_96',
-        title: '96 Horned Black',
-        base: '#141518',
-        primary: '#c8102e',
-        secondary: '#b8bcc2',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#141518',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'HORNED_HEAD',
-        goaliePads: 'HORNED_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: '96 Jet-Black, Crimson, and Silver — lakeside blizzard hockey from the years a flexible dominator owned the blue paint.'
-      },
-      {
-        key: 'NORTH_GREEN_88',
-        goalieKey: 'NORTH_GREEN_88',
-        title: '88 North Green',
-        base: '#006847',
-        primary: '#f5b818',
-        secondary: '#ffffff',
-        trim: '#f5b818',
-        pants: '#006847',
-        socks: '#006847',
-        helmet: '#006847',
-        gloves: '#006847',
-        crest: 'NORTH_STAR',
-        goaliePads: 'NORTH_80S',
-        goalieMask: 'FIBERGLASS_70S',
-        lore: '88 Kelly Green and Gold — pure ten-thousand-pond heritage from the high north before those colors ever packed for warmer weather.'
-      },
-      {
-        key: 'FLEUR_BLUE_80S',
-        goalieKey: 'FLEUR_BLUE_80S',
-        title: '80s Powder Blue',
-        base: '#187bc4',
-        primary: '#ffffff',
-        secondary: '#c8202f',
-        trim: '#ffffff',
-        pants: '#135a94',
-        socks: '#187bc4',
-        helmet: '#187bc4',
-        gloves: '#187bc4',
-        crest: 'IGLOO',
-        goaliePads: 'MODERN_WHITE',
-        goalieMask: 'FIBERGLASS_70S',
-        lore: '80s Powder Blue and Igloo White — brisk winter-carnival rivalry wool, flying up the wing with end-to-end fire every shift.'
-      },
-      {
         key: 'FLYERS_74',
         goalieKey: 'FLYERS_74',
+        year: 1974,
         title: '74 Orange & Black',
         base: '#f74902',
         primary: '#141518',
@@ -1240,25 +1025,9 @@
         lore: 'Burnt Orange and Black paired with full-length nylon trousers — tough alley-shoulder grit meeting early-\'80s space-age experiments.'
       },
       {
-        key: 'FISHERMAN_95',
-        goalieKey: 'FISHERMAN_95',
-        title: '95 Wave Teal',
-        base: '#00525e',
-        primary: '#f47b20',
-        secondary: '#003087',
-        trim: '#a2aaad',
-        pants: '#003087',
-        socks: '#00525e',
-        helmet: '#003087',
-        gloves: '#003087',
-        crest: 'CAPTAIN_WAVE',
-        goaliePads: 'WAVE_90S',
-        goalieMask: 'MODERN_CAGE',
-        lore: '95 Rolling-Wave Teal and Slicker Orange — coastal nor\'easter threads folks teased at first and fight to collect today.'
-      },
-      {
         key: 'JETS_79',
         goalieKey: 'JETS_79',
+        year: 1979,
         title: '79 Heritage Jet',
         base: '#041e42',
         primary: '#c8102e',
@@ -1274,8 +1043,171 @@
         lore: '79 Midnight Navy and Crimson — windy prairie-corner speed from those wide-open rebel-league championship years.'
       },
       {
+        key: 'BLACK_GOLD_80S',
+        goalieKey: 'BLACK_GOLD_80S',
+        year: 1980,
+        title: 'Classic Black & Gold',
+        base: '#141518',
+        primary: '#f5b818',
+        secondary: '#ffffff',
+        trim: '#f5b818',
+        pants: '#141518',
+        socks: '#f5b818',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'SPOKED_B',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S',
+        lore: 'Heavy Black and Gold with the bright yellow socks — short-rink, lunch-pail hockey where every inch of the crease earned a bruise.'
+      },
+      {
+        key: 'FLEUR_BLUE_80S',
+        goalieKey: 'FLEUR_BLUE_80S',
+        year: 1981,
+        title: '80s Powder Blue',
+        base: '#187bc4',
+        primary: '#ffffff',
+        secondary: '#c8202f',
+        trim: '#ffffff',
+        pants: '#135a94',
+        socks: '#187bc4',
+        helmet: '#187bc4',
+        gloves: '#187bc4',
+        crest: 'IGLOO',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'FIBERGLASS_70S',
+        lore: '80s Powder Blue and Igloo White — brisk winter-carnival rivalry wool, flying up the wing with end-to-end fire every shift.'
+      },
+      {
+        key: 'YELLOW_V_80S',
+        goalieKey: 'YELLOW_V_80S',
+        year: 1982,
+        title: '80s Gold Deep-V',
+        base: '#f2b718',
+        primary: '#141518',
+        secondary: '#d4481c',
+        trim: '#141518',
+        pants: '#141518',
+        socks: '#f2b718',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'DEEP_V',
+        goaliePads: 'COOPER_BLACK',
+        goalieMask: 'COOPER_SK2000',
+        lore: 'The \'80s Gold and Flame Deep-V — skipped the chest crest altogether for chevrons you could spot through a coastal fog.'
+      },
+      {
+        key: 'DYNASTY_84',
+        goalieKey: 'DYNASTY_84',
+        year: 1984,
+        title: '84 Royal Oil-Drop',
+        base: '#0038a8',
+        primary: '#fc4c02',
+        secondary: '#ffffff',
+        trim: '#fc4c02',
+        pants: '#0038a8',
+        socks: '#0038a8',
+        helmet: '#0038a8',
+        gloves: '#0038a8',
+        crest: 'OIL_DROP',
+        goaliePads: 'DYNASTY_80S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '84 Royal Blue & Copper Orange — high-octane eighties dynasty threads with a crisp white shoulder yoke and classic oil-drop crest built for end-to-end pond rushes.'
+      },
+      {
+        key: 'WINTER_RED_88',
+        goalieKey: 'WINTER_RED_88',
+        year: 1988,
+        title: '88 Winter Red',
+        base: '#c8102e',
+        primary: '#ffffff',
+        secondary: '#141518',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#c8102e',
+        helmet: '#ffffff',
+        gloves: '#c8102e',
+        crest: 'WINTER_LEAF_88',
+        goaliePads: 'CHECKER_FLAME_88',
+        goalieMask: 'PAINTED_CAGE_88',
+        lore: 'The \'88 Foothills Winter Red — crisp chinook-country trim paired with some of the loudest checkerboard leather ever strapped to a crease.'
+      },
+      {
+        key: 'NORTH_GREEN_88',
+        goalieKey: 'NORTH_GREEN_88',
+        year: 1988,
+        title: '88 North Green',
+        base: '#006847',
+        primary: '#f5b818',
+        secondary: '#ffffff',
+        trim: '#f5b818',
+        pants: '#006847',
+        socks: '#006847',
+        helmet: '#006847',
+        gloves: '#006847',
+        crest: 'NORTH_STAR',
+        goaliePads: 'NORTH_80S',
+        goalieMask: 'FIBERGLASS_70S',
+        lore: '88 Kelly Green and Gold — pure ten-thousand-pond heritage from the high north before those colors ever packed for warmer weather.'
+      },
+      {
+        key: 'WHITEOUT_90',
+        goalieKey: 'WHITEOUT_90',
+        year: 1990,
+        title: '90 Prairie White-Out',
+        base: '#ffffff',
+        primary: '#0038a8',
+        secondary: '#ce1126',
+        trim: '#0038a8',
+        pants: '#0038a8',
+        socks: '#ffffff',
+        helmet: '#ffffff',
+        gloves: '#0038a8',
+        crest: 'JET_ROUNDEL',
+        goaliePads: 'WHITEOUT_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '90 Prairie White-Out & Royal Blue — crisp snow-white home threads with red-and-blue stripes and a supersonic roundel built for roaring April playoff nights on the frozen prairie.'
+      },
+      {
+        key: 'BARBERPOLE_91',
+        goalieKey: 'BARBERPOLE_91',
+        year: 1991,
+        title: '91 Heritage Stripe',
+        base: '#ffffff',
+        primary: '#c8102e',
+        secondary: '#ffffff',
+        trim: '#c8102e',
+        pants: '#c8102e',
+        socks: '#c8102e',
+        helmet: '#c8102e',
+        gloves: '#c8102e',
+        crest: 'WINGED_WHEEL',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'MODERN_CAGE',
+        lore: 'The \'91 Anniversary Barberpole — crisp red-and-white hoops tipping the cap to original \'20s border-river ironmen.'
+      },
+      {
+        key: 'SILVER_CROWN_91',
+        goalieKey: 'SILVER_CROWN_91',
+        year: 1991,
+        title: '91 Silver & Black Crown',
+        base: '#111111',
+        primary: '#a2aaad',
+        secondary: '#ffffff',
+        trim: '#a2aaad',
+        pants: '#111111',
+        socks: '#111111',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'SILVER_CROWN',
+        goaliePads: 'SILVER_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '91 Silver & Black Crown — iconic early-90s black and metallic-silver threads with crisp white stripes and a signature half-tucked right hem built for slick behind-the-net playmakers.'
+      },
+      {
         key: 'SHARKS_91',
         goalieKey: 'SHARKS_91',
+        year: 1991,
         title: '91 Original Teal',
         base: '#006d75',
         primary: '#141518',
@@ -1291,8 +1223,261 @@
         lore: '91 Deep Pacific Teal and Silver — the expansion sweater that turned half the winter jackets on the continent teal overnight.'
       },
       {
+        key: 'EGGPLANT_93',
+        goalieKey: 'EGGPLANT_93',
+        year: 1993,
+        title: '93 Eggplant Jade',
+        base: '#3b1c47',
+        primary: '#00685e',
+        secondary: '#a2aaad',
+        trim: '#ffffff',
+        pants: '#3b1c47',
+        socks: '#3b1c47',
+        helmet: '#3b1c47',
+        gloves: '#3b1c47',
+        crest: 'DUCK_MASK',
+        goaliePads: 'DUCK_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '93 Eggplant & Jade — iconic early-90s plum threads with upward-slanting jade-and-silver diagonal stripes and a winged goalie-mask crest built for flying-V pond breakaways.'
+      },
+      {
+        key: 'FANG_MAROON_94',
+        goalieKey: 'FANG_MAROON_94',
+        year: 1994,
+        title: '94 Fang Maroon',
+        base: '#6e1b42',
+        primary: '#00686d',
+        secondary: '#141518',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#6e1b42',
+        helmet: '#141518',
+        gloves: '#6e1b42',
+        crest: 'SERPENT_FANG',
+        goaliePads: 'MAROON_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '94 Fang Maroon and Petrol Teal — pure \'90s arena swagger from an era when expansion crests came out baring teeth.'
+      },
+      {
+        key: 'TIMBER_WOLF_94',
+        goalieKey: 'TIMBER_WOLF_94',
+        year: 1994,
+        title: '94 Maroon Timber Wolf',
+        base: '#6b1d2f',
+        primary: '#f2a900',
+        secondary: '#111111',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#6b1d2f',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'SNARLING_WOLF',
+        goaliePads: 'WOLF_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '94 Maroon & Golden Yellow — classic nineties minor-league powerhouse threads with bold gold-and-black sleeve stripes and a snarling timber wolf crest built for gritty overtime battles on frozen pond ice.'
+      },
+      {
+        key: 'PEDESTAL_95',
+        goalieKey: 'PEDESTAL_95',
+        year: 1995,
+        title: '95 Stampede Pedestal',
+        base: '#c8102e',
+        primary: '#111111',
+        secondary: '#f1be48',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#c8102e',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'FLAMING_C',
+        goaliePads: 'PEDESTAL_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '95 Stampede Red & Black Pedestal — bold mid-90s prairie fire threads with a slanted gold-and-black hem built for chinook nights and high-flying pond breakaways.'
+      },
+      {
+        key: 'EAGLE_BLUE_95',
+        goalieKey: 'EAGLE_BLUE_95',
+        year: 1995,
+        title: '95 Potomac Blue Eagle',
+        base: '#00466e',
+        primary: '#111111',
+        secondary: '#b58a3e',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#00466e',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'SCREAMING_EAGLE',
+        goaliePads: 'EAGLE_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '95 Potomac Blue & Bronze Eagle — bold mid-90s threads featuring a swooping five-star eagle crest and diagonal black-and-bronze striping built for high-speed pond rushes.'
+      },
+      {
+        key: 'SOLAR_SHADES_95',
+        goalieKey: 'SOLAR_SHADES_95',
+        year: 1995,
+        title: '95 Sun Bear',
+        base: '#4a2574',
+        primary: '#00838f',
+        secondary: '#f47920',
+        trim: '#fdb913',
+        pants: '#4a2574',
+        socks: '#00838f',
+        helmet: '#4a2574',
+        gloves: '#00838f',
+        crest: 'SUN_BEAR',
+        goaliePads: 'SOLAR_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: 'Mid-\'90s Purple, Teal, and Citrus Orange — minor-pro sunshine hockey at its boldest, shades on the bear and palm trees outside the rink.'
+      },
+      {
+        key: 'ROCKY_PEAK_96',
+        goalieKey: 'ROCKY_PEAK_96',
+        year: 1996,
+        title: '96 Timberline Burgundy',
+        base: '#6f263d',
+        primary: '#236192',
+        secondary: '#111111',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#6f263d',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'PEAK_SWIRL',
+        goaliePads: 'PEAK_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '96 Timberline Burgundy & Glacier Blue — inaugural high-altitude mountain threads with jagged peak trim and a swirling snow-ribbon A built for crisp twilight pond hockey.'
+      },
+      {
+        key: 'LIBERTY_TORCH_96',
+        goalieKey: 'LIBERTY_TORCH_96',
+        year: 1996,
+        title: '96 Harbor Torch Navy',
+        base: '#002654',
+        primary: '#ce1126',
+        secondary: '#a2aaad',
+        trim: '#ffffff',
+        pants: '#002654',
+        socks: '#002654',
+        helmet: '#002654',
+        gloves: '#002654',
+        crest: 'LIBERTY_TORCH',
+        goaliePads: 'LIBERTY_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '96 Harbor Torch Navy & Crimson — midnight-blue alternate threads with angled crimson-and-silver forearm stripes and a crowned torchbearer crest built for late-night pond shinny under the stars.'
+      },
+      {
+        key: 'COYOTES_96',
+        goalieKey: 'COYOTES_96',
+        year: 1996,
+        title: '96 Desert Black',
+        base: '#151417',
+        primary: '#8c2633',
+        secondary: '#266b5c',
+        trim: '#d69a3f',
+        pants: '#151417',
+        socks: '#151417',
+        helmet: '#151417',
+        gloves: '#8c2633',
+        crest: 'DESERT_MASK',
+        goaliePads: 'DESERT_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '96 Desert Black with the red-rock geometric hem — carried northern ice south into painted mesa country without losing an ounce of grit.'
+      },
+      {
+        key: 'GOAT_HEAD_96',
+        goalieKey: 'GOAT_HEAD_96',
+        year: 1996,
+        title: '96 Horned Black',
+        base: '#141518',
+        primary: '#c8102e',
+        secondary: '#b8bcc2',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#141518',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'HORNED_HEAD',
+        goaliePads: 'HORNED_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '96 Jet-Black, Crimson, and Silver — lakeside blizzard hockey from the years a flexible dominator owned the blue paint.'
+      },
+      {
+        key: 'RIVER_MOOSE_96',
+        goalieKey: 'RIVER_MOOSE_96',
+        year: 1996,
+        title: '96 Red River Bull Moose',
+        base: '#0b3d2e',
+        primary: '#3d1c5c',
+        secondary: '#a8b0b8',
+        trim: '#ffffff',
+        pants: '#0b3d2e',
+        socks: '#0b3d2e',
+        helmet: '#0b3d2e',
+        gloves: '#0b3d2e',
+        crest: 'BULL_MOOSE',
+        goaliePads: 'MOOSE_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '96 Red River Dark Green & Royal Purple — original mid-90s prairie minor-league threads with purple shoulder yokes and a charging bull moose crest built for heavy corner battles on frozen river ice.'
+      },
+      {
+        key: 'ANTLER_FOREST_96',
+        goalieKey: 'ANTLER_FOREST_96',
+        year: 1996,
+        title: '96 Antler Forest',
+        base: '#154734',
+        primary: '#7c4d2b',
+        secondary: '#dfd1b4',
+        trim: '#141518',
+        pants: '#141518',
+        socks: '#154734',
+        helmet: '#141518',
+        gloves: '#154734',
+        crest: 'ANTLER_HEAD',
+        goaliePads: 'FOREST_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: 'The \'96 Boreal Green and Timber Brown — honest river-city minor-pro wool built for minus-thirty bus trips and heavy corner work.'
+      },
+      {
+        key: 'STEEL_FUTURE_97',
+        goalieKey: 'STEEL_FUTURE_97',
+        year: 1997,
+        title: '97 Steel City Gradient',
+        base: '#111111',
+        primary: '#ffb81c',
+        secondary: '#a2aaad',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#111111',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'ROBO_PENGUIN',
+        goaliePads: 'FUTURE_90S',
+        goalieMask: 'MODERN_CAGE',
+        lore: '97 Steel City Black & Gold — futuristic late-90s threads with a diagonal gold-and-silver gradient sash and geometric crest built for silky toe-drags and overtime snipers.'
+      },
+      {
+        key: 'HERITAGE_LEAF_98',
+        goalieKey: 'HERITAGE_LEAF_98',
+        year: 1998,
+        title: '98 Crimson Crest',
+        base: '#b51226',
+        primary: '#141518',
+        secondary: '#ffffff',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#b51226',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'DYNAMIC_LEAF_98',
+        goaliePads: 'CRIMSON_98',
+        goalieMask: 'MODERN_CAGE',
+        lore: 'Late-\'90s Crimson and Black — stitched for those midnight broadcasts across the Pacific when the pros first paused mid-winter.'
+      },
+      {
         key: 'STARS_99',
         goalieKey: 'STARS_99',
+        year: 1999,
         title: '99 Star Emerald',
         base: '#006847',
         primary: '#141518',
@@ -2312,6 +2497,525 @@
         g.lineTo(-6, 38);
         g.closePath();
         g.fill();
+      } else if (spec.crest === 'OIL_DROP') {
+        const r = 24;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, -r * 0.72);
+        g.bezierCurveTo(r * 0.42, -r * 0.22, r * 0.44, r * 0.24, 0, r * 0.30);
+        g.bezierCurveTo(-r * 0.44, r * 0.24, -r * 0.42, -r * 0.22, 0, -r * 0.72);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.ellipse(-r * 0.12, -r * 0.08, r * 0.055, r * 0.14, -0.25, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.base;
+        g.fillRect(-r * 0.74, r * 0.08, r * 1.48, r * 0.34);
+        g.fillStyle = spec.secondary;
+        g.fillRect(-r * 0.56, r * 0.21, r * 1.12, r * 0.08);
+      } else if (spec.crest === 'JET_ROUNDEL') {
+        const r = 25;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.93, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.arc(0, 0, r * 0.75, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.69, 0, Math.PI * 2);
+        g.fill();
+        g.save();
+        g.rotate(-0.22);
+        g.fillStyle = spec.base;
+        g.fillRect(-r * 0.78, -r * 0.14, r * 1.56, r * 0.26);
+        g.fillStyle = spec.secondary;
+        g.fillRect(-r * 0.68, -r * 0.05, r * 1.24, r * 0.09);
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.moveTo(r * 0.74, -r * 0.26);
+        g.lineTo(r * 0.08, -r * 0.34);
+        g.lineTo(-r * 0.34, -r * 0.56);
+        g.lineTo(-r * 0.24, -r * 0.28);
+        g.lineTo(-r * 0.64, -r * 0.42);
+        g.lineTo(-r * 0.56, -r * 0.18);
+        g.lineTo(r * 0.28, -r * 0.16);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = spec.base;
+        g.lineWidth = 2.6;
+        g.beginPath();
+        g.moveTo(-r * 0.34, r * 0.22);
+        g.lineTo(r * 0.12, r * 0.44);
+        g.lineTo(r * 0.42, r * 0.40);
+        g.stroke();
+        g.restore();
+      } else if (spec.crest === 'SILVER_CROWN') {
+        g.save();
+        g.rotate(-0.14);
+        const wC = 28;
+        const hC = 21;
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-wC, -hC * 0.45);
+        g.lineTo(wC, -hC * 0.62);
+        g.lineTo(wC * 0.82, hC * 0.65);
+        g.lineTo(0, hC * 1.05);
+        g.lineTo(-wC * 0.82, hC * 0.65);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-wC * 0.91, -hC * 0.38);
+        g.lineTo(wC * 0.91, -hC * 0.54);
+        g.lineTo(wC * 0.74, hC * 0.58);
+        g.lineTo(0, hC * 0.95);
+        g.lineTo(-wC * 0.74, hC * 0.58);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.base;
+        g.fillRect(-wC * 0.76, -hC * 0.28, wC * 1.52, hC * 0.52);
+        g.fillStyle = spec.secondary;
+        g.fillRect(-wC * 0.62, -hC * 0.12, wC * 1.24, hC * 0.20);
+        g.fillStyle = spec.primary;
+        g.strokeStyle = spec.secondary;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-wC * 0.68, -hC * 0.42);
+        g.lineTo(-wC * 0.82, -hC * 1.05);
+        g.lineTo(-wC * 0.35, -hC * 0.68);
+        g.lineTo(0, -hC * 1.18);
+        g.lineTo(wC * 0.35, -hC * 0.68);
+        g.lineTo(wC * 0.82, -hC * 1.05);
+        g.lineTo(wC * 0.68, -hC * 0.42);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.restore();
+      } else if (spec.crest === 'SNARLING_WOLF') {
+        const r = 24;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(0, -r * 1.05);
+        g.lineTo(r * 1.05, -r * 0.15);
+        g.lineTo(0, r * 1.05);
+        g.lineTo(-r * 1.05, -r * 0.15);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, -r * 0.94);
+        g.lineTo(r * 0.94, -r * 0.15);
+        g.lineTo(0, r * 0.94);
+        g.lineTo(-r * 0.94, -r * 0.15);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(0, -r * 0.80);
+        g.lineTo(r * 0.80, -r * 0.15);
+        g.lineTo(0, r * 0.80);
+        g.lineTo(-r * 0.80, -r * 0.15);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#9aa2aa';
+        g.strokeStyle = spec.secondary;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-r * 0.58, -r * 0.24);
+        g.lineTo(-r * 0.52, -r * 0.84);
+        g.lineTo(-r * 0.20, -r * 0.48);
+        g.lineTo(0, -r * 0.58);
+        g.lineTo(r * 0.20, -r * 0.48);
+        g.lineTo(r * 0.52, -r * 0.84);
+        g.lineTo(r * 0.58, -r * 0.24);
+        g.lineTo(r * 0.72, r * 0.08);
+        g.lineTo(r * 0.44, r * 0.34);
+        g.lineTo(-r * 0.44, r * 0.34);
+        g.lineTo(-r * 0.72, r * 0.08);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-r * 0.62, r * 0.06);
+        g.lineTo(-r * 0.24, r * 0.02);
+        g.lineTo(-r * 0.38, r * 0.30);
+        g.closePath();
+        g.moveTo(r * 0.62, r * 0.06);
+        g.lineTo(r * 0.24, r * 0.02);
+        g.lineTo(r * 0.38, r * 0.30);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-r * 0.34, -r * 0.22);
+        g.lineTo(-r * 0.10, -r * 0.12);
+        g.lineTo(-r * 0.28, -r * 0.08);
+        g.closePath();
+        g.moveTo(r * 0.34, -r * 0.22);
+        g.lineTo(r * 0.10, -r * 0.12);
+        g.lineTo(r * 0.28, -r * 0.08);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#3b4046';
+        g.beginPath();
+        g.ellipse(0, r * 0.12, r * 0.28, r * 0.22, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.ellipse(0, r * 0.02, r * 0.14, r * 0.08, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.base;
+        g.fillRect(-r * 0.22, r * 0.20, r * 0.44, r * 0.22);
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-r * 0.18, r * 0.20);
+        g.lineTo(-r * 0.12, r * 0.34);
+        g.lineTo(-r * 0.06, r * 0.20);
+        g.moveTo(r * 0.18, r * 0.20);
+        g.lineTo(r * 0.12, r * 0.34);
+        g.lineTo(r * 0.06, r * 0.20);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'FLAMING_C') {
+        const rOuter = 23;
+        const rInner = 12;
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-rOuter * 0.7, -rOuter * 0.75);
+        g.lineTo(-rOuter * 1.45, -rOuter * 0.55);
+        g.lineTo(-rOuter * 0.95, -rOuter * 0.15);
+        g.lineTo(-rOuter * 1.55, rOuter * 0.05);
+        g.lineTo(-rOuter * 0.95, rOuter * 0.35);
+        g.lineTo(-rOuter * 1.35, rOuter * 0.75);
+        g.lineTo(-rOuter * 0.65, rOuter * 0.75);
+        g.closePath();
+        g.fill();
+        g.lineWidth = 3.5;
+        g.strokeStyle = spec.primary;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.arc(3, 0, rOuter, 0.55, Math.PI * 2 - 0.55, false);
+        g.arc(3, 0, rInner, Math.PI * 2 - 0.55, 0.55, true);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      } else if (spec.crest === 'SCREAMING_EAGLE') {
+        const w = 27;
+        const h = 24;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-w * 1.05, -h * 0.90);
+        g.lineTo(w * 0.18, -h * 0.34);
+        g.lineTo(w * 0.78, -h * 0.08);
+        g.lineTo(w * 0.42, h * 0.36);
+        g.lineTo(w * 0.74, h * 0.86);
+        g.lineTo(-w * 0.12, h * 0.46);
+        g.lineTo(-w * 0.92, h * 0.62);
+        g.lineTo(-w * 0.38, -h * 0.04);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-w * 0.98, -h * 0.82);
+        g.lineTo(w * 0.12, -h * 0.28);
+        g.lineTo(-w * 0.16, h * 0.02);
+        g.lineTo(-w * 0.76, -h * 0.28);
+        g.lineTo(-w * 0.46, -h * 0.34);
+        g.lineTo(-w * 0.88, -h * 0.56);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(-w * 0.84, h * 0.52);
+        g.lineTo(-w * 0.24, h * 0.04);
+        g.lineTo(w * 0.14, h * 0.26);
+        g.lineTo(-w * 0.42, h * 0.58);
+        g.lineTo(-w * 0.36, h * 0.36);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = spec.base;
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(-w * 0.74, -h * 0.54);
+        g.lineTo(-w * 0.14, -h * 0.18);
+        g.moveTo(-w * 0.58, h * 0.34);
+        g.lineTo(-w * 0.06, h * 0.12);
+        g.stroke();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.ellipse(w * 0.26, -h * 0.02, w * 0.34, h * 0.24, 0.32, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(w * 0.52, -h * 0.12);
+        g.quadraticCurveTo(w * 1.05, -h * 0.06, w * 0.94, h * 0.24);
+        g.lineTo(w * 0.50, h * 0.08);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(w * 0.22, h * 0.34);
+        g.lineTo(w * 0.72, h * 0.78);
+        g.lineTo(w * 0.48, h * 0.84);
+        g.lineTo(w * 0.10, h * 0.46);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(w * 0.42, -h * 0.06, 2.2, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.trim;
+        for (let s = 0; s < 5; s++) {
+          const t = s / 4;
+          const sx = -w * (0.72 - t * 0.88);
+          const sy = -h * (0.96 - t * 0.44);
+          g.beginPath();
+          for (let p = 0; p < 10; p++) {
+            const rad = p % 2 === 0 ? 3.6 : 1.5;
+            const ang = -Math.PI / 2 + (p * Math.PI) / 5;
+            const px = sx + Math.cos(ang) * rad;
+            const py = sy + Math.sin(ang) * rad;
+            if (p === 0) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.closePath();
+          g.fill();
+        }
+      } else if (spec.crest === 'PEAK_SWIRL') {
+        const wA = 23;
+        const hA = 23;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(0, -hA);
+        g.lineTo(wA, hA);
+        g.lineTo(wA * 0.48, hA);
+        g.lineTo(0, -hA * 0.12);
+        g.lineTo(-wA * 0.48, hA);
+        g.lineTo(-wA, hA);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.moveTo(0, -hA * 0.72);
+        g.lineTo(wA * 0.74, hA * 0.85);
+        g.lineTo(wA * 0.54, hA * 0.85);
+        g.lineTo(0, -hA * 0.32);
+        g.lineTo(-wA * 0.54, hA * 0.85);
+        g.lineTo(-wA * 0.74, hA * 0.85);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = spec.primary;
+        g.lineWidth = 6.5;
+        g.beginPath();
+        g.ellipse(0, hA * 0.22, wA * 1.18, hA * 0.36, -0.22, 0.15, Math.PI * 1.18);
+        g.stroke();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(wA * 0.95, hA * 0.55, 5.0, 0, Math.PI * 2);
+        g.fill();
+      } else if (spec.crest === 'LIBERTY_TORCH') {
+        const w = 24;
+        const h = 27;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-w * 1.12, -h * 0.42);
+        g.lineTo(0, -h * 1.05);
+        g.lineTo(w * 0.95, -h * 0.45);
+        g.lineTo(w * 1.05, h * 0.95);
+        g.lineTo(-w * 0.95, h * 0.95);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.strokeStyle = '#081426';
+        g.lineWidth = 1.6;
+        for (let i = -3; i <= 3; i++) {
+          const ang = -Math.PI / 2 + i * 0.34;
+          const rBase = w * 0.44;
+          const rTip = w * (i === 0 ? 1.02 : 0.92);
+          g.beginPath();
+          g.moveTo(Math.cos(ang - 0.11) * rBase, -h * 0.18 + Math.sin(ang - 0.11) * rBase);
+          g.lineTo(Math.cos(ang) * rTip, -h * 0.18 + Math.sin(ang) * rTip);
+          g.lineTo(Math.cos(ang + 0.11) * rBase, -h * 0.18 + Math.sin(ang + 0.11) * rBase);
+          g.closePath();
+          g.fill();
+          g.stroke();
+        }
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-w * 0.85, h * 0.88);
+        g.quadraticCurveTo(-w * 0.65, h * 0.28, 0, h * 0.25);
+        g.quadraticCurveTo(w * 0.72, h * 0.28, w * 0.92, h * 0.88);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.ellipse(0, -h * 0.02, w * 0.34, h * 0.30, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#081426';
+        g.fillRect(-w * 0.33, -h * 0.20, w * 0.66, h * 0.07);
+        const tx = -w * 0.84;
+        const ty = -h * 0.14;
+        g.fillStyle = spec.secondary;
+        g.fillRect(tx - w * 0.10, ty + h * 0.12, w * 0.20, h * 0.72);
+        g.fillStyle = spec.trim;
+        g.fillRect(tx - w * 0.18, ty + h * 0.04, w * 0.36, h * 0.10);
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(tx, ty - h * 0.46);
+        g.quadraticCurveTo(tx + w * 0.28, ty - h * 0.14, tx + w * 0.14, ty + h * 0.04);
+        g.lineTo(tx - w * 0.14, ty + h * 0.04);
+        g.quadraticCurveTo(tx - w * 0.28, ty - h * 0.14, tx, ty - h * 0.46);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(tx, ty - h * 0.28);
+        g.quadraticCurveTo(tx + w * 0.13, ty - h * 0.08, tx + w * 0.06, ty + h * 0.03);
+        g.lineTo(tx - w * 0.06, ty + h * 0.03);
+        g.quadraticCurveTo(tx - w * 0.13, ty - h * 0.08, tx, ty - h * 0.28);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'BULL_MOOSE') {
+        const r = 24;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.89, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#ead9b7';
+        g.strokeStyle = '#18110c';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-r * 0.16, -r * 0.26);
+        g.quadraticCurveTo(-r * 0.58, -r * 0.88, -r * 1.16, -r * 0.62);
+        g.lineTo(-r * 0.94, -r * 0.44);
+        g.lineTo(-r * 1.18, -r * 0.30);
+        g.lineTo(-r * 0.88, -r * 0.20);
+        g.lineTo(-r * 1.04, -r * 0.04);
+        g.quadraticCurveTo(-r * 0.62, -r * 0.04, -r * 0.22, -r * 0.14);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.beginPath();
+        g.moveTo(r * 0.16, -r * 0.26);
+        g.quadraticCurveTo(r * 0.58, -r * 0.88, r * 1.16, -r * 0.62);
+        g.lineTo(r * 0.94, -r * 0.44);
+        g.lineTo(r * 1.18, -r * 0.30);
+        g.lineTo(r * 0.88, -r * 0.20);
+        g.lineTo(r * 1.04, -r * 0.04);
+        g.quadraticCurveTo(r * 0.62, -r * 0.04, r * 0.22, -r * 0.14);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#5e3d24';
+        g.beginPath();
+        g.moveTo(-r * 0.38, -r * 0.24);
+        g.quadraticCurveTo(0, -r * 0.44, r * 0.38, -r * 0.24);
+        g.lineTo(r * 0.44, r * 0.18);
+        g.lineTo(-r * 0.44, r * 0.18);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#7c5333';
+        g.beginPath();
+        g.ellipse(0, r * 0.26, r * 0.44, r * 0.32, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-r * 0.28, -r * 0.06);
+        g.lineTo(-r * 0.10, -r * 0.01);
+        g.lineTo(-r * 0.24, r * 0.04);
+        g.closePath();
+        g.moveTo(r * 0.28, -r * 0.06);
+        g.lineTo(r * 0.10, -r * 0.01);
+        g.lineTo(r * 0.24, r * 0.04);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#18110c';
+        g.beginPath();
+        g.ellipse(-r * 0.18, r * 0.24, r * 0.07, r * 0.045, -0.3, 0, Math.PI * 2);
+        g.ellipse(r * 0.18, r * 0.24, r * 0.07, r * 0.045, 0.3, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = spec.trim;
+        g.lineWidth = 2.4;
+        g.beginPath();
+        g.moveTo(-r * 0.46, r * 0.64);
+        g.lineTo(r * 0.28, r * 0.64);
+        g.lineTo(r * 0.56, r * 0.48);
+        g.stroke();
+      } else if (spec.crest === 'ROBO_PENGUIN') {
+        const wT = 27;
+        const hT = 25;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-wT, -hT * 0.78);
+        g.lineTo(wT, -hT * 0.78);
+        g.lineTo(0, hT * 1.05);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-wT * 0.84, -hT * 0.66);
+        g.lineTo(0, -hT * 0.66);
+        g.lineTo(0, hT * 0.86);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, -hT * 0.66);
+        g.lineTo(wT * 0.84, -hT * 0.66);
+        g.lineTo(0, hT * 0.86);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.strokeStyle = spec.base;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-wT * 0.46, -hT * 0.48);
+        g.lineTo(wT * 0.24, -hT * 0.52);
+        g.lineTo(wT * 0.42, -hT * 0.18);
+        g.lineTo(wT * 0.16, hT * 0.12);
+        g.lineTo(wT * 0.26, hT * 0.52);
+        g.lineTo(-wT * 0.24, hT * 0.42);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.moveTo(-wT * 0.44, -hT * 0.46);
+        g.lineTo(wT * 0.22, -hT * 0.50);
+        g.lineTo(wT * 0.04, -hT * 0.18);
+        g.lineTo(-wT * 0.28, -hT * 0.16);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(wT * 0.26, -hT * 0.28);
+        g.lineTo(wT * 0.78, -hT * 0.12);
+        g.lineTo(wT * 0.24, -hT * 0.02);
+        g.closePath();
+        g.fill();
+        g.stroke();
       } else if (spec.crest === 'DESERT_MASK') {
         g.fillStyle = '#8c2633';
         g.beginPath();
@@ -2357,22 +3061,90 @@
         g.closePath();
         g.fill();
       } else if (spec.crest === 'DUCK_MASK') {
-        g.fillStyle = '#006a65';
+        const wT = 26;
+        const hT = 24;
+        // Crossed gold/ochre hockey sticks behind the triangle
+        g.strokeStyle = '#d9a426';
+        g.lineWidth = 3.6;
         g.beginPath();
-        g.moveTo(-26, -16);
-        g.lineTo(26, -16);
-        g.lineTo(0, 26);
+        g.moveTo(-wT * 1.12, -hT * 0.88);
+        g.lineTo(wT * 0.96, hT * 1.05);
+        g.moveTo(wT * 1.12, -hT * 0.88);
+        g.lineTo(-wT * 0.96, hT * 1.05);
+        g.stroke();
+        g.fillStyle = '#d9a426';
+        g.fillRect(-wT * 1.24, -hT * 0.96, wT * 0.32, hT * 0.15);
+        g.fillRect(wT * 0.92, -hT * 0.96, wT * 0.32, hT * 0.15);
+        // Inverted triangle backing (crisp white outer border + black interior)
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-wT, -hT * 0.72);
+        g.lineTo(wT, -hT * 0.72);
+        g.lineTo(0, hT * 1.05);
         g.closePath();
         g.fill();
-        g.fillStyle = '#ffffff';
+        g.fillStyle = '#111111';
         g.beginPath();
-        g.ellipse(0, -2, 17, 20, 0, 0, Math.PI * 2);
+        g.moveTo(-wT * 0.86, -hT * 0.62);
+        g.lineTo(wT * 0.86, -hT * 0.62);
+        g.lineTo(0, hT * 0.88);
+        g.closePath();
         g.fill();
-        g.fillStyle = '#f29f05';
-        g.fillRect(-12, 6, 24, 7);
-        g.fillStyle = '#141518';
-        g.fillRect(-10, -8, 7, 5);
-        g.fillRect(3, -8, 7, 5);
+        // Jade circle centered inside the triangle
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, -hT * 0.08, wT * 0.48, 0, Math.PI * 2);
+        g.fill();
+        // White & silver-grey vintage duck goalie mask
+        g.fillStyle = spec.trim;
+        g.strokeStyle = '#111111';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-wT * 0.48, -hT * 0.48);
+        g.quadraticCurveTo(0, -hT * 0.72, wT * 0.48, -hT * 0.48);
+        g.lineTo(wT * 0.56, hT * 0.12);
+        g.lineTo(-wT * 0.56, hT * 0.12);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-wT * 0.44, -hT * 0.14);
+        g.lineTo(-wT * 0.22, -hT * 0.04);
+        g.lineTo(-wT * 0.48, hT * 0.08);
+        g.closePath();
+        g.moveTo(wT * 0.44, -hT * 0.14);
+        g.lineTo(wT * 0.22, -hT * 0.04);
+        g.lineTo(wT * 0.48, hT * 0.08);
+        g.closePath();
+        g.fill();
+        // Fierce black triangular mask eye slits
+        g.fillStyle = '#111111';
+        g.beginPath();
+        g.moveTo(-wT * 0.34, -hT * 0.26);
+        g.lineTo(-wT * 0.10, -hT * 0.16);
+        g.lineTo(-wT * 0.30, -hT * 0.10);
+        g.closePath();
+        g.moveTo(wT * 0.34, -hT * 0.26);
+        g.lineTo(wT * 0.10, -hT * 0.16);
+        g.lineTo(wT * 0.30, -hT * 0.10);
+        g.closePath();
+        g.fill();
+        // Iconic orange-gold duck bill jutting out of the lower mask
+        g.fillStyle = '#f47b20';
+        g.beginPath();
+        g.moveTo(-wT * 0.46, hT * 0.04);
+        g.quadraticCurveTo(0, -hT * 0.08, wT * 0.46, hT * 0.04);
+        g.quadraticCurveTo(wT * 0.62, hT * 0.38, 0, hT * 0.44);
+        g.quadraticCurveTo(-wT * 0.62, hT * 0.38, -wT * 0.46, hT * 0.04);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#111111';
+        g.beginPath();
+        g.ellipse(-wT * 0.14, hT * 0.14, wT * 0.055, hT * 0.035, -0.3, 0, Math.PI * 2);
+        g.ellipse(wT * 0.14, hT * 0.14, wT * 0.055, hT * 0.035, 0.3, 0, Math.PI * 2);
+        g.fill();
       } else if (spec.crest === 'SPOKED_B') {
         g.fillStyle = '#f5b818';
         g.beginPath();
@@ -2464,22 +3236,6 @@
         g.fillRect(6, -14, 24, 6);
         g.fillRect(10, -5, 22, 6);
         g.fillRect(8, 4, 20, 6);
-      } else if (spec.crest === 'CAPTAIN_WAVE') {
-        g.fillStyle = '#003087';
-        g.beginPath();
-        g.arc(0, -2, 24, 0, Math.PI * 2);
-        g.fill();
-        g.strokeStyle = '#f47b20';
-        g.lineWidth = 4;
-        g.stroke();
-        g.fillStyle = '#f5d0a9';
-        g.beginPath();
-        g.arc(0, -4, 12, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = '#f47b20';
-        g.fillRect(-13, -15, 26, 7);
-        g.fillStyle = '#a2aaad';
-        g.fillRect(-10, 4, 20, 8);
       } else if (spec.crest === 'ROUNDEL_JET') {
         g.fillStyle = '#ffffff';
         g.beginPath();
@@ -2680,6 +3436,165 @@
         g.fillRect(0, h * 0.84, w, h * 0.07);
         g.fillStyle = '#d4481c';
         g.fillRect(0, h * 0.91, w, h * 0.06);
+      } else if (spec.key === 'DYNASTY_84') {
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, 0, w, h * 0.21);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.21, w, h * 0.025);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.76, w, h * 0.025);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.785, w, h * 0.08);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.865, w, h * 0.025);
+      } else if (spec.key === 'WHITEOUT_90') {
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.75, w, h * 0.024);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.786, w, h * 0.068);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.866, w, h * 0.024);
+      } else if (spec.key === 'SILVER_CROWN_91') {
+        const drawHalfTuckedBand = (yLeft, yRight, hBand, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.lineTo(w * 0.56, yLeft);
+          g.lineTo(w, yRight);
+          g.lineTo(w, yRight + hBand);
+          g.lineTo(w * 0.56, yLeft + hBand);
+          g.lineTo(0, yLeft + hBand);
+          g.closePath();
+          g.fill();
+        };
+        drawHalfTuckedBand(h * 0.76, h * 0.68, h * 0.022, spec.secondary);
+        drawHalfTuckedBand(h * 0.782, h * 0.702, h * 0.075, spec.primary);
+        drawHalfTuckedBand(h * 0.857, h * 0.777, h * 0.022, spec.secondary);
+        g.strokeStyle = '#26292c';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(w * 0.62, h * 0.73);
+        g.quadraticCurveTo(w * 0.78, h * 0.75, w * 0.96, h * 0.69);
+        g.stroke();
+      } else if (spec.key === 'TIMBER_WOLF_94') {
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.745, w, h * 0.016);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.761, w, h * 0.055);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.816, w, h * 0.036);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.852, w, h * 0.055);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.907, w, h * 0.016);
+      } else if (spec.key === 'PEDESTAL_95') {
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(0, h * 0.77);
+        g.lineTo(w, h * 0.65);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(0, h * 0.81);
+        g.lineTo(w, h * 0.69);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, h * 0.84);
+        g.lineTo(w, h * 0.72);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+      } else if (spec.key === 'EAGLE_BLUE_95') {
+        const drawDiagWaistBand = (yLeft, yRight, hBand, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.lineTo(w, yRight);
+          g.lineTo(w, yRight + hBand);
+          g.lineTo(0, yLeft + hBand);
+          g.closePath();
+          g.fill();
+        };
+        drawDiagWaistBand(h * 0.72, h * 0.79, h * 0.018, spec.trim);
+        drawDiagWaistBand(h * 0.738, h * 0.808, h * 0.026, spec.secondary);
+        drawDiagWaistBand(h * 0.764, h * 0.834, h * 0.075, spec.primary);
+        drawDiagWaistBand(h * 0.839, h * 0.909, h * 0.022, spec.secondary);
+        drawDiagWaistBand(h * 0.861, h * 0.931, h * 0.016, spec.trim);
+      } else if (spec.key === 'ROCKY_PEAK_96') {
+        const drawJaggedBand = (x0, x1, yPeak, yValley, peaks, yBottom, color) => {
+          const step = (x1 - x0) / peaks;
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(x0, yValley);
+          for (let i = 0; i < peaks; i++) {
+            g.lineTo(x0 + step * (i + 0.5), yPeak);
+            g.lineTo(x0 + step * (i + 1), yValley);
+          }
+          g.lineTo(x1, yBottom);
+          g.lineTo(x0, yBottom);
+          g.closePath();
+          g.fill();
+        };
+        g.fillStyle = spec.trim;
+        g.fillRect(0, 0, w, h * 0.245);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, 0, w, h * 0.23);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, 0, w, h * 0.21);
+        drawJaggedBand(0, w, h * 0.74, h * 0.80, 7, h, spec.trim);
+        drawJaggedBand(0, w, h * 0.765, h * 0.825, 7, h, spec.secondary);
+        drawJaggedBand(0, w, h * 0.79, h * 0.85, 7, h, spec.primary);
+      } else if (spec.key === 'LIBERTY_TORCH_96') {
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.775, w, h * 0.02);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.795, w, h * 0.075);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.87, w, h * 0.02);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.89, w, h * 0.055);
+      } else if (spec.key === 'RIVER_MOOSE_96') {
+        g.fillStyle = spec.trim;
+        g.fillRect(0, 0, w, h * 0.225);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, 0, w, h * 0.21);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.755, w, h * 0.022);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.777, w, h * 0.075);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.852, w, h * 0.022);
+      } else if (spec.key === 'STEEL_FUTURE_97') {
+        const drawDiagSash = (xTopL, xTopR, xBotL, xBotR, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(xTopL, h * 0.08);
+          g.lineTo(xTopR, h * 0.08);
+          g.lineTo(xBotR, h * 0.93);
+          g.lineTo(xBotL, h * 0.93);
+          g.closePath();
+          g.fill();
+        };
+        drawDiagSash(w * 0.63, w * 0.77, w * 0.16, w * 0.34, spec.secondary);
+        drawDiagSash(w * 0.62, w * 0.71, w * 0.15, w * 0.27, spec.primary);
+        drawDiagSash(w * 0.605, w * 0.625, w * 0.135, w * 0.155, spec.trim);
+        g.fillStyle = spec.base;
+        for (let row = 0; row < 14; row++) {
+          const t = row / 14;
+          const yBand = h * (0.12 + t * 0.78);
+          const xEdge = w * (0.76 - t * 0.43);
+          g.fillRect(xEdge - w * 0.025, yBand, w * 0.045, h * 0.018);
+        }
+        g.fillStyle = spec.base;
+        g.fillRect(0, h * 0.93, w, h * 0.07);
       } else if (spec.key === 'COYOTES_96') {
         g.fillStyle = '#8c2633';
         g.fillRect(0, h * 0.74, w, h * 0.26);
@@ -2699,12 +3614,22 @@
           g.fillRect(0, y, w, 13);
         }
       } else if (spec.key === 'EGGPLANT_93') {
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.74, w, h * 0.04);
-        g.fillStyle = '#b8b2a6';
-        g.fillRect(0, h * 0.78, w, h * 0.06);
-        g.fillStyle = '#006a65';
-        g.fillRect(0, h * 0.84, w, h * 0.14);
+        // Iconic upward-slanting diagonal waist stripes (low on viewer's left, climbing high on right)
+        const drawDiagWaistBand = (yLeft, yRight, hBand, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.lineTo(w, yRight);
+          g.lineTo(w, yRight + hBand);
+          g.lineTo(0, yLeft + hBand);
+          g.closePath();
+          g.fill();
+        };
+        drawDiagWaistBand(h * 0.78, h * 0.62, h * 0.018, spec.trim);
+        drawDiagWaistBand(h * 0.798, h * 0.638, h * 0.068, spec.primary);
+        drawDiagWaistBand(h * 0.866, h * 0.706, h * 0.016, spec.trim);
+        drawDiagWaistBand(h * 0.882, h * 0.722, h * 0.056, spec.secondary);
+        drawDiagWaistBand(h * 0.938, h * 0.778, h * 0.018, spec.trim);
       } else if (spec.key === 'BLACK_GOLD_80S') {
         g.fillStyle = '#f5b818';
         g.fillRect(0, 0, w, h * 0.15);
@@ -2735,23 +3660,6 @@
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, w, h * 0.17);
         g.fillRect(0, h * 0.84, w, h * 0.08);
-      } else if (spec.key === 'FISHERMAN_95') {
-        g.fillStyle = '#f47b20';
-        g.beginPath();
-        g.moveTo(0, h * 0.74);
-        g.quadraticCurveTo(w * 0.5, h * 0.64, w, h * 0.74);
-        g.lineTo(w, h);
-        g.lineTo(0, h);
-        g.closePath();
-        g.fill();
-        g.fillStyle = '#003087';
-        g.beginPath();
-        g.moveTo(0, h * 0.82);
-        g.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.82);
-        g.lineTo(w, h);
-        g.lineTo(0, h);
-        g.closePath();
-        g.fill();
       } else if (spec.key === 'JETS_79') {
         g.fillStyle = '#c8102e';
         g.fillRect(0, h * 0.76, w, h * 0.12);
@@ -2835,6 +3743,85 @@
       tex.magFilter = THREE.LinearFilter;
       tex.minFilter = THREE.LinearFilter;
       return tex;
+    }
+
+    function makeJerseySleeveTex(spec, isRight = false) {
+      return makeCanvasTex((g, w, h) => {
+        g.fillStyle = spec.base;
+        g.fillRect(0, 0, w, h);
+        if (spec.key === 'BARBERPOLE_91') {
+          g.fillStyle = '#c8102e';
+          for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
+        } else if (spec.key === 'PEDESTAL_95') {
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.56, w, h * 0.06);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.62, w, h * 0.04);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.66, w, h * 0.34);
+        } else if (spec.key === 'ROCKY_PEAK_96' || spec.key === 'RIVER_MOOSE_96') {
+          g.fillStyle = spec.primary;
+          g.fillRect(0, 0, w, h * 0.24);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.24, w, h * 0.04);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.58, w, h * 0.04);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.62, w, h * 0.14);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.76, w, h * 0.04);
+        } else if (spec.key === 'EGGPLANT_93' || spec.key === 'EAGLE_BLUE_95' || spec.key === 'LIBERTY_TORCH_96' || spec.key === 'STEEL_FUTURE_97') {
+          if (spec.key === 'STEEL_FUTURE_97' && isRight) {
+            g.fillStyle = spec.secondary;
+            g.fillRect(w * 0.18, 0, w * 0.64, h * 0.44);
+            g.fillStyle = spec.primary;
+            g.fillRect(w * 0.24, 0, w * 0.42, h * 0.44);
+            g.fillStyle = spec.trim;
+            g.fillRect(w * 0.20, 0, w * 0.08, h * 0.44);
+          }
+          const yA = isRight ? h * 0.64 : h * 0.56;
+          const yB = isRight ? h * 0.56 : h * 0.64;
+          const drawSlantedBand = (y0, y1, bh, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(0, y0);
+            g.lineTo(w, y1);
+            g.lineTo(w, y1 + bh);
+            g.lineTo(0, y0 + bh);
+            g.closePath();
+            g.fill();
+          };
+          drawSlantedBand(yA, yB, h * 0.04, spec.trim);
+          drawSlantedBand(yA + h * 0.04, yB + h * 0.04, h * 0.12, spec.primary);
+          drawSlantedBand(yA + h * 0.16, yB + h * 0.16, h * 0.04, spec.trim);
+          drawSlantedBand(yA + h * 0.20, yB + h * 0.20, h * 0.09, spec.secondary);
+        } else if (spec.key === 'TIMBER_WOLF_94') {
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.54, w, h * 0.03);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.57, w, h * 0.09);
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.66, w, h * 0.06);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.72, w, h * 0.09);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.81, w, h * 0.03);
+        } else if (spec.key === 'DYNASTY_84' || spec.key === 'WHITEOUT_90' || spec.key === 'SILVER_CROWN_91') {
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.56, w, h * 0.04);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.60, w, h * 0.14);
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.74, w, h * 0.04);
+        } else {
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.54, w, h * 0.14);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.68, w, h * 0.05);
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.73, w, h * 0.12);
+        }
+      }, 64, 64);
     }
 
     /* =========================================================================
@@ -6133,7 +7120,7 @@
       scene.add(sbRoot);
     }
 
-    // B) NORTH WING: HOCKEY PRO SHOP (Counter, Elder Old-Timer Clerk, Skate Sharpener, Back-Wall Stacked Jersey Grid & Exit)
+    // B) NORTH WING: HOCKEY PRO SHOP (Counter, Elder Old-Timer Clerk, Skate Sharpener, Back-Wall 30-Jersey Grid & Exit)
     const PROSHOP_DESK_POS = new THREE.Vector3(0, 0, -11.6);
 
     const elderClerkSuspendersTex = makeCanvasTex((g, cw, ch) => {
@@ -6256,9 +7243,10 @@
       sparks: []
     };
 
-    // Stacked Front-Facing Back-Wall Jersey Grid in the Hockey Pro Shop
+    // Stacked Front-Facing Back-Wall Jersey Grid in the Hockey Pro Shop (All 31 Sweaters: 11 + 10 + 10)
     const WALL_JERSEY_Z = LODGE_NORTH_Z + 0.42;
-    const WALL_JERSEY_CENTER_X = -0.60;
+    const WALL_JERSEY_CENTER_X = -0.62;
+    const WALL_JERSEY_BASE_SCALE = 0.58;
     const wallJerseyGridGroup = new THREE.Group();
     scene.add(wallJerseyGridGroup);
     const hangingJerseyMeshes = [];
@@ -6404,15 +7392,15 @@
       scene.add(wallWash);
 
       const gridRows = [
-        { count: 8, y: 3.88 },
-        { count: 7, y: 2.90 },
-        { count: 7, y: 1.92 }
+        { count: 11, y: 3.88 },
+        { count: 10, y: 2.90 },
+        { count: 10, y: 1.92 }
       ];
-      const COL_SPACING = 0.85;
-      const railSpan = 7.1;
+      const COL_SPACING = 0.68;
+      const railSpan = 7.60;
 
       gridRows.forEach((rowInfo) => {
-        const railY = rowInfo.y + 0.28;
+        const railY = rowInfo.y + 0.25;
         const railBar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, railSpan, 8), darkIronMat);
         railBar.rotation.z = Math.PI / 2;
         railBar.position.set(WALL_JERSEY_CENTER_X, railY, LODGE_NORTH_Z + 0.36);
@@ -6445,7 +7433,7 @@
           const hangerGrp = new THREE.Group();
           hangerGrp.position.set(slotX, slotY, slotZ);
           hangerGrp.rotation.y = 0;
-          hangerGrp.scale.setScalar(0.68);
+          hangerGrp.scale.setScalar(WALL_JERSEY_BASE_SCALE);
 
           const highlightHalo = new THREE.Mesh(haloGeo, haloMat);
           highlightHalo.position.set(0, 0.02, -0.09);
@@ -6460,7 +7448,7 @@
             targetY: slotY,
             targetZ: slotZ,
             targetRotY: 0,
-            targetScale: 0.68,
+            targetScale: WALL_JERSEY_BASE_SCALE,
             highlightHalo
           };
 
@@ -6470,12 +7458,13 @@
           crossbar.position.y = 0.34;
 
           const jMat = new THREE.MeshLambertMaterial({ map: makeJerseyTex(spec) });
-          const sleeveMat = new THREE.MeshLambertMaterial({ color: spec.base });
+          const sleeveMatL = new THREE.MeshLambertMaterial({ map: makeJerseySleeveTex(spec, false) });
+          const sleeveMatR = new THREE.MeshLambertMaterial({ map: makeJerseySleeveTex(spec, true) });
           const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.78, 0.14), jMat);
-          const slvL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMat);
+          const slvL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMatL);
           slvL.position.set(-0.44, 0.04, 0);
           slvL.rotation.z = 0.16;
-          const slvR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMat);
+          const slvR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, 0.12), sleeveMatR);
           slvR.position.set(0.44, 0.04, 0);
           slvR.rotation.z = -0.16;
 
@@ -9202,7 +10191,7 @@
       applySeatedPosture(diningGuestE, 7.42, -2.75, Math.PI / 2);
     }
 
-    /* =========================================================================
+    /* -------------------------------------------------------------------------
        8. LODGEMASTER CONCIERGE TREE, PRO SHOP CLERK, SKI RENTAL CLERK & CHEF
        ========================================================================= */
     const popupEl = document.getElementById('speech-popup');
@@ -9543,11 +10532,11 @@
     function updateProShopClerkSpeechReadout() {
       const activeKey = activeTarget === 'USER' ? builderState.playerLivery : builderState.npcLivery;
       const activeSpec = COLLECTION_MAP[activeKey] || JERSEY_COLLECTION[0];
-      const npcSpec = COLLECTION_MAP[builderState.npcLivery] || JERSEY_COLLECTION[1];
+      const npcSpec = COLLECTION_MAP[builderState.npcLivery] || JERSEY_COLLECTION[2];
       const activeIdx = Math.max(0, JERSEY_COLLECTION.findIndex((j) => j.key === activeKey));
 
       speakerEl.textContent = 'PRO SHOP OLD-TIMER • SKATE & SWEATER DESK';
-      stepBadgeEl.textContent = `WALL ${activeIdx + 1} / ${JERSEY_COLLECTION.length}`;
+      stepBadgeEl.textContent = `${activeSpec.year} • WALL ${activeIdx + 1} / ${JERSEY_COLLECTION.length}`;
 
       let clerkHtml = `"${activeSpec.lore}"`;
       if (builderState.npcEnabled) {
@@ -9699,7 +10688,6 @@
 
         if (pageKey === 'ARCTIC_MAIL_RUN') {
           // Two-Dog Freight Toboggan (Right-facing)
-          // Ash toboggan bed & curled front prow
           g.fillStyle = '#8c5828';
           g.fillRect(36, 94, 86, 7);
           g.beginPath();
@@ -9709,7 +10697,6 @@
           g.quadraticCurveTo(128, 92, 120, 94);
           g.closePath();
           g.fill();
-          // Upright musher handle & canvas mail sacks + striped bedroll
           g.strokeStyle = '#5c3818';
           g.lineWidth = 3;
           g.beginPath();
@@ -9727,19 +10714,16 @@
           g.fillStyle = '#b82523';
           g.fillRect(74, 74, 6, 20);
           g.fillRect(94, 74, 6, 20);
-          // Gangline traces
           g.strokeStyle = '#6e4e32';
           g.lineWidth = 1.6;
           g.beginPath();
           g.moveTo(132, 88);
           g.lineTo(226, 86);
           g.stroke();
-          // Two Huskies in Red Harnesses
           [166, 212].forEach((dx, idx) => {
             g.fillStyle = idx === 0 ? '#475569' : '#64748b';
             g.fillRect(dx, 76, 28, 15);
             g.fillRect(dx + 22, 66, 12, 12);
-            // Pointed ears & curled tail
             g.beginPath();
             g.moveTo(dx + 24, 66);
             g.lineTo(dx + 27, 59);
@@ -9753,7 +10737,6 @@
             g.fillRect(dx + 18, 75, 5, 16);
           });
         } else if (pageKey === 'FUR_TRADE_EXPRESS') {
-          // Draft Trail Horse & Burgundy/Brass Cutter Sleigh
           g.strokeStyle = '#1e242b';
           g.lineWidth = 2.6;
           g.beginPath();
@@ -9761,7 +10744,6 @@
           g.lineTo(118, 104);
           g.quadraticCurveTo(130, 102, 128, 88);
           g.stroke();
-          // Burgundy sleigh body & brass trim
           g.fillStyle = '#7f1d1d';
           g.beginPath();
           g.moveTo(44, 92);
@@ -9775,14 +10757,12 @@
           g.strokeStyle = '#d4a64a';
           g.lineWidth = 2;
           g.stroke();
-          // Wooden thill shaft
           g.strokeStyle = '#9c6635';
           g.lineWidth = 2.4;
           g.beginPath();
           g.moveTo(116, 84);
           g.lineTo(188, 72);
           g.stroke();
-          // Dark bay draft horse with collar & hames
           g.fillStyle = '#4a2611';
           g.fillRect(166, 62, 48, 24);
           g.fillRect(204, 44, 15, 24);
@@ -9799,8 +10779,6 @@
           g.lineTo(207, 82);
           g.stroke();
         } else if (pageKey === 'TIMBERLINE_WORKHORSE') {
-          // 1940s Tracked Snow-Bus (Bombardier B12 Style)
-          // Half-track assembly & bogies
           g.fillStyle = '#1e242b';
           g.fillRect(54, 90, 96, 15);
           [64, 88, 112, 138].forEach((bx) => {
@@ -9809,14 +10787,12 @@
             g.arc(bx, 97, 6.5, 0, Math.PI * 2);
             g.fill();
           });
-          // Front steering ski
           g.fillStyle = '#334155';
           g.fillRect(164, 102, 52, 4);
           g.beginPath();
           g.moveTo(216, 106);
           g.quadraticCurveTo(226, 104, 224, 94);
           g.stroke();
-          // Two-tone amber & cream snow-bus cabin + snub hood
           g.fillStyle = '#d97706';
           g.fillRect(52, 68, 116, 23);
           g.fillRect(166, 68, 44, 23);
@@ -9824,7 +10800,6 @@
           g.fillRect(54, 48, 112, 20);
           g.fillStyle = '#d97706';
           g.fillRect(52, 42, 118, 7);
-          // 4 side windows & chrome radiator grille
           g.fillStyle = '#9ecae6';
           [62, 88, 114, 140].forEach((wx) => g.fillRect(wx, 52, 20, 13));
           g.fillStyle = '#cbd5e1';
@@ -9834,15 +10809,12 @@
           g.arc(204, 75, 4, 0, Math.PI * 2);
           g.fill();
         } else if (pageKey === 'POSTWAR_TRAILBLAZER') {
-          // 1950s Wooden-Slat Power Toboggan (Eliason Style)
           g.fillStyle = '#1e242b';
           g.fillRect(56, 94, 96, 11);
           g.fillStyle = '#8c5828';
           g.fillRect(52, 86, 116, 8);
-          // Front steering ski
           g.fillStyle = '#7c4d2b';
           g.fillRect(168, 102, 54, 4);
-          // Exposed mid-ship engine, red fuel drum, handlebars & seat
           g.fillStyle = '#cbd5e1';
           g.fillRect(128, 66, 22, 20);
           g.fillStyle = '#b82523';
@@ -9857,24 +10829,19 @@
           g.fillStyle = '#1e242b';
           g.fillRect(62, 70, 38, 16);
         } else if (pageKey === 'GOLDEN_ERA_SLEDDER') {
-          // 1970s Yellow-Nose Two-Stroke Snowmobile (Classic Ski-Doo Style)
-          // Rooster tail powder spray
           g.fillStyle = 'rgba(255, 255, 255, 0.85)';
           [44, 34, 24].forEach((px, pi) => {
             g.beginPath();
             g.arc(px, 96 - pi * 7, 7 - pi * 1.4, 0, Math.PI * 2);
             g.fill();
           });
-          // Rear track & aluminum tunnel
           g.fillStyle = '#1e242b';
           g.fillRect(54, 92, 84, 12);
           g.fillStyle = '#cbd5e1';
           g.fillRect(56, 82, 84, 10);
-          // Banana seat & backrest
           g.fillStyle = '#18181b';
           g.fillRect(62, 66, 54, 16);
           g.fillRect(58, 54, 10, 16);
-          // Sloped yellow nose cowl & black racing stripe + raked windshield
           g.fillStyle = '#facc15';
           g.beginPath();
           g.moveTo(136, 92);
@@ -9892,23 +10859,19 @@
           g.lineTo(148, 62);
           g.closePath();
           g.fill();
-          // Front ski
           g.fillStyle = '#1e293b';
           g.fillRect(168, 102, 54, 4);
         } else {
-          // 06. Modern Backcountry Pro (Deep-Snow Mountain Sled)
           g.fillStyle = '#111827';
           g.fillRect(48, 90, 94, 14);
           g.fillStyle = '#475569';
           g.fillRect(52, 78, 92, 9);
           g.fillStyle = '#84cc16';
           g.fillRect(54, 76, 88, 3);
-          // Minimalist mountain seat & fuel caddy
           g.fillStyle = '#111827';
           g.fillRect(82, 62, 46, 15);
           g.fillStyle = '#84cc16';
           g.fillRect(56, 66, 22, 11);
-          // Faceted dark-steel & alpine-lime hood + tall mountain riser bar + A-arm front ski
           g.fillStyle = '#1e293b';
           g.beginPath();
           g.moveTo(136, 90);
@@ -9935,7 +10898,6 @@
           g.fillRect(168, 102, 56, 4);
         }
 
-        // Subtle vintage catalog halftone border
         g.strokeStyle = 'rgba(56, 32, 16, 0.25)';
         g.lineWidth = 2;
         g.strokeRect(1, 1, w - 2, h - 2);
@@ -9948,7 +10910,6 @@
         const h = wearCanvas.height;
         g.clearRect(0, 0, w, h);
 
-        // Warm catalog studio backdrop with subtle architectural grid & snow plinth
         const studioBg = g.createLinearGradient(0, 0, w, h);
         studioBg.addColorStop(0, '#dfd4be');
         studioBg.addColorStop(0.55, '#ede4d2');
@@ -9956,7 +10917,6 @@
         g.fillStyle = studioBg;
         g.fillRect(0, 0, w, h);
 
-        // Subtle studio arch & measuring tick marks on left margin
         g.fillStyle = 'rgba(110, 59, 30, 0.10)';
         g.beginPath();
         g.arc(w * 0.5, h * 0.62, 66, Math.PI, 0);
@@ -9970,7 +10930,6 @@
           g.stroke();
         }
 
-        // Snow/timber pedestal base
         g.fillStyle = '#f4f8fc';
         g.beginPath();
         g.ellipse(w * 0.5, h - 10, 56, 8, 0, 0, Math.PI * 2);
@@ -9979,31 +10938,25 @@
         const cx = w * 0.50;
 
         if (pageKey === 'ARCTIC_MAIL_RUN') {
-          // Traditional Inuit-Style Anorak, Wolf-Ruffed Hood, Braided Sash & Sealskin Mukluks
-          // Mukluks & trousers
           g.fillStyle = '#3b2a1e';
           g.fillRect(cx - 16, 78, 13, 28);
           g.fillRect(cx + 3, 78, 13, 28);
           g.fillStyle = '#6e4e32';
           g.fillRect(cx - 17, 102, 14, 18);
           g.fillRect(cx + 3, 102, 14, 18);
-          // Windproof cream canvas anorak shell
           g.fillStyle = '#e6dac3';
           g.fillRect(cx - 22, 36, 44, 48);
           g.fillRect(cx - 32, 40, 10, 34);
           g.fillRect(cx + 22, 40, 10, 34);
-          // Geometric trim & braided wool sash
           g.fillStyle = '#1b365d';
           g.fillRect(cx - 22, 76, 44, 6);
           g.fillStyle = '#b82523';
           g.fillRect(cx - 22, 62, 44, 6);
           g.fillStyle = '#f2b718';
           g.fillRect(cx - 22, 64, 44, 2);
-          // Gauntlet mitts
           g.fillStyle = '#734625';
           g.fillRect(cx - 33, 72, 11, 11);
           g.fillRect(cx + 22, 72, 11, 11);
-          // Wolf-ruffed storm hood & face
           g.fillStyle = '#8c7b6b';
           g.beginPath();
           g.arc(cx, 23, 17, 0, Math.PI * 2);
@@ -10013,19 +10966,16 @@
           g.arc(cx, 24, 10, 0, Math.PI * 2);
           g.fill();
         } else if (pageKey === 'FUR_TRADE_EXPRESS') {
-          // Heritage Point-Blanket Capote & Voyageur Sash
           g.fillStyle = '#1e2430';
           g.fillRect(cx - 15, 86, 12, 22);
           g.fillRect(cx + 3, 86, 12, 22);
           g.fillStyle = '#4a2b13';
           g.fillRect(cx - 16, 106, 13, 14);
           g.fillRect(cx + 3, 106, 13, 14);
-          // Full-length striped wool trade-blanket capote
           g.fillStyle = '#f3ead8';
           g.fillRect(cx - 23, 36, 46, 56);
           g.fillRect(cx - 33, 40, 10, 35);
           g.fillRect(cx + 23, 40, 10, 35);
-          // Point-blanket stripes (green, red, gold, navy)
           [
             [44, '#1e5c3a'], [49, '#b82523'], [54, '#e0a81e'], [59, '#192c6b'],
             [78, '#1e5c3a'], [83, '#b82523']
@@ -10033,13 +10983,11 @@
             g.fillStyle = col;
             g.fillRect(cx - 23, sy, 46, 4);
           });
-          // Woven voyageur sash
           g.fillStyle = '#b82523';
           g.fillRect(cx - 23, 66, 46, 7);
           g.fillStyle = '#59371c';
           g.fillRect(cx - 33, 73, 10, 10);
           g.fillRect(cx + 23, 73, 10, 10);
-          // Wool hood & face
           g.fillStyle = '#f3ead8';
           g.beginPath();
           g.arc(cx, 23, 15, 0, Math.PI * 2);
@@ -10049,14 +10997,12 @@
           g.arc(cx, 24, 10, 0, Math.PI * 2);
           g.fill();
         } else if (pageKey === 'TIMBERLINE_WORKHORSE') {
-          // Red-and-Black Buffalo Plaid Mackinaw & Knit Toque
           g.fillStyle = '#2b2620';
           g.fillRect(cx - 16, 80, 13, 28);
           g.fillRect(cx + 3, 80, 13, 28);
           g.fillStyle = '#1c1816';
           g.fillRect(cx - 17, 106, 14, 14);
           g.fillRect(cx + 3, 106, 14, 14);
-          // Buffalo plaid jacket
           g.fillStyle = '#b91c1c';
           g.fillRect(cx - 22, 36, 44, 46);
           g.fillRect(cx - 32, 40, 10, 34);
@@ -10064,11 +11010,9 @@
           g.fillStyle = 'rgba(20, 18, 18, 0.55)';
           for (let px = cx - 22; px < cx + 22; px += 11) g.fillRect(px, 36, 5, 46);
           for (let py = 36; py < 82; py += 11) g.fillRect(cx - 22, py, 44, 5);
-          // Shearling chopper mitts
           g.fillStyle = '#854d27';
           g.fillRect(cx - 33, 72, 11, 11);
           g.fillRect(cx + 22, 72, 11, 11);
-          // Face & rolled-cuff wool toque
           g.fillStyle = '#e2b290';
           g.beginPath();
           g.arc(cx, 25, 10, 0, Math.PI * 2);
@@ -10080,14 +11024,12 @@
           g.fillStyle = '#18181b';
           g.fillRect(cx - 12, 15, 24, 5);
         } else if (pageKey === 'POSTWAR_TRAILBLAZER') {
-          // Forestry Ranger Quilted Vest, Red Flannel & Striped Pom-Pom Toque
           g.fillStyle = '#293325';
           g.fillRect(cx - 16, 80, 13, 28);
           g.fillRect(cx + 3, 80, 13, 28);
           g.fillStyle = '#3b2314';
           g.fillRect(cx - 17, 106, 14, 14);
           g.fillRect(cx + 3, 106, 14, 14);
-          // Flannel sleeves & olive quilted utility vest
           g.fillStyle = '#991b1b';
           g.fillRect(cx - 32, 40, 10, 34);
           g.fillRect(cx + 22, 40, 10, 34);
@@ -10104,7 +11046,6 @@
           g.fillStyle = '#6b4423';
           g.fillRect(cx - 33, 72, 11, 11);
           g.fillRect(cx + 22, 72, 11, 11);
-          // Face & oversized pom-pom toque
           g.fillStyle = '#e2b290';
           g.beginPath();
           g.arc(cx, 26, 10, 0, Math.PI * 2);
@@ -10120,14 +11061,12 @@
           g.arc(cx, 5, 5, 0, Math.PI * 2);
           g.fill();
         } else if (pageKey === 'GOLDEN_ERA_SLEDDER') {
-          // 1970s "Power Parka" with Chest Racing Stripes & Amber Ski Goggles
           g.fillStyle = '#142b54';
           g.fillRect(cx - 16, 80, 13, 28);
           g.fillRect(cx + 3, 80, 13, 28);
           g.fillStyle = '#18181b';
           g.fillRect(cx - 17, 106, 14, 14);
           g.fillRect(cx + 3, 106, 14, 14);
-          // Glossy navy Power Parka & bold yellow/orange/white chest stripes
           g.fillStyle = '#1d4ed8';
           g.fillRect(cx - 22, 36, 44, 46);
           g.fillRect(cx - 32, 40, 10, 34);
@@ -10141,7 +11080,6 @@
           g.fillStyle = '#1e293b';
           g.fillRect(cx - 33, 72, 11, 11);
           g.fillRect(cx + 22, 72, 11, 11);
-          // Face, knit hat & amber goggles
           g.fillStyle = '#e2b290';
           g.beginPath();
           g.arc(cx, 25, 10, 0, Math.PI * 2);
@@ -10153,14 +11091,12 @@
           g.fillStyle = '#f59e0b';
           g.fillRect(cx - 9, 20, 18, 6);
         } else {
-          // 06. Technical Alpine Camo Shell System & Modular Heated-Visor Helmet
           g.fillStyle = '#cbd5e1';
           g.fillRect(cx - 16, 80, 13, 28);
           g.fillRect(cx + 3, 80, 13, 28);
           g.fillStyle = '#0f172a';
           g.fillRect(cx - 17, 106, 14, 14);
           g.fillRect(cx + 3, 106, 14, 14);
-          // Winter timber camo parka & lime tech piping
           g.fillStyle = '#e2e8f0';
           g.fillRect(cx - 22, 36, 44, 46);
           g.fillRect(cx - 32, 40, 10, 34);
@@ -10175,7 +11111,6 @@
           g.fillStyle = '#0f172a';
           g.fillRect(cx - 33, 72, 11, 11);
           g.fillRect(cx + 22, 72, 11, 11);
-          // Modular full-face alpine helmet & tinted visor
           g.fillStyle = '#1e293b';
           g.beginPath();
           g.arc(cx, 23, 13, 0, Math.PI * 2);
@@ -10218,6 +11153,7 @@
       }
       saveBuilderState();
     }
+
     let trailMapZoomOpen = false;
     function setTrailMapZoom(open, smoothZoomOut = false) {
       const nextOpen = Boolean(open);
@@ -10284,7 +11220,7 @@
        ========================================================================= */
     function syncCarouselAndProShopUI() {
       const userSpec = COLLECTION_MAP[builderState.playerLivery] || JERSEY_COLLECTION[0];
-      const npcSpec = COLLECTION_MAP[builderState.npcLivery] || JERSEY_COLLECTION[1];
+      const npcSpec = COLLECTION_MAP[builderState.npcLivery] || JERSEY_COLLECTION[2];
       builderState.westGoalieLivery = userSpec.goalieKey;
       builderState.eastGoalieLivery = npcSpec.goalieKey;
 
@@ -10310,7 +11246,7 @@
           : h.userData.baseY;
         h.userData.targetZ = isPopped ? (h.userData.baseZ + 1.45) : h.userData.baseZ;
         h.userData.targetRotY = 0.0;
-        h.userData.targetScale = isPopped ? 1.04 : 0.68;
+        h.userData.targetScale = isPopped ? 1.04 : WALL_JERSEY_BASE_SCALE;
         if (h.userData.highlightHalo) {
           h.userData.highlightHalo.visible = isPopped;
         }
@@ -11908,7 +12844,6 @@
       }
 
       {
-
         if (skateSharpener.wheelMesh) {
           skateSharpener.wheelMesh.rotation.y += dt * (atProShopNow ? 5.0 : 28.0);
         }
