@@ -271,11 +271,28 @@
   <script>
     /* =========================================================================
        1. CABIN CHARACTER BUILDER LIVERY & SESSION LOADER (FROM index.html)
-          22 Vintage Sweater & Goalie Sets — Zero real-world team/league names
+          31 Vintage Sweater & Goalie Sets (Chronological 1920–1999) — Zero real-world team/league names
        ========================================================================= */
     const LIVERY_CATALOG = {
+      GOLD_BAND_20: {
+        id: 'GOLD_BAND_20',
+        year: 1920,
+        label: '20 OLD GOLD BAND',
+        base: '#e0a81e',
+        primary: '#141518',
+        secondary: '#b82523',
+        trim: '#141518',
+        pants: '#1c1a17',
+        socks: '#e0a81e',
+        helmet: '#4a2e1b',
+        gloves: '#5c3818',
+        crest: 'HERITAGE_BAND_LEAF_20',
+        goaliePads: 'PREWAR_LEATHER_20',
+        goalieMask: 'UNMASKED_20'
+      },
       CLASSIC_RED: {
         id: 'CLASSIC_RED',
+        year: 1955,
         label: 'CLASSIC RED',
         base: '#af1e2d',
         primary: '#192c6b',
@@ -291,6 +308,7 @@
       },
       ROYAL_BLUE_70S: {
         id: 'ROYAL_BLUE_70S',
+        year: 1970,
         label: '70S ROYAL BLUE',
         base: '#003876',
         primary: '#ffffff',
@@ -304,23 +322,9 @@
         goaliePads: 'VINTAGE_BROWN',
         goalieMask: 'FIBERGLASS_70S'
       },
-      GOLD_BAND_20: {
-        id: 'GOLD_BAND_20',
-        label: '20 OLD GOLD BAND',
-        base: '#e0a81e',
-        primary: '#141518',
-        secondary: '#b82523',
-        trim: '#141518',
-        pants: '#1c1a17',
-        socks: '#e0a81e',
-        helmet: '#4a2e1b',
-        gloves: '#5c3818',
-        crest: 'HERITAGE_BAND_LEAF_20',
-        goaliePads: 'PREWAR_LEATHER_20',
-        goalieMask: 'UNMASKED_20'
-      },
       SERIES_CHEVRON_72: {
         id: 'SERIES_CHEVRON_72',
+        year: 1972,
         label: '72 HERITAGE PEAK',
         base: '#f5f6f8',
         primary: '#c8102e',
@@ -334,158 +338,9 @@
         goaliePads: 'VINTAGE_BROWN',
         goalieMask: 'FIBERGLASS_70S'
       },
-      WINTER_RED_88: {
-        id: 'WINTER_RED_88',
-        label: '88 WINTER RED',
-        base: '#c8102e',
-        primary: '#ffffff',
-        secondary: '#141518',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#c8102e',
-        helmet: '#ffffff',
-        gloves: '#c8102e',
-        crest: 'WINTER_LEAF_88',
-        goaliePads: 'CHECKER_FLAME_88',
-        goalieMask: 'PAINTED_CAGE_88'
-      },
-      HERITAGE_LEAF_98: {
-        id: 'HERITAGE_LEAF_98',
-        label: '98 CRIMSON CREST',
-        base: '#b51226',
-        primary: '#141518',
-        secondary: '#ffffff',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#b51226',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'DYNAMIC_LEAF_98',
-        goaliePads: 'CRIMSON_98',
-        goalieMask: 'MODERN_CAGE'
-      },
-      YELLOW_V_80S: {
-        id: 'YELLOW_V_80S',
-        label: '80S GOLD DEEP-V',
-        base: '#f2b718',
-        primary: '#141518',
-        secondary: '#d4481c',
-        trim: '#141518',
-        pants: '#141518',
-        socks: '#f2b718',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'DEEP_V',
-        goaliePads: 'COOPER_BLACK',
-        goalieMask: 'COOPER_SK2000'
-      },
-      COYOTES_96: {
-        id: 'COYOTES_96',
-        label: '96 DESERT BLACK',
-        base: '#151417',
-        primary: '#8c2633',
-        secondary: '#266b5c',
-        trim: '#d69a3f',
-        pants: '#151417',
-        socks: '#151417',
-        helmet: '#151417',
-        gloves: '#8c2633',
-        crest: 'DESERT_MASK',
-        goaliePads: 'DESERT_90S',
-        goalieMask: 'MODERN_CAGE'
-      },
-      BARBERPOLE_91: {
-        id: 'BARBERPOLE_91',
-        label: '91 HERITAGE STRIPE',
-        base: '#ffffff',
-        primary: '#c8102e',
-        secondary: '#ffffff',
-        trim: '#c8102e',
-        pants: '#c8102e',
-        socks: '#c8102e',
-        helmet: '#c8102e',
-        gloves: '#c8102e',
-        crest: 'WINGED_WHEEL',
-        goaliePads: 'VINTAGE_BROWN',
-        goalieMask: 'MODERN_CAGE'
-      },
-      EGGPLANT_93: {
-        id: 'EGGPLANT_93',
-        label: '93 EGGPLANT JADE',
-        base: '#3b235a',
-        primary: '#006a65',
-        secondary: '#b8b2a6',
-        trim: '#ffffff',
-        pants: '#3b235a',
-        socks: '#3b235a',
-        helmet: '#3b235a',
-        gloves: '#3b235a',
-        crest: 'DUCK_MASK',
-        goaliePads: 'EGGPLANT_90S',
-        goalieMask: 'MODERN_CAGE'
-      },
-      BLACK_GOLD_80S: {
-        id: 'BLACK_GOLD_80S',
-        label: 'CLASSIC BLACK & GOLD',
-        base: '#141518',
-        primary: '#f5b818',
-        secondary: '#ffffff',
-        trim: '#f5b818',
-        pants: '#141518',
-        socks: '#f5b818',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'SPOKED_B',
-        goaliePads: 'VINTAGE_BROWN',
-        goalieMask: 'FIBERGLASS_70S'
-      },
-      GOAT_HEAD_96: {
-        id: 'GOAT_HEAD_96',
-        label: '96 HORNED BLACK',
-        base: '#141518',
-        primary: '#c8102e',
-        secondary: '#b8bcc2',
-        trim: '#ffffff',
-        pants: '#141518',
-        socks: '#141518',
-        helmet: '#141518',
-        gloves: '#141518',
-        crest: 'HORNED_HEAD',
-        goaliePads: 'HORNED_90S',
-        goalieMask: 'MODERN_CAGE'
-      },
-      NORTH_GREEN_88: {
-        id: 'NORTH_GREEN_88',
-        label: '88 NORTH GREEN',
-        base: '#006847',
-        primary: '#f5b818',
-        secondary: '#ffffff',
-        trim: '#f5b818',
-        pants: '#006847',
-        socks: '#006847',
-        helmet: '#006847',
-        gloves: '#006847',
-        crest: 'NORTH_STAR',
-        goaliePads: 'NORTH_80S',
-        goalieMask: 'FIBERGLASS_70S'
-      },
-      FLEUR_BLUE_80S: {
-        id: 'FLEUR_BLUE_80S',
-        label: '80S POWDER BLUE',
-        base: '#187bc4',
-        primary: '#ffffff',
-        secondary: '#c8202f',
-        trim: '#ffffff',
-        pants: '#135a94',
-        socks: '#187bc4',
-        helmet: '#187bc4',
-        gloves: '#187bc4',
-        crest: 'IGLOO',
-        goaliePads: 'MODERN_WHITE',
-        goalieMask: 'FIBERGLASS_70S'
-      },
       FLYERS_74: {
         id: 'FLYERS_74',
+        year: 1974,
         label: '74 ORANGE & BLACK',
         base: '#f74902',
         primary: '#141518',
@@ -500,23 +355,9 @@
         goaliePads: 'VINTAGE_BROWN',
         goalieMask: 'FIBERGLASS_70S'
       },
-      FISHERMAN_95: {
-        id: 'FISHERMAN_95',
-        label: '95 WAVE TEAL',
-        base: '#00525e',
-        primary: '#f47b20',
-        secondary: '#003087',
-        trim: '#a2aaad',
-        pants: '#003087',
-        socks: '#00525e',
-        helmet: '#003087',
-        gloves: '#003087',
-        crest: 'CAPTAIN_WAVE',
-        goaliePads: 'WAVE_90S',
-        goalieMask: 'MODERN_CAGE'
-      },
       JETS_79: {
         id: 'JETS_79',
+        year: 1979,
         label: '79 HERITAGE JET',
         base: '#041e42',
         primary: '#c8102e',
@@ -530,8 +371,153 @@
         goaliePads: 'VINTAGE_BROWN',
         goalieMask: 'FIBERGLASS_70S'
       },
+      BLACK_GOLD_80S: {
+        id: 'BLACK_GOLD_80S',
+        year: 1980,
+        label: 'CLASSIC BLACK & GOLD',
+        base: '#141518',
+        primary: '#f5b818',
+        secondary: '#ffffff',
+        trim: '#f5b818',
+        pants: '#141518',
+        socks: '#f5b818',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'SPOKED_B',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      FLEUR_BLUE_80S: {
+        id: 'FLEUR_BLUE_80S',
+        year: 1981,
+        label: '80S POWDER BLUE',
+        base: '#187bc4',
+        primary: '#ffffff',
+        secondary: '#c8202f',
+        trim: '#ffffff',
+        pants: '#135a94',
+        socks: '#187bc4',
+        helmet: '#187bc4',
+        gloves: '#187bc4',
+        crest: 'IGLOO',
+        goaliePads: 'MODERN_WHITE',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      YELLOW_V_80S: {
+        id: 'YELLOW_V_80S',
+        year: 1982,
+        label: '80S GOLD DEEP-V',
+        base: '#f2b718',
+        primary: '#141518',
+        secondary: '#d4481c',
+        trim: '#141518',
+        pants: '#141518',
+        socks: '#f2b718',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'DEEP_V',
+        goaliePads: 'COOPER_BLACK',
+        goalieMask: 'COOPER_SK2000'
+      },
+      DYNASTY_84: {
+        id: 'DYNASTY_84',
+        year: 1984,
+        label: '84 ROYAL OIL-DROP',
+        base: '#0038a8',
+        primary: '#fc4c02',
+        secondary: '#ffffff',
+        trim: '#fc4c02',
+        pants: '#0038a8',
+        socks: '#0038a8',
+        helmet: '#0038a8',
+        gloves: '#0038a8',
+        crest: 'OIL_DROP',
+        goaliePads: 'DYNASTY_80S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      WINTER_RED_88: {
+        id: 'WINTER_RED_88',
+        year: 1988,
+        label: '88 WINTER RED',
+        base: '#c8102e',
+        primary: '#ffffff',
+        secondary: '#141518',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#c8102e',
+        helmet: '#ffffff',
+        gloves: '#c8102e',
+        crest: 'WINTER_LEAF_88',
+        goaliePads: 'CHECKER_FLAME_88',
+        goalieMask: 'PAINTED_CAGE_88'
+      },
+      NORTH_GREEN_88: {
+        id: 'NORTH_GREEN_88',
+        year: 1988,
+        label: '88 NORTH GREEN',
+        base: '#006847',
+        primary: '#f5b818',
+        secondary: '#ffffff',
+        trim: '#f5b818',
+        pants: '#006847',
+        socks: '#006847',
+        helmet: '#006847',
+        gloves: '#006847',
+        crest: 'NORTH_STAR',
+        goaliePads: 'NORTH_80S',
+        goalieMask: 'FIBERGLASS_70S'
+      },
+      WHITEOUT_90: {
+        id: 'WHITEOUT_90',
+        year: 1990,
+        label: '90 PRAIRIE WHITE-OUT',
+        base: '#ffffff',
+        primary: '#0038a8',
+        secondary: '#ce1126',
+        trim: '#0038a8',
+        pants: '#0038a8',
+        socks: '#ffffff',
+        helmet: '#ffffff',
+        gloves: '#0038a8',
+        crest: 'JET_ROUNDEL',
+        goaliePads: 'WHITEOUT_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      BARBERPOLE_91: {
+        id: 'BARBERPOLE_91',
+        year: 1991,
+        label: '91 HERITAGE STRIPE',
+        base: '#ffffff',
+        primary: '#c8102e',
+        secondary: '#ffffff',
+        trim: '#c8102e',
+        pants: '#c8102e',
+        socks: '#c8102e',
+        helmet: '#c8102e',
+        gloves: '#c8102e',
+        crest: 'WINGED_WHEEL',
+        goaliePads: 'VINTAGE_BROWN',
+        goalieMask: 'MODERN_CAGE'
+      },
+      SILVER_CROWN_91: {
+        id: 'SILVER_CROWN_91',
+        year: 1991,
+        label: '91 SILVER & BLACK CROWN',
+        base: '#111111',
+        primary: '#a2aaad',
+        secondary: '#ffffff',
+        trim: '#a2aaad',
+        pants: '#111111',
+        socks: '#111111',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'SILVER_CROWN',
+        goaliePads: 'SILVER_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
       SHARKS_91: {
         id: 'SHARKS_91',
+        year: 1991,
         label: '91 ORIGINAL TEAL',
         base: '#006d75',
         primary: '#141518',
@@ -545,23 +531,89 @@
         goaliePads: 'TEAL_90S',
         goalieMask: 'MODERN_CAGE'
       },
-      STARS_99: {
-        id: 'STARS_99',
-        label: '99 STAR EMERALD',
-        base: '#006847',
-        primary: '#141518',
-        secondary: '#8f8f8c',
-        trim: '#c59b27',
+      EGGPLANT_93: {
+        id: 'EGGPLANT_93',
+        year: 1993,
+        label: '93 EGGPLANT JADE',
+        base: '#3b1c47',
+        primary: '#00685e',
+        secondary: '#a2aaad',
+        trim: '#ffffff',
+        pants: '#3b1c47',
+        socks: '#3b1c47',
+        helmet: '#3b1c47',
+        gloves: '#3b1c47',
+        crest: 'DUCK_MASK',
+        goaliePads: 'DUCK_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      FANG_MAROON_94: {
+        id: 'FANG_MAROON_94',
+        year: 1994,
+        label: '94 FANG MAROON',
+        base: '#6e1b42',
+        primary: '#00686d',
+        secondary: '#141518',
+        trim: '#ffffff',
         pants: '#141518',
-        socks: '#006847',
+        socks: '#6e1b42',
         helmet: '#141518',
-        gloves: '#141518',
-        crest: 'STAR_HEM',
-        goaliePads: 'NORTH_80S',
+        gloves: '#6e1b42',
+        crest: 'SERPENT_FANG',
+        goaliePads: 'MAROON_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      TIMBER_WOLF_94: {
+        id: 'TIMBER_WOLF_94',
+        year: 1994,
+        label: '94 MAROON TIMBER WOLF',
+        base: '#6b1d2f',
+        primary: '#f2a900',
+        secondary: '#111111',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#6b1d2f',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'SNARLING_WOLF',
+        goaliePads: 'WOLF_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      PEDESTAL_95: {
+        id: 'PEDESTAL_95',
+        year: 1995,
+        label: '95 STAMPEDE PEDESTAL',
+        base: '#c8102e',
+        primary: '#111111',
+        secondary: '#f1be48',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#c8102e',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'FLAMING_C',
+        goaliePads: 'PEDESTAL_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      EAGLE_BLUE_95: {
+        id: 'EAGLE_BLUE_95',
+        year: 1995,
+        label: '95 POTOMAC BLUE EAGLE',
+        base: '#00466e',
+        primary: '#111111',
+        secondary: '#b58a3e',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#00466e',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'SCREAMING_EAGLE',
+        goaliePads: 'EAGLE_90S',
         goalieMask: 'MODERN_CAGE'
       },
       SOLAR_SHADES_95: {
         id: 'SOLAR_SHADES_95',
+        year: 1995,
         label: '95 SUN BEAR',
         base: '#4a2574',
         primary: '#00838f',
@@ -575,8 +627,89 @@
         goaliePads: 'SOLAR_90S',
         goalieMask: 'MODERN_CAGE'
       },
+      ROCKY_PEAK_96: {
+        id: 'ROCKY_PEAK_96',
+        year: 1996,
+        label: '96 TIMBERLINE BURGUNDY',
+        base: '#6f263d',
+        primary: '#236192',
+        secondary: '#111111',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#6f263d',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'PEAK_SWIRL',
+        goaliePads: 'PEAK_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      LIBERTY_TORCH_96: {
+        id: 'LIBERTY_TORCH_96',
+        year: 1996,
+        label: '96 HARBOR TORCH NAVY',
+        base: '#002654',
+        primary: '#ce1126',
+        secondary: '#a2aaad',
+        trim: '#ffffff',
+        pants: '#002654',
+        socks: '#002654',
+        helmet: '#002654',
+        gloves: '#002654',
+        crest: 'LIBERTY_TORCH',
+        goaliePads: 'LIBERTY_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      COYOTES_96: {
+        id: 'COYOTES_96',
+        year: 1996,
+        label: '96 DESERT BLACK',
+        base: '#151417',
+        primary: '#8c2633',
+        secondary: '#266b5c',
+        trim: '#d69a3f',
+        pants: '#151417',
+        socks: '#151417',
+        helmet: '#151417',
+        gloves: '#8c2633',
+        crest: 'DESERT_MASK',
+        goaliePads: 'DESERT_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      GOAT_HEAD_96: {
+        id: 'GOAT_HEAD_96',
+        year: 1996,
+        label: '96 HORNED BLACK',
+        base: '#141518',
+        primary: '#c8102e',
+        secondary: '#b8bcc2',
+        trim: '#ffffff',
+        pants: '#141518',
+        socks: '#141518',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'HORNED_HEAD',
+        goaliePads: 'HORNED_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      RIVER_MOOSE_96: {
+        id: 'RIVER_MOOSE_96',
+        year: 1996,
+        label: '96 RED RIVER BULL MOOSE',
+        base: '#0b3d2e',
+        primary: '#3d1c5c',
+        secondary: '#a8b0b8',
+        trim: '#ffffff',
+        pants: '#0b3d2e',
+        socks: '#0b3d2e',
+        helmet: '#0b3d2e',
+        gloves: '#0b3d2e',
+        crest: 'BULL_MOOSE',
+        goaliePads: 'MOOSE_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
       ANTLER_FOREST_96: {
         id: 'ANTLER_FOREST_96',
+        year: 1996,
         label: '96 ANTLER FOREST',
         base: '#154734',
         primary: '#7c4d2b',
@@ -590,19 +723,52 @@
         goaliePads: 'FOREST_90S',
         goalieMask: 'MODERN_CAGE'
       },
-      FANG_MAROON_94: {
-        id: 'FANG_MAROON_94',
-        label: '94 FANG MAROON',
-        base: '#6e1b42',
-        primary: '#00686d',
-        secondary: '#141518',
+      STEEL_FUTURE_97: {
+        id: 'STEEL_FUTURE_97',
+        year: 1997,
+        label: '97 STEEL CITY GRADIENT',
+        base: '#111111',
+        primary: '#ffb81c',
+        secondary: '#a2aaad',
+        trim: '#ffffff',
+        pants: '#111111',
+        socks: '#111111',
+        helmet: '#111111',
+        gloves: '#111111',
+        crest: 'ROBO_PENGUIN',
+        goaliePads: 'FUTURE_90S',
+        goalieMask: 'MODERN_CAGE'
+      },
+      HERITAGE_LEAF_98: {
+        id: 'HERITAGE_LEAF_98',
+        year: 1998,
+        label: '98 CRIMSON CREST',
+        base: '#b51226',
+        primary: '#141518',
+        secondary: '#ffffff',
         trim: '#ffffff',
         pants: '#141518',
-        socks: '#6e1b42',
+        socks: '#b51226',
         helmet: '#141518',
-        gloves: '#6e1b42',
-        crest: 'SERPENT_FANG',
-        goaliePads: 'MAROON_90S',
+        gloves: '#141518',
+        crest: 'DYNAMIC_LEAF_98',
+        goaliePads: 'CRIMSON_98',
+        goalieMask: 'MODERN_CAGE'
+      },
+      STARS_99: {
+        id: 'STARS_99',
+        year: 1999,
+        label: '99 STAR EMERALD',
+        base: '#006847',
+        primary: '#141518',
+        secondary: '#8f8f8c',
+        trim: '#c59b27',
+        pants: '#141518',
+        socks: '#006847',
+        helmet: '#141518',
+        gloves: '#141518',
+        crest: 'STAR_HEM',
+        goaliePads: 'NORTH_80S',
         goalieMask: 'MODERN_CAGE'
       }
     };
@@ -975,7 +1141,7 @@
       }
     }, 192, 192, 2, 2);
 
-    // Vintage Crest Artwork Drawer (Matches all 22 Sweaters in index.html)
+    // Vintage Crest Artwork Drawer (Matches all 31 Sweaters in index.html)
     function drawVintageJerseyCrest(g, cx, cy, spec, scale = 1.0) {
       g.save();
       g.translate(cx, cy);
@@ -1133,6 +1299,525 @@
         g.lineTo(-6, 38);
         g.closePath();
         g.fill();
+      } else if (spec.crest === 'OIL_DROP') {
+        const r = 24;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, -r * 0.72);
+        g.bezierCurveTo(r * 0.42, -r * 0.22, r * 0.44, r * 0.24, 0, r * 0.30);
+        g.bezierCurveTo(-r * 0.44, r * 0.24, -r * 0.42, -r * 0.22, 0, -r * 0.72);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.ellipse(-r * 0.12, -r * 0.08, r * 0.055, r * 0.14, -0.25, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.base;
+        g.fillRect(-r * 0.74, r * 0.08, r * 1.48, r * 0.34);
+        g.fillStyle = spec.secondary;
+        g.fillRect(-r * 0.56, r * 0.21, r * 1.12, r * 0.08);
+      } else if (spec.crest === 'JET_ROUNDEL') {
+        const r = 25;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.93, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.arc(0, 0, r * 0.75, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.69, 0, Math.PI * 2);
+        g.fill();
+        g.save();
+        g.rotate(-0.22);
+        g.fillStyle = spec.base;
+        g.fillRect(-r * 0.78, -r * 0.14, r * 1.56, r * 0.26);
+        g.fillStyle = spec.secondary;
+        g.fillRect(-r * 0.68, -r * 0.05, r * 1.24, r * 0.09);
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.moveTo(r * 0.74, -r * 0.26);
+        g.lineTo(r * 0.08, -r * 0.34);
+        g.lineTo(-r * 0.34, -r * 0.56);
+        g.lineTo(-r * 0.24, -r * 0.28);
+        g.lineTo(-r * 0.64, -r * 0.42);
+        g.lineTo(-r * 0.56, -r * 0.18);
+        g.lineTo(r * 0.28, -r * 0.16);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = spec.base;
+        g.lineWidth = 2.6;
+        g.beginPath();
+        g.moveTo(-r * 0.34, r * 0.22);
+        g.lineTo(r * 0.12, r * 0.44);
+        g.lineTo(r * 0.42, r * 0.40);
+        g.stroke();
+        g.restore();
+      } else if (spec.crest === 'SILVER_CROWN') {
+        g.save();
+        g.rotate(-0.14);
+        const wC = 28;
+        const hC = 21;
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-wC, -hC * 0.45);
+        g.lineTo(wC, -hC * 0.62);
+        g.lineTo(wC * 0.82, hC * 0.65);
+        g.lineTo(0, hC * 1.05);
+        g.lineTo(-wC * 0.82, hC * 0.65);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-wC * 0.91, -hC * 0.38);
+        g.lineTo(wC * 0.91, -hC * 0.54);
+        g.lineTo(wC * 0.74, hC * 0.58);
+        g.lineTo(0, hC * 0.95);
+        g.lineTo(-wC * 0.74, hC * 0.58);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.base;
+        g.fillRect(-wC * 0.76, -hC * 0.28, wC * 1.52, hC * 0.52);
+        g.fillStyle = spec.secondary;
+        g.fillRect(-wC * 0.62, -hC * 0.12, wC * 1.24, hC * 0.20);
+        g.fillStyle = spec.primary;
+        g.strokeStyle = spec.secondary;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-wC * 0.68, -hC * 0.42);
+        g.lineTo(-wC * 0.82, -hC * 1.05);
+        g.lineTo(-wC * 0.35, -hC * 0.68);
+        g.lineTo(0, -hC * 1.18);
+        g.lineTo(wC * 0.35, -hC * 0.68);
+        g.lineTo(wC * 0.82, -hC * 1.05);
+        g.lineTo(wC * 0.68, -hC * 0.42);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.restore();
+      } else if (spec.crest === 'SNARLING_WOLF') {
+        const r = 24;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(0, -r * 1.05);
+        g.lineTo(r * 1.05, -r * 0.15);
+        g.lineTo(0, r * 1.05);
+        g.lineTo(-r * 1.05, -r * 0.15);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, -r * 0.94);
+        g.lineTo(r * 0.94, -r * 0.15);
+        g.lineTo(0, r * 0.94);
+        g.lineTo(-r * 0.94, -r * 0.15);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(0, -r * 0.80);
+        g.lineTo(r * 0.80, -r * 0.15);
+        g.lineTo(0, r * 0.80);
+        g.lineTo(-r * 0.80, -r * 0.15);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#9aa2aa';
+        g.strokeStyle = spec.secondary;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-r * 0.58, -r * 0.24);
+        g.lineTo(-r * 0.52, -r * 0.84);
+        g.lineTo(-r * 0.20, -r * 0.48);
+        g.lineTo(0, -r * 0.58);
+        g.lineTo(r * 0.20, -r * 0.48);
+        g.lineTo(r * 0.52, -r * 0.84);
+        g.lineTo(r * 0.58, -r * 0.24);
+        g.lineTo(r * 0.72, r * 0.08);
+        g.lineTo(r * 0.44, r * 0.34);
+        g.lineTo(-r * 0.44, r * 0.34);
+        g.lineTo(-r * 0.72, r * 0.08);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-r * 0.62, r * 0.06);
+        g.lineTo(-r * 0.24, r * 0.02);
+        g.lineTo(-r * 0.38, r * 0.30);
+        g.closePath();
+        g.moveTo(r * 0.62, r * 0.06);
+        g.lineTo(r * 0.24, r * 0.02);
+        g.lineTo(r * 0.38, r * 0.30);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-r * 0.34, -r * 0.22);
+        g.lineTo(-r * 0.10, -r * 0.12);
+        g.lineTo(-r * 0.28, -r * 0.08);
+        g.closePath();
+        g.moveTo(r * 0.34, -r * 0.22);
+        g.lineTo(r * 0.10, -r * 0.12);
+        g.lineTo(r * 0.28, -r * 0.08);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#3b4046';
+        g.beginPath();
+        g.ellipse(0, r * 0.12, r * 0.28, r * 0.22, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.ellipse(0, r * 0.02, r * 0.14, r * 0.08, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.base;
+        g.fillRect(-r * 0.22, r * 0.20, r * 0.44, r * 0.22);
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-r * 0.18, r * 0.20);
+        g.lineTo(-r * 0.12, r * 0.34);
+        g.lineTo(-r * 0.06, r * 0.20);
+        g.moveTo(r * 0.18, r * 0.20);
+        g.lineTo(r * 0.12, r * 0.34);
+        g.lineTo(r * 0.06, r * 0.20);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'FLAMING_C') {
+        const rOuter = 23;
+        const rInner = 12;
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-rOuter * 0.7, -rOuter * 0.75);
+        g.lineTo(-rOuter * 1.45, -rOuter * 0.55);
+        g.lineTo(-rOuter * 0.95, -rOuter * 0.15);
+        g.lineTo(-rOuter * 1.55, rOuter * 0.05);
+        g.lineTo(-rOuter * 0.95, rOuter * 0.35);
+        g.lineTo(-rOuter * 1.35, rOuter * 0.75);
+        g.lineTo(-rOuter * 0.65, rOuter * 0.75);
+        g.closePath();
+        g.fill();
+        g.lineWidth = 3.5;
+        g.strokeStyle = spec.primary;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.arc(3, 0, rOuter, 0.55, Math.PI * 2 - 0.55, false);
+        g.arc(3, 0, rInner, Math.PI * 2 - 0.55, 0.55, true);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      } else if (spec.crest === 'SCREAMING_EAGLE') {
+        const w = 27;
+        const h = 24;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-w * 1.05, -h * 0.90);
+        g.lineTo(w * 0.18, -h * 0.34);
+        g.lineTo(w * 0.78, -h * 0.08);
+        g.lineTo(w * 0.42, h * 0.36);
+        g.lineTo(w * 0.74, h * 0.86);
+        g.lineTo(-w * 0.12, h * 0.46);
+        g.lineTo(-w * 0.92, h * 0.62);
+        g.lineTo(-w * 0.38, -h * 0.04);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-w * 0.98, -h * 0.82);
+        g.lineTo(w * 0.12, -h * 0.28);
+        g.lineTo(-w * 0.16, h * 0.02);
+        g.lineTo(-w * 0.76, -h * 0.28);
+        g.lineTo(-w * 0.46, -h * 0.34);
+        g.lineTo(-w * 0.88, -h * 0.56);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(-w * 0.84, h * 0.52);
+        g.lineTo(-w * 0.24, h * 0.04);
+        g.lineTo(w * 0.14, h * 0.26);
+        g.lineTo(-w * 0.42, h * 0.58);
+        g.lineTo(-w * 0.36, h * 0.36);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = spec.base;
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(-w * 0.74, -h * 0.54);
+        g.lineTo(-w * 0.14, -h * 0.18);
+        g.moveTo(-w * 0.58, h * 0.34);
+        g.lineTo(-w * 0.06, h * 0.12);
+        g.stroke();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.ellipse(w * 0.26, -h * 0.02, w * 0.34, h * 0.24, 0.32, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(w * 0.52, -h * 0.12);
+        g.quadraticCurveTo(w * 1.05, -h * 0.06, w * 0.94, h * 0.24);
+        g.lineTo(w * 0.50, h * 0.08);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(w * 0.22, h * 0.34);
+        g.lineTo(w * 0.72, h * 0.78);
+        g.lineTo(w * 0.48, h * 0.84);
+        g.lineTo(w * 0.10, h * 0.46);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(w * 0.42, -h * 0.06, 2.2, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.trim;
+        for (let s = 0; s < 5; s++) {
+          const t = s / 4;
+          const sx = -w * (0.72 - t * 0.88);
+          const sy = -h * (0.96 - t * 0.44);
+          g.beginPath();
+          for (let p = 0; p < 10; p++) {
+            const rad = p % 2 === 0 ? 3.6 : 1.5;
+            const ang = -Math.PI / 2 + (p * Math.PI) / 5;
+            const px = sx + Math.cos(ang) * rad;
+            const py = sy + Math.sin(ang) * rad;
+            if (p === 0) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.closePath();
+          g.fill();
+        }
+      } else if (spec.crest === 'PEAK_SWIRL') {
+        const wA = 23;
+        const hA = 23;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(0, -hA);
+        g.lineTo(wA, hA);
+        g.lineTo(wA * 0.48, hA);
+        g.lineTo(0, -hA * 0.12);
+        g.lineTo(-wA * 0.48, hA);
+        g.lineTo(-wA, hA);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.moveTo(0, -hA * 0.72);
+        g.lineTo(wA * 0.74, hA * 0.85);
+        g.lineTo(wA * 0.54, hA * 0.85);
+        g.lineTo(0, -hA * 0.32);
+        g.lineTo(-wA * 0.54, hA * 0.85);
+        g.lineTo(-wA * 0.74, hA * 0.85);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = spec.primary;
+        g.lineWidth = 6.5;
+        g.beginPath();
+        g.ellipse(0, hA * 0.22, wA * 1.18, hA * 0.36, -0.22, 0.15, Math.PI * 1.18);
+        g.stroke();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.arc(wA * 0.95, hA * 0.55, 5.0, 0, Math.PI * 2);
+        g.fill();
+      } else if (spec.crest === 'LIBERTY_TORCH') {
+        const w = 24;
+        const h = 27;
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(-w * 1.12, -h * 0.42);
+        g.lineTo(0, -h * 1.05);
+        g.lineTo(w * 0.95, -h * 0.45);
+        g.lineTo(w * 1.05, h * 0.95);
+        g.lineTo(-w * 0.95, h * 0.95);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.strokeStyle = '#081426';
+        g.lineWidth = 1.6;
+        for (let i = -3; i <= 3; i++) {
+          const ang = -Math.PI / 2 + i * 0.34;
+          const rBase = w * 0.44;
+          const rTip = w * (i === 0 ? 1.02 : 0.92);
+          g.beginPath();
+          g.moveTo(Math.cos(ang - 0.11) * rBase, -h * 0.18 + Math.sin(ang - 0.11) * rBase);
+          g.lineTo(Math.cos(ang) * rTip, -h * 0.18 + Math.sin(ang) * rTip);
+          g.lineTo(Math.cos(ang + 0.11) * rBase, -h * 0.18 + Math.sin(ang + 0.11) * rBase);
+          g.closePath();
+          g.fill();
+          g.stroke();
+        }
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-w * 0.85, h * 0.88);
+        g.quadraticCurveTo(-w * 0.65, h * 0.28, 0, h * 0.25);
+        g.quadraticCurveTo(w * 0.72, h * 0.28, w * 0.92, h * 0.88);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.ellipse(0, -h * 0.02, w * 0.34, h * 0.30, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#081426';
+        g.fillRect(-w * 0.33, -h * 0.20, w * 0.66, h * 0.07);
+        const tx = -w * 0.84;
+        const ty = -h * 0.14;
+        g.fillStyle = spec.secondary;
+        g.fillRect(tx - w * 0.10, ty + h * 0.12, w * 0.20, h * 0.72);
+        g.fillStyle = spec.trim;
+        g.fillRect(tx - w * 0.18, ty + h * 0.04, w * 0.36, h * 0.10);
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(tx, ty - h * 0.46);
+        g.quadraticCurveTo(tx + w * 0.28, ty - h * 0.14, tx + w * 0.14, ty + h * 0.04);
+        g.lineTo(tx - w * 0.14, ty + h * 0.04);
+        g.quadraticCurveTo(tx - w * 0.28, ty - h * 0.14, tx, ty - h * 0.46);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(tx, ty - h * 0.28);
+        g.quadraticCurveTo(tx + w * 0.13, ty - h * 0.08, tx + w * 0.06, ty + h * 0.03);
+        g.lineTo(tx - w * 0.06, ty + h * 0.03);
+        g.quadraticCurveTo(tx - w * 0.13, ty - h * 0.08, tx, ty - h * 0.28);
+        g.closePath();
+        g.fill();
+      } else if (spec.crest === 'BULL_MOOSE') {
+        const r = 24;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, 0, r * 0.89, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#ead9b7';
+        g.strokeStyle = '#18110c';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-r * 0.16, -r * 0.26);
+        g.quadraticCurveTo(-r * 0.58, -r * 0.88, -r * 1.16, -r * 0.62);
+        g.lineTo(-r * 0.94, -r * 0.44);
+        g.lineTo(-r * 1.18, -r * 0.30);
+        g.lineTo(-r * 0.88, -r * 0.20);
+        g.lineTo(-r * 1.04, -r * 0.04);
+        g.quadraticCurveTo(-r * 0.62, -r * 0.04, -r * 0.22, -r * 0.14);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.beginPath();
+        g.moveTo(r * 0.16, -r * 0.26);
+        g.quadraticCurveTo(r * 0.58, -r * 0.88, r * 1.16, -r * 0.62);
+        g.lineTo(r * 0.94, -r * 0.44);
+        g.lineTo(r * 1.18, -r * 0.30);
+        g.lineTo(r * 0.88, -r * 0.20);
+        g.lineTo(r * 1.04, -r * 0.04);
+        g.quadraticCurveTo(r * 0.62, -r * 0.04, r * 0.22, -r * 0.14);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#5e3d24';
+        g.beginPath();
+        g.moveTo(-r * 0.38, -r * 0.24);
+        g.quadraticCurveTo(0, -r * 0.44, r * 0.38, -r * 0.24);
+        g.lineTo(r * 0.44, r * 0.18);
+        g.lineTo(-r * 0.44, r * 0.18);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#7c5333';
+        g.beginPath();
+        g.ellipse(0, r * 0.26, r * 0.44, r * 0.32, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-r * 0.28, -r * 0.06);
+        g.lineTo(-r * 0.10, -r * 0.01);
+        g.lineTo(-r * 0.24, r * 0.04);
+        g.closePath();
+        g.moveTo(r * 0.28, -r * 0.06);
+        g.lineTo(r * 0.10, -r * 0.01);
+        g.lineTo(r * 0.24, r * 0.04);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#18110c';
+        g.beginPath();
+        g.ellipse(-r * 0.18, r * 0.24, r * 0.07, r * 0.045, -0.3, 0, Math.PI * 2);
+        g.ellipse(r * 0.18, r * 0.24, r * 0.07, r * 0.045, 0.3, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = spec.trim;
+        g.lineWidth = 2.4;
+        g.beginPath();
+        g.moveTo(-r * 0.46, r * 0.64);
+        g.lineTo(r * 0.28, r * 0.64);
+        g.lineTo(r * 0.56, r * 0.48);
+        g.stroke();
+      } else if (spec.crest === 'ROBO_PENGUIN') {
+        const wT = 27;
+        const hT = 25;
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-wT, -hT * 0.78);
+        g.lineTo(wT, -hT * 0.78);
+        g.lineTo(0, hT * 1.05);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-wT * 0.84, -hT * 0.66);
+        g.lineTo(0, -hT * 0.66);
+        g.lineTo(0, hT * 0.86);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, -hT * 0.66);
+        g.lineTo(wT * 0.84, -hT * 0.66);
+        g.lineTo(0, hT * 0.86);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.strokeStyle = spec.base;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-wT * 0.46, -hT * 0.48);
+        g.lineTo(wT * 0.24, -hT * 0.52);
+        g.lineTo(wT * 0.42, -hT * 0.18);
+        g.lineTo(wT * 0.16, hT * 0.12);
+        g.lineTo(wT * 0.26, hT * 0.52);
+        g.lineTo(-wT * 0.24, hT * 0.42);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.base;
+        g.beginPath();
+        g.moveTo(-wT * 0.44, -hT * 0.46);
+        g.lineTo(wT * 0.22, -hT * 0.50);
+        g.lineTo(wT * 0.04, -hT * 0.18);
+        g.lineTo(-wT * 0.28, -hT * 0.16);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(wT * 0.26, -hT * 0.28);
+        g.lineTo(wT * 0.78, -hT * 0.12);
+        g.lineTo(wT * 0.24, -hT * 0.02);
+        g.closePath();
+        g.fill();
+        g.stroke();
       } else if (spec.crest === 'DESERT_MASK') {
         g.fillStyle = '#8c2633';
         g.beginPath();
@@ -1178,22 +1863,84 @@
         g.closePath();
         g.fill();
       } else if (spec.crest === 'DUCK_MASK') {
-        g.fillStyle = '#006a65';
+        const wT = 26;
+        const hT = 24;
+        g.strokeStyle = '#d9a426';
+        g.lineWidth = 3.6;
         g.beginPath();
-        g.moveTo(-26, -16);
-        g.lineTo(26, -16);
-        g.lineTo(0, 26);
+        g.moveTo(-wT * 1.12, -hT * 0.88);
+        g.lineTo(wT * 0.96, hT * 1.05);
+        g.moveTo(wT * 1.12, -hT * 0.88);
+        g.lineTo(-wT * 0.96, hT * 1.05);
+        g.stroke();
+        g.fillStyle = '#d9a426';
+        g.fillRect(-wT * 1.24, -hT * 0.96, wT * 0.32, hT * 0.15);
+        g.fillRect(wT * 0.92, -hT * 0.96, wT * 0.32, hT * 0.15);
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(-wT, -hT * 0.72);
+        g.lineTo(wT, -hT * 0.72);
+        g.lineTo(0, hT * 1.05);
         g.closePath();
         g.fill();
-        g.fillStyle = '#ffffff';
+        g.fillStyle = '#111111';
         g.beginPath();
-        g.ellipse(0, -2, 17, 20, 0, 0, Math.PI * 2);
+        g.moveTo(-wT * 0.86, -hT * 0.62);
+        g.lineTo(wT * 0.86, -hT * 0.62);
+        g.lineTo(0, hT * 0.88);
+        g.closePath();
         g.fill();
-        g.fillStyle = '#f29f05';
-        g.fillRect(-12, 6, 24, 7);
-        g.fillStyle = '#141518';
-        g.fillRect(-10, -8, 7, 5);
-        g.fillRect(3, -8, 7, 5);
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.arc(0, -hT * 0.08, wT * 0.48, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.strokeStyle = '#111111';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-wT * 0.48, -hT * 0.48);
+        g.quadraticCurveTo(0, -hT * 0.72, wT * 0.48, -hT * 0.48);
+        g.lineTo(wT * 0.56, hT * 0.12);
+        g.lineTo(-wT * 0.56, hT * 0.12);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(-wT * 0.44, -hT * 0.14);
+        g.lineTo(-wT * 0.22, -hT * 0.04);
+        g.lineTo(-wT * 0.48, hT * 0.08);
+        g.closePath();
+        g.moveTo(wT * 0.44, -hT * 0.14);
+        g.lineTo(wT * 0.22, -hT * 0.04);
+        g.lineTo(wT * 0.48, hT * 0.08);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#111111';
+        g.beginPath();
+        g.moveTo(-wT * 0.34, -hT * 0.26);
+        g.lineTo(-wT * 0.10, -hT * 0.16);
+        g.lineTo(-wT * 0.30, -hT * 0.10);
+        g.closePath();
+        g.moveTo(wT * 0.34, -hT * 0.26);
+        g.lineTo(wT * 0.10, -hT * 0.16);
+        g.lineTo(wT * 0.30, -hT * 0.10);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#f47b20';
+        g.beginPath();
+        g.moveTo(-wT * 0.46, hT * 0.04);
+        g.quadraticCurveTo(0, -hT * 0.08, wT * 0.46, hT * 0.04);
+        g.quadraticCurveTo(wT * 0.62, hT * 0.38, 0, hT * 0.44);
+        g.quadraticCurveTo(-wT * 0.62, hT * 0.38, -wT * 0.46, hT * 0.04);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#111111';
+        g.beginPath();
+        g.ellipse(-wT * 0.14, hT * 0.14, wT * 0.055, hT * 0.035, -0.3, 0, Math.PI * 2);
+        g.ellipse(wT * 0.14, hT * 0.14, wT * 0.055, hT * 0.035, 0.3, 0, Math.PI * 2);
+        g.fill();
       } else if (spec.crest === 'SPOKED_B') {
         g.fillStyle = '#f5b818';
         g.beginPath();
@@ -1285,22 +2032,6 @@
         g.fillRect(6, -14, 24, 6);
         g.fillRect(10, -5, 22, 6);
         g.fillRect(8, 4, 20, 6);
-      } else if (spec.crest === 'CAPTAIN_WAVE') {
-        g.fillStyle = '#003087';
-        g.beginPath();
-        g.arc(0, -2, 24, 0, Math.PI * 2);
-        g.fill();
-        g.strokeStyle = '#f47b20';
-        g.lineWidth = 4;
-        g.stroke();
-        g.fillStyle = '#f5d0a9';
-        g.beginPath();
-        g.arc(0, -4, 12, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = '#f47b20';
-        g.fillRect(-13, -15, 26, 7);
-        g.fillStyle = '#a2aaad';
-        g.fillRect(-10, 4, 20, 8);
       } else if (spec.crest === 'ROUNDEL_JET') {
         g.fillStyle = '#ffffff';
         g.beginPath();
@@ -1496,6 +2227,165 @@
         g.fillRect(0, h * 0.84, w, h * 0.07);
         g.fillStyle = '#d4481c';
         g.fillRect(0, h * 0.91, w, h * 0.06);
+      } else if (spec.id === 'DYNASTY_84') {
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, 0, w, h * 0.21);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.21, w, h * 0.025);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.76, w, h * 0.025);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.785, w, h * 0.08);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.865, w, h * 0.025);
+      } else if (spec.id === 'WHITEOUT_90') {
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.75, w, h * 0.024);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.786, w, h * 0.068);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.866, w, h * 0.024);
+      } else if (spec.id === 'SILVER_CROWN_91') {
+        const drawHalfTuckedBand = (yLeft, yRight, hBand, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.lineTo(w * 0.56, yLeft);
+          g.lineTo(w, yRight);
+          g.lineTo(w, yRight + hBand);
+          g.lineTo(w * 0.56, yLeft + hBand);
+          g.lineTo(0, yLeft + hBand);
+          g.closePath();
+          g.fill();
+        };
+        drawHalfTuckedBand(h * 0.76, h * 0.68, h * 0.022, spec.secondary);
+        drawHalfTuckedBand(h * 0.782, h * 0.702, h * 0.075, spec.primary);
+        drawHalfTuckedBand(h * 0.857, h * 0.777, h * 0.022, spec.secondary);
+        g.strokeStyle = '#26292c';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(w * 0.62, h * 0.73);
+        g.quadraticCurveTo(w * 0.78, h * 0.75, w * 0.96, h * 0.69);
+        g.stroke();
+      } else if (spec.id === 'TIMBER_WOLF_94') {
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.745, w, h * 0.016);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.761, w, h * 0.055);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.816, w, h * 0.036);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.852, w, h * 0.055);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.907, w, h * 0.016);
+      } else if (spec.id === 'PEDESTAL_95') {
+        g.fillStyle = spec.secondary;
+        g.beginPath();
+        g.moveTo(0, h * 0.77);
+        g.lineTo(w, h * 0.65);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.trim;
+        g.beginPath();
+        g.moveTo(0, h * 0.81);
+        g.lineTo(w, h * 0.69);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spec.primary;
+        g.beginPath();
+        g.moveTo(0, h * 0.84);
+        g.lineTo(w, h * 0.72);
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+      } else if (spec.id === 'EAGLE_BLUE_95') {
+        const drawDiagWaistBand = (yLeft, yRight, hBand, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.lineTo(w, yRight);
+          g.lineTo(w, yRight + hBand);
+          g.lineTo(0, yLeft + hBand);
+          g.closePath();
+          g.fill();
+        };
+        drawDiagWaistBand(h * 0.72, h * 0.79, h * 0.018, spec.trim);
+        drawDiagWaistBand(h * 0.738, h * 0.808, h * 0.026, spec.secondary);
+        drawDiagWaistBand(h * 0.764, h * 0.834, h * 0.075, spec.primary);
+        drawDiagWaistBand(h * 0.839, h * 0.909, h * 0.022, spec.secondary);
+        drawDiagWaistBand(h * 0.861, h * 0.931, h * 0.016, spec.trim);
+      } else if (spec.id === 'ROCKY_PEAK_96') {
+        const drawJaggedBand = (x0, x1, yPeak, yValley, peaks, yBottom, color) => {
+          const step = (x1 - x0) / peaks;
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(x0, yValley);
+          for (let i = 0; i < peaks; i++) {
+            g.lineTo(x0 + step * (i + 0.5), yPeak);
+            g.lineTo(x0 + step * (i + 1), yValley);
+          }
+          g.lineTo(x1, yBottom);
+          g.lineTo(x0, yBottom);
+          g.closePath();
+          g.fill();
+        };
+        g.fillStyle = spec.trim;
+        g.fillRect(0, 0, w, h * 0.245);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, 0, w, h * 0.23);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, 0, w, h * 0.21);
+        drawJaggedBand(0, w, h * 0.74, h * 0.80, 7, h, spec.trim);
+        drawJaggedBand(0, w, h * 0.765, h * 0.825, 7, h, spec.secondary);
+        drawJaggedBand(0, w, h * 0.79, h * 0.85, 7, h, spec.primary);
+      } else if (spec.id === 'LIBERTY_TORCH_96') {
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.775, w, h * 0.02);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.795, w, h * 0.075);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.87, w, h * 0.02);
+        g.fillStyle = spec.secondary;
+        g.fillRect(0, h * 0.89, w, h * 0.055);
+      } else if (spec.id === 'RIVER_MOOSE_96') {
+        g.fillStyle = spec.trim;
+        g.fillRect(0, 0, w, h * 0.225);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, 0, w, h * 0.21);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.755, w, h * 0.022);
+        g.fillStyle = spec.primary;
+        g.fillRect(0, h * 0.777, w, h * 0.075);
+        g.fillStyle = spec.trim;
+        g.fillRect(0, h * 0.852, w, h * 0.022);
+      } else if (spec.id === 'STEEL_FUTURE_97') {
+        const drawDiagSash = (xTopL, xTopR, xBotL, xBotR, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(xTopL, h * 0.08);
+          g.lineTo(xTopR, h * 0.08);
+          g.lineTo(xBotR, h * 0.93);
+          g.lineTo(xBotL, h * 0.93);
+          g.closePath();
+          g.fill();
+        };
+        drawDiagSash(w * 0.63, w * 0.77, w * 0.16, w * 0.34, spec.secondary);
+        drawDiagSash(w * 0.62, w * 0.71, w * 0.15, w * 0.27, spec.primary);
+        drawDiagSash(w * 0.605, w * 0.625, w * 0.135, w * 0.155, spec.trim);
+        g.fillStyle = spec.base;
+        for (let row = 0; row < 14; row++) {
+          const t = row / 14;
+          const yBand = h * (0.12 + t * 0.78);
+          const xEdge = w * (0.76 - t * 0.43);
+          g.fillRect(xEdge - w * 0.025, yBand, w * 0.045, h * 0.018);
+        }
+        g.fillStyle = spec.base;
+        g.fillRect(0, h * 0.93, w, h * 0.07);
       } else if (spec.id === 'COYOTES_96') {
         g.fillStyle = '#8c2633';
         g.fillRect(0, h * 0.74, w, h * 0.26);
@@ -1515,12 +2405,21 @@
           g.fillRect(0, y, w, 13);
         }
       } else if (spec.id === 'EGGPLANT_93') {
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.74, w, h * 0.04);
-        g.fillStyle = '#b8b2a6';
-        g.fillRect(0, h * 0.78, w, h * 0.06);
-        g.fillStyle = '#006a65';
-        g.fillRect(0, h * 0.84, w, h * 0.14);
+        const drawDiagWaistBand = (yLeft, yRight, hBand, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          g.moveTo(0, yLeft);
+          g.lineTo(w, yRight);
+          g.lineTo(w, yRight + hBand);
+          g.lineTo(0, yLeft + hBand);
+          g.closePath();
+          g.fill();
+        };
+        drawDiagWaistBand(h * 0.78, h * 0.62, h * 0.018, spec.trim);
+        drawDiagWaistBand(h * 0.798, h * 0.638, h * 0.068, spec.primary);
+        drawDiagWaistBand(h * 0.866, h * 0.706, h * 0.016, spec.trim);
+        drawDiagWaistBand(h * 0.882, h * 0.722, h * 0.056, spec.secondary);
+        drawDiagWaistBand(h * 0.938, h * 0.778, h * 0.018, spec.trim);
       } else if (spec.id === 'BLACK_GOLD_80S') {
         g.fillStyle = '#f5b818';
         g.fillRect(0, 0, w, h * 0.15);
@@ -1551,23 +2450,6 @@
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, w, h * 0.17);
         g.fillRect(0, h * 0.84, w, h * 0.08);
-      } else if (spec.id === 'FISHERMAN_95') {
-        g.fillStyle = '#f47b20';
-        g.beginPath();
-        g.moveTo(0, h * 0.74);
-        g.quadraticCurveTo(w * 0.5, h * 0.64, w, h * 0.74);
-        g.lineTo(w, h);
-        g.lineTo(0, h);
-        g.closePath();
-        g.fill();
-        g.fillStyle = '#003087';
-        g.beginPath();
-        g.moveTo(0, h * 0.82);
-        g.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.82);
-        g.lineTo(w, h);
-        g.lineTo(0, h);
-        g.closePath();
-        g.fill();
       } else if (spec.id === 'JETS_79') {
         g.fillStyle = '#c8102e';
         g.fillRect(0, h * 0.76, w, h * 0.12);
@@ -1765,6 +2647,107 @@
             g.fillRect(px + 4, h * 0.74, pw - 8, 11);
             g.fillStyle = '#00686d';
             g.fillRect(px + 4, h * 0.84, pw - 8, 11);
+          } else if (spec.goaliePads === 'DYNASTY_80S') {
+            g.fillStyle = '#f4f6f8';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#0038a8';
+            g.fillRect(px, h * 0.70, pw * 0.24, h * 0.29);
+            g.fillRect(px + pw * 0.24, h * 0.74, pw * 0.76, 9);
+            g.fillRect(px + pw * 0.24, h * 0.85, pw * 0.76, 9);
+            g.fillStyle = '#fc4c02';
+            g.fillRect(px + pw * 0.24, h * 0.79, pw * 0.76, 5);
+            g.fillRect(px + pw * 0.24, h * 0.90, pw * 0.76, 5);
+          } else if (spec.goaliePads === 'WHITEOUT_90S') {
+            g.fillStyle = '#f4f6f8';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#0038a8';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillRect(px + 4, h * 0.85, pw - 8, 10);
+            g.fillStyle = '#ce1126';
+            g.fillRect(px + 4, h * 0.72, pw - 8, 3);
+            g.fillRect(px + 4, h * 0.83, pw - 8, 3);
+          } else if (spec.goaliePads === 'SILVER_90S') {
+            g.fillStyle = '#111111';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#a2aaad';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillRect(px + 4, h * 0.85, pw - 8, 10);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.72, pw - 8, 3);
+            g.fillRect(px + 4, h * 0.83, pw - 8, 3);
+          } else if (spec.goaliePads === 'DUCK_90S') {
+            g.fillStyle = '#3b1c47';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#00685e';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillStyle = '#a2aaad';
+            g.fillRect(px + 4, h * 0.85, pw - 8, 10);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.72, pw - 8, 3);
+            g.fillRect(px + 4, h * 0.83, pw - 8, 3);
+          } else if (spec.goaliePads === 'WOLF_90S') {
+            g.fillStyle = '#6b1d2f';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#f2a900';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillRect(px + 4, h * 0.85, pw - 8, 11);
+            g.fillStyle = '#111111';
+            g.fillRect(px + 4, h * 0.78, pw - 8, 3);
+            g.fillRect(px + 4, h * 0.89, pw - 8, 3);
+          } else if (spec.goaliePads === 'PEDESTAL_90S') {
+            g.fillStyle = '#111111';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#c8102e';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillStyle = '#f1be48';
+            g.fillRect(px + 4, h * 0.85, pw - 8, 8);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.92, pw - 8, 3);
+          } else if (spec.goaliePads === 'EAGLE_90S') {
+            g.fillStyle = '#00466e';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#111111';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 11);
+            g.fillStyle = '#b58a3e';
+            g.fillRect(px + 4, h * 0.85, pw - 8, 8);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.92, pw - 8, 3);
+          } else if (spec.goaliePads === 'PEAK_90S') {
+            g.fillStyle = '#f4f6f8';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#6f263d';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillStyle = '#236192';
+            g.fillRect(px + 4, h * 0.84, pw - 8, 10);
+            g.fillStyle = '#111111';
+            g.fillRect(px + 4, h * 0.93, pw - 8, 3);
+          } else if (spec.goaliePads === 'LIBERTY_90S') {
+            g.fillStyle = '#002654';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#ce1126';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillStyle = '#a2aaad';
+            g.fillRect(px + 4, h * 0.85, pw - 8, 9);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.83, pw - 8, 3);
+          } else if (spec.goaliePads === 'MOOSE_90S') {
+            g.fillStyle = '#0b3d2e';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#3d1c5c';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillRect(px + 4, h * 0.85, pw - 8, 10);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.72, pw - 8, 3);
+            g.fillRect(px + 4, h * 0.83, pw - 8, 3);
+          } else if (spec.goaliePads === 'FUTURE_90S') {
+            g.fillStyle = '#111111';
+            g.fillRect(px, h * 0.70, pw, h * 0.29);
+            g.fillStyle = '#ffb81c';
+            g.fillRect(px + 4, h * 0.74, pw - 8, 10);
+            g.fillStyle = '#a2aaad';
+            g.fillRect(px + 4, h * 0.85, pw - 8, 9);
+            g.fillStyle = '#ffffff';
+            g.fillRect(px + 4, h * 0.93, pw - 8, 3);
           } else {
             g.fillStyle = '#f2f4f7';
             g.fillRect(px, h * 0.70, pw, h * 0.29);
@@ -1855,22 +2838,89 @@
       }, 128, 128);
     }
 
-    const playerSleeveTex = makeCanvasTex((g, w, h) => {
-      const spec = odrCustomization.playerSpec;
-      g.fillStyle = spec.base;
-      g.fillRect(0, 0, w, h);
-      if (spec.id === 'BARBERPOLE_91') {
-        g.fillStyle = '#c8102e';
-        for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
-      } else {
-        g.fillStyle = spec.primary;
-        g.fillRect(0, h * 0.24, w, h * 0.22);
-        g.fillStyle = spec.trim;
-        g.fillRect(0, h * 0.46, w, h * 0.08);
-        g.fillStyle = spec.secondary;
-        g.fillRect(0, h * 0.54, w, h * 0.20);
-      }
-    }, 64, 64);
+    function makeSleeveCanvasTex(spec, isRight = false) {
+      return makeCanvasTex((g, w, h) => {
+        g.fillStyle = spec.base;
+        g.fillRect(0, 0, w, h);
+        if (spec.id === 'BARBERPOLE_91') {
+          g.fillStyle = '#c8102e';
+          for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
+        } else if (spec.id === 'PEDESTAL_95') {
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.56, w, h * 0.06);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.62, w, h * 0.04);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.66, w, h * 0.34);
+        } else if (spec.id === 'ROCKY_PEAK_96' || spec.id === 'RIVER_MOOSE_96') {
+          g.fillStyle = spec.primary;
+          g.fillRect(0, 0, w, h * 0.24);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.24, w, h * 0.04);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.58, w, h * 0.04);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.62, w, h * 0.14);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.76, w, h * 0.04);
+        } else if (spec.id === 'EGGPLANT_93' || spec.id === 'EAGLE_BLUE_95' || spec.id === 'LIBERTY_TORCH_96' || spec.id === 'STEEL_FUTURE_97') {
+          if (spec.id === 'STEEL_FUTURE_97' && isRight) {
+            g.fillStyle = spec.secondary;
+            g.fillRect(w * 0.18, 0, w * 0.64, h * 0.44);
+            g.fillStyle = spec.primary;
+            g.fillRect(w * 0.24, 0, w * 0.42, h * 0.44);
+            g.fillStyle = spec.trim;
+            g.fillRect(w * 0.20, 0, w * 0.08, h * 0.44);
+          }
+          const yA = isRight ? h * 0.64 : h * 0.56;
+          const yB = isRight ? h * 0.56 : h * 0.64;
+          const drawSlantedBand = (y0, y1, bh, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(0, y0);
+            g.lineTo(w, y1);
+            g.lineTo(w, y1 + bh);
+            g.lineTo(0, y0 + bh);
+            g.closePath();
+            g.fill();
+          };
+          drawSlantedBand(yA, yB, h * 0.04, spec.trim);
+          drawSlantedBand(yA + h * 0.04, yB + h * 0.04, h * 0.12, spec.primary);
+          drawSlantedBand(yA + h * 0.16, yB + h * 0.16, h * 0.04, spec.trim);
+          drawSlantedBand(yA + h * 0.20, yB + h * 0.20, h * 0.09, spec.secondary);
+        } else if (spec.id === 'TIMBER_WOLF_94') {
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.54, w, h * 0.03);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.57, w, h * 0.09);
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.66, w, h * 0.06);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.72, w, h * 0.09);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.81, w, h * 0.03);
+        } else if (spec.id === 'DYNASTY_84' || spec.id === 'WHITEOUT_90' || spec.id === 'SILVER_CROWN_91') {
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.56, w, h * 0.04);
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.60, w, h * 0.14);
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.74, w, h * 0.04);
+        } else {
+          g.fillStyle = spec.primary;
+          g.fillRect(0, h * 0.24, w, h * 0.22);
+          g.fillStyle = spec.trim;
+          g.fillRect(0, h * 0.46, w, h * 0.08);
+          g.fillStyle = spec.secondary;
+          g.fillRect(0, h * 0.54, w, h * 0.20);
+        }
+      }, 64, 64);
+    }
+
+    const playerSleeveTexL = makeSleeveCanvasTex(odrCustomization.playerSpec, false);
+    const playerSleeveTexR = makeSleeveCanvasTex(odrCustomization.playerSpec, true);
+    const npcSleeveTexL = makeSleeveCanvasTex(odrCustomization.npcSpec, false);
+    const npcSleeveTexR = makeSleeveCanvasTex(odrCustomization.npcSpec, true);
 
     const twelvePackCaseTex = makeCanvasTex((g, w, h) => {
       g.fillStyle = '#d8be94';
@@ -2631,7 +3681,8 @@
     let playerHandDominance = odrCustomization.playerHand;
 
     const mittenMat = new THREE.MeshLambertMaterial({ map: buffaloPlaidTex });
-    const playerSleeveMat = new THREE.MeshLambertMaterial({ map: playerSleeveTex });
+    const playerSleeveMatL = new THREE.MeshLambertMaterial({ map: playerSleeveTexL });
+    const playerSleeveMatR = new THREE.MeshLambertMaterial({ map: playerSleeveTexR });
     const stickMat = new THREE.MeshLambertMaterial({ map: hockeyStickTex });
     const tapeMat = new THREE.MeshLambertMaterial({ color: 0x181a1d });
 
@@ -2643,7 +3694,7 @@
     const mittenL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.17), mittenMat);
     const thumbL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.08), mittenMat);
     thumbL.position.set(0.06, 0.02, -0.01);
-    const cuffL = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.17), playerSleeveMat);
+    const cuffL = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.17), playerSleeveMatL);
     cuffL.position.set(0, 0, 0.155);
     leftHandGrp.add(mittenL, thumbL, cuffL);
 
@@ -2651,7 +3702,7 @@
     const mittenR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.17), mittenMat);
     const thumbR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.08), mittenMat);
     thumbR.position.set(-0.06, 0.02, -0.01);
-    const cuffR = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.17), playerSleeveMat);
+    const cuffR = new THREE.Mesh(new THREE.BoxGeometry(0.138, 0.128, 0.17), playerSleeveMatR);
     cuffR.position.set(0, 0, 0.155);
     rightHandGrp.add(mittenR, thumbR, cuffR);
 
@@ -2909,21 +3960,22 @@
           torsoPivot.add(scarfTailGrp);
         }
 
-        const sleeveMat = isHockey
-          ? new THREE.MeshLambertMaterial({
-              color: new THREE.Color(odrCustomization.npcSpec.base).getHex()
-            })
+        const sleeveMatL = isHockey
+          ? new THREE.MeshLambertMaterial({ map: npcSleeveTexL })
+          : coatMat;
+        const sleeveMatR = isHockey
+          ? new THREE.MeshLambertMaterial({ map: npcSleeveTexR })
           : coatMat;
         const gloveTrimMat = new THREE.MeshLambertMaterial({
           color: new THREE.Color(odrCustomization.npcSpec.trim).getHex()
         });
         const mittColorMat = new THREE.MeshLambertMaterial({ color: spec.mittColor });
 
-        function makeArm(offsetX) {
+        function makeArm(offsetX, sideSleeveMat) {
           const armPivot = new THREE.Group();
           armPivot.position.set(offsetX, 0.55, 0);
 
-          const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.46, 0.16), sleeveMat);
+          const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.46, 0.16), sideSleeveMat);
           sleeve.position.y = -0.21;
 
           if (isHockey) {
@@ -2943,8 +3995,8 @@
           return armPivot;
         }
 
-        const armL = makeArm(isHockey ? -0.34 : -0.31);
-        const armR = makeArm(isHockey ? 0.34 : 0.31);
+        const armL = makeArm(isHockey ? -0.34 : -0.31, sleeveMatL);
+        const armR = makeArm(isHockey ? 0.34 : 0.31, sleeveMatR);
         torsoPivot.add(armL, armR);
 
         let npcStickGrp = null;
@@ -3040,7 +4092,7 @@
       const skaterObj = {
         id: `FREE_${idx}`,
         role: 'FREESKATE',
-        cabinPhase: 'EXITING_CABIN', // 'EXITING_CABIN' -> 'ORBITING_LAKE' -> 'RETURNING_TO_CABIN'
+        cabinPhase: 'EXITING_CABIN',
         skateStintTimer: 52 + (idx % 4) * 14 + Math.random() * 18,
         rig,
         x: cabinDockSpawnPos.x,
@@ -3079,7 +4131,6 @@
       const nonReturning = freeList.filter((n) => n.cabinPhase !== 'RETURNING_TO_CABIN');
       const desiredMax = odrCustomization.maxFreeSkaters;
 
-      // If user lowered the +/- max cap, send excess skaters back to the cabin dock
       if (nonReturning.length > desiredMax) {
         let excess = nonReturning.length - desiredMax;
         for (let i = nonReturning.length - 1; i >= 0 && excess > 0; i--) {
@@ -3087,7 +4138,6 @@
           excess--;
         }
       } else if (nonReturning.length < desiredMax) {
-        // If a returning skater is still out on the open lake and user bumped '+' back up, let them keep skating
         const returningOnLake = freeList.find(
           (n) => n.cabinPhase === 'RETURNING_TO_CABIN' && Math.hypot(n.x - cabinDockSpawnPos.x, n.z - cabinDockSpawnPos.z) > 14
         );
@@ -3096,7 +4146,6 @@
           returningOnLake.skateStintTimer = 45 + Math.random() * 25;
           returningOnLake.orbitAngle = Math.atan2(returningOnLake.z, returningOnLake.x);
         } else if (freeSkaterSpawnCooldown <= 0) {
-          // Ensure doorway/dock has clear room before stepping out onto the ice
           const dockBusy = freeList.some(
             (n) => Math.hypot(n.x - cabinDockSpawnPos.x, n.z - cabinDockSpawnPos.z) < 4.2
           );
@@ -3199,7 +4248,6 @@
         }
       }
 
-      // Allow free-form cabin skaters to step smoothly off and onto the cabin dock corridor
       const usingCabinDock =
         npc.role === 'FREESKATE' &&
         (npc.cabinPhase === 'EXITING_CABIN' || npc.cabinPhase === 'RETURNING_TO_CABIN') &&
@@ -3369,7 +4417,6 @@
             } else if (npc.cabinPhase === 'RETURNING_TO_CABIN') {
               const distToIceEntry = Math.hypot(npc.x - cabinIceEntryPos.x, npc.z - cabinIceEntryPos.z);
               if (distToIceEntry > 7.5 && Math.hypot(npc.x, npc.z) < 98.5) {
-                // Route cleanly around the outer perimeter toward the cabin dock foot
                 const dockAngle = Math.atan2(cabinIceEntryPos.z, cabinIceEntryPos.x);
                 const curAngle = Math.atan2(npc.z, npc.x);
                 const diffA = normalizeAngleDiff(dockAngle, curAngle);
@@ -3389,7 +4436,6 @@
                 }
               }
             } else {
-              // Scenic outer-lake free skating stint before heading back inside the cabin to warm up
               npc.skateStintTimer -= dt;
               if (npc.skateStintTimer <= 0) {
                 npc.cabinPhase = 'RETURNING_TO_CABIN';
@@ -3701,7 +4747,6 @@
       const sideX = -toCenterZ;
       const sideZ = toCenterX;
 
-      // Spawn just beside the cabin dock path on the frozen lake facing the pond rink
       const startX = cabinDoorWorldPos.x + toCenterX * 17.5 + sideX * 3.2;
       const startZ = cabinDoorWorldPos.z + toCenterZ * 17.5 + sideZ * 3.2;
 
