@@ -2677,26 +2677,56 @@
         g.fill();
       } else if (spec.crest === 'FLAMING_C') {
         const rOuter = 23;
-        const rInner = 12;
-        g.fillStyle = spec.secondary;
+        const rInner = 11.5;
+        // Multi-tongue sweeping gold, black & white flames streaming off the left side of the C
+        g.fillStyle = '#111111';
         g.beginPath();
-        g.moveTo(-rOuter * 0.7, -rOuter * 0.75);
-        g.lineTo(-rOuter * 1.45, -rOuter * 0.55);
-        g.lineTo(-rOuter * 0.95, -rOuter * 0.15);
-        g.lineTo(-rOuter * 1.55, rOuter * 0.05);
-        g.lineTo(-rOuter * 0.95, rOuter * 0.35);
-        g.lineTo(-rOuter * 1.35, rOuter * 0.75);
-        g.lineTo(-rOuter * 0.65, rOuter * 0.75);
+        g.moveTo(-rOuter * 0.55, -rOuter * 0.92);
+        g.lineTo(-rOuter * 1.65, -rOuter * 0.68);
+        g.lineTo(-rOuter * 1.08, -rOuter * 0.28);
+        g.lineTo(-rOuter * 1.82, -rOuter * 0.04);
+        g.lineTo(-rOuter * 1.12, rOuter * 0.28);
+        g.lineTo(-rOuter * 1.60, rOuter * 0.72);
+        g.lineTo(-rOuter * 0.58, rOuter * 0.88);
         g.closePath();
         g.fill();
-        g.lineWidth = 3.5;
-        g.strokeStyle = spec.primary;
-        g.fillStyle = spec.trim;
+
+        g.fillStyle = '#f1be48';
         g.beginPath();
-        g.arc(3, 0, rOuter, 0.55, Math.PI * 2 - 0.55, false);
-        g.arc(3, 0, rInner, Math.PI * 2 - 0.55, 0.55, true);
+        g.moveTo(-rOuter * 0.62, -rOuter * 0.76);
+        g.lineTo(-rOuter * 1.48, -rOuter * 0.58);
+        g.lineTo(-rOuter * 0.96, -rOuter * 0.20);
+        g.lineTo(-rOuter * 1.64, -rOuter * 0.02);
+        g.lineTo(-rOuter * 0.98, rOuter * 0.28);
+        g.lineTo(-rOuter * 1.42, rOuter * 0.64);
+        g.lineTo(-rOuter * 0.62, rOuter * 0.74);
         g.closePath();
         g.fill();
+
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(-rOuter * 0.66, -rOuter * 0.56);
+        g.lineTo(-rOuter * 1.24, -rOuter * 0.44);
+        g.lineTo(-rOuter * 0.84, -rOuter * 0.14);
+        g.lineTo(-rOuter * 1.38, 0);
+        g.lineTo(-rOuter * 0.86, rOuter * 0.24);
+        g.lineTo(-rOuter * 1.18, rOuter * 0.48);
+        g.lineTo(-rOuter * 0.66, rOuter * 0.56);
+        g.closePath();
+        g.fill();
+
+        // Bold white 'C' with crisp black outer trim & gold accent
+        g.lineWidth = 5.5;
+        g.strokeStyle = '#111111';
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(4, 0, rOuter, 0.55, Math.PI * 2 - 0.55, false);
+        g.arc(4, 0, rInner, Math.PI * 2 - 0.55, 0.55, true);
+        g.closePath();
+        g.stroke();
+        g.fill();
+        g.lineWidth = 1.8;
+        g.strokeStyle = '#f1be48';
         g.stroke();
       } else if (spec.crest === 'SCREAMING_EAGLE') {
         const w = 27;
@@ -2946,148 +2976,203 @@
         g.lineTo(r * 0.56, r * 0.48);
         g.stroke();
       } else if (spec.crest === 'ROBO_PENGUIN') {
-        const wT = 27;
-        const hT = 25;
-        g.fillStyle = spec.trim;
+        const wT = 28;
+        const hT = 26;
+        // Inverted triangle crest: black outer outline, silver-grey left half & athletic-gold right half
+        g.fillStyle = '#111111';
+        g.beginPath();
+        g.moveTo(-wT * 1.06, -hT * 0.84);
+        g.lineTo(wT * 1.06, -hT * 0.84);
+        g.lineTo(0, hT * 1.12);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = '#ffffff';
         g.beginPath();
         g.moveTo(-wT, -hT * 0.78);
         g.lineTo(wT, -hT * 0.78);
-        g.lineTo(0, hT * 1.05);
+        g.lineTo(0, hT * 1.04);
         g.closePath();
         g.fill();
-        g.fillStyle = spec.secondary;
+
+        g.fillStyle = '#9ea6ae';
         g.beginPath();
-        g.moveTo(-wT * 0.84, -hT * 0.66);
-        g.lineTo(0, -hT * 0.66);
-        g.lineTo(0, hT * 0.86);
+        g.moveTo(-wT * 0.86, -hT * 0.67);
+        g.lineTo(0, -hT * 0.67);
+        g.lineTo(0, hT * 0.88);
         g.closePath();
         g.fill();
-        g.fillStyle = spec.primary;
+
+        g.fillStyle = '#ffb81c';
         g.beginPath();
-        g.moveTo(0, -hT * 0.66);
-        g.lineTo(wT * 0.84, -hT * 0.66);
-        g.lineTo(0, hT * 0.86);
+        g.moveTo(0, -hT * 0.67);
+        g.lineTo(wT * 0.86, -hT * 0.67);
+        g.lineTo(0, hT * 0.88);
         g.closePath();
         g.fill();
-        g.fillStyle = spec.trim;
-        g.strokeStyle = spec.base;
-        g.lineWidth = 2;
+
+        // Sleek geometric flying penguin profile facing right
+        g.fillStyle = '#ffffff';
+        g.strokeStyle = '#111111';
+        g.lineWidth = 2.2;
         g.beginPath();
-        g.moveTo(-wT * 0.46, -hT * 0.48);
-        g.lineTo(wT * 0.24, -hT * 0.52);
-        g.lineTo(wT * 0.42, -hT * 0.18);
+        g.moveTo(-wT * 0.50, -hT * 0.46);
+        g.lineTo(wT * 0.24, -hT * 0.54);
+        g.lineTo(wT * 0.44, -hT * 0.20);
         g.lineTo(wT * 0.16, hT * 0.12);
-        g.lineTo(wT * 0.26, hT * 0.52);
-        g.lineTo(-wT * 0.24, hT * 0.42);
+        g.lineTo(wT * 0.28, hT * 0.52);
+        g.lineTo(-wT * 0.26, hT * 0.42);
         g.closePath();
         g.fill();
         g.stroke();
-        g.fillStyle = spec.base;
+
+        // Swept-back black helmet/head & trailing wing bars
+        g.fillStyle = '#111111';
         g.beginPath();
-        g.moveTo(-wT * 0.44, -hT * 0.46);
-        g.lineTo(wT * 0.22, -hT * 0.50);
-        g.lineTo(wT * 0.04, -hT * 0.18);
-        g.lineTo(-wT * 0.28, -hT * 0.16);
+        g.moveTo(-wT * 0.48, -hT * 0.44);
+        g.lineTo(wT * 0.22, -hT * 0.51);
+        g.lineTo(wT * 0.05, -hT * 0.16);
+        g.lineTo(-wT * 0.30, -hT * 0.15);
         g.closePath();
         g.fill();
-        g.fillStyle = spec.primary;
+        g.fillRect(-wT * 0.42, -hT * 0.04, wT * 0.44, hT * 0.10);
+        g.fillRect(-wT * 0.34, hT * 0.14, wT * 0.38, hT * 0.10);
+
+        // Sharp athletic-gold geometric beak
+        g.fillStyle = '#ffb81c';
         g.beginPath();
-        g.moveTo(wT * 0.26, -hT * 0.28);
-        g.lineTo(wT * 0.78, -hT * 0.12);
-        g.lineTo(wT * 0.24, -hT * 0.02);
+        g.moveTo(wT * 0.26, -hT * 0.30);
+        g.lineTo(wT * 0.84, -hT * 0.12);
+        g.lineTo(wT * 0.24, 0);
         g.closePath();
         g.fill();
         g.stroke();
       } else if (spec.crest === 'DESERT_MASK') {
-        // Finer Southwestern Kachina Coyote Hockey Crest (Coyotes01.png)
-        const s = 1.04;
+        // Full-Detail Cubist Kachina Hockey-Playing Desert Dog Crest
+        const s = 1.06;
         g.save();
         g.scale(s, s);
-        // Dark outer shield backing
         g.fillStyle = '#111111';
         g.beginPath();
-        g.moveTo(0, -33);
-        g.lineTo(28, -12);
-        g.lineTo(23, 24);
-        g.lineTo(0, 33);
-        g.lineTo(-23, 24);
-        g.lineTo(-28, -12);
+        g.moveTo(0, -34);
+        g.lineTo(29, -12);
+        g.lineTo(25, 25);
+        g.lineTo(0, 34);
+        g.lineTo(-25, 25);
+        g.lineTo(-29, -12);
         g.closePath();
         g.fill();
-        g.strokeStyle = '#f2e6cf';
-        g.lineWidth = 2.6;
+        g.strokeStyle = '#e8d5b5';
+        g.lineWidth = 2.4;
         g.stroke();
 
-        // Pointed coyote ears with brick-red inner triangles
+        // Tall jagged coyote ears (ochre exterior + brick-red inner triangles)
         g.fillStyle = '#d69a3f';
         g.beginPath();
-        g.moveTo(-17, -14);
-        g.lineTo(-14, -32);
+        g.moveTo(-18, -14);
+        g.lineTo(-15, -33);
         g.lineTo(-5, -18);
-        g.moveTo(17, -14);
-        g.lineTo(14, -32);
+        g.moveTo(18, -14);
+        g.lineTo(15, -33);
         g.lineTo(5, -18);
         g.fill();
         g.fillStyle = '#8c2633';
         g.beginPath();
-        g.moveTo(-14, -15);
-        g.lineTo(-13, -26);
+        g.moveTo(-15, -15);
+        g.lineTo(-14, -27);
         g.lineTo(-7, -18);
-        g.moveTo(14, -15);
-        g.lineTo(13, -26);
+        g.moveTo(15, -15);
+        g.lineTo(14, -27);
         g.lineTo(7, -18);
         g.fill();
 
-        // Angular cubist coyote head & turquoise Kachina mask band
+        // Cubist angular head with forest-green eye mask & purple cheek facets
         g.fillStyle = '#d69a3f';
         g.beginPath();
-        g.moveTo(-18, -14);
-        g.lineTo(18, -14);
-        g.lineTo(21, 2);
+        g.moveTo(-19, -15);
+        g.lineTo(19, -15);
+        g.lineTo(22, 1);
         g.lineTo(0, 12);
-        g.lineTo(-21, 2);
+        g.lineTo(-22, 1);
         g.closePath();
         g.fill();
 
-        g.fillStyle = '#226b5c';
-        g.fillRect(-18, -10, 36, 7);
-        g.fillStyle = '#f2e6cf';
-        g.fillRect(-12, -8, 7, 4);
-        g.fillRect(5, -8, 7, 4);
-        g.fillStyle = '#111111';
-        g.fillRect(-10, -7, 3, 2);
-        g.fillRect(7, -7, 3, 2);
-
-        // Long angular sand-and-ochre snout & bared teeth
-        g.fillStyle = '#f2e6cf';
+        g.fillStyle = '#54275c';
         g.beginPath();
-        g.moveTo(-9, -1);
-        g.lineTo(9, -1);
+        g.moveTo(-22, 1);
+        g.lineTo(-12, -3);
+        g.lineTo(-12, 8);
+        g.closePath();
+        g.moveTo(22, 1);
+        g.lineTo(12, -3);
+        g.lineTo(12, 8);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = '#1b5e4a';
+        g.fillRect(-19, -11, 38, 7.5);
+        g.fillStyle = '#e8d5b5';
+        g.beginPath();
+        g.moveTo(-14, -9);
+        g.lineTo(-5, -6);
+        g.lineTo(-12, -4);
+        g.closePath();
+        g.moveTo(14, -9);
+        g.lineTo(5, -6);
+        g.lineTo(12, -4);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#111111';
+        g.fillRect(-11, -8, 3, 2.2);
+        g.fillRect(8, -8, 3, 2.2);
+
+        // Angular sand snout, black nose & bared Kachina teeth
+        g.fillStyle = '#e8d5b5';
+        g.beginPath();
+        g.moveTo(-9, -2);
+        g.lineTo(9, -2);
         g.lineTo(12, 10);
         g.lineTo(-12, 10);
         g.closePath();
         g.fill();
         g.fillStyle = '#111111';
-        g.fillRect(-4, -2, 8, 4);
-        g.fillRect(-8, 6, 16, 3);
+        g.fillRect(-4.5, -2.5, 9, 4.2);
+        g.fillRect(-9, 6, 18, 3.2);
+        g.fillStyle = '#e8d5b5';
+        for (let tx = -7; tx <= 5; tx += 4) {
+          g.fillRect(tx, 6.5, 2, 2);
+        }
 
-        // Brick-red & sand Kachina sweater torso + hockey stick
+        // Geometric brick-red, forest-green & purple sweater torso + diagonal hockey stick
         g.fillStyle = '#8c2633';
         g.beginPath();
-        g.moveTo(-20, 11);
-        g.lineTo(20, 11);
-        g.lineTo(16, 26);
-        g.lineTo(-16, 26);
+        g.moveTo(-21, 11);
+        g.lineTo(21, 11);
+        g.lineTo(17, 27);
+        g.lineTo(-17, 27);
         g.closePath();
         g.fill();
-        g.fillStyle = '#226b5c';
-        g.fillRect(-16, 19, 32, 4);
-        g.strokeStyle = '#f2e6cf';
+        g.fillStyle = '#1b5e4a';
+        g.fillRect(-18, 18, 36, 4.5);
+        g.fillStyle = '#54275c';
+        g.fillRect(-16, 22.5, 32, 3.5);
+        g.fillStyle = '#d69a3f';
+        g.fillRect(-4, 13, 8, 4);
+
+        g.strokeStyle = '#111111';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(-24, 26);
+        g.lineTo(23, 9);
+        g.stroke();
+        g.strokeStyle = '#e8d5b5';
         g.lineWidth = 2.6;
         g.beginPath();
-        g.moveTo(-22, 24);
-        g.lineTo(22, 10);
+        g.moveTo(-24, 26);
+        g.lineTo(23, 9);
         g.stroke();
+        g.fillStyle = '#111111';
+        g.fillRect(15, 23, 9, 4.5);
         g.restore();
       } else if (spec.crest === 'WINGED_WHEEL') {
         g.fillStyle = '#c8102e';
@@ -3212,93 +3297,123 @@
         g.fillStyle = '#f5b818';
         g.fillRect(-7, -11, 14, 22);
       } else if (spec.crest === 'HORNED_HEAD') {
-        // Detailed White & Silver Charging Buffalo Head (Sabres18.png)
-        const w = 29;
-        const h = 25;
-        // Crimson & silver dynamic shield aura behind charging head
-        g.fillStyle = '#c8102e';
-        g.beginPath();
-        g.moveTo(-w * 0.95, -h * 0.65);
-        g.lineTo(w * 0.85, -h * 0.85);
-        g.lineTo(w * 0.95, h * 0.55);
-        g.lineTo(-w * 0.15, h * 1.05);
-        g.lineTo(-w * 1.05, h * 0.45);
-        g.closePath();
-        g.fill();
-
-        // Sweeping curved white buffalo horns with black/silver shading
-        g.fillStyle = '#ffffff';
-        g.strokeStyle = '#111111';
-        g.lineWidth = 2.0;
-        // Left horn sweeping upward-left
-        g.beginPath();
-        g.moveTo(-w * 0.45, -h * 0.35);
-        g.quadraticCurveTo(-w * 1.18, -h * 0.45, -w * 0.92, -h * 1.08);
-        g.quadraticCurveTo(-w * 0.72, -h * 0.64, -w * 0.25, -h * 0.52);
-        g.closePath();
-        g.fill();
-        g.stroke();
-        // Right horn sweeping upward-right
-        g.beginPath();
-        g.moveTo(w * 0.35, -h * 0.42);
-        g.quadraticCurveTo(w * 1.15, -h * 0.58, w * 0.86, -h * 1.14);
-        g.quadraticCurveTo(w * 0.68, -h * 0.68, w * 0.18, -h * 0.54);
-        g.closePath();
-        g.fill();
-        g.stroke();
-
-        // Shaggy dark-silver & charcoal lower mane beard
-        g.fillStyle = '#26292e';
-        g.beginPath();
-        g.moveTo(-w * 0.68, -h * 0.05);
-        g.lineTo(w * 0.64, -h * 0.15);
-        g.lineTo(w * 0.48, h * 0.78);
-        g.lineTo(-w * 0.08, h * 0.98);
-        g.lineTo(-w * 0.58, h * 0.65);
-        g.closePath();
-        g.fill();
-
-        // Main charging white buffalo skull & furrowed brow
+        // Authentic 1996 Side-Profile Snarling White & Silver Buffalo Head (Zero Branding)
+        const w = 31;
+        const h = 27;
         g.fillStyle = '#ffffff';
         g.beginPath();
-        g.moveTo(-w * 0.56, -h * 0.46);
-        g.quadraticCurveTo(0, -h * 0.66, w * 0.52, -h * 0.46);
-        g.lineTo(w * 0.46, h * 0.22);
-        g.lineTo(w * 0.12, h * 0.68);
-        g.lineTo(-w * 0.34, h * 0.62);
-        g.lineTo(-w * 0.58, h * 0.12);
-        g.closePath();
-        g.fill();
-        g.stroke();
-
-        // Metallic silver brow & cheek sculpting planes
-        g.fillStyle = '#b8bcc2';
-        g.beginPath();
-        g.moveTo(-w * 0.42, -h * 0.34);
-        g.lineTo(w * 0.38, -h * 0.38);
-        g.lineTo(w * 0.24, -h * 0.10);
-        g.lineTo(-w * 0.32, -h * 0.06);
+        g.moveTo(-w * 0.96, -h * 0.42);
+        g.quadraticCurveTo(-w * 0.42, -h * 1.12, w * 0.56, -h * 0.88);
+        g.lineTo(w * 1.04, -h * 0.22);
+        g.lineTo(w * 0.86, h * 0.72);
+        g.lineTo(w * 0.04, h * 1.02);
+        g.lineTo(-w * 0.88, h * 0.56);
         g.closePath();
         g.fill();
 
-        // Fierce crimson eyes & flared nostrils
         g.fillStyle = '#c8102e';
         g.beginPath();
-        g.moveTo(-w * 0.36, -h * 0.12);
-        g.lineTo(-w * 0.14, -h * 0.04);
-        g.lineTo(-w * 0.30, h * 0.02);
-        g.closePath();
-        g.moveTo(w * 0.28, -h * 0.16);
-        g.lineTo(w * 0.06, -h * 0.06);
-        g.lineTo(w * 0.22, 0);
+        g.moveTo(-w * 0.90, -h * 0.36);
+        g.quadraticCurveTo(-w * 0.38, -h * 1.02, w * 0.50, -h * 0.80);
+        g.lineTo(w * 0.95, -h * 0.18);
+        g.lineTo(w * 0.78, h * 0.66);
+        g.lineTo(w * 0.02, h * 0.92);
+        g.lineTo(-w * 0.82, h * 0.48);
         g.closePath();
         g.fill();
 
         g.fillStyle = '#111111';
         g.beginPath();
-        g.ellipse(-w * 0.22, h * 0.42, 3.2, 2.2, -0.3, 0, Math.PI * 2);
-        g.ellipse(w * 0.04, h * 0.44, 3.2, 2.2, 0.3, 0, Math.PI * 2);
+        g.moveTo(-w * 0.82, -h * 0.24);
+        g.quadraticCurveTo(-w * 0.26, -h * 0.88, w * 0.48, -h * 0.68);
+        g.lineTo(w * 0.84, -h * 0.12);
+        g.lineTo(w * 0.68, h * 0.58);
+        g.lineTo(0, h * 0.82);
+        g.lineTo(-w * 0.76, h * 0.40);
+        g.closePath();
         g.fill();
+
+        // Sweeping white & silver fur crown & jagged rear mane tufts (facing left)
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(-w * 0.62, -h * 0.02);
+        g.quadraticCurveTo(-w * 0.24, -h * 0.68, w * 0.44, -h * 0.56);
+        g.lineTo(w * 0.78, -h * 0.24);
+        g.lineTo(w * 0.56, -h * 0.12);
+        g.lineTo(w * 0.74, h * 0.12);
+        g.lineTo(w * 0.44, h * 0.18);
+        g.lineTo(w * 0.56, h * 0.46);
+        g.lineTo(w * 0.10, h * 0.54);
+        g.lineTo(-w * 0.26, h * 0.30);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = '#b8bcc2';
+        g.beginPath();
+        g.moveTo(-w * 0.48, -h * 0.08);
+        g.quadraticCurveTo(-w * 0.08, -h * 0.42, w * 0.44, -h * 0.34);
+        g.lineTo(w * 0.54, -h * 0.04);
+        g.lineTo(w * 0.22, h * 0.22);
+        g.lineTo(-w * 0.22, h * 0.16);
+        g.closePath();
+        g.fill();
+
+        // Iconic curving forward-swept white & silver buffalo horn arcing over the brow
+        g.fillStyle = '#ffffff';
+        g.strokeStyle = '#111111';
+        g.lineWidth = 2.0;
+        g.beginPath();
+        g.moveTo(w * 0.12, -h * 0.42);
+        g.quadraticCurveTo(-w * 0.12, -h * 1.06, -w * 0.78, -h * 0.58);
+        g.quadraticCurveTo(-w * 0.34, -h * 0.72, -w * 0.12, -h * 0.30);
+        g.closePath();
+        g.fill();
+        g.stroke();
+
+        g.strokeStyle = '#6c727a';
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(-w * 0.18, -h * 0.62);
+        g.lineTo(-w * 0.08, -h * 0.46);
+        g.moveTo(-w * 0.34, -h * 0.68);
+        g.lineTo(-w * 0.24, -h * 0.54);
+        g.stroke();
+
+        // Thrusting black & silver snarling snout on lower-left + flared nostril
+        g.fillStyle = '#181a1e';
+        g.beginPath();
+        g.moveTo(-w * 0.64, -h * 0.04);
+        g.lineTo(-w * 0.88, h * 0.26);
+        g.lineTo(-w * 0.60, h * 0.54);
+        g.lineTo(-w * 0.12, h * 0.46);
+        g.lineTo(-w * 0.18, h * 0.06);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = '#b8bcc2';
+        g.beginPath();
+        g.moveTo(-w * 0.58, 0);
+        g.lineTo(-w * 0.78, h * 0.22);
+        g.lineTo(-w * 0.42, h * 0.26);
+        g.closePath();
+        g.fill();
+
+        // Piercing crimson-red angry eye tucked beneath brow
+        g.fillStyle = '#c8102e';
+        g.beginPath();
+        g.moveTo(-w * 0.36, -h * 0.12);
+        g.lineTo(-w * 0.10, -h * 0.22);
+        g.lineTo(-w * 0.16, -h * 0.02);
+        g.closePath();
+        g.fill();
+
+        // Crimson-accented flared nostril & snarling white lower teeth line
+        g.fillStyle = '#c8102e';
+        g.beginPath();
+        g.ellipse(-w * 0.66, h * 0.28, 3.6, 2.2, -0.4, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#ffffff';
+        g.fillRect(-w * 0.52, h * 0.40, w * 0.28, 2.6);
       } else if (spec.crest === 'NORTH_STAR') {
         // Iconic 1988–91 "N" & Angled 5-Point Star Logo (NorthStars11.png)
         g.save();
@@ -3332,77 +3447,47 @@
         g.stroke();
         g.restore();
       } else if (spec.crest === 'IGLOO') {
-        // Red Logo (#c8202f) with Crisp White Outline & Detailed Fleur-de-Lis at Bottom (Nordiques04.png)
-        // White outer contour
+        // Authentic Red Igloo-'n'-Hockey-Stick Crest with Crisp White Outline & Red Puck
         g.fillStyle = '#ffffff';
         g.beginPath();
-        g.arc(0, -1, 27, Math.PI, 0);
-        g.lineTo(31, 14);
-        g.lineTo(-31, 14);
+        g.arc(-4, 6, 26, Math.PI, 0);
+        g.lineTo(22, 22);
+        g.lineTo(-30, 22);
         g.closePath();
         g.fill();
-        // Hockey stick blade sweeping along right & top
-        g.fillRect(10, -28, 8, 42);
-        g.fillRect(10, -28, 18, 7);
+        g.fillRect(10, -24, 9, 46);
+        g.fillRect(10, -24, 21, 8);
+        g.beginPath();
+        g.arc(17, 13, 8.2, 0, Math.PI * 2);
+        g.fill();
 
-        // Bold Red Igloo Arch & Stick
         g.fillStyle = '#c8202f';
         g.beginPath();
-        g.arc(0, -1, 23, Math.PI, 0);
-        g.lineTo(27, 11);
-        g.lineTo(-27, 11);
+        g.arc(-4, 6, 22, Math.PI, 0);
+        g.lineTo(18, 19);
+        g.lineTo(-26, 19);
         g.closePath();
         g.fill();
-        g.fillRect(12, -25, 5, 36);
-        g.fillRect(12, -25, 14, 5);
+        g.fillRect(12.5, -21.5, 4.5, 40.5);
+        g.fillRect(12.5, -21.5, 16, 4.5);
 
-        // Powder-blue igloo doorway cutout & white puck
         g.fillStyle = '#187bc4';
         g.beginPath();
-        g.arc(-3, 11, 9, Math.PI, 0);
+        g.arc(-6, 19, 10.5, Math.PI, 0);
         g.fill();
-        g.fillStyle = '#ffffff';
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 2.0;
         g.beginPath();
-        g.arc(15, 4, 4.2, 0, Math.PI * 2);
-        g.fill();
-
-        // Detailed 3-Petal Red Fleur-de-Lis with White Trim centered at bottom of crest
-        const fy = 22;
-        g.fillStyle = '#ffffff';
-        g.beginPath();
-        g.moveTo(0, fy - 12);
-        g.quadraticCurveTo(6, fy - 4, 2, fy + 4);
-        g.lineTo(13, fy + 4);
-        g.quadraticCurveTo(16, fy - 4, 9, fy - 6);
-        g.quadraticCurveTo(7, fy - 1, 5, fy + 2);
-        g.lineTo(5, fy + 10);
-        g.lineTo(-5, fy + 10);
-        g.lineTo(-5, fy + 2);
-        g.quadraticCurveTo(-7, fy - 1, -9, fy - 6);
-        g.quadraticCurveTo(-16, fy - 4, -13, fy + 4);
-        g.lineTo(-2, fy + 4);
-        g.quadraticCurveTo(-6, fy - 4, 0, fy - 12);
-        g.closePath();
-        g.fill();
+        g.arc(-6, 19, 10.5, Math.PI, 0);
+        g.stroke();
 
         g.fillStyle = '#c8202f';
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 2.2;
         g.beginPath();
-        g.moveTo(0, fy - 9);
-        g.quadraticCurveTo(4, fy - 3, 1.5, fy + 4);
-        g.lineTo(10, fy + 4);
-        g.quadraticCurveTo(12.5, fy - 2, 8.5, fy - 4);
-        g.quadraticCurveTo(6.5, 0, 3.5, fy + 3);
-        g.lineTo(3, fy + 8);
-        g.lineTo(-3, fy + 8);
-        g.lineTo(-3.5, fy + 3);
-        g.quadraticCurveTo(-6.5, 0, -8.5, fy - 4);
-        g.quadraticCurveTo(-12.5, fy - 2, -10, fy + 4);
-        g.lineTo(-1.5, fy + 4);
-        g.quadraticCurveTo(-4, fy - 3, 0, fy - 9);
-        g.closePath();
+        g.arc(17, 13, 5.8, 0, Math.PI * 2);
         g.fill();
-        g.fillStyle = '#ffffff';
-        g.fillRect(-7, fy + 3.5, 14, 2);
+        g.stroke();
       } else if (spec.crest === 'WINGED_P') {
         g.fillStyle = '#ffffff';
         g.beginPath();
@@ -3665,6 +3750,40 @@
       g.restore();
     }
 
+    // Crisp 3-Petal Fleur-de-Lis Motif Helper (Used on 80s Powder Blue Shoulders, Hem & Sleeves)
+    function drawFleurDeLis(g, x, y, sc, color) {
+      g.save();
+      g.translate(x, y);
+      g.scale(sc, sc);
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, -10);
+      g.quadraticCurveTo(4.2, -3, 1.8, 4);
+      g.lineTo(-1.8, 4);
+      g.quadraticCurveTo(-4.2, -3, 0, -10);
+      g.closePath();
+      g.fill();
+      [-1, 1].forEach((side) => {
+        g.beginPath();
+        g.moveTo(side * 1.6, 3.5);
+        g.quadraticCurveTo(side * 4.5, -2, side * 8.2, -4.5);
+        g.quadraticCurveTo(side * 11.2, -1.5, side * 8.8, 4.2);
+        g.lineTo(side * 1.6, 4.2);
+        g.closePath();
+        g.fill();
+      });
+      g.fillRect(-5.8, 3.2, 11.6, 2.2);
+      g.beginPath();
+      g.moveTo(-2.6, 5.2);
+      g.lineTo(2.6, 5.2);
+      g.lineTo(4.2, 9.2);
+      g.lineTo(0, 7.6);
+      g.lineTo(-4.2, 9.2);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+
     function makeJerseyCanvas(spec, w = 160, h = 160) {
       const c = document.createElement('canvas');
       c.width = w;
@@ -3772,32 +3891,58 @@
         g.fillStyle = spec.trim;
         g.fillRect(0, h * 0.907, w, h * 0.016);
       } else if (spec.key === 'PEDESTAL_95') {
-        // Horizontal gold & white waist striping stepping into a demi-diagonal black block on the right hip (Flames12.png)
-        const drawDemiDiagStep = (yHoriz, yRightUp, hBand, color) => {
+        // Authentic 1994-95 / 1995-96 Red Pedestal: Black/White/Gold V-Collar + Horizontal-to-Diagonal Stepped Pedestal Hem
+        g.lineWidth = 7;
+        g.strokeStyle = '#111111';
+        g.beginPath();
+        g.moveTo(w * 0.34, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.21);
+        g.lineTo(w * 0.66, h * 0.05);
+        g.stroke();
+        g.lineWidth = 2.5;
+        g.strokeStyle = '#ffffff';
+        g.stroke();
+        g.lineWidth = 1.4;
+        g.strokeStyle = '#f1be48';
+        g.beginPath();
+        g.moveTo(w * 0.36, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.19);
+        g.lineTo(w * 0.64, h * 0.05);
+        g.stroke();
+
+        const drawPedestalRibbon = (yLow, yHigh, hBand, color) => {
           g.fillStyle = color;
           g.beginPath();
-          g.moveTo(0, yHoriz);
-          g.lineTo(w * 0.56, yHoriz);
-          g.lineTo(w, yRightUp);
-          g.lineTo(w, yRightUp + hBand);
-          g.lineTo(w * 0.56, yHoriz + hBand);
-          g.lineTo(0, yHoriz + hBand);
+          g.moveTo(0, yLow);
+          g.lineTo(w * 0.42, yLow);
+          g.lineTo(w * 0.62, yHigh);
+          g.lineTo(w, yHigh);
+          g.lineTo(w, yHigh + hBand);
+          g.lineTo(w * 0.62, yHigh + hBand);
+          g.lineTo(w * 0.42, yLow + hBand);
+          g.lineTo(0, yLow + hBand);
           g.closePath();
           g.fill();
         };
-        // Black lower pedestal block under the horizontal-to-demi-diagonal step
-        g.fillStyle = spec.primary;
+        g.fillStyle = '#111111';
         g.beginPath();
-        g.moveTo(0, h * 0.845);
-        g.lineTo(w * 0.56, h * 0.845);
-        g.lineTo(w, h * 0.695);
+        g.moveTo(0, h * 0.855);
+        g.lineTo(w * 0.42, h * 0.855);
+        g.lineTo(w * 0.62, h * 0.725);
+        g.lineTo(w, h * 0.725);
         g.lineTo(w, h);
         g.lineTo(0, h);
         g.closePath();
         g.fill();
-        // Horizontal gold band + crisp white pinstripe stepping up into the demi-diagonal block
-        drawDemiDiagStep(h * 0.775, h * 0.625, h * 0.048, spec.secondary);
-        drawDemiDiagStep(h * 0.823, h * 0.673, h * 0.024, spec.trim);
+
+        drawPedestalRibbon(h * 0.760, h * 0.630, h * 0.018, '#ffffff');
+        drawPedestalRibbon(h * 0.778, h * 0.648, h * 0.028, '#111111');
+        drawPedestalRibbon(h * 0.806, h * 0.676, h * 0.048, '#f1be48');
+        drawPedestalRibbon(h * 0.854, h * 0.724, h * 0.022, '#ffffff');
+        g.fillStyle = '#f1be48';
+        g.fillRect(w * 0.62, h * 0.86, w * 0.38, h * 0.032);
+        g.fillStyle = '#ffffff';
+        g.fillRect(w * 0.62, h * 0.892, w * 0.38, h * 0.016);
       } else if (spec.key === 'EAGLE_BLUE_95') {
         const drawDiagWaistBand = (yLeft, yRight, hBand, color) => {
           g.fillStyle = color;
@@ -3859,107 +4004,128 @@
         g.fillStyle = spec.trim;
         g.fillRect(0, h * 0.852, w, h * 0.022);
       } else if (spec.key === 'STEEL_FUTURE_97') {
-        // 97 Steel City: Gold/Silver Shoulder Caps + Horizontal Steel-Silver Chest Band + Half-Yellow Gradient Fade (Penguins27.png)
-        // Curved athletic-gold & silver shoulder-cap effect at top corners
-        g.fillStyle = spec.secondary;
+        // Authentic 1997 Black Robo-Penguin Gradient Set: Asymmetric Diagonal Gold-Right Shoulder, Silver-Left Chest Band & Stepped Half-Yellow Fade
+        g.lineWidth = 6;
+        g.strokeStyle = '#ffb81c';
         g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(w * 0.34, 0);
-        g.quadraticCurveTo(w * 0.24, h * 0.16, 0, h * 0.19);
-        g.closePath();
-        g.fill();
+        g.moveTo(w * 0.35, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.20);
+        g.lineTo(w * 0.65, h * 0.05);
+        g.stroke();
+        g.lineWidth = 2;
+        g.strokeStyle = '#ffffff';
+        g.stroke();
+
+        // Asymmetric Diagonal Athletic-Gold & Silver Shoulder-to-Chest Slash on Viewer's Right
+        g.fillStyle = '#9ea6ae';
         g.beginPath();
-        g.moveTo(w, 0);
-        g.lineTo(w * 0.66, 0);
-        g.quadraticCurveTo(w * 0.76, h * 0.16, w, h * 0.19);
+        g.moveTo(w * 0.68, 0);
+        g.lineTo(w, 0);
+        g.lineTo(w, h * 0.58);
+        g.lineTo(w * 0.44, h * 0.58);
         g.closePath();
         g.fill();
 
-        g.fillStyle = spec.primary;
+        g.fillStyle = '#ffb81c';
         g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(w * 0.30, 0);
-        g.quadraticCurveTo(w * 0.21, h * 0.13, 0, h * 0.155);
-        g.closePath();
-        g.fill();
-        g.beginPath();
-        g.moveTo(w, 0);
-        g.lineTo(w * 0.70, 0);
-        g.quadraticCurveTo(w * 0.79, h * 0.13, w, h * 0.155);
+        g.moveTo(w * 0.75, 0);
+        g.lineTo(w, 0);
+        g.lineTo(w, h * 0.56);
+        g.lineTo(w * 0.50, h * 0.56);
         g.closePath();
         g.fill();
 
-        // Steel-silver horizontal chest band (with crisp white top pinstripe)
-        g.fillStyle = spec.trim;
-        g.fillRect(0, h * 0.265, w, h * 0.018);
-        g.fillStyle = spec.secondary;
-        g.fillRect(0, h * 0.283, w, h * 0.285);
+        // Horizontal Steel-Silver Chest Band sweeping across Viewer's Left into the Robo-Penguin Crest
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.275, w * 0.62, h * 0.018);
+        g.fillStyle = '#9ea6ae';
+        g.fillRect(0, h * 0.293, w * 0.58, h * 0.265);
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.558, w, h * 0.018);
 
-        // Half-yellow horizontal halftone gradient fade from mid-torso down into jet black
-        g.fillStyle = spec.primary;
-        g.fillRect(0, h * 0.568, w, h * 0.048);
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 2.6;
+        g.beginPath();
+        g.moveTo(w * 0.68, 0);
+        g.lineTo(w * 0.44, h * 0.56);
+        g.stroke();
+
+        // Half-Yellow Stepped Halftone Gradient Fading Downward into Jet Black
+        g.fillStyle = '#ffb81c';
+        g.fillRect(0, h * 0.576, w, h * 0.044);
         const gradSteps = [
-          [0.624, 0.036],
-          [0.672, 0.028],
+          [0.628, 0.036],
+          [0.674, 0.028],
           [0.714, 0.022],
-          [0.752, 0.016],
-          [0.786, 0.012],
-          [0.816, 0.009]
+          [0.750, 0.016],
+          [0.782, 0.012],
+          [0.810, 0.008],
+          [0.834, 0.006]
         ];
         gradSteps.forEach(([gy, gh]) => {
           g.fillRect(0, h * gy, w, h * gh);
         });
       } else if (spec.key === 'COYOTES_96') {
-        // Finer Southwestern Kachina Tapestry Hem & Collar Trim (Coyotes01.png)
-        // Southwestern collar trim
+        // Full-Detail 1996 Black Kachina Sweater: Layered Southwestern Collar + Rich Multi-Color Tapestry Hem
+        g.lineWidth = 8.5;
         g.strokeStyle = '#8c2633';
-        g.lineWidth = 6;
         g.beginPath();
-        g.moveTo(w * 0.34, h * 0.06);
+        g.moveTo(w * 0.33, h * 0.05);
         g.lineTo(w * 0.50, h * 0.21);
-        g.lineTo(w * 0.66, h * 0.06);
+        g.lineTo(w * 0.67, h * 0.05);
         g.stroke();
-        g.strokeStyle = '#226b5c';
-        g.lineWidth = 2.5;
+        g.lineWidth = 4.2;
+        g.strokeStyle = '#1b5e4a';
+        g.stroke();
+        g.lineWidth = 1.8;
+        g.strokeStyle = '#e8d5b5';
         g.stroke();
 
-        // Multi-band Kachina waist tapestry
-        g.fillStyle = '#f2e6cf';
-        g.fillRect(0, h * 0.72, w, h * 0.016);
+        g.fillStyle = '#e8d5b5';
+        g.fillRect(0, h * 0.705, w, h * 0.016);
         g.fillStyle = '#8c2633';
-        g.fillRect(0, h * 0.736, w, h * 0.044);
-        g.fillStyle = '#111111';
-        g.fillRect(0, h * 0.78, w, h * 0.11);
+        g.fillRect(0, h * 0.721, w, h * 0.046);
+        for (let x = 0; x < w; x += 16) {
+          g.fillStyle = '#111111';
+          g.fillRect(x + 4, h * 0.736, 8, h * 0.018);
+          g.fillStyle = '#e8d5b5';
+          g.fillRect(x + 6, h * 0.740, 4, h * 0.010);
+        }
 
-        // Stepped Kachina diamonds & zig-zag mosaic across the waist band
+        g.fillStyle = '#1b5e4a';
+        g.fillRect(0, h * 0.767, w, h * 0.095);
         const tileW = 20;
         for (let x = 0; x < w; x += tileW) {
-          g.fillStyle = '#226b5c';
+          g.fillStyle = (Math.round(x / tileW) % 2 === 0) ? '#8c2633' : '#54275c';
           g.beginPath();
-          g.moveTo(x, h * 0.835);
-          g.lineTo(x + tileW * 0.5, h * 0.782);
-          g.lineTo(x + tileW, h * 0.835);
-          g.lineTo(x + tileW * 0.5, h * 0.888);
+          g.moveTo(x, h * 0.815);
+          g.lineTo(x + tileW * 0.5, h * 0.770);
+          g.lineTo(x + tileW, h * 0.815);
+          g.lineTo(x + tileW * 0.5, h * 0.860);
           g.closePath();
           g.fill();
 
           g.fillStyle = '#d69a3f';
           g.beginPath();
-          g.moveTo(x + tileW * 0.25, h * 0.835);
-          g.lineTo(x + tileW * 0.5, h * 0.805);
-          g.lineTo(x + tileW * 0.75, h * 0.835);
-          g.lineTo(x + tileW * 0.5, h * 0.865);
+          g.moveTo(x + tileW * 0.24, h * 0.815);
+          g.lineTo(x + tileW * 0.5, h * 0.790);
+          g.lineTo(x + tileW * 0.76, h * 0.815);
+          g.lineTo(x + tileW * 0.5, h * 0.840);
           g.closePath();
           g.fill();
 
-          g.fillStyle = '#f2e6cf';
-          g.fillRect(x + tileW * 0.44, h * 0.826, tileW * 0.12, h * 0.018);
+          g.fillStyle = '#e8d5b5';
+          g.fillRect(x + tileW * 0.44, h * 0.807, tileW * 0.12, h * 0.016);
         }
 
         g.fillStyle = '#8c2633';
-        g.fillRect(0, h * 0.89, w, h * 0.042);
-        g.fillStyle = '#f2e6cf';
-        g.fillRect(0, h * 0.932, w, h * 0.016);
+        g.fillRect(0, h * 0.862, w, h * 0.044);
+        for (let x = 8; x < w; x += 16) {
+          g.fillStyle = '#54275c';
+          g.fillRect(x, h * 0.875, 6, h * 0.018);
+        }
+        g.fillStyle = '#e8d5b5';
+        g.fillRect(0, h * 0.906, w, h * 0.018);
       } else if (spec.key === 'BARBERPOLE_91') {
         g.fillStyle = '#c8102e';
         for (let y = 0; y < h; y += 26) {
@@ -3989,57 +4155,67 @@
         g.fillStyle = '#ffffff';
         g.fillRect(0, h * 0.87, w, h * 0.05);
       } else if (spec.key === 'GOAT_HEAD_96') {
-        // Iconic Buffalo-Horn Shoulder Yoke + Slanted Crimson & Silver Waist Striping (Sabres18.png)
-        // Outer white & silver buffalo-horn yoke silhouette sweeping across upper chest/shoulders
-        g.fillStyle = '#ffffff';
+        // Authentic 1996 Black Goat Head Striping: Jet-Black Collarbone, Curved Outer Horn Sweeps & Upturned Curved Crimson/Silver/White Hem (Zero Branding)
+        g.lineWidth = 7;
+        g.strokeStyle = '#c8102e';
         g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(w, 0);
-        g.lineTo(w, h * 0.25);
-        g.quadraticCurveTo(w * 0.84, h * 0.30, w * 0.72, h * 0.19);
-        g.quadraticCurveTo(w * 0.50, h * 0.28, w * 0.28, h * 0.19);
-        g.quadraticCurveTo(w * 0.16, h * 0.30, 0, h * 0.25);
-        g.closePath();
-        g.fill();
+        g.moveTo(w * 0.35, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.20);
+        g.lineTo(w * 0.65, h * 0.05);
+        g.stroke();
+        g.lineWidth = 2.2;
+        g.strokeStyle = '#ffffff';
+        g.stroke();
 
-        g.fillStyle = '#b8bcc2';
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(w, 0);
-        g.lineTo(w, h * 0.232);
-        g.quadraticCurveTo(w * 0.84, h * 0.28, w * 0.72, h * 0.175);
-        g.quadraticCurveTo(w * 0.50, h * 0.26, w * 0.28, h * 0.175);
-        g.quadraticCurveTo(w * 0.16, h * 0.28, 0, h * 0.232);
-        g.closePath();
-        g.fill();
+        [-1, 1].forEach((side) => {
+          const xEdge = side < 0 ? 0 : w;
+          const xIn = side < 0 ? w * 0.27 : w * 0.73;
+          const xCtrl = side < 0 ? w * 0.19 : w * 0.81;
 
-        // Bold crimson red core yoke
-        g.fillStyle = '#c8102e';
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(w, 0);
-        g.lineTo(w, h * 0.205);
-        g.quadraticCurveTo(w * 0.84, h * 0.25, w * 0.72, h * 0.155);
-        g.quadraticCurveTo(w * 0.50, h * 0.235, w * 0.28, h * 0.155);
-        g.quadraticCurveTo(w * 0.16, h * 0.25, 0, h * 0.205);
-        g.closePath();
-        g.fill();
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.moveTo(xEdge, 0);
+          g.lineTo(xIn, 0);
+          g.quadraticCurveTo(xCtrl, h * 0.18, xEdge, h * 0.30);
+          g.closePath();
+          g.fill();
 
-        // Slanted crimson, silver & white waist stripes
-        const drawSlantWaist = (yL, yR, bh, col) => {
+          const xInS = side < 0 ? w * 0.24 : w * 0.76;
+          const xCtrlS = side < 0 ? w * 0.16 : w * 0.84;
+          g.fillStyle = '#b8bcc2';
+          g.beginPath();
+          g.moveTo(xEdge, 0);
+          g.lineTo(xInS, 0);
+          g.quadraticCurveTo(xCtrlS, h * 0.16, xEdge, h * 0.275);
+          g.closePath();
+          g.fill();
+
+          const xInR = side < 0 ? w * 0.20 : w * 0.80;
+          const xCtrlR = side < 0 ? w * 0.13 : w * 0.87;
+          g.fillStyle = '#c8102e';
+          g.beginPath();
+          g.moveTo(xEdge, 0);
+          g.lineTo(xInR, 0);
+          g.quadraticCurveTo(xCtrlR, h * 0.14, xEdge, h * 0.245);
+          g.closePath();
+          g.fill();
+        });
+
+        const fillCurvedHem = (ySides, yCenter, col) => {
           g.fillStyle = col;
           g.beginPath();
-          g.moveTo(0, yL);
-          g.lineTo(w, yR);
-          g.lineTo(w, yR + bh);
-          g.lineTo(0, yL + bh);
+          g.moveTo(0, ySides);
+          g.quadraticCurveTo(w * 0.50, yCenter, w, ySides);
+          g.lineTo(w, h);
+          g.lineTo(0, h);
           g.closePath();
           g.fill();
         };
-        drawSlantWaist(h * 0.75, h * 0.79, h * 0.018, '#ffffff');
-        drawSlantWaist(h * 0.768, h * 0.808, h * 0.028, '#b8bcc2');
-        drawSlantWaist(h * 0.796, h * 0.836, h * 0.075, '#c8102e');
-        drawSlantWaist(h * 0.871, h * 0.911, h * 0.020, '#ffffff');
+        fillCurvedHem(h * 0.69, h * 0.81, '#b8bcc2');
+        fillCurvedHem(h * 0.715, h * 0.835, '#111111');
+        fillCurvedHem(h * 0.732, h * 0.852, '#ffffff');
+        fillCurvedHem(h * 0.755, h * 0.875, '#c8102e');
+        fillCurvedHem(h * 0.895, h * 0.965, '#111111');
       } else if (spec.key === 'NORTH_GREEN_88') {
         // White shoulder yoke with gold & black piping + waist stripes (NorthStars11.png)
         g.fillStyle = '#ffffff';
@@ -4060,13 +4236,33 @@
         g.fillStyle = '#ffffff';
         g.fillRect(0, h * 0.904, w, h * 0.036);
       } else if (spec.key === 'FLEUR_BLUE_80S') {
-        // White banding only — red removed from banding (Nordiques04.png)
+        // Authentic Blue Nordiques Set: Crisp White Shoulder Yoke w/ Blue Fleur-de-Lis + White Waist Band + Repeating White Fleur-de-Lis along Lower Blue Hem (Zero Red in Banding)
         g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.78, w, h * 0.09);
+        g.fillRect(0, 0, w, h * 0.165);
+        drawFleurDeLis(g, w * 0.16, h * 0.085, 0.82, '#187bc4');
+        drawFleurDeLis(g, w * 0.84, h * 0.085, 0.82, '#187bc4');
+
+        g.lineWidth = 6.5;
+        g.strokeStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(w * 0.35, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.21);
+        g.lineTo(w * 0.65, h * 0.05);
+        g.stroke();
+        g.lineWidth = 1.6;
+        g.strokeStyle = '#187bc4';
+        g.stroke();
+
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.745, w, h * 0.052);
         g.fillStyle = '#187bc4';
-        g.fillRect(0, h * 0.87, w, h * 0.025);
+        g.fillRect(0, h * 0.797, w, h * 0.158);
+        for (let i = 0; i < 5; i++) {
+          const fx = w * (0.10 + i * 0.20);
+          drawFleurDeLis(g, fx, h * 0.876, 0.92, '#ffffff');
+        }
         g.fillStyle = '#ffffff';
-        g.fillRect(0, h * 0.895, w, h * 0.045);
+        g.fillRect(0, h * 0.955, w, h * 0.032);
       } else if (spec.key === 'FLYERS_74') {
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, w, h * 0.17);
@@ -4090,38 +4286,48 @@
         g.fillStyle = '#a2aaad';
         g.fillRect(0, h * 0.934, w, h * 0.036);
       } else if (spec.key === 'STARS_99') {
-        // Dark emerald green & wheat-gold star yoke — lower & slightly smaller scale (Stars05.png)
-        const drawStarYokeBoundary = (yDrop) => {
+        // Authentic 1999 Green & Black Star Jersey: True Lower-Half of a 5-Point Star Across Front Torso!
+        g.lineWidth = 6.5;
+        g.strokeStyle = '#111111';
+        g.beginPath();
+        g.moveTo(w * 0.35, h * 0.05);
+        g.lineTo(w * 0.50, h * 0.20);
+        g.lineTo(w * 0.65, h * 0.05);
+        g.stroke();
+        g.lineWidth = 2.0;
+        g.strokeStyle = '#c5a253';
+        g.stroke();
+
+        const traceStarCut = () => {
           g.beginPath();
-          g.moveTo(0, h * (0.45 + yDrop));
-          g.lineTo(w * 0.25, h * (0.45 + yDrop));
-          g.lineTo(w * 0.34, h * (0.36 + yDrop));
-          g.lineTo(w * 0.43, h * (0.45 + yDrop));
-          g.lineTo(w * 0.50, h * (0.72 + yDrop));
-          g.lineTo(w * 0.57, h * (0.45 + yDrop));
-          g.lineTo(w * 0.66, h * (0.36 + yDrop));
-          g.lineTo(w * 0.75, h * (0.45 + yDrop));
-          g.lineTo(w, h * (0.45 + yDrop));
+          g.moveTo(0, h * 0.56);
+          g.lineTo(w * 0.19, h * 0.87);
+          g.lineTo(w * 0.50, h * 0.63);
+          g.lineTo(w * 0.81, h * 0.87);
+          g.lineTo(w, h * 0.56);
         };
 
-        // Jet-black lower torso below the lower star yoke
         g.fillStyle = '#111111';
-        drawStarYokeBoundary(0);
+        traceStarCut();
         g.lineTo(w, h);
         g.lineTo(0, h);
         g.closePath();
         g.fill();
 
-        // Crisp white inner star-point piping
+        g.lineJoin = 'miter';
         g.strokeStyle = '#ffffff';
-        g.lineWidth = Math.max(4, w * 0.048);
-        drawStarYokeBoundary(0);
+        g.lineWidth = Math.max(7, w * 0.068);
+        traceStarCut();
         g.stroke();
 
-        // Rich metallic wheat-gold outer star-point piping
         g.strokeStyle = '#c5a253';
-        g.lineWidth = Math.max(2.5, w * 0.028);
-        drawStarYokeBoundary(0);
+        g.lineWidth = Math.max(4, w * 0.038);
+        traceStarCut();
+        g.stroke();
+
+        g.strokeStyle = '#111111';
+        g.lineWidth = Math.max(1.5, w * 0.012);
+        traceStarCut();
         g.stroke();
       } else if (spec.key === 'SOLAR_BEAR_97') {
         // 97 Solar Bear: Turquoise shoulder yoke + jagged orange/gold/white sunburst trim & teal hem
@@ -4179,7 +4385,7 @@
 
       const crestY = spec.key === 'SERIES_CHEVRON_72'
         ? h * 0.50
-        : (spec.key === 'STARS_99' ? h * 0.52 : h * 0.45);
+        : (spec.key === 'STARS_99' ? h * 0.42 : (spec.key === 'FLEUR_BLUE_80S' ? h * 0.46 : h * 0.45));
       drawVintageCrest(g, w * 0.5, crestY, spec, w / 140);
       return c;
     }
@@ -4203,7 +4409,7 @@
       g.fillRect(0, 0, w, h);
 
       if (spec.key === 'NORTH_GREEN_88') {
-        // White shoulder yoke & waist stripes + iconic block numbering "88" on back (NorthStars11.png)
+        // White shoulder yoke & waist stripes + iconic block numbering "88" on back
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, w, h * 0.20);
         g.fillStyle = '#141518';
@@ -4222,7 +4428,6 @@
         g.fillStyle = '#ffffff';
         g.fillRect(0, h * 0.904, w, h * 0.036);
 
-        // Iconic white-and-gold block numbering "88" on back
         g.font = 'bold 56px Impact, "Arial Black", sans-serif';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
@@ -4234,6 +4439,57 @@
         g.strokeText('88', w * 0.5, h * 0.50);
         g.fillStyle = '#ffffff';
         g.fillText('88', w * 0.5, h * 0.50);
+      } else if (spec.key === 'FLEUR_BLUE_80S') {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h * 0.165);
+        drawFleurDeLis(g, w * 0.16, h * 0.085, 0.82, '#187bc4');
+        drawFleurDeLis(g, w * 0.84, h * 0.085, 0.82, '#187bc4');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.745, w, h * 0.052);
+        for (let i = 0; i < 5; i++) {
+          drawFleurDeLis(g, w * (0.10 + i * 0.20), h * 0.876, 0.92, '#ffffff');
+        }
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, h * 0.955, w, h * 0.032);
+      } else if (spec.key === 'GOAT_HEAD_96') {
+        const fillCurvedHem = (ySides, yCenter, col) => {
+          g.fillStyle = col;
+          g.beginPath();
+          g.moveTo(0, ySides);
+          g.quadraticCurveTo(w * 0.50, yCenter, w, ySides);
+          g.lineTo(w, h);
+          g.lineTo(0, h);
+          g.closePath();
+          g.fill();
+        };
+        fillCurvedHem(h * 0.69, h * 0.81, '#b8bcc2');
+        fillCurvedHem(h * 0.715, h * 0.835, '#111111');
+        fillCurvedHem(h * 0.732, h * 0.852, '#ffffff');
+        fillCurvedHem(h * 0.755, h * 0.875, '#c8102e');
+        fillCurvedHem(h * 0.895, h * 0.965, '#111111');
+      } else if (spec.key === 'STARS_99') {
+        const traceStarCut = () => {
+          g.beginPath();
+          g.moveTo(0, h * 0.56);
+          g.lineTo(w * 0.19, h * 0.87);
+          g.lineTo(w * 0.50, h * 0.63);
+          g.lineTo(w * 0.81, h * 0.87);
+          g.lineTo(w, h * 0.56);
+        };
+        g.fillStyle = '#111111';
+        traceStarCut();
+        g.lineTo(w, h);
+        g.lineTo(0, h);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = Math.max(7, w * 0.068);
+        traceStarCut();
+        g.stroke();
+        g.strokeStyle = '#c5a253';
+        g.lineWidth = Math.max(4, w * 0.038);
+        traceStarCut();
+        g.stroke();
       } else if (spec.key === 'BARBERPOLE_91') {
         g.fillStyle = '#c8102e';
         for (let y = 0; y < h; y += 26) g.fillRect(0, y, w, 13);
@@ -4259,13 +4515,16 @@
           g.fillStyle = '#c8102e';
           for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
         } else if (spec.key === 'FLEUR_BLUE_80S') {
-          // Crisp white banding only (no red)
+          // White shoulder yoke cap w/ blue fleur-de-lis + white forearm band + white fleur-de-lis cuff (zero red)
           g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.58, w, h * 0.14);
-          g.fillStyle = '#187bc4';
-          g.fillRect(0, h * 0.72, w, h * 0.04);
+          g.fillRect(0, 0, w, h * 0.22);
+          drawFleurDeLis(g, w * 0.50, h * 0.11, 0.55, '#187bc4');
           g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.76, w, h * 0.07);
+          g.fillRect(0, h * 0.58, w, h * 0.09);
+          drawFleurDeLis(g, w * 0.28, h * 0.78, 0.52, '#ffffff');
+          drawFleurDeLis(g, w * 0.72, h * 0.78, 0.52, '#ffffff');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, h * 0.90, w, h * 0.05);
         } else if (spec.key === 'NORTH_GREEN_88') {
           // White shoulder cap + white/gold/black forearm stripes
           g.fillStyle = '#ffffff';
@@ -4291,29 +4550,27 @@
           g.fillStyle = '#a2aaad';
           g.fillRect(0, h * 0.81, w, h * 0.05);
         } else if (spec.key === 'PEDESTAL_95') {
-          // Angled gold & white forearm bands above black lower cuff (Flames12.png)
-          const yA = isRight ? h * 0.60 : h * 0.52;
-          const yB = isRight ? h * 0.52 : h * 0.60;
-          g.fillStyle = spec.secondary;
+          // Authentic 94-95 Red Flames Pedestal Angled Sleeve Bands (White -> Black -> Gold -> White above Black Forearm)
+          const yA = isRight ? h * 0.58 : h * 0.48;
+          const yB = isRight ? h * 0.48 : h * 0.58;
+          const drawSlant = (y0, y1, bh, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(0, y0);
+            g.lineTo(w, y1);
+            g.lineTo(w, y1 + bh);
+            g.lineTo(0, y0 + bh);
+            g.closePath();
+            g.fill();
+          };
+          drawSlant(yA, yB, h * 0.03, '#ffffff');
+          drawSlant(yA + h * 0.03, yB + h * 0.03, h * 0.055, '#111111');
+          drawSlant(yA + h * 0.085, yB + h * 0.085, h * 0.085, '#f1be48');
+          drawSlant(yA + h * 0.17, yB + h * 0.17, h * 0.035, '#ffffff');
+          g.fillStyle = '#111111';
           g.beginPath();
-          g.moveTo(0, yA);
-          g.lineTo(w, yB);
-          g.lineTo(w, yB + h * 0.07);
-          g.lineTo(0, yA + h * 0.07);
-          g.closePath();
-          g.fill();
-          g.fillStyle = spec.trim;
-          g.beginPath();
-          g.moveTo(0, yA + h * 0.07);
-          g.lineTo(w, yB + h * 0.07);
-          g.lineTo(w, yB + h * 0.11);
-          g.lineTo(0, yA + h * 0.11);
-          g.closePath();
-          g.fill();
-          g.fillStyle = spec.primary;
-          g.beginPath();
-          g.moveTo(0, yA + h * 0.11);
-          g.lineTo(w, yB + h * 0.11);
+          g.moveTo(0, yA + h * 0.205);
+          g.lineTo(w, yB + h * 0.205);
           g.lineTo(w, h);
           g.lineTo(0, h);
           g.closePath();
@@ -4330,55 +4587,86 @@
           g.fillStyle = spec.trim;
           g.fillRect(0, h * 0.76, w, h * 0.04);
         } else if (spec.key === 'GOAT_HEAD_96') {
-          // Crimson shoulder horn cap + slanted crimson/silver/white forearm stripes (Sabres18.png)
+          // Authentic 1996 Black Goat Head Curved Horn Shoulder Cap & Sweeping Red/Silver/White Forearm Bands
           g.fillStyle = '#c8102e';
-          g.fillRect(0, 0, w, h * 0.24);
-          g.fillStyle = '#b8bcc2';
-          g.fillRect(0, h * 0.24, w, h * 0.035);
-          g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.275, w, h * 0.02);
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(w, 0);
+          g.lineTo(w, h * 0.22);
+          g.quadraticCurveTo(w * 0.5, h * 0.30, 0, h * 0.22);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = 2.6;
+          g.beginPath();
+          g.moveTo(0, h * 0.22);
+          g.quadraticCurveTo(w * 0.5, h * 0.30, w, h * 0.22);
+          g.stroke();
 
-          const yA = isRight ? h * 0.62 : h * 0.55;
-          const yB = isRight ? h * 0.55 : h * 0.62;
-          const drawBand = (y0, y1, bh, col) => {
+          const ySides = h * 0.56;
+          const yMid = h * 0.68;
+          const drawSweep = (dy, col) => {
             g.fillStyle = col;
             g.beginPath();
-            g.moveTo(0, y0);
-            g.lineTo(w, y1);
-            g.lineTo(w, y1 + bh);
-            g.lineTo(0, y0 + bh);
+            g.moveTo(0, ySides + dy);
+            g.quadraticCurveTo(w * 0.5, yMid + dy, w, ySides + dy);
+            g.lineTo(w, h);
+            g.lineTo(0, h);
             g.closePath();
             g.fill();
           };
-          drawBand(yA, yB, h * 0.025, '#ffffff');
-          drawBand(yA + h * 0.025, yB + h * 0.025, h * 0.04, '#b8bcc2');
-          drawBand(yA + h * 0.065, yB + h * 0.065, h * 0.12, '#c8102e');
-          drawBand(yA + h * 0.185, yB + h * 0.185, h * 0.025, '#ffffff');
+          drawSweep(0, '#b8bcc2');
+          drawSweep(h * 0.035, '#111111');
+          drawSweep(h * 0.06, '#ffffff');
+          drawSweep(h * 0.095, '#c8102e');
+          drawSweep(h * 0.24, '#111111');
         } else if (spec.key === 'STEEL_FUTURE_97') {
-          // Gold & steel-silver shoulder cap + steel-silver, gold & white forearm bands (Penguins27.png)
-          g.fillStyle = spec.secondary;
-          g.fillRect(0, 0, w, h * 0.26);
-          g.fillStyle = spec.primary;
-          g.fillRect(0, 0, w, h * 0.22);
-          g.fillStyle = spec.trim;
-          g.fillRect(0, h * 0.26, w, h * 0.022);
-
-          g.fillStyle = spec.trim;
-          g.fillRect(0, h * 0.55, w, h * 0.025);
-          g.fillStyle = spec.secondary;
-          g.fillRect(0, h * 0.575, w, h * 0.10);
-          g.fillStyle = spec.primary;
-          g.fillRect(0, h * 0.675, w, h * 0.09);
-          g.fillStyle = spec.trim;
-          g.fillRect(0, h * 0.765, w, h * 0.025);
-        } else if (spec.key === 'STARS_99') {
-          // Dark emerald upper sleeve with lower wheat-gold & white star-point cuff (Stars05.png)
-          g.fillStyle = '#111111';
-          g.fillRect(0, h * 0.64, w, h * 0.36);
-          g.fillStyle = '#c5a253';
-          g.fillRect(0, h * 0.58, w, h * 0.035);
+          // 1997 Black Robo-Penguin Gradient Sleeves: Asymmetric Gold Shoulder on Right + Silver/Gold/White Gradient Bands
+          if (isRight) {
+            g.fillStyle = '#9ea6ae';
+            g.fillRect(0, 0, w, h * 0.30);
+            g.fillStyle = '#ffb81c';
+            g.fillRect(0, 0, w, h * 0.25);
+            g.fillStyle = '#ffffff';
+            g.fillRect(0, h * 0.30, w, h * 0.03);
+          } else {
+            g.fillStyle = '#ffffff';
+            g.fillRect(0, h * 0.24, w, h * 0.025);
+            g.fillStyle = '#ffb81c';
+            g.fillRect(0, h * 0.265, w, h * 0.055);
+          }
           g.fillStyle = '#ffffff';
-          g.fillRect(0, h * 0.615, w, h * 0.028);
+          g.fillRect(0, h * 0.50, w, h * 0.03);
+          g.fillStyle = '#9ea6ae';
+          g.fillRect(0, h * 0.53, w, h * 0.12);
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, h * 0.65, w, h * 0.025);
+          g.fillStyle = '#ffb81c';
+          g.fillRect(0, h * 0.675, w, h * 0.09);
+          g.fillRect(0, h * 0.785, w, h * 0.045);
+          g.fillRect(0, h * 0.85, w, h * 0.025);
+        } else if (spec.key === 'STARS_99') {
+          // Authentic 1999 Stars Sleeve: Angled Emerald-Green Star-Arm Point Piped in White/Wheat-Gold over Black Cuff
+          const traceArmStar = () => {
+            g.beginPath();
+            g.moveTo(0, h * 0.50);
+            g.lineTo(w * 0.50, h * 0.72);
+            g.lineTo(w, h * 0.50);
+          };
+          g.fillStyle = '#111111';
+          traceArmStar();
+          g.lineTo(w, h);
+          g.lineTo(0, h);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = 6.5;
+          traceArmStar();
+          g.stroke();
+          g.strokeStyle = '#c5a253';
+          g.lineWidth = 3.5;
+          traceArmStar();
+          g.stroke();
         } else if (spec.key === 'SOLAR_BEAR_97') {
           // Turquoise shoulder & lower cuff with orange/gold/white bands
           g.fillStyle = '#008b95';
@@ -4394,19 +4682,29 @@
           g.fillStyle = '#008b95';
           g.fillRect(0, h * 0.72, w, h * 0.28);
         } else if (spec.key === 'COYOTES_96') {
-          // Southwestern Kachina forearm tapestry band (Coyotes01.png)
-          g.fillStyle = '#f2e6cf';
-          g.fillRect(0, h * 0.54, w, h * 0.025);
+          // Full-Detail Southwestern Kachina Forearm Tapestry (Sand / Brick Red / Forest Green / Ochre / Purple)
+          g.fillStyle = '#e8d5b5';
+          g.fillRect(0, h * 0.50, w, h * 0.026);
           g.fillStyle = '#8c2633';
-          g.fillRect(0, h * 0.565, w, h * 0.06);
-          g.fillStyle = '#226b5c';
-          g.fillRect(0, h * 0.625, w, h * 0.08);
-          g.fillStyle = '#d69a3f';
-          g.fillRect(0, h * 0.65, w, h * 0.03);
+          g.fillRect(0, h * 0.526, w, h * 0.068);
+          g.fillStyle = '#1b5e4a';
+          g.fillRect(0, h * 0.594, w, h * 0.12);
+          for (let x = 0; x < w; x += 16) {
+            g.fillStyle = (Math.round(x / 16) % 2 === 0) ? '#8c2633' : '#54275c';
+            g.beginPath();
+            g.moveTo(x, h * 0.654);
+            g.lineTo(x + 8, h * 0.60);
+            g.lineTo(x + 16, h * 0.654);
+            g.lineTo(x + 8, h * 0.708);
+            g.closePath();
+            g.fill();
+            g.fillStyle = '#d69a3f';
+            g.fillRect(x + 5, h * 0.638, 6, h * 0.032);
+          }
           g.fillStyle = '#8c2633';
-          g.fillRect(0, h * 0.705, w, h * 0.06);
-          g.fillStyle = '#f2e6cf';
-          g.fillRect(0, h * 0.765, w, h * 0.025);
+          g.fillRect(0, h * 0.714, w, h * 0.065);
+          g.fillStyle = '#e8d5b5';
+          g.fillRect(0, h * 0.779, w, h * 0.026);
         } else if (spec.key === 'VIPER_BLACK_94') {
           // 94 Black Viper: Petrol-teal & maroon forearm bands with white trim
           g.fillStyle = '#ffffff';
