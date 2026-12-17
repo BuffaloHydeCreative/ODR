@@ -142,7 +142,7 @@
       color: var(--gold);
     }
 
-    /* Shot Power Meter */
+    /* LED-Ticker Shot Power Meter */
     .center-prompts {
       position: fixed;
       left: 50%;
@@ -156,22 +156,41 @@
       pointer-events: none;
     }
     .shot-meter-wrap {
-      width: 180px;
-      height: 14px;
-      background: rgba(16, 10, 6, 0.88);
-      border: 2px solid var(--cream);
-      border-radius: 4px;
-      overflow: hidden;
       display: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      background: rgba(14, 9, 6, 0.92);
+      border: 2px solid var(--cabin-trim);
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(0, 0, 0, 0.85);
     }
     .shot-meter-wrap.visible {
-      display: block;
+      display: flex;
     }
-    .shot-meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f3c65f 0%, #e67e22 60%, #cc2222 100%);
+    .led-seg {
+      width: 9px;
+      height: 16px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.65);
+      transition: background 0.04s linear, box-shadow 0.04s linear;
+    }
+    .led-seg.lit-green {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+    }
+    .led-seg.lit-amber {
+      background: #facc15;
+      box-shadow: 0 0 9px rgba(250, 204, 21, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+    .led-seg.lit-red {
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+    .led-seg.lit-peak {
+      background: #ff2a2a;
+      box-shadow: 0 0 14px rgba(255, 42, 42, 1), 0 0 4px #ffffff;
     }
 
     /* Bottom Touch D-Pad for Mobile */
@@ -246,8 +265,11 @@
     </div>
 
     <div class="center-prompts">
-      <div class="shot-meter-wrap" id="shot-meter-wrap">
-        <div class="shot-meter-fill" id="shot-meter-fill"></div>
+      <div class="shot-meter-wrap" id="shot-meter-wrap" aria-label="Shot Power LED Meter">
+        <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+        <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+        <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+        <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
       </div>
     </div>
 
@@ -4597,30 +4619,50 @@
       });
     }
 
-    // 3D Vulcanized Black Rubber Hockey Puck
+    // 3D Vulcanized Black Rubber Hockey Pucks (Main Puck + Free-Play Spare Puck behind East Net)
     const PUCK_RADIUS = 0.125;
     const PUCK_HEIGHT = 0.056;
-    const puckMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(PUCK_RADIUS, PUCK_RADIUS, PUCK_HEIGHT, 12),
-      new THREE.MeshLambertMaterial({ color: 0x141619 })
-    );
-    puckMesh.position.set(0, PUCK_HEIGHT * 0.5, 0);
-    scene.add(puckMesh);
+    const PUCK_RESPAWN_DELAY = 5.5; // 5+ seconds so both User & NPC can reset in front of their goalies
+    const puckGeo = new THREE.CylinderGeometry(PUCK_RADIUS, PUCK_RADIUS, PUCK_HEIGHT, 12);
+    const puckMat = new THREE.MeshLambertMaterial({ color: 0x141619 });
 
-    const puck = {
-      x: 0,
-      y: PUCK_HEIGHT * 0.5,
-      z: 0,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      controlled: false,
-      npcCarrier: null,
-      stealCooldown: 0,
-      enteringNet: null,
-      inNet: null,
-      goalieNetRespawnTimer: 0
-    };
+    function createPuckEntity(id, startX, startZ, isMain) {
+      const mesh = new THREE.Mesh(puckGeo, puckMat);
+      mesh.position.set(startX, PUCK_HEIGHT * 0.5, startZ);
+      scene.add(mesh);
+      return {
+        id,
+        isMain,
+        active: true,
+        mesh,
+        x: startX,
+        y: PUCK_HEIGHT * 0.5,
+        z: startZ,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        controlled: false,
+        npcCarrier: null,
+        stealCooldown: 0,
+        enteringNet: null,
+        inNet: null,
+        inSnowbank: false,
+        goalieNetRespawnTimer: 0,
+        snowbankRespawnTimer: 0
+      };
+    }
+
+    const puck = createPuckEntity('MAIN', 0, 0, true);
+    const practicePuck = createPuckEntity('SPARE', NET_GOALLINE_X + 2.8, 0, false);
+    const allPucks = [puck, practicePuck];
+    const puckMesh = puck.mesh;
+
+    function getControlledPuck() {
+      for (let i = 0; i < allPucks.length; i++) {
+        if (allPucks[i].active && allPucks[i].controlled) return allPucks[i];
+      }
+      return null;
+    }
 
     // Ring of Snow-Capped N64 Low-Poly Pine Trees & Rolling Shoreline Hills
     const pineTrees = [];
@@ -4833,16 +4875,29 @@
     const stickGrp = new THREE.Group();
     const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.036, 1.0), stickMat);
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.026), tapeMat);
-    stickGrp.add(shaft, blade);
+    const bladePuckAnchor = new THREE.Object3D();
+    stickGrp.add(shaft, blade, bladePuckAnchor);
+
+    const chargingPuckAnchor = new THREE.Object3D();
+    camera.add(chargingPuckAnchor);
 
     twoHandStickRig.add(leftHandGrp, rightHandGrp, stickGrp);
+
+    const viewmodelRestPose = {
+      leftPos: new THREE.Vector3(),
+      leftRot: new THREE.Euler(),
+      rightPos: new THREE.Vector3(),
+      rightRot: new THREE.Euler(),
+      stickPos: new THREE.Vector3(),
+      stickRot: new THREE.Euler()
+    };
 
     function applyHandDominanceViewmodel(dominance = 'LEFT') {
       playerHandDominance = dominance;
       const side = dominance === 'LEFT' ? -1 : 1;
 
-      const knobPos = new THREE.Vector3(-side * 0.18, -0.22, -0.36);
-      const heelPos = new THREE.Vector3(side * 0.30, -0.78, -1.28);
+      const knobPos = new THREE.Vector3(-side * 0.18, -0.18, -0.34);
+      const heelPos = new THREE.Vector3(side * 0.25, -0.60, -1.24);
       const shaftVec = new THREE.Vector3().subVectors(heelPos, knobPos);
       const shaftLen = shaftVec.length();
 
@@ -4850,8 +4905,16 @@
       shaft.position.copy(knobPos).addScaledVector(shaftVec, 0.5);
       shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), shaftVec.clone().normalize());
 
-      blade.position.set(heelPos.x + side * 0.02, heelPos.y + 0.01, heelPos.z - 0.11);
-      blade.rotation.set(0.08, -side * 1.18, 0);
+      blade.position.set(heelPos.x - side * 0.03, heelPos.y + 0.005, heelPos.z - 0.10);
+      blade.rotation.set(0.06, -side * 1.15, 0);
+
+      // Anchor seated visibly right on the forehand face of the taped blade
+      bladePuckAnchor.position.set(
+        blade.position.x - side * 0.045,
+        blade.position.y - 0.012,
+        blade.position.z - 0.058
+      );
+      chargingPuckAnchor.position.copy(bladePuckAnchor.position);
 
       const upperGrip = knobPos.clone().addScaledVector(shaftVec, 0.09);
       const lowerGrip = knobPos.clone().addScaledVector(shaftVec, 0.54);
@@ -4864,6 +4927,13 @@
 
       upperHand.position.copy(upperGrip);
       upperHand.rotation.set(-0.18, side * 0.16, side * 0.12);
+
+      viewmodelRestPose.leftPos.copy(leftHandGrp.position);
+      viewmodelRestPose.leftRot.copy(leftHandGrp.rotation);
+      viewmodelRestPose.rightPos.copy(rightHandGrp.position);
+      viewmodelRestPose.rightRot.copy(rightHandGrp.rotation);
+      viewmodelRestPose.stickPos.copy(stickGrp.position);
+      viewmodelRestPose.stickRot.copy(stickGrp.rotation);
     }
 
     applyHandDominanceViewmodel(playerHandDominance);
@@ -5439,6 +5509,7 @@
     function updateNPCSkatersAndRagdolls(dt, t) {
       updateFreeSkaterDirector(dt);
       puck.stealCooldown = Math.max(0, puck.stealCooldown - dt);
+      practicePuck.stealCooldown = Math.max(0, practicePuck.stealCooldown - dt);
 
       for (let i = npcSkaters.length - 1; i >= 0; i--) {
         const npc = npcSkaters[i];
@@ -5636,47 +5707,64 @@
               const slotPt = routePondTarget(attackX, attackZ);
               steerNPCTowardPoint(npc, slotPt.x, slotPt.z, npc.targetSpeed * 0.94, dt, 3.8);
 
-              const goalieSway = (westNet.goalie && westNet.goalie.swayZ) || 0;
-              const openCornerZ = goalieSway >= 0 ? -0.96 : 0.96;
+              // Aim at mid-net height and slightly off-center so NPC goals are rarer & more realistic
+              const aimOffsetZ = npc.aimCornerSign * 0.34;
               const aimDx = goalX - npc.x;
-              const aimDz = openCornerZ - npc.z;
+              const aimDz = aimOffsetZ - npc.z;
               const desiredShotYaw = Math.atan2(-aimDx, -aimDz);
               const aimErr = Math.abs(normalizeAngleDiff(desiredShotYaw, npc.yaw));
 
               const inShootingSlot = npcInsideRink && npc.x < -14.5 && npc.x > (goalX + 3.2) && Math.abs(npc.z) < 11.5;
               if (inShootingSlot && aimErr < 0.52) {
                 npc.yaw += normalizeAngleDiff(desiredShotYaw, npc.yaw) * Math.min(1, dt * 7.5);
-                npc.shotWindup += dt * 2.6;
+                npc.shotWindup += dt * 2.4;
 
                 if (npc.shotWindup >= 1.0) {
                   npc.shotWindup = 0;
                   npc.shotFollowThrough = 1.0;
                   puck.npcCarrier = null;
-                  puck.stealCooldown = 0.55;
+                  puck.stealCooldown = 0.65;
 
                   const bladePos = getHockeyNPCBladePos(npc);
                   puck.x = bladePos.x;
                   puck.z = bladePos.z;
                   puck.y = PUCK_HEIGHT * 0.5 + 0.02;
 
-                  const targetZ = openCornerZ + (Math.random() - 0.5) * 0.55;
+                  // Slightly off-center targeting (often meeting goalie pads/blocker/glove, rarely sneaking past)
+                  const side = Math.random() < 0.5 ? -1 : 1;
+                  const targetZ = side * (0.16 + Math.random() * 0.44);
                   const sdx = goalX - puck.x;
                   const sdz = targetZ - puck.z;
                   const sLen = Math.hypot(sdx, sdz) || 1;
-                  const shotSpd = 26.5 + Math.random() * 7.5;
+                  const shotSpd = 24.5 + Math.random() * 5.5;
+
+                  // Ballistic lift so puck arrives at mid-net height (~0.66m - 0.92m) at the goal line
+                  const flightT = Math.max(0.18, sLen / shotSpd);
+                  const targetMidNetY = 0.66 + Math.random() * 0.26;
+                  const neededVy = (targetMidNetY - puck.y) / flightT + 0.5 * 14.8 * flightT;
 
                   puck.vx = (sdx / sLen) * shotSpd;
                   puck.vz = (sdz / sLen) * shotSpd;
-                  puck.vy = 1.8 + Math.random() * 2.3;
-                  ODRAudio.playPuckShot(0.74);
+                  puck.vy = THREE.MathUtils.clamp(neededVy, 2.2, 6.4);
+                  ODRAudio.playPuckShot(0.70);
                 }
               } else {
                 npc.shotWindup = Math.max(0, npc.shotWindup - dt * 2.0);
               }
             } else {
               npc.shotWindup = 0;
-              if (puck.enteringNet || puck.inNet) {
-                steerNPCTowardPoint(npc, 2.5, 0, npc.targetSpeed * 0.60, dt, 3.0);
+              if (puck.enteringNet || puck.inNet || puck.inSnowbank) {
+                // During the 5+ second respawn delay: celebrate if NPC scored in 1v1, and reset in front of East goalie
+                const npcCelebrating = game1v1.active && game1v1.celebrationScorer === 'NPC' && game1v1.celebrationTimer > 0;
+                const resetTargetX = npcCelebrating ? 16.5 : 25.0;
+                const resetTargetZ = npcCelebrating ? Math.sin(t * 1.8) * 5.5 : 0;
+                const distReset = steerNPCTowardPoint(npc, resetTargetX, resetTargetZ, npc.targetSpeed * (npcCelebrating ? 0.72 : 0.78), dt, 3.2);
+                if (!npcCelebrating && distReset < 1.8) {
+                  npc.vx *= Math.pow(0.84, dt * 60);
+                  npc.vz *= Math.pow(0.84, dt * 60);
+                  const faceCenterDiff = normalizeAngleDiff(Math.PI * 0.5, npc.yaw);
+                  npc.yaw += THREE.MathUtils.clamp(faceCenterDiff, -3.5 * dt, 3.5 * dt);
+                }
               } else if (game1v1.active && game1v1.forecheckHoldTimer > 0 && puck.x < westNet.goalLineX) {
                 steerNPCTowardPoint(npc, -4.0, 0, npc.targetSpeed * 0.65, dt, 3.2);
               } else {
@@ -5720,16 +5808,31 @@
           rig.legR.rotation.z = Math.max(0, -cyc) * 0.14 * spdNorm;
 
           if (npc.role === 'HOCKEY') {
-            rig.torsoPivot.rotation.x = 0.22 + spdNorm * 0.08;
+            const npcCelebrating = game1v1.active && game1v1.celebrationScorer === 'NPC' && game1v1.celebrationTimer > 0;
+            npc.cellyBlend = THREE.MathUtils.lerp(npc.cellyBlend || 0, npcCelebrating ? 1 : 0, Math.min(1, dt * 8));
+
+            rig.torsoPivot.rotation.x = THREE.MathUtils.lerp(0.22 + spdNorm * 0.08, 0.04, npc.cellyBlend);
             const dribble = (puck.npcCarrier === npc) ? Math.sin(t * 4.4) * 0.08 : 0;
             const wind = npc.shotWindup * 0.65;
             const follow = Math.sin(npc.shotFollowThrough * Math.PI) * 0.78;
+            const cellyPump = Math.sin(t * 9.0) * 0.14;
 
-            rig.armR.rotation.set(-0.52 - wind * 0.55 + follow * 0.65, 0, 0.14);
-            rig.armL.rotation.set(-0.78 - wind * 0.45 + follow * 0.70 + dribble, 0, 0.26);
+            const baseArmRX = -0.52 - wind * 0.55 + follow * 0.65;
+            const baseArmLX = -0.78 - wind * 0.45 + follow * 0.70 + dribble;
+
+            rig.armR.rotation.set(
+              THREE.MathUtils.lerp(baseArmRX, -2.72 + cellyPump, npc.cellyBlend),
+              0,
+              THREE.MathUtils.lerp(0.14, 0.34, npc.cellyBlend)
+            );
+            rig.armL.rotation.set(
+              THREE.MathUtils.lerp(baseArmLX, -2.72 - cellyPump, npc.cellyBlend),
+              0,
+              THREE.MathUtils.lerp(0.26, -0.34, npc.cellyBlend)
+            );
             if (rig.npcStickGrp) {
-              rig.npcStickGrp.rotation.x = -wind * 0.62 + follow * 0.75;
-              rig.npcStickGrp.rotation.y = dribble * 1.2 - wind * 0.35 + follow * 0.45;
+              rig.npcStickGrp.rotation.x = THREE.MathUtils.lerp(-wind * 0.62 + follow * 0.75, -1.95 + cellyPump, npc.cellyBlend);
+              rig.npcStickGrp.rotation.y = THREE.MathUtils.lerp(dribble * 1.2 - wind * 0.35 + follow * 0.45, 0.15, npc.cellyBlend);
             }
           } else {
             rig.torsoPivot.rotation.x = 0.10 + spdNorm * 0.06;
@@ -5898,7 +6001,28 @@
     const hudModeSub = document.getElementById('hud-mode-sub');
     const odrActionHint = document.getElementById('odr-action-hint');
     const shotMeterWrap = document.getElementById('shot-meter-wrap');
-    const shotMeterFill = document.getElementById('shot-meter-fill');
+    const shotLedSegments = Array.from(document.querySelectorAll('#shot-meter-wrap .led-seg'));
+
+    function updateShotLedMeter(power) {
+      const total = shotLedSegments.length;
+      const litCount = Math.max(1, Math.min(total, Math.round(power * total)));
+      const atPeak = power >= 0.96;
+      for (let i = 0; i < total; i++) {
+        const seg = shotLedSegments[i];
+        seg.classList.remove('lit-green', 'lit-amber', 'lit-red', 'lit-peak');
+        if (i < litCount) {
+          if (atPeak && i >= 12) {
+            seg.classList.add('lit-peak');
+          } else if (i < 6) {
+            seg.classList.add('lit-green');
+          } else if (i < 11) {
+            seg.classList.add('lit-amber');
+          } else {
+            seg.classList.add('lit-red');
+          }
+        }
+      }
+    }
 
     const keys = {
       ArrowUp: false,
@@ -5912,22 +6036,26 @@
     let shotChargeStart = 0;
     let shotChargePower = 0;
     let stickSwingAnim = 0;
+    let userCellyBlend = 0;
 
     const game1v1 = {
       active: false,
       userGoals: 0,
       npcGoals: 0,
       maxGoals: 6,
-      forecheckHoldTimer: 0
+      forecheckHoldTimer: 0,
+      celebrationScorer: null, // 'USER' | 'NPC' | null
+      celebrationTimer: 0
     };
 
     function enterPlayerRagdoll(impactNx, impactNz, severity) {
-      if (puck.controlled) {
-        puck.controlled = false;
-        puck.stealCooldown = 1.1;
-        puck.vx = impactNx * 3.5 + skater.bumpVx;
-        puck.vz = impactNz * 3.5 + skater.bumpVz;
-        puck.vy = 0.4;
+      const carried = getControlledPuck();
+      if (carried) {
+        carried.controlled = false;
+        carried.stealCooldown = 1.1;
+        carried.vx = impactNx * 3.5 + skater.bumpVx;
+        carried.vz = impactNz * 3.5 + skater.bumpVz;
+        carried.vy = 0.4;
       }
       shotCharging = false;
       shotMeterWrap.classList.remove('visible');
@@ -6025,21 +6153,34 @@
       game1v1.userGoals = 0;
       game1v1.npcGoals = 0;
       game1v1.forecheckHoldTimer = 0;
+      game1v1.celebrationScorer = null;
+      game1v1.celebrationTimer = 0;
       syncTwelvePackBottles();
       ODRAudio.playBottleClink();
 
+      // Hide the free-play second puck during 12-pack 1 v 1 matches
+      practicePuck.active = false;
+      practicePuck.controlled = false;
+      practicePuck.enteringNet = null;
+      practicePuck.inNet = null;
+      practicePuck.inSnowbank = false;
+      practicePuck.goalieNetRespawnTimer = 0;
+      practicePuck.snowbankRespawnTimer = 0;
+      practicePuck.mesh.visible = false;
+
       hudModeSub.textContent = '1 V 1 POND GAME • FIRST TO 6 BOTTLES';
 
+      // Place NPC back near his own goalie so he doesn't get a free breakaway on opening puck drop
       const hockeyNPC = npcSkaters.find((n) => n.role === 'HOCKEY');
       if (hockeyNPC) {
         hockeyNPC.ragdollState = 'SKATING';
-        hockeyNPC.x = 10.0;
+        hockeyNPC.x = 24.0;
         hockeyNPC.z = 0;
         hockeyNPC.vx = 0;
         hockeyNPC.vz = 0;
         hockeyNPC.yaw = Math.PI * 0.5;
       }
-      spotPuckAtCenterIce();
+      spotPuckAtCenterIce(puck);
     }
 
     function stop1v1ToFreeform() {
@@ -6047,59 +6188,32 @@
       game1v1.userGoals = 0;
       game1v1.npcGoals = 0;
       game1v1.forecheckHoldTimer = 0;
+      game1v1.celebrationScorer = null;
+      game1v1.celebrationTimer = 0;
       syncTwelvePackBottles();
+      respawnSparePracticePuck();
       hudModeSub.textContent = hockeyMode
         ? 'HOCKEY MODE (2-HAND STICK) • [SPACE] SHOOT'
         : 'NORTHERN PINE LAKE • FREE SKATE';
     }
 
-    function spot1v1RestartBehindOwnNet(scoredOnSide) {
-      puck.controlled = false;
-      puck.npcCarrier = null;
-      puck.enteringNet = null;
-      puck.inNet = null;
-      puck.goalieNetRespawnTimer = 0;
-      puck.vx = 0;
-      puck.vy = 0;
-      puck.vz = 0;
-      puck.y = PUCK_HEIGHT * 0.5;
-
-      const hockeyNPC = npcSkaters.find((n) => n.role === 'HOCKEY');
-
-      if (scoredOnSide === 'EAST') {
-        puck.x = 36.2;
-        puck.z = 0;
-        if (hockeyNPC) {
-          hockeyNPC.ragdollState = 'SKATING';
-          hockeyNPC.x = 37.3;
-          hockeyNPC.z = 0.4;
-          hockeyNPC.vx = 0;
-          hockeyNPC.vz = 0;
-          hockeyNPC.yaw = Math.PI * 0.5;
-        }
-      } else {
-        puck.x = -36.0;
-        puck.z = 0;
-        skater.ragdollState = 'SKATING';
-        skater.y = 1.65;
-        skater.fallPitch = 0;
-        skater.fallRoll = 0;
-        skater.speed = 0;
-        skater.bumpVx = 0;
-        skater.bumpVz = 0;
-        skater.x = -37.4;
-        skater.z = 1.3;
-        skater.yaw = -Math.PI * 0.35;
-        if (hockeyNPC) {
-          hockeyNPC.ragdollState = 'SKATING';
-          hockeyNPC.x = -4.0;
-          hockeyNPC.z = 0;
-          hockeyNPC.vx = 0;
-          hockeyNPC.vz = 0;
-          hockeyNPC.yaw = Math.PI * 0.5;
-        }
-        game1v1.forecheckHoldTimer = 4.5;
-      }
+    function respawnSparePracticePuck() {
+      practicePuck.active = !game1v1.active;
+      practicePuck.mesh.visible = practicePuck.active;
+      practicePuck.controlled = false;
+      practicePuck.npcCarrier = null;
+      practicePuck.enteringNet = null;
+      practicePuck.inNet = null;
+      practicePuck.inSnowbank = false;
+      practicePuck.goalieNetRespawnTimer = 0;
+      practicePuck.snowbankRespawnTimer = 0;
+      practicePuck.x = NET_GOALLINE_X + 2.8;
+      practicePuck.z = 0;
+      practicePuck.y = 0.35;
+      practicePuck.vx = 0;
+      practicePuck.vy = 0;
+      practicePuck.vz = 0;
+      practicePuck.mesh.position.set(practicePuck.x, practicePuck.y, practicePuck.z);
     }
 
     function setHockeyMode(active) {
@@ -6114,7 +6228,7 @@
             ? 'HOCKEY MODE (2-HAND STICK) • [SPACE] SHOOT'
             : 'NORTHERN PINE LAKE • FREE SKATE');
       if (!hockeyMode) {
-        puck.controlled = false;
+        allPucks.forEach((p) => { p.controlled = false; });
         shotCharging = false;
         shotChargePower = 0;
         shotMeterWrap.classList.remove('visible');
@@ -6134,12 +6248,12 @@
       return Math.hypot(skater.x - twelvePackWorldPos.x, skater.z - twelvePackWorldPos.z) < 3.5;
     }
 
-    function isNearRetrievablePuck() {
-      if (puck.npcCarrier) return false;
-      if (puck.enteringNet) return false;
-      if (puck.inNet && puck.inNet.goalie && puck.inNet.goalie.active) return false;
-      const dist = Math.hypot(skater.x - puck.x, skater.z - puck.z);
-      return dist < 2.65 && puck.y < 1.2;
+    function isNearRetrievablePuck(p = puck) {
+      if (!p.active) return false;
+      if (p.npcCarrier) return false;
+      if (p.enteringNet || p.inNet || p.inSnowbank) return false;
+      const dist = Math.hypot(skater.x - p.x, skater.z - p.z);
+      return dist < 2.65 && p.y < 1.2;
     }
 
     function handleEnterAction() {
@@ -6173,10 +6287,11 @@
 
     function beginShotCharge() {
       if (skater.ragdollState !== 'SKATING') return;
-      if (!hockeyMode || !puck.controlled || shotCharging) return;
+      if (!hockeyMode || !getControlledPuck() || shotCharging) return;
       shotCharging = true;
       shotChargeStart = performance.now();
       shotChargePower = 0.08;
+      updateShotLedMeter(shotChargePower);
     }
 
     function releaseShot() {
@@ -6184,18 +6299,21 @@
       shotCharging = false;
       shotMeterWrap.classList.remove('visible');
 
-      if (!hockeyMode || !puck.controlled) return;
+      const shotPuck = getControlledPuck();
+      if (!hockeyMode || !shotPuck) return;
 
       const heldSec = (performance.now() - shotChargeStart) / 1000;
       const isSlapShot = heldSec >= 0.24;
       const normCharge = Math.min(1.0, heldSec / 0.95);
 
-      puck.controlled = false;
-      puck.npcCarrier = null;
-      puck.stealCooldown = 0.35;
-      puck.enteringNet = null;
-      puck.inNet = null;
-      puck.goalieNetRespawnTimer = 0;
+      shotPuck.controlled = false;
+      shotPuck.npcCarrier = null;
+      shotPuck.stealCooldown = 0.35;
+      shotPuck.enteringNet = null;
+      shotPuck.inNet = null;
+      shotPuck.inSnowbank = false;
+      shotPuck.goalieNetRespawnTimer = 0;
+      shotPuck.snowbankRespawnTimer = 0;
 
       const fwdX = -Math.sin(skater.yaw);
       const fwdZ = -Math.cos(skater.yaw);
@@ -6203,21 +6321,21 @@
       const rightZ = -Math.sin(skater.yaw);
       const handSide = playerHandDominance === 'LEFT' ? -1 : 1;
 
-      puck.x = skater.x + fwdX * 1.34 + rightX * (handSide * 0.18);
-      puck.z = skater.z + fwdZ * 1.34 + rightZ * (handSide * 0.18);
-      puck.y = PUCK_HEIGHT * 0.5 + 0.02;
+      shotPuck.x = skater.x + fwdX * 1.34 + rightX * (handSide * 0.18);
+      shotPuck.z = skater.z + fwdZ * 1.34 + rightZ * (handSide * 0.18);
+      shotPuck.y = PUCK_HEIGHT * 0.5 + 0.02;
 
       if (!isSlapShot) {
         const wristSpeed = 20.5 + Math.max(0, skater.speed) * 0.45;
-        puck.vx = fwdX * wristSpeed;
-        puck.vz = fwdZ * wristSpeed;
-        puck.vy = 1.65 + Math.random() * 0.95;
+        shotPuck.vx = fwdX * wristSpeed;
+        shotPuck.vz = fwdZ * wristSpeed;
+        shotPuck.vy = 1.65 + Math.random() * 0.95;
         ODRAudio.playPuckShot(0.42);
       } else {
         const slapSpeed = 26.0 + normCharge * 19.0 + Math.max(0, skater.speed) * 0.5;
-        puck.vx = fwdX * slapSpeed;
-        puck.vz = fwdZ * slapSpeed;
-        puck.vy = 2.4 + normCharge * 5.6;
+        shotPuck.vx = fwdX * slapSpeed;
+        shotPuck.vz = fwdZ * slapSpeed;
+        shotPuck.vy = 2.4 + normCharge * 5.6;
         ODRAudio.playPuckShot(0.65 + normCharge * 0.35);
       }
 
@@ -6225,32 +6343,21 @@
       shotChargePower = 0;
     }
 
-    function respawnPuckInRink() {
-      puck.controlled = false;
-      puck.npcCarrier = null;
-      puck.enteringNet = null;
-      puck.inNet = null;
-      puck.goalieNetRespawnTimer = 0;
-      puck.x = (Math.random() - 0.5) * 4.0;
-      puck.z = (Math.random() - 0.5) * 4.0;
-      puck.y = 0.55;
-      puck.vx = 0;
-      puck.vy = 0;
-      puck.vz = 0;
-    }
-
-    function spotPuckAtCenterIce() {
-      puck.controlled = false;
-      puck.npcCarrier = null;
-      puck.enteringNet = null;
-      puck.inNet = null;
-      puck.goalieNetRespawnTimer = 0;
-      puck.x = 0;
-      puck.z = 0;
-      puck.y = 0.35;
-      puck.vx = 0;
-      puck.vy = 0;
-      puck.vz = 0;
+    function spotPuckAtCenterIce(p = puck) {
+      p.controlled = false;
+      p.npcCarrier = null;
+      p.enteringNet = null;
+      p.inNet = null;
+      p.inSnowbank = false;
+      p.goalieNetRespawnTimer = 0;
+      p.snowbankRespawnTimer = 0;
+      p.x = 0;
+      p.z = 0;
+      p.y = 0.72; // Visible center-ice puck drop
+      p.vx = 0;
+      p.vy = -0.6;
+      p.vz = 0;
+      p.mesh.position.set(p.x, p.y, p.z);
     }
 
     window.addEventListener('keydown', (e) => {
@@ -6340,8 +6447,12 @@
     /* =========================================================================
        9. 3D PUCK PHYSICS (BACK-NETTING IMPACT, GOALIE BLOCKS, HAY BALES & SNOWBANK)
        ========================================================================= */
-    function updatePuckPhysics(dt, t) {
-      if (hockeyMode && puck.controlled) {
+    const _bladeWorldPos = new THREE.Vector3();
+
+    function updateSinglePuckPhysics(p, dt, t) {
+      if (!p.active) return;
+
+      if (hockeyMode && p.controlled) {
         const fwdX = -Math.sin(skater.yaw);
         const fwdZ = -Math.cos(skater.yaw);
         const rightX = Math.cos(skater.yaw);
@@ -6354,100 +6465,112 @@
         const targetX = skater.x + fwdX * 1.28 + rightX * (handSide * 0.22 + gentleDribble);
         const targetZ = skater.z + fwdZ * 1.28 + rightZ * (handSide * 0.22 + gentleDribble);
 
-        puck.x = THREE.MathUtils.lerp(puck.x, targetX, Math.min(1, dt * 18));
-        puck.z = THREE.MathUtils.lerp(puck.z, targetZ, Math.min(1, dt * 18));
-        puck.y = PUCK_HEIGHT * 0.5;
-        puck.vx = 0;
-        puck.vy = 0;
-        puck.vz = 0;
-        puckMesh.position.set(puck.x, puck.y, puck.z);
+        p.x = THREE.MathUtils.lerp(p.x, targetX, Math.min(1, dt * 18));
+        p.z = THREE.MathUtils.lerp(p.z, targetZ, Math.min(1, dt * 18));
+        p.y = PUCK_HEIGHT * 0.5;
+        p.vx = 0;
+        p.vy = 0;
+        p.vz = 0;
+        // Visual placement on the taped stick blade is finalized after camera & stick rig update
         return;
       }
 
-      if (puck.npcCarrier) {
-        const carrier = puck.npcCarrier;
+      if (p.isMain && p.npcCarrier) {
+        const carrier = p.npcCarrier;
         const bladePos = getHockeyNPCBladePos(carrier);
         const rightX = Math.cos(carrier.yaw);
         const rightZ = -Math.sin(carrier.yaw);
         const dribble = Math.sin(t * 4.4) * 0.09;
 
-        puck.x = THREE.MathUtils.lerp(puck.x, bladePos.x + rightX * dribble, Math.min(1, dt * 18));
-        puck.z = THREE.MathUtils.lerp(puck.z, bladePos.z + rightZ * dribble, Math.min(1, dt * 18));
-        puck.y = PUCK_HEIGHT * 0.5;
-        puck.vx = 0;
-        puck.vy = 0;
-        puck.vz = 0;
-        puckMesh.position.set(puck.x, puck.y, puck.z);
+        p.x = THREE.MathUtils.lerp(p.x, bladePos.x + rightX * dribble, Math.min(1, dt * 18));
+        p.z = THREE.MathUtils.lerp(p.z, bladePos.z + rightZ * dribble, Math.min(1, dt * 18));
+        p.y = PUCK_HEIGHT * 0.5;
+        p.vx = 0;
+        p.vy = 0;
+        p.vz = 0;
+        p.mesh.position.set(p.x, p.y, p.z);
 
-        if (hockeyMode && puck.stealCooldown <= 0 && stickSwingAnim <= 0.2) {
+        if (hockeyMode && !getControlledPuck() && p.stealCooldown <= 0 && stickSwingAnim <= 0.2) {
           const userFwdX = -Math.sin(skater.yaw);
           const userFwdZ = -Math.cos(skater.yaw);
           const userBladeX = skater.x + userFwdX * 1.22;
           const userBladeZ = skater.z + userFwdZ * 1.22;
-          if (Math.hypot(userBladeX - puck.x, userBladeZ - puck.z) < 1.38) {
-            puck.npcCarrier = null;
-            puck.controlled = true;
-            puck.stealCooldown = 1.15;
+          if (Math.hypot(userBladeX - p.x, userBladeZ - p.z) < 1.38) {
+            p.npcCarrier = null;
+            p.controlled = true;
+            p.stealCooldown = 1.15;
             ODRAudio.playPuckShot(0.32);
           }
         }
         return;
       }
 
-      if (hockeyMode && skater.ragdollState === 'SKATING' && !puck.controlled && stickSwingAnim <= 0.25 && puck.stealCooldown <= 0) {
-        if (isNearRetrievablePuck()) {
-          puck.inNet = null;
-          puck.enteringNet = null;
-          puck.controlled = true;
+      if (hockeyMode && skater.ragdollState === 'SKATING' && !getControlledPuck() && stickSwingAnim <= 0.25 && p.stealCooldown <= 0) {
+        if (isNearRetrievablePuck(p)) {
+          p.inNet = null;
+          p.enteringNet = null;
+          p.inSnowbank = false;
+          p.controlled = true;
           game1v1.forecheckHoldTimer = 0;
           ODRAudio.playSkateCarve(0.45, 1.18);
           return;
         }
       }
 
-      if (puck.inNet) {
-        const net = puck.inNet;
-        if (puck.y > PUCK_HEIGHT * 0.5) {
-          puck.vy -= 18.5 * dt;
-          puck.y += puck.vy * dt;
-          if (puck.y <= PUCK_HEIGHT * 0.5) {
-            puck.y = PUCK_HEIGHT * 0.5;
-            puck.vy = Math.abs(puck.vy) > 1.2 ? -puck.vy * 0.20 : 0;
+      // Delayed respawn when puck goes out into the snowbank (5+ seconds so players can reset)
+      if (p.inSnowbank) {
+        p.snowbankRespawnTimer -= dt;
+        p.mesh.position.set(p.x, PUCK_HEIGHT * 0.35, p.z);
+        if (p.snowbankRespawnTimer <= 0) {
+          if (p.isMain) {
+            spotPuckAtCenterIce(p);
+          } else {
+            respawnSparePracticePuck();
+          }
+          ODRAudio.playBaleThud(0.35);
+        }
+        return;
+      }
+
+      if (p.inNet) {
+        const net = p.inNet;
+        if (p.y > PUCK_HEIGHT * 0.5) {
+          p.vy -= 18.5 * dt;
+          p.y += p.vy * dt;
+          if (p.y <= PUCK_HEIGHT * 0.5) {
+            p.y = PUCK_HEIGHT * 0.5;
+            p.vy = Math.abs(p.vy) > 1.2 ? -p.vy * 0.20 : 0;
           }
         }
-        puck.x += puck.vx * dt;
-        puck.z += puck.vz * dt;
-        puck.vx *= Math.pow(0.80, dt * 60);
-        puck.vz *= Math.pow(0.80, dt * 60);
+        p.x += p.vx * dt;
+        p.z += p.vz * dt;
+        p.vx *= Math.pow(0.80, dt * 60);
+        p.vz *= Math.pow(0.80, dt * 60);
 
         const maxSideZ = net.halfWidthZ - PUCK_RADIUS - 0.06;
-        puck.z = Math.max(-maxSideZ, Math.min(maxSideZ, puck.z));
-        const normZ = Math.min(0.98, Math.abs(puck.z) / Math.max(0.01, net.halfWidthZ));
+        p.z = Math.max(-maxSideZ, Math.min(maxSideZ, p.z));
+        const normZ = Math.min(0.98, Math.abs(p.z) / Math.max(0.01, net.halfWidthZ));
         const maxPocketDepth = Math.max(0.22, Math.sqrt(1 - normZ * normZ) * net.baseDepth - PUCK_RADIUS - 0.06);
-        let depthIntoNet = (net.goalLineX - puck.x) * net.openDir;
+        let depthIntoNet = (net.goalLineX - p.x) * net.openDir;
         depthIntoNet = Math.max(0.16, Math.min(maxPocketDepth, depthIntoNet));
-        puck.x = net.goalLineX - net.openDir * depthIntoNet;
+        p.x = net.goalLineX - net.openDir * depthIntoNet;
 
-        puckMesh.position.set(puck.x, puck.y, puck.z);
+        p.mesh.position.set(p.x, p.y, p.z);
 
-        if (puck.goalieNetRespawnTimer > 0) {
-          puck.goalieNetRespawnTimer -= dt;
-          if (puck.goalieNetRespawnTimer <= 0) {
-            if (game1v1.active) {
-              const scoredOnSide = (net.goalie && net.goalie.side === 'EAST') ? 'EAST' : 'WEST';
-              if (game1v1.userGoals >= game1v1.maxGoals || game1v1.npcGoals >= game1v1.maxGoals) {
-                game1v1.active = false;
-                hudModeSub.textContent = hockeyMode
-                  ? 'HOCKEY MODE (2-HAND STICK) • [SPACE] SHOOT'
-                  : 'NORTHERN PINE LAKE • FREE SKATE';
-                spotPuckAtCenterIce();
-              } else {
-                spot1v1RestartBehindOwnNet(scoredOnSide);
+        if (p.goalieNetRespawnTimer > 0) {
+          p.goalieNetRespawnTimer -= dt;
+          if (p.goalieNetRespawnTimer <= 0) {
+            if (p.isMain) {
+              game1v1.celebrationScorer = null;
+              game1v1.celebrationTimer = 0;
+              if (game1v1.active && (game1v1.userGoals >= game1v1.maxGoals || game1v1.npcGoals >= game1v1.maxGoals)) {
+                stop1v1ToFreeform();
               }
-            } else if (net.goalie && net.goalie.active) {
-              spotPuckAtCenterIce();
+              spotPuckAtCenterIce(p);
+              ODRAudio.playBaleThud(0.42);
+            } else {
+              respawnSparePracticePuck();
             }
-            puckMesh.position.set(puck.x, puck.y, puck.z);
           }
         }
         return;
@@ -6457,78 +6580,82 @@
       const sdt = dt / subSteps;
 
       for (let s = 0; s < subSteps; s++) {
-        const prevX = puck.x;
-        const prevZ = puck.z;
+        const prevX = p.x;
+        const prevZ = p.z;
 
-        if (puck.y > PUCK_HEIGHT * 0.5 + 0.002 || puck.vy > 0) {
-          puck.vy -= 14.8 * sdt;
+        if (p.y > PUCK_HEIGHT * 0.5 + 0.002 || p.vy > 0) {
+          p.vy -= 14.8 * sdt;
         }
 
-        puck.x += puck.vx * sdt;
-        puck.y += puck.vy * sdt;
-        puck.z += puck.vz * sdt;
+        p.x += p.vx * sdt;
+        p.y += p.vy * sdt;
+        p.z += p.vz * sdt;
 
-        if (puck.y <= PUCK_HEIGHT * 0.5) {
-          puck.y = PUCK_HEIGHT * 0.5;
-          if (puck.vy < -1.4) {
-            puck.vy = -puck.vy * 0.28;
+        if (p.y <= PUCK_HEIGHT * 0.5) {
+          p.y = PUCK_HEIGHT * 0.5;
+          if (p.vy < -1.4) {
+            p.vy = -p.vy * 0.28;
           } else {
-            puck.vy = 0;
+            p.vy = 0;
           }
-          puck.vx *= Math.pow(0.991, sdt * 60);
-          puck.vz *= Math.pow(0.991, sdt * 60);
-          if (Math.hypot(puck.vx, puck.vz) < 0.04) {
-            puck.vx = 0;
-            puck.vz = 0;
+          p.vx *= Math.pow(0.991, sdt * 60);
+          p.vz *= Math.pow(0.991, sdt * 60);
+          if (Math.hypot(p.vx, p.vz) < 0.04) {
+            p.vx = 0;
+            p.vz = 0;
           }
         }
 
-        if (puck.enteringNet) {
-          const net = puck.enteringNet;
-          const depthIntoNet = (net.goalLineX - puck.x) * net.openDir;
+        if (p.enteringNet) {
+          const net = p.enteringNet;
+          const depthIntoNet = (net.goalLineX - p.x) * net.openDir;
 
           if (depthIntoNet < -0.05) {
-            puck.enteringNet = null;
+            p.enteringNet = null;
           } else {
-            const uY = Math.max(0, Math.min(1, puck.y / net.heightY));
+            const uY = Math.max(0, Math.min(1, p.y / net.heightY));
             const centerDepthAtY = THREE.MathUtils.lerp(net.baseDepth, net.topShelfDepth, uY);
             const maxHalfZ = Math.max(0.05, net.halfWidthZ - PUCK_RADIUS);
-            const normZ = Math.min(1, Math.abs(puck.z) / maxHalfZ);
+            const normZ = Math.min(1, Math.abs(p.z) / maxHalfZ);
             const curvedMeshDepth = Math.sqrt(Math.max(0.02, 1 - normZ * normZ)) * centerDepthAtY;
 
-            const hitRoofMesh = puck.y >= (net.heightY - PUCK_RADIUS);
-            const hitSideOrBackMesh = (depthIntoNet >= curvedMeshDepth - PUCK_RADIUS) || (Math.abs(puck.z) >= maxHalfZ);
+            const hitRoofMesh = p.y >= (net.heightY - PUCK_RADIUS);
+            const hitSideOrBackMesh = (depthIntoNet >= curvedMeshDepth - PUCK_RADIUS) || (Math.abs(p.z) >= maxHalfZ);
 
             if (hitRoofMesh) {
-              puck.y = net.heightY - PUCK_RADIUS;
-              puck.vy = -Math.abs(puck.vy) * 0.22;
+              p.y = net.heightY - PUCK_RADIUS;
+              p.vy = -Math.abs(p.vy) * 0.22;
             }
 
             if (hitSideOrBackMesh || (hitRoofMesh && depthIntoNet > 0.15)) {
               ODRAudio.playNetTwineRustle();
 
-              const clampedZ = Math.max(-maxHalfZ + 0.04, Math.min(maxHalfZ - 0.04, puck.z));
+              const clampedZ = Math.max(-maxHalfZ + 0.04, Math.min(maxHalfZ - 0.04, p.z));
               const cNormZ = Math.min(0.98, Math.abs(clampedZ) / maxHalfZ);
               const contactDepth = Math.max(0.18, Math.sqrt(1 - cNormZ * cNormZ) * centerDepthAtY - PUCK_RADIUS - 0.02);
 
-              puck.z = clampedZ;
-              puck.x = net.goalLineX - net.openDir * Math.min(depthIntoNet, contactDepth);
+              p.z = clampedZ;
+              p.x = net.goalLineX - net.openDir * Math.min(depthIntoNet, contactDepth);
 
-              puck.vx = net.openDir * Math.min(1.25, Math.abs(puck.vx) * 0.07);
-              puck.vz *= 0.14;
-              puck.vy = Math.min(0, puck.vy * 0.18);
+              p.vx = net.openDir * Math.min(1.25, Math.abs(p.vx) * 0.07);
+              p.vz *= 0.14;
+              p.vy = Math.min(0, p.vy * 0.18);
 
-              puck.inNet = net;
-              puck.enteringNet = null;
-              puck.goalieNetRespawnTimer = (net.goalie && net.goalie.active) ? 1.05 : 0;
+              p.inNet = net;
+              p.enteringNet = null;
+              p.goalieNetRespawnTimer = PUCK_RESPAWN_DELAY;
 
-              if (game1v1.active) {
+              if (p.isMain && game1v1.active) {
                 ODRAudio.playBottleClink();
                 if (net.goalie && net.goalie.side === 'EAST') {
                   game1v1.userGoals = Math.min(game1v1.maxGoals, game1v1.userGoals + 1);
+                  game1v1.celebrationScorer = 'USER';
+                  game1v1.celebrationTimer = PUCK_RESPAWN_DELAY - 1.0; // Arms drop 1s before puck drop
                   syncTwelvePackBottles();
                 } else {
                   game1v1.npcGoals = Math.min(game1v1.maxGoals, game1v1.npcGoals + 1);
+                  game1v1.celebrationScorer = 'NPC';
+                  game1v1.celebrationTimer = PUCK_RESPAWN_DELAY - 1.0; // Arms drop 1s before puck drop
                   syncTwelvePackBottles();
                 }
               }
@@ -6540,95 +6667,107 @@
 
         for (let g = 0; g < goalNets.length; g++) {
           const net = goalNets[g];
-          const underBar = puck.y <= net.heightY + PUCK_RADIUS;
+          const underBar = p.y <= net.heightY + PUCK_RADIUS;
 
-          const crossedWestMouth = (net.openDir === 1 && prevX >= net.goalLineX && puck.x < net.goalLineX);
-          const crossedEastMouth = (net.openDir === -1 && prevX <= net.goalLineX && puck.x > net.goalLineX);
+          const crossedWestMouth = (net.openDir === 1 && prevX >= net.goalLineX && p.x < net.goalLineX);
+          const crossedEastMouth = (net.openDir === -1 && prevX <= net.goalLineX && p.x > net.goalLineX);
 
-          if ((crossedWestMouth || crossedEastMouth) && underBar && Math.abs(puck.z) <= net.halfWidthZ + 0.10) {
-            const hitPost = Math.abs(Math.abs(puck.z) - net.halfWidthZ) < 0.095;
-            const hitCrossbar = Math.abs(puck.y - net.heightY) < 0.085;
+          if ((crossedWestMouth || crossedEastMouth) && underBar && Math.abs(p.z) <= net.halfWidthZ + 0.10) {
+            const hitPost = Math.abs(Math.abs(p.z) - net.halfWidthZ) < 0.095;
+            const hitCrossbar = Math.abs(p.y - net.heightY) < 0.085;
             if (hitPost || hitCrossbar) {
               ODRAudio.playPostPing();
-              puck.x = prevX;
-              puck.vx = -puck.vx * 0.68;
-              if (hitCrossbar) puck.vy = Math.abs(puck.vy) * 0.45 + 1.2;
-              puck.vz += (Math.random() - 0.5) * 4.5;
+              p.x = prevX;
+              p.vx = -p.vx * 0.68;
+              if (hitCrossbar) p.vy = Math.abs(p.vy) * 0.45 + 1.2;
+              p.vz += (Math.random() - 0.5) * 4.5;
               break;
             }
 
             if (net.goalie && net.goalie.active) {
-              const relZ = Math.abs(puck.z - net.goalie.swayZ);
-              const hitGoaliePad = relZ < net.goalie.halfW && puck.y < net.goalie.maxH;
-              const isFiveHole = relZ < 0.13 && puck.y < 0.24;
+              const relZ = Math.abs(p.z - net.goalie.swayZ);
+              const hitGoaliePad = relZ < net.goalie.halfW && p.y < net.goalie.maxH;
+              const isFiveHole = relZ < 0.13 && p.y < 0.24;
               if (hitGoaliePad && !isFiveHole) {
                 ODRAudio.playBaleThud(0.85);
-                puck.x = prevX;
-                puck.vx = -puck.vx * 0.48;
-                puck.vz += (puck.z >= net.goalie.swayZ ? 1 : -1) * (2.8 + Math.random() * 2.2);
+                p.x = prevX;
+                p.vx = -p.vx * 0.48;
+                p.vz += (p.z >= net.goalie.swayZ ? 1 : -1) * (2.8 + Math.random() * 2.2);
                 break;
               }
             }
 
-            puck.enteringNet = net;
+            p.enteringNet = net;
             break;
           }
 
-          if (!puck.enteringNet && !puck.inNet && underBar &&
-              puck.x >= net.minX - PUCK_RADIUS && puck.x <= net.maxX + PUCK_RADIUS &&
-              puck.z >= -net.halfWidthZ - PUCK_RADIUS && puck.z <= net.halfWidthZ + PUCK_RADIUS) {
+          if (!p.enteringNet && !p.inNet && underBar &&
+              p.x >= net.minX - PUCK_RADIUS && p.x <= net.maxX + PUCK_RADIUS &&
+              p.z >= -net.halfWidthZ - PUCK_RADIUS && p.z <= net.halfWidthZ + PUCK_RADIUS) {
             const fromFrontSide = (net.openDir === 1 && prevX >= net.goalLineX) || (net.openDir === -1 && prevX <= net.goalLineX);
             if (!fromFrontSide) {
               ODRAudio.playNetTwineRustle();
               if (prevX < net.minX - PUCK_RADIUS || prevX > net.maxX + PUCK_RADIUS) {
-                puck.x = prevX;
-                puck.vx = -puck.vx * 0.22;
+                p.x = prevX;
+                p.vx = -p.vx * 0.22;
               }
               if (Math.abs(prevZ) > net.halfWidthZ + PUCK_RADIUS) {
-                puck.z = prevZ;
-                puck.vz = -puck.vz * 0.22;
+                p.z = prevZ;
+                p.vz = -p.vz * 0.22;
               }
             }
           }
         }
 
-        if (puck.inNet) break;
+        if (p.inNet) break;
 
         for (let i = 0; i < rinkColliders.length; i++) {
           const box = rinkColliders[i];
           if (box.kind !== 'HAY') continue;
-          if (puck.y > box.maxY + PUCK_RADIUS * 0.35) continue;
+          if (p.y > box.maxY + PUCK_RADIUS * 0.35) continue;
 
-          if (puck.x + PUCK_RADIUS > box.minX && puck.x - PUCK_RADIUS < box.maxX &&
-              puck.z + PUCK_RADIUS > box.minZ && puck.z - PUCK_RADIUS < box.maxZ) {
-            const spd = Math.hypot(puck.vx, puck.vz);
+          if (p.x + PUCK_RADIUS > box.minX && p.x - PUCK_RADIUS < box.maxX &&
+              p.z + PUCK_RADIUS > box.minZ && p.z - PUCK_RADIUS < box.maxZ) {
+            const spd = Math.hypot(p.vx, p.vz);
             if (spd > 1.5) ODRAudio.playBaleThud(Math.min(1, spd / 30));
 
             const wasOutsideX = (prevX + PUCK_RADIUS <= box.minX) || (prevX - PUCK_RADIUS >= box.maxX);
             const wasOutsideZ = (prevZ + PUCK_RADIUS <= box.minZ) || (prevZ - PUCK_RADIUS >= box.maxZ);
 
             if (wasOutsideX) {
-              puck.x = prevX;
-              puck.vx = -puck.vx * 0.42;
-              puck.vz *= 0.78;
+              p.x = prevX;
+              p.vx = -p.vx * 0.42;
+              p.vz *= 0.78;
             } else if (wasOutsideZ) {
-              puck.z = prevZ;
-              puck.vz = -puck.vz * 0.42;
-              puck.vx *= 0.78;
+              p.z = prevZ;
+              p.vz = -p.vz * 0.42;
+              p.vx *= 0.78;
             } else {
-              puck.vy = Math.abs(puck.vy) * 0.35 + 0.8;
-              puck.y = box.maxY + PUCK_RADIUS * 0.4;
+              p.vy = Math.abs(p.vy) * 0.35 + 0.8;
+              p.y = box.maxY + PUCK_RADIUS * 0.4;
             }
           }
         }
       }
 
-      const puckLakeDist = Math.hypot(puck.x, puck.z);
-      if (puckLakeDist >= LAKE_RADIUS - 1.6) {
-        respawnPuckInRink();
+      const puckLakeDist = Math.hypot(p.x, p.z);
+      if (puckLakeDist >= LAKE_RADIUS - 1.6 && !p.inSnowbank) {
+        p.inSnowbank = true;
+        p.snowbankRespawnTimer = PUCK_RESPAWN_DELAY;
+        p.vx = 0;
+        p.vy = 0;
+        p.vz = 0;
+        p.y = PUCK_HEIGHT * 0.35;
+        ODRAudio.playBaleThud(0.45);
       }
 
-      puckMesh.position.set(puck.x, puck.y, puck.z);
+      p.mesh.position.set(p.x, p.y, p.z);
+    }
+
+    function updatePuckPhysics(dt, t) {
+      for (let i = 0; i < allPucks.length; i++) {
+        updateSinglePuckPhysics(allPucks[i], dt, t);
+      }
     }
 
     /* =========================================================================
@@ -6781,13 +6920,16 @@
         skater.speed *= 0.65;
       }
 
-      if (shotCharging && hockeyMode && puck.controlled) {
+      if (shotCharging && hockeyMode && getControlledPuck()) {
         const heldSec = (performance.now() - shotChargeStart) / 1000;
         shotChargePower = Math.min(1.0, heldSec / 0.95);
-        if (heldSec > 0.14) {
+        if (heldSec > 0.10) {
           shotMeterWrap.classList.add('visible');
-          shotMeterFill.style.width = `${Math.round(shotChargePower * 100)}%`;
+          updateShotLedMeter(shotChargePower);
         }
+      }
+      if (game1v1.celebrationTimer > 0) {
+        game1v1.celebrationTimer = Math.max(0, game1v1.celebrationTimer - dt);
       }
       stickSwingAnim = Math.max(0, stickSwingAnim - dt * 4.2);
       updatePuckPhysics(dt, t);
@@ -6849,18 +6991,66 @@
 
       const handSide = playerHandDominance === 'LEFT' ? -1 : 1;
       const armBob = Math.sin(skater.stridePhase) * 0.018 * speedRatio;
-      const steadyDribble = (hockeyMode && puck.controlled)
+      const carriedPuck = getControlledPuck();
+      const steadyDribble = (hockeyMode && carriedPuck && !shotCharging)
         ? Math.sin(t * (2.6 + speedRatio * 1.8)) * 0.022
         : 0;
       const windupPull = shotCharging ? shotChargePower * 0.30 : 0;
       const followThrough = Math.sin(stickSwingAnim * Math.PI) * 0.38;
 
-      twoHandStickRig.position.x = steadyDribble - handSide * windupPull * 0.14 + handSide * followThrough * 0.16;
-      twoHandStickRig.position.y = -armBob * 0.6 + windupPull * 0.14 + followThrough * 0.12;
-      twoHandStickRig.position.z = windupPull * 0.22 - followThrough * 0.28;
-      twoHandStickRig.rotation.x = -windupPull * 0.42 + followThrough * 0.52;
-      twoHandStickRig.rotation.y = -handSide * windupPull * 0.35 + handSide * followThrough * 0.48;
-      twoHandStickRig.rotation.z = -skater.leanRoll * 0.65 - steadyDribble * 0.8;
+      // 12-Pack Mode User Goal Celebration: Lift both arms & stick while still able to skate; drop 1s before puck drop
+      const userCelebrating = game1v1.active && game1v1.celebrationScorer === 'USER' && game1v1.celebrationTimer > 0 && skater.ragdollState === 'SKATING';
+      userCellyBlend = THREE.MathUtils.lerp(userCellyBlend, userCelebrating ? 1 : 0, Math.min(1, dt * 8.5));
+
+      if (userCellyBlend > 0.005) {
+        const cellyPump = Math.sin(t * 8.5) * 0.038 * userCellyBlend;
+        const cellyLeftPos = new THREE.Vector3(-0.34, 0.14 + cellyPump, -0.44);
+        const cellyRightPos = new THREE.Vector3(0.34, 0.14 - cellyPump, -0.44);
+        const cellyStickPos = new THREE.Vector3(handSide * 0.12, 0.42 + cellyPump, -0.10);
+
+        leftHandGrp.position.lerpVectors(viewmodelRestPose.leftPos, cellyLeftPos, userCellyBlend);
+        leftHandGrp.rotation.set(
+          THREE.MathUtils.lerp(viewmodelRestPose.leftRot.x, 0.72, userCellyBlend),
+          THREE.MathUtils.lerp(viewmodelRestPose.leftRot.y, 0.24, userCellyBlend),
+          THREE.MathUtils.lerp(viewmodelRestPose.leftRot.z, -0.28, userCellyBlend)
+        );
+
+        rightHandGrp.position.lerpVectors(viewmodelRestPose.rightPos, cellyRightPos, userCellyBlend);
+        rightHandGrp.rotation.set(
+          THREE.MathUtils.lerp(viewmodelRestPose.rightRot.x, 0.72, userCellyBlend),
+          THREE.MathUtils.lerp(viewmodelRestPose.rightRot.y, -0.24, userCellyBlend),
+          THREE.MathUtils.lerp(viewmodelRestPose.rightRot.z, 0.28, userCellyBlend)
+        );
+
+        stickGrp.position.lerpVectors(viewmodelRestPose.stickPos, cellyStickPos, userCellyBlend);
+        stickGrp.rotation.set(
+          THREE.MathUtils.lerp(viewmodelRestPose.stickRot.x, 0.48, userCellyBlend),
+          THREE.MathUtils.lerp(viewmodelRestPose.stickRot.y, 0, userCellyBlend),
+          THREE.MathUtils.lerp(viewmodelRestPose.stickRot.z, -handSide * 0.32, userCellyBlend)
+        );
+      } else {
+        leftHandGrp.position.copy(viewmodelRestPose.leftPos);
+        leftHandGrp.rotation.copy(viewmodelRestPose.leftRot);
+        rightHandGrp.position.copy(viewmodelRestPose.rightPos);
+        rightHandGrp.rotation.copy(viewmodelRestPose.rightRot);
+        stickGrp.position.copy(viewmodelRestPose.stickPos);
+        stickGrp.rotation.copy(viewmodelRestPose.stickRot);
+      }
+
+      twoHandStickRig.position.x = (steadyDribble - handSide * windupPull * 0.14 + handSide * followThrough * 0.16) * (1 - userCellyBlend);
+      twoHandStickRig.position.y = (-armBob * 0.6 + windupPull * 0.14 + followThrough * 0.12) * (1 - userCellyBlend);
+      twoHandStickRig.position.z = (windupPull * 0.22 - followThrough * 0.28) * (1 - userCellyBlend);
+      twoHandStickRig.rotation.x = (-windupPull * 0.42 + followThrough * 0.52) * (1 - userCellyBlend);
+      twoHandStickRig.rotation.y = (-handSide * windupPull * 0.35 + handSide * followThrough * 0.48) * (1 - userCellyBlend);
+      twoHandStickRig.rotation.z = (-skater.leanRoll * 0.65 - steadyDribble * 0.8) * (1 - userCellyBlend);
+
+      // Lock the user's controlled puck visibly onto the taped stick blade in first-person view
+      if (hockeyMode && carriedPuck) {
+        camera.updateMatrixWorld(true);
+        const anchor = shotCharging ? chargingPuckAnchor : bladePuckAnchor;
+        anchor.getWorldPosition(_bladeWorldPos);
+        carriedPuck.mesh.position.copy(_bladeWorldPos);
+      }
 
       if (fireGlowLight) {
         fireGlowLight.intensity = 1.25 + Math.sin(t * 11.0) * 0.22;
